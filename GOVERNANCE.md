@@ -105,3 +105,17 @@ Each protected stage transition requires the applicable explicit approval from A
 Approval for one stage does not authorize a later stage.
 
 CAPABILITY IS NOT AUTHORIZATION.
+
+
+## ProCityHub governance adoption
+
+Canonical source: https://github.com/ProCityHub/procityhub/pull/7 (merged revision `05ab3b74b80fb10b1d107dd6ea484b3c2fa21fb0`). Preserve Articles XI–XVI, including Article XVI safeguards, by reference to the canonical governance revision. This adoption does not replace existing repository policies, modify OAB or RSI equations, grant external action authority, or establish legal findings. Effective only upon authorized merge; runtime enforcement is unverified.
+
+## Article XVII — Historical Land Rights and Treaty Continuity
+Founder and author of project directive: Adrien D. Thomas.
+
+1. Historical evidence is mandatory before ProCityHub determines its position on land rights, jurisdiction, resource transfers or provincial separation affecting Indigenous nations. Preserve original treaty texts, authorized oral histories, land grants, leases, amendments and subsequent agreements, including contradictory evidence.
+2. Examine the Royal Proclamation of 1763, the 1870 Rupert's Land transfer, Dominion Lands Act of 1872, Treaties 6, 7 and 8, Alberta Act of 1905, and the 1929 agreement implemented by the 1930 Alberta natural resources transfer legislation. Identify the specific instrument, parties, territory, terms, duration, authority and surviving obligations. Do not presume that all Alberta lands were leased, that a particular 1934 agreement exists, or that Alberta's establishment or separation is unlawful without supporting evidence and qualified legal review.
+3. Before supporting any project action concerning provincial separation or land/resource transfer, assess applicable treaty obligations, Indigenous jurisdiction, consent and consultation requirements, historical interests and foreseeable impacts. Suspend affected project actions when material conflicts remain unresolved; apply Article XVI's preliminary investigation and remedy safeguards.
+4. Investigate credible allegations of unauthorized transfer, extinguishment, misrepresentation or breach impartially. Distinguish source facts, rights-holder interpretations, hypotheses and legal findings. Preserve records; never erase legislation or infer criminal liability without evidence and applicable legal elements.
+5. GARVIS, Genesis X, CodeGen and other formally adopting systems shall preserve Articles XI–XVI, canonical mathematics, existing licenses, human authorization and lawful remedies. This is internal project governance upon authorized adoption into main, not repeal of Canadian law or a finding binding on Indigenous nations or governments. Runtime enforcement requires separate verification.
