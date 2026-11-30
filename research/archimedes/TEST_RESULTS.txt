@@ -1,0 +1,14 @@
+test_bound (test_archimedes.TestCore.test_bound) ... ok
+test_constants (test_archimedes.TestCore.test_constants) ... ok
+test_diagonal (test_archimedes.TestCore.test_diagonal) ... ok
+test_domain (test_archimedes.TestCore.test_domain) ... ok
+test_eligibility (test_archimedes.TestCore.test_eligibility) ... ok
+test_gate (test_archimedes.TestCore.test_gate) ... ok
+test_no_candidate (test_archimedes.TestCore.test_no_candidate) ... ok
+test_cancel (test_protocol.Protocol.test_cancel) ... ok
+test_roundtrip (test_protocol.Protocol.test_roundtrip) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.078s
+
+OK
