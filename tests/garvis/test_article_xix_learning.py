@@ -14,10 +14,11 @@ def test_persistent_rsi(tmp_path):
     service = AutomaticHeartbeatService(tmp_path, initial_rsi=2)
     expected = 2**BETA * (2 * 3**ALPHA * 5**BETA)**ALPHA
     try:
-        state = service.run_once(inputs(), measurements_verified=True)
+        state = service.run_once(inputs(), mathematical_model_only=True)
         assert state.prediction["article_xix_learning"]["previous"] == 2
+        assert state.verification["article_xix_measurements_verified"] is False
         assert service.rsi == pytest.approx(expected)
-        service.run_once(inputs())
+        service.run_once(inputs(), measurements_verified=True)
         assert service.rsi == pytest.approx(expected)
         service.run_once()
         assert service.rsi == pytest.approx(expected)
@@ -37,3 +38,18 @@ def test_no_invented_initial_state(tmp_path):
         assert service.rsi is None
     finally:
         service.close()
+
+
+def test_untrusted_flag_holds_state(tmp_path):
+    service = AutomaticHeartbeatService(tmp_path, initial_rsi=2)
+    try:
+        state = service.run_once(inputs(), measurements_verified=True)
+        assert state.verification["article_xix_measurements_verified"] is False
+        assert service.rsi == 2
+    finally:
+        service.close()
+    restored = AutomaticHeartbeatService(tmp_path)
+    try:
+        assert restored.rsi == 2
+    finally:
+        restored.close()
