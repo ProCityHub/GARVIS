@@ -227,8 +227,9 @@ class AutomaticHeartbeatService:
                 self.brain.learn_verified_cycle()
             witness = prediction.get("article_xix_learning")
             if isinstance(witness, dict):
-                self.rsi_record = replay_math(self.rsi, witness, eligible and
-                    verification.get("article_xix_measurements_verified") is True)
+                self.rsi_record = replay_math(self.rsi, witness, False)
+                # Legacy records contain caller assertions, not independently
+                # established measurement evidence. Never promote on replay.
                 self.rsi = self.rsi_record["next_state"]
             if verification.get("sequence_verified") is True:
                 self.sequence = max(self.sequence, int(prediction["next_sequence"]))
@@ -435,7 +436,9 @@ class AutomaticHeartbeatService:
 
             return {
                 "article_xix_math_verified": math_verified,
-                "article_xix_measurements_verified": measurements_verified is True,
+                "article_xix_measurements_verified": False,
+                "article_xix_measurements_status": "AMBIGUOUS",
+                "article_xix_caller_claimed_verified": measurements_verified is True,
                 "sequence_verified": expected == observed,
                 "omega_to_alpha_verified": (
                     post.get("next_phase") == "RECEIVE"
