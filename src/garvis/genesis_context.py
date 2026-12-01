@@ -17,6 +17,8 @@ class ContextMemory:
 
     def learn(self, context: str, observed: int, *, verified: bool) -> None:
         if verified:
+            if type(context) is not str or type(observed) is not int:
+                raise ValueError("invalid contextual observation")
             self.values[context] = observed
 
     def checkpoint(self) -> dict[str, int]:
