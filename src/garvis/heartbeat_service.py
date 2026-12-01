@@ -9,6 +9,8 @@ import time
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
+from .article_xix_learning import freeze_math, replay_math
+from .article_xix_math import Measurement, positive
 from .creator_authority import CreatorAuthority
 from .brain_binding import HeartbeatBrainBinding
 from .self_authority import GarvisSelfAuthority, InternalAction, require_self_authority
@@ -53,6 +55,7 @@ class AutomaticHeartbeatService:
         self_authority: Optional[GarvisSelfAuthority] = None,
         repository_root: Optional[Path] = None,
         speak: bool = False,
+        initial_rsi: float | None = None,
     ) -> None:
         """Open local ledgers, restore the checkpoint, and reconcile committed results."""
         self.root = Path(root)
@@ -87,6 +90,11 @@ class AutomaticHeartbeatService:
         self.sequence = self._load_sequence()
         self.rebound_count = self._load_rebound_count()
         saved = self._read_state()
+        stored_rsi = saved.get("article_xix_rsi")
+        self.rsi = positive(stored_rsi) if stored_rsi is not None else (
+            positive(initial_rsi) if initial_rsi is not None else None
+        )
+        self.rsi_record = saved.get("article_xix_rsi_record")
         # Older checkpoints identify their last incorporated cycle by UUID.
         anchor = self.predictions.db.execute(
             "SELECT MAX(r.rowid) FROM results r JOIN frozen_predictions p "
@@ -162,6 +170,8 @@ class AutomaticHeartbeatService:
             "brain": raw_post.get("brain", state.prediction.get("brain", {})),
             "brain_checkpoint": self.brain.checkpoint(),
             "brain_result_rowid": self._brain_result_rowid,
+            "article_xix_rsi": self.rsi,
+            "article_xix_rsi_record": self.rsi_record,
             "contradictions": list(state.contradictions),
         }
 
@@ -215,6 +225,11 @@ class AutomaticHeartbeatService:
             )
             if eligible:
                 self.brain.learn_verified_cycle()
+            witness = prediction.get("article_xix_learning")
+            if isinstance(witness, dict):
+                self.rsi_record = replay_math(self.rsi, witness, eligible and
+                    verification.get("article_xix_measurements_verified") is True)
+                self.rsi = self.rsi_record["next_state"]
             if verification.get("sequence_verified") is True:
                 self.sequence = max(self.sequence, int(prediction["next_sequence"]))
             self._brain_result_rowid = rowid
@@ -226,6 +241,8 @@ class AutomaticHeartbeatService:
                 "brain": brain,
                 "brain_checkpoint": self.brain.checkpoint(),
                 "brain_result_rowid": rowid,
+                "article_xix_rsi": self.rsi,
+                "article_xix_rsi_record": self.rsi_record,
                 "contradictions": result.get("contradictions", []),
                 # Recovery must not make an old cycle appear freshly executed.
                 "updated_at": recorded_at,
@@ -258,9 +275,15 @@ class AutomaticHeartbeatService:
             flush=True,
         )
 
-    def run_once(self) -> OABState:
+    def run_once(
+        self,
+        measurements: Mapping[str, Measurement] | None = None,
+        *,
+        measurements_verified: bool = False,
+    ) -> OABState:
         """Reconcile durable results and run one governed heartbeat cycle."""
         self._recover_brain_results()
+        math_input = freeze_math(self.rsi, measurements)
 
         def observe() -> Mapping[str, Any]:
             """Capture the current sequence and read-only repository evidence."""
@@ -297,6 +320,7 @@ class AutomaticHeartbeatService:
             return {
                 "next_sequence": math_witness["sequence_expected"],
                 "article_xix_math": math_witness,
+                "article_xix_learning": math_input,
                 "heartbeat_should_continue": True,
                 "system_attention_expected": needs_attention,
                 "expected_return_phase": "RECEIVE",
@@ -411,6 +435,7 @@ class AutomaticHeartbeatService:
 
             return {
                 "article_xix_math_verified": math_verified,
+                "article_xix_measurements_verified": measurements_verified is True,
                 "sequence_verified": expected == observed,
                 "omega_to_alpha_verified": (
                     post.get("next_phase") == "RECEIVE"
