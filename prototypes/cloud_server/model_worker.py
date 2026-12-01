@@ -30,6 +30,12 @@ def main():
             stream.write(json.dumps(record, default=str) + "\n")
         print(json.dumps(record, default=str), flush=True)
 
+    def require_rsi(value: float | None, stage: str) -> float:
+        if value is None or not math.isfinite(value) or value <= 0:
+            emit("INVALID_RSI", location=stage, observed=value, passed=False)
+            raise RuntimeError(f"missing or invalid RSI at {stage}")
+        return value
+
     phi = (1 + math.sqrt(5)) / 2
     alpha, beta = 1 / phi, 1 / phi**2
     values = {"observer": 2, "actor": 3, "bridge": 5}
@@ -40,16 +46,16 @@ def main():
     coherence = 2 * 3**alpha * 5**beta
     state_root = args.root / "state"
     service = AutomaticHeartbeatService(state_root, initial_rsi=2)
-    expected = service.rsi
     try:
+        expected = require_rsi(service.rsi, "initial")
         for cycle in range(args.cycles):
             start = time.perf_counter()
-            before = service.rsi
+            before = require_rsi(service.rsi, "before")
             candidate = before**beta * coherence**alpha
             emit("FROZEN_PREDICTION", cycle=cycle, previous=before, inputs=values,
                  coherence=coherence, candidate=candidate)
             result = service.run_once(inputs, mathematical_model_only=True)
-            observed = service.rsi
+            observed = require_rsi(service.rsi, "after")
             passed = (result.verification.get("article_xix_math_verified") is True
                       and math.isclose(observed, candidate, rel_tol=1e-10))
             emit("RAW_POST_VERIFY", cycle=cycle, observed=observed,
@@ -61,7 +67,7 @@ def main():
             time.sleep(args.interval)
         emit("FROZEN_HOLD_PREDICTION", expected=expected)
         result = service.run_once(inputs, measurements_verified=True)
-        held = (math.isclose(service.rsi, expected, rel_tol=1e-10)
+        held = (math.isclose(require_rsi(service.rsi, "hold"), expected, rel_tol=1e-10)
                 and result.verification.get("article_xix_measurements_verified") is False)
         emit("UNTRUSTED_FLAG_POST", observed=service.rsi, passed=held)
         if not held:
@@ -70,7 +76,7 @@ def main():
         service.close()
     restored = AutomaticHeartbeatService(state_root)
     try:
-        passed = math.isclose(restored.rsi, expected, rel_tol=1e-10)
+        passed = math.isclose(require_rsi(restored.rsi, "restart"), expected, rel_tol=1e-10)
         emit("RESTART_VERIFY", expected=expected, observed=restored.rsi, passed=passed)
         if not passed:
             raise RuntimeError("restart failed")
