@@ -13,6 +13,7 @@ from .article_xix_learning import freeze_math, replay_math
 from .article_xix_math import Measurement, positive
 from .creator_authority import CreatorAuthority
 from .brain_binding import HeartbeatBrainBinding
+from .genesis_context import ContextMemory
 from .self_authority import GarvisSelfAuthority, InternalAction, require_self_authority
 from .heartbeat_kernel import (
     CycleStatus,
@@ -90,6 +91,7 @@ class AutomaticHeartbeatService:
         self.sequence = self._load_sequence()
         self.rebound_count = self._load_rebound_count()
         saved = self._read_state()
+        self.context_memory = ContextMemory.restore(saved.get("genesis_context", {}))
         stored_rsi = saved.get("article_xix_rsi")
         self.rsi = positive(stored_rsi) if stored_rsi is not None else (
             positive(initial_rsi) if initial_rsi is not None else None
@@ -168,6 +170,7 @@ class AutomaticHeartbeatService:
             ),
             "phi_status": "HYPOTHESIS_UNDER_TEST",
             "brain": raw_post.get("brain", state.prediction.get("brain", {})),
+            "genesis_context": self.context_memory.checkpoint(),
             "brain_checkpoint": self.brain.checkpoint(),
             "brain_result_rowid": self._brain_result_rowid,
             "article_xix_rsi": self.rsi,
@@ -224,6 +227,11 @@ class AutomaticHeartbeatService:
             )
             if eligible:
                 self.brain.learn_verified_cycle()
+                context = verification.get("genesis_context_observation")
+                if isinstance(context, dict) and context.get("verified") is True:
+                    key, value = context.get("key"), context.get("value")
+                    if key in ("main", "other", "unknown") and type(value) is int and value in (0, 1):
+                        self.context_memory.learn(key, value, verified=True)
             witness = prediction.get("article_xix_learning")
             if isinstance(witness, dict):
                 self.rsi_record = replay_math(
@@ -242,6 +250,7 @@ class AutomaticHeartbeatService:
                 "last_cycle_status": result["status"],
                 "last_artifact_sha256": result.get("artifact_sha256"),
                 "brain": brain,
+                "genesis_context": self.context_memory.checkpoint(),
                 "brain_checkpoint": self.brain.checkpoint(),
                 "brain_result_rowid": rowid,
                 "article_xix_rsi": self.rsi,
@@ -321,7 +330,10 @@ class AutomaticHeartbeatService:
                     and system.get("branch") != "main"
                 )
             )
+            branch = system.get("branch")
+            context_key = "main" if branch == "main" else ("other" if branch else "unknown")
             return {
+                "genesis_context_prediction": {"key": context_key, "value": self.context_memory.predict(context_key)},
                 "next_sequence": math_witness["sequence_expected"],
                 "article_xix_math": math_witness,
                 "article_xix_learning": math_input,
@@ -385,6 +397,7 @@ class AutomaticHeartbeatService:
             )
             return {
                 "sequence": self.sequence,
+                "genesis_post_system": observe_system(self.repository_root, self.side_effects.pending_count()).to_payload(),
                 "internal_dialogue": dict(
                     proposal["internal_dialogue"]
                 ),
@@ -438,7 +451,15 @@ class AutomaticHeartbeatService:
                     }
                 )
 
+            pre_system = _pre.get("system", {})
+            post_system = post.get("genesis_post_system", {})
+            context = pred.get("genesis_context_prediction", {})
+            pre_value = pre_system.get("repository_available")
+            post_value = post_system.get("repository_available")
+            stable = (type(pre_value) is bool and type(post_value) is bool and
+                      pre_value == post_value and pre_system.get("branch") == post_system.get("branch"))
             return {
+                "genesis_context_observation": {"key": context.get("key"), "value": int(post_value) if type(post_value) is bool else None, "verified": stable, "prediction": context.get("value"), "matched": context.get("value") == int(post_value) if type(post_value) is bool and context.get("value") is not None else None},
                 "article_xix_math_verified": math_verified,
                 "article_xix_measurements_verified": False,
                 "article_xix_measurements_status": "AMBIGUOUS",
