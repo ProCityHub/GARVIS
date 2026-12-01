@@ -1,6 +1,6 @@
 """Persistent heartbeat RSI boundary (Adrien D. Thomas).
 
-Caller supplies sourced measurements and independent verification.
+Caller supplies sourced inputs; model acceptance is distinct from empirical verification.
 No default initial state or synthetic measurements are substituted.
 """
 from __future__ import annotations
@@ -46,7 +46,7 @@ def replay_math(
         if frozen != dict(witness):
             return hold
         return asdict(rsi_transition(
-            previous, frozen["coherence"], "VERIFIED" if verified else "FAILED"
+            previous, frozen["coherence"], "VERIFIED" if verified else "AMBIGUOUS"
         ))
     except (TypeError, ValueError, OverflowError):
         return hold
