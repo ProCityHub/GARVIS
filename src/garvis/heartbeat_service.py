@@ -281,7 +281,11 @@ class AutomaticHeartbeatService:
         *,
         measurements_verified: bool = False,
     ) -> OABState:
-        """Reconcile durable results and run one governed heartbeat cycle."""
+        """Run a governed cycle; the legacy verification flag is not trusted.
+
+        Mathematical sequence checks remain automatic. Empirical RSI learning
+        holds until an independent measurement verifier is implemented.
+        """
         self._recover_brain_results()
         math_input = freeze_math(self.rsi, measurements)
 
@@ -435,7 +439,12 @@ class AutomaticHeartbeatService:
 
             return {
                 "article_xix_math_verified": math_verified,
-                "article_xix_measurements_verified": measurements_verified is True,
+                "article_xix_measurements_verified": False,
+                "article_xix_measurement_status": "AMBIGUOUS",
+                "article_xix_measurement_reason": (
+                    "No independent measurement evidence verifier configured; "
+                    "caller assertion is not evidence"
+                ),
                 "sequence_verified": expected == observed,
                 "omega_to_alpha_verified": (
                     post.get("next_phase") == "RECEIVE"
