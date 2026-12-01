@@ -212,8 +212,7 @@ class AutomaticHeartbeatService:
             verification = result.get("verification", {})
             eligible = (
                 result.get("status") == CycleStatus.COMPLETED.value
-                and ("article_xix_math" not in prediction
-                     or verification.get("article_xix_math_verified") is True)
+                and verification.get("article_xix_math_verified") is True
                 and verification.get("sequence_verified") is True
                 and verification.get("omega_to_alpha_verified") is True
                 and not result.get("contradictions")
@@ -227,9 +226,12 @@ class AutomaticHeartbeatService:
                 self.brain.learn_verified_cycle()
             witness = prediction.get("article_xix_learning")
             if isinstance(witness, dict):
-                self.rsi_record = replay_math(self.rsi, witness, False)
-                # Legacy records contain caller assertions, not independently
-                # established measurement evidence. Never promote on replay.
+                self.rsi_record = replay_math(
+                    self.rsi, witness, eligible and
+                    prediction.get("article_xix_scope") == "MATHEMATICAL_MODEL" and
+                    verification.get("article_xix_math_verified") is True,
+                )
+                # Model-only arithmetic never establishes empirical evidence.
                 self.rsi = self.rsi_record["next_state"]
             if verification.get("sequence_verified") is True:
                 self.sequence = max(self.sequence, int(prediction["next_sequence"]))
@@ -281,6 +283,7 @@ class AutomaticHeartbeatService:
         measurements: Mapping[str, Measurement] | None = None,
         *,
         measurements_verified: bool = False,
+        mathematical_model_only: bool = False,
     ) -> OABState:
         """Reconcile durable results and run one governed heartbeat cycle."""
         self._recover_brain_results()
@@ -322,6 +325,7 @@ class AutomaticHeartbeatService:
                 "next_sequence": math_witness["sequence_expected"],
                 "article_xix_math": math_witness,
                 "article_xix_learning": math_input,
+                "article_xix_scope": "MATHEMATICAL_MODEL" if mathematical_model_only is True else "MEASUREMENT",
                 "heartbeat_should_continue": True,
                 "system_attention_expected": needs_attention,
                 "expected_return_phase": "RECEIVE",
