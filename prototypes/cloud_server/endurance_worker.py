@@ -17,8 +17,9 @@ def main():
     parser.add_argument("--root", type=Path, required=True)
     parser.add_argument("--seconds", type=int, default=86400)
     parser.add_argument("--interval", type=float, default=10)
+    parser.add_argument("--restart-every", type=int, default=100)
     args = parser.parse_args()
-    if not 1 <= args.seconds <= 86400 or not 1 <= args.interval <= 60:
+    if not 1 <= args.seconds <= 86400 or not 1 <= args.interval <= 60 or not 1 <= args.restart_every <= 100:
         parser.error("bounded duration and interval required")
     args.root.mkdir(parents=True, exist_ok=False)
     journal = args.root / "endurance.jsonl"
@@ -54,6 +55,7 @@ def main():
                       and verification.get("article_xix_math_verified") is True
                       and verification.get("article_xix_measurements_verified") is False
                       and service.side_effects.pending_count() == 0
+                      and result.status.value == "COMPLETED"
                       and not result.contradictions)
             emit("RAW_POST_VERIFY", cycle=cycle, actual=actual, passed=passed, verification=verification,
                  memory=service.context_memory.checkpoint(), elapsed_ms=(time.monotonic()-tick)*1000)
@@ -61,7 +63,7 @@ def main():
                 raise RuntimeError("heartbeat invariant failed")
             holds += int(not model)
             cycle += 1
-            if cycle % 100 == 0:
+            if cycle % args.restart_every == 0:
                 memory = service.context_memory.checkpoint()
                 emit("FROZEN_RECOVERY", cycle=cycle, expected=actual, memory=memory)
                 service.close()
@@ -72,6 +74,8 @@ def main():
                     raise RuntimeError("recovery failed")
                 restarts += 1
             time.sleep(max(0, min(args.interval, deadline-time.monotonic())))
+        if not cycle or not holds or not restarts or cycle <= holds:
+            raise RuntimeError("insufficient coverage: need accepted, held and recovered cycles")
         emit("COMPLETE", cycles=cycle, holds=holds, restarts=restarts, elapsed_seconds=time.monotonic()-start)
     except BaseException as exc:
         emit("FAILED", cycle=cycle, error=repr(exc))
