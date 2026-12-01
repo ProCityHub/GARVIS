@@ -1,5 +1,7 @@
 import io
 import json
+import os
+import sys
 import tempfile
 import unittest
 from contextlib import ExitStack, closing, redirect_stdout
@@ -28,7 +30,7 @@ class GitHubIssueReplyTests(unittest.TestCase):
             "issue_url": replies.API + self.draft.issue_path,
             "body": self.draft.body,
         }
-        stack.enter_context(patch.object(replies.sys.stdin, "isatty", return_value=True))
+        stack.enter_context(patch.object(sys.stdin, "isatty", return_value=True))
         stack.enter_context(redirect_stdout(io.StringIO()))
 
     def test_draft_reads_only_the_requested_issue_without_passing_credentials_to_inference(self):
@@ -39,9 +41,7 @@ class GitHubIssueReplyTests(unittest.TestCase):
             "body": "Untrusted issue text",
         }
         with (
-            patch.dict(
-                replies.os.environ, {replies.TOKEN_ENV: "test-only", "OTHER_TOKEN": "test-only"}
-            ),
+            patch.dict(os.environ, {replies.TOKEN_ENV: "test-only", "OTHER_TOKEN": "test-only"}),
             patch.object(replies, "run_noninteractive", return_value="A local answer") as model,
         ):
             draft = replies.make_draft(self.api, self.draft.repository, 42)
@@ -52,7 +52,7 @@ class GitHubIssueReplyTests(unittest.TestCase):
         self.assertNotIn("OTHER_TOKEN", model.call_args.kwargs["environment"])
 
     def test_noninteractive_or_denied_publication_never_sends(self):
-        with patch.object(replies.sys.stdin, "isatty", return_value=False):
+        with patch.object(sys.stdin, "isatty", return_value=False):
             with self.assertRaisesRegex(replies.ReplyError, "interactive terminal"):
                 replies.publish(self.db, self.api, self.draft)
         with patch("builtins.input", return_value="no"):
