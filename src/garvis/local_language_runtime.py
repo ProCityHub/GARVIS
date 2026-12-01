@@ -8,7 +8,7 @@ import os
 import re
 import subprocess
 import sys
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
@@ -467,6 +467,7 @@ def run_noninteractive(
     seed: int,
     temperature: float,
     max_tokens: int = 256,
+    environment: Mapping[str, str] | None = None,
 ) -> str:
     """One non-interactive completion. ``prompt`` is passed last with ``-p``.
 
@@ -508,7 +509,8 @@ def run_noninteractive(
         "AWS_ACCESS_KEY_ID",
         "AWS_SECRET_ACCESS_KEY",
     }
-    env = {key: value for key, value in os.environ.items() if key not in blocked}
+    parent_environment = os.environ if environment is None else environment
+    env = {key: value for key, value in parent_environment.items() if key not in blocked}
     lib_dir = str(config.engine.resolve().parent)
     previous = env.get("LD_LIBRARY_PATH", "")
     env["LD_LIBRARY_PATH"] = lib_dir if not previous else lib_dir + os.pathsep + previous
