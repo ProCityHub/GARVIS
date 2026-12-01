@@ -1,0 +1,29 @@
+name: Genesis X endurance smoke
+on:
+  pull_request:
+    paths:
+      - 'prototypes/cloud_server/endurance_worker.py'
+      - '.github/workflows/genesis-endurance.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - run: make sync
+      - name: Bounded smoke experiment
+        run: uv run python prototypes/cloud_server/endurance_worker.py --root genesis-endurance-smoke --seconds 180 --interval 1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: genesis-endurance-smoke
+          path: genesis-endurance-smoke/
+          retention-days: 7
