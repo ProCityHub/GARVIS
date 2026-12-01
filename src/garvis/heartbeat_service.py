@@ -202,6 +202,8 @@ class AutomaticHeartbeatService:
             verification = result.get("verification", {})
             eligible = (
                 result.get("status") == CycleStatus.COMPLETED.value
+                and ("article_xix_math" not in prediction
+                     or verification.get("article_xix_math_verified") is True)
                 and verification.get("sequence_verified") is True
                 and verification.get("omega_to_alpha_verified") is True
                 and not result.get("contradictions")
@@ -278,6 +280,10 @@ class AutomaticHeartbeatService:
         def predict(pre: Mapping[str, Any]) -> Mapping[str, Any]:
             """Assess repository availability and predict the next internal sequence."""
             system = dict(pre.get("system", {}))
+            # Article XIX: freeze the numerical expectation before cognition.
+            math_witness = {"sequence_before": int(pre["sequence"]),
+                            "sequence_delta": 1,
+                            "sequence_expected": int(pre["sequence"]) + 1}
             brain = self.brain.assess(system)
             needs_attention = bool(
                 not system.get("repository_available", False)
@@ -289,7 +295,8 @@ class AutomaticHeartbeatService:
                 )
             )
             return {
-                "next_sequence": int(pre["sequence"]) + 1,
+                "next_sequence": math_witness["sequence_expected"],
+                "article_xix_math": math_witness,
                 "heartbeat_should_continue": True,
                 "system_attention_expected": needs_attention,
                 "expected_return_phase": "RECEIVE",
@@ -370,7 +377,19 @@ class AutomaticHeartbeatService:
             """Compare sequence and return phase with the frozen prediction."""
             expected = int(pred["next_sequence"])
             observed = int(post["sequence"])
+            witness = pred.get("article_xix_math", {})
+            before = int(_pre["sequence"])
+            math_verified = (
+                witness.get("sequence_before") == before
+                and witness.get("sequence_delta") == 1
+                and witness.get("sequence_expected") == before + 1
+                and expected == before + 1
+                and observed - before == 1
+            )
             contradictions = []
+            if not math_verified:
+                contradictions.append({"claim": "Article XIX sequence invariant",
+                                       "expected": before + 1, "observed": observed})
 
             if expected != observed:
                 contradictions.append(
@@ -391,6 +410,7 @@ class AutomaticHeartbeatService:
                 )
 
             return {
+                "article_xix_math_verified": math_verified,
                 "sequence_verified": expected == observed,
                 "omega_to_alpha_verified": (
                     post.get("next_phase") == "RECEIVE"
