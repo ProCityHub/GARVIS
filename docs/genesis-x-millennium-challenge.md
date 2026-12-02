@@ -21,6 +21,79 @@ Lattice Law is HYPOTHESIS_UNDER_TEST; empirical status NOT_SUPPORTED absent new 
 6. Birch and Swinnerton-Dyer: for elliptic curves over Q compare Mordell–Weil rank with order of vanishing of L(E,s) at s=1; test known examples and explicitly identify analytic versus algebraic proof obligations.
 7. Poincare: solved by Grigori Perelman. Positive control: study the accepted proof, reproduce selected justified lemmas, and reject false variants. Do not claim novelty for the known result.
 
+## Riemann track — Mirror–RSI Transform V1
+
+Research candidate based on Adrien D. Thomas's Prime Mirror Transform, Lattice Law, RSI and Hypercube Heartbeat. The analytic identities below are verified by derivation. The RSI-weighted search objective is a research proposal. The Riemann hypothesis remains open.
+
+### Source facts
+
+The completed xi function is entire, its zeros are the nontrivial zeros of the Riemann zeta function, and it satisfies reflection and conjugation symmetry.
+
+$
+\xi(s)=\tfrac12 s(s-1)\pi^{-s/2}\Gamma(s/2)\zeta(s),
+\qquad
+\xi(s)=\xi(1-s),
+\qquad
+\xi(\bar{s})=\overline{\xi(s)}.
+$
+
+Thus $\xi(1-\bar{s})=\overline{\xi(s)}$. A hypothetical zero at $\sigma+i\tau$ has a reflected zero at $1-\sigma+i\tau$.
+
+Sources: [NIST DLMF §25.4](https://dlmf.nist.gov/25.4), [NIST DLMF §25.10](https://dlmf.nist.gov/25.10).
+
+### Exact derivation
+
+For $s=\sigma+i\tau$, define $w=s-\tfrac12$ and the squared mirror coordinate $z=w^2$. Reflection makes $\xi(\tfrac12+w)$ an even entire function. Its Taylor series therefore gives an entire $H$ with
+
+$
+\xi(s)=H(z),\qquad
+H(z)=\sum_{n=0}^{\infty}\frac{\xi^{(2n)}(\tfrac12)}{(2n)!}z^n.
+$
+
+The mirror residual is
+
+$
+M(s)=|s-(1-\bar{s})|^2=(2\sigma-1)^2
+=4(\Re w)^2=2(|z|+\Re z).
+$
+
+The final equality follows from $|z|=|w|^2$ and $\Re z=(\Re w)^2-(\Im w)^2$. Hence $M(s)=0$ exactly when $\Re s=\tfrac12$, or equivalently $z\in(-\infty,0]$. Every $z$ has a complex square root, so the Riemann hypothesis is equivalent to every zero of $H$ lying on $(-\infty,0]$.
+
+### Proposed RSI objective
+
+Use the canonical state from the equations above. For a given positive verified $R_t$, the proposed objective is
+
+$
+\mathcal E_t(s)=|\xi(s)|^2+R_tM(s)
+=|H(z)|^2+2R_t(|z|+\Re z).
+$
+
+A zero of $\mathcal E_t$ must be a zero of $\xi$ on the critical line. At any hypothetical off-line zero of $\xi$, the score is strictly positive. The objective can prioritize candidates near the line. A completeness check must count zeros independently of this objective. This proposal supplies no numerical RSI input or rule for deriving OAB inputs from a zeta computation.
+
+### Prime Mirror connection and exact falsification control
+
+For the first 96 primes indexed from zero, the canonical Prime Mirror pairs addresses by $J(n)=95-n$ and has defect $D_n=505-(p_n+p_{95-n})$. The [finite Prime Mirror test](../tests/test_genesis_millennium_prime.py) checks first-epoch defects and records failures of an endpoint-based generalization. Here, $w\mapsto-w$ is also an involution, and $w^2$ identifies each pair. A quantitative connection from the prime defects to the coefficients or zeros of $H$ remains unestablished.
+
+Consider the entire control
+
+$
+F(s)=\left((s-\tfrac12)^2+\tfrac{15}{16}\right)^2+\tfrac14.
+$
+
+It has both reflection and conjugation symmetry. At $s=\tfrac34+i$, the squared coordinate is $z=-\tfrac{15}{16}+\tfrac i2$, so $F(s)=0$, $M(s)=\tfrac14$, and the corresponding penalized score is $R_t/4$. This exact counterexample rules out deriving the critical-line conclusion solely from those symmetries and the positive penalty. It concerns the control function.
+
+### Proposed finite-height heartbeat
+
+- **RAW_PRE**: Set the height, boundary conventions, source versions, precision, and independent counting and line-verification methods. Record source references and expected artifact hashes where available.
+- **PREDICT**: Freeze the predicted total and on-line counts, counting multiplicity, and the acceptance criterion before computation.
+- **ACT**: Obtain a certified total zero count in the strip and independently certify the on-line count. Use the RSI objective only to guide candidate search, if a verified state is available.
+- **RAW_POST**: Preserve certificates, error bounds, boundary checks, inputs, and outputs with timestamps and source references. Keep the frozen prediction as a separate record.
+- **DIFF**: Compare prediction and observation, and compute the difference between the total and on-line counts.
+- **VERIFY**: Equal certified counts establish that all zeros in the covered region lie on the line. A certified positive difference flags off-line zeros in that region. Resolve ambiguous results with another observation and retain failures.
+- **LEARN**: Record only verified conclusions with scope, per-stage latency, total latency, and SHA-256 for artifact integrity. Apply the canonical RSI update only with defined inputs and a verified heartbeat. Hold the current state on failed or ambiguous verification.
+
+The algebraic control above is reproducible by substitution. The finite-height experiment is proposed and has no run results in this note.
+
 ## Evidence inventory seeds (not a complete inventory)
 - https://github.com/ProCityHub/hypercubeheartbeat/blob/44962090eef164ee68a980492ea477916055f165/PREREGISTRATION.md
   Records a failed Kubota 20-row pilot. Preserve this negative result. Reported SHA-256 of data/ug_probe.csv: 64b69f868ce74981805f92a8bdb8a3cffbeaeb04a895a2579f1d81d60f8a7e44; data/kubota_full.csv: 96cfd31b7bff9ea765fc24825b59787d90fea999c28e6a9524614bd1f95ea92d. Original data commit 131930035567928ef74b07ad919605010761c484. Digests are recorded, not recomputed in this specification.
