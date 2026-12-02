@@ -42,7 +42,7 @@ def test_alpha_omega_transfer(tmp_path):
             "observed": observed, "verified": verified,
         })
 
-    eligible = sum(record["verified"] for record in records)
+    eligible = sum(record["verified"] is True for record in records)
     # Abstentions count as misses, not excluded observations.
     assert hits["retained"] > hits["fresh"]
     assert retained.checkpoint() == {key: 1 - labels[key] for key in contexts}
