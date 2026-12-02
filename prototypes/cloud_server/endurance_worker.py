@@ -10,6 +10,7 @@ from pathlib import Path
 
 from garvis.article_xix_math import Measurement
 from garvis.heartbeat_service import AutomaticHeartbeatService
+from garvis.heartbeat_kernel import CycleStatus
 
 
 def main():
@@ -55,10 +56,11 @@ def main():
                       and verification.get("article_xix_math_verified") is True
                       and verification.get("article_xix_measurements_verified") is False
                       and service.side_effects.pending_count() == 0
-                      and result.status.value == "COMPLETED"
+                      and result.status is CycleStatus.COMPLETED
                       and not result.contradictions)
             emit("RAW_POST_VERIFY", cycle=cycle, actual=actual, passed=passed, verification=verification,
-                 memory=service.context_memory.checkpoint(), elapsed_ms=(time.monotonic()-tick)*1000)
+                 memory=service.context_memory.checkpoint(), status=result.status.value,
+                 pending_actions=service.side_effects.pending_count(), elapsed_ms=(time.monotonic()-tick)*1000)
             if not passed:
                 raise RuntimeError("heartbeat invariant failed")
             holds += int(not model)
