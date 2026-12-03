@@ -92,6 +92,10 @@ build-backend = "hatchling.build"
 packages = ["src/agents", "src/garvis", "src/hypercube_brain"]
 
 
+[tool.hatch.build.targets.wheel.force-include]
+"tools/garvis_resilience.py" = "tools/garvis_resilience.py"
+"config/garvis_core_memory.json" = "garvis/data/garvis_core_memory.json"
+
 [tool.ruff]
 line-length = 100
 target-version = "py39"
