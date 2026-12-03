@@ -1,0 +1,30 @@
+name: Heartbeat propagation experiment
+on:
+  pull_request:
+    paths:
+      - 'prototypes/cloud_server/**'
+      - '.github/workflows/heartbeat-propagation.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  propagation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.13"
+      - run: make sync
+      - name: Run twelve synthetic model heartbeats
+        run: uv run python prototypes/cloud_server/model_worker.py --root heartbeat-experiment --cycles 12 --interval 1
+      - name: Preserve experiment records
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: heartbeat-experiment
+          path: heartbeat-experiment/
+          retention-days: 7
