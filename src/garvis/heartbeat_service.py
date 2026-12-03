@@ -9,8 +9,11 @@ import time
 from pathlib import Path
 from typing import Any, Mapping, Optional
 
+from .article_xix_learning import freeze_math, replay_math
+from .article_xix_math import Measurement, positive
 from .creator_authority import CreatorAuthority
 from .brain_binding import HeartbeatBrainBinding
+from .genesis_context import ContextMemory
 from .self_authority import GarvisSelfAuthority, InternalAction, require_self_authority
 from .heartbeat_kernel import (
     CycleStatus,
@@ -53,6 +56,7 @@ class AutomaticHeartbeatService:
         self_authority: Optional[GarvisSelfAuthority] = None,
         repository_root: Optional[Path] = None,
         speak: bool = False,
+        initial_rsi: float | None = None,
     ) -> None:
         """Open local ledgers, restore the checkpoint, and reconcile committed results."""
         self.root = Path(root)
@@ -87,6 +91,12 @@ class AutomaticHeartbeatService:
         self.sequence = self._load_sequence()
         self.rebound_count = self._load_rebound_count()
         saved = self._read_state()
+        self.context_memory = ContextMemory.restore(saved.get("genesis_context", {}))
+        stored_rsi = saved.get("article_xix_rsi")
+        self.rsi = positive(stored_rsi) if stored_rsi is not None else (
+            positive(initial_rsi) if initial_rsi is not None else None
+        )
+        self.rsi_record = saved.get("article_xix_rsi_record")
         # Older checkpoints identify their last incorporated cycle by UUID.
         anchor = self.predictions.db.execute(
             "SELECT MAX(r.rowid) FROM results r JOIN frozen_predictions p "
@@ -160,8 +170,11 @@ class AutomaticHeartbeatService:
             ),
             "phi_status": "HYPOTHESIS_UNDER_TEST",
             "brain": raw_post.get("brain", state.prediction.get("brain", {})),
+            "genesis_context": self.context_memory.checkpoint(),
             "brain_checkpoint": self.brain.checkpoint(),
             "brain_result_rowid": self._brain_result_rowid,
+            "article_xix_rsi": self.rsi,
+            "article_xix_rsi_record": self.rsi_record,
             "contradictions": list(state.contradictions),
         }
 
@@ -202,6 +215,7 @@ class AutomaticHeartbeatService:
             verification = result.get("verification", {})
             eligible = (
                 result.get("status") == CycleStatus.COMPLETED.value
+                and verification.get("article_xix_math_verified") is True
                 and verification.get("sequence_verified") is True
                 and verification.get("omega_to_alpha_verified") is True
                 and not result.get("contradictions")
@@ -213,6 +227,20 @@ class AutomaticHeartbeatService:
             )
             if eligible:
                 self.brain.learn_verified_cycle()
+                context = verification.get("genesis_context_observation")
+                if isinstance(context, dict) and context.get("verified") is True:
+                    key, value = context.get("key"), context.get("value")
+                    if key in ("main", "other", "unknown") and type(value) is int and value in (0, 1):
+                        self.context_memory.learn(key, value, verified=True)
+            witness = prediction.get("article_xix_learning")
+            if isinstance(witness, dict):
+                self.rsi_record = replay_math(
+                    self.rsi, witness, eligible and
+                    prediction.get("article_xix_scope") == "MATHEMATICAL_MODEL" and
+                    verification.get("article_xix_math_verified") is True,
+                )
+                # Model-only arithmetic never establishes empirical evidence.
+                self.rsi = self.rsi_record["next_state"]
             if verification.get("sequence_verified") is True:
                 self.sequence = max(self.sequence, int(prediction["next_sequence"]))
             self._brain_result_rowid = rowid
@@ -222,8 +250,11 @@ class AutomaticHeartbeatService:
                 "last_cycle_status": result["status"],
                 "last_artifact_sha256": result.get("artifact_sha256"),
                 "brain": brain,
+                "genesis_context": self.context_memory.checkpoint(),
                 "brain_checkpoint": self.brain.checkpoint(),
                 "brain_result_rowid": rowid,
+                "article_xix_rsi": self.rsi,
+                "article_xix_rsi_record": self.rsi_record,
                 "contradictions": result.get("contradictions", []),
                 # Recovery must not make an old cycle appear freshly executed.
                 "updated_at": recorded_at,
@@ -256,9 +287,16 @@ class AutomaticHeartbeatService:
             flush=True,
         )
 
-    def run_once(self) -> OABState:
+    def run_once(
+        self,
+        measurements: Mapping[str, Measurement] | None = None,
+        *,
+        measurements_verified: bool = False,
+        mathematical_model_only: bool = False,
+    ) -> OABState:
         """Reconcile durable results and run one governed heartbeat cycle."""
         self._recover_brain_results()
+        math_input = freeze_math(self.rsi, measurements)
 
         def observe() -> Mapping[str, Any]:
             """Capture the current sequence and read-only repository evidence."""
@@ -278,6 +316,10 @@ class AutomaticHeartbeatService:
         def predict(pre: Mapping[str, Any]) -> Mapping[str, Any]:
             """Assess repository availability and predict the next internal sequence."""
             system = dict(pre.get("system", {}))
+            # Article XIX: freeze the numerical expectation before cognition.
+            math_witness = {"sequence_before": int(pre["sequence"]),
+                            "sequence_delta": 1,
+                            "sequence_expected": int(pre["sequence"]) + 1}
             brain = self.brain.assess(system)
             needs_attention = bool(
                 not system.get("repository_available", False)
@@ -288,8 +330,14 @@ class AutomaticHeartbeatService:
                     and system.get("branch") != "main"
                 )
             )
+            branch = system.get("branch")
+            context_key = "main" if branch == "main" else ("other" if branch else "unknown")
             return {
-                "next_sequence": int(pre["sequence"]) + 1,
+                "genesis_context_prediction": {"key": context_key, "value": self.context_memory.predict(context_key)},
+                "next_sequence": math_witness["sequence_expected"],
+                "article_xix_math": math_witness,
+                "article_xix_learning": math_input,
+                "article_xix_scope": "MATHEMATICAL_MODEL" if mathematical_model_only is True else "MEASUREMENT",
                 "heartbeat_should_continue": True,
                 "system_attention_expected": needs_attention,
                 "expected_return_phase": "RECEIVE",
@@ -349,6 +397,7 @@ class AutomaticHeartbeatService:
             )
             return {
                 "sequence": self.sequence,
+                "genesis_post_system": observe_system(self.repository_root, self.side_effects.pending_count()).to_payload(),
                 "internal_dialogue": dict(
                     proposal["internal_dialogue"]
                 ),
@@ -370,7 +419,19 @@ class AutomaticHeartbeatService:
             """Compare sequence and return phase with the frozen prediction."""
             expected = int(pred["next_sequence"])
             observed = int(post["sequence"])
+            witness = pred.get("article_xix_math", {})
+            before = int(_pre["sequence"])
+            math_verified = (
+                witness.get("sequence_before") == before
+                and witness.get("sequence_delta") == 1
+                and witness.get("sequence_expected") == before + 1
+                and expected == before + 1
+                and observed - before == 1
+            )
             contradictions = []
+            if not math_verified:
+                contradictions.append({"claim": "Article XIX sequence invariant",
+                                       "expected": before + 1, "observed": observed})
 
             if expected != observed:
                 contradictions.append(
@@ -390,7 +451,19 @@ class AutomaticHeartbeatService:
                     }
                 )
 
+            pre_system = _pre.get("system", {})
+            post_system = post.get("genesis_post_system", {})
+            context = pred.get("genesis_context_prediction", {})
+            pre_value = pre_system.get("repository_available")
+            post_value = post_system.get("repository_available")
+            stable = (type(pre_value) is bool and type(post_value) is bool and
+                      pre_value == post_value and pre_system.get("branch") == post_system.get("branch"))
             return {
+                "genesis_context_observation": {"key": context.get("key"), "value": int(post_value) if type(post_value) is bool else None, "verified": stable, "prediction": context.get("value"), "matched": context.get("value") == int(post_value) if type(post_value) is bool and context.get("value") is not None else None},
+                "article_xix_math_verified": math_verified,
+                "article_xix_measurements_verified": False,
+                "article_xix_measurements_status": "AMBIGUOUS",
+                "article_xix_caller_claimed_verified": measurements_verified is True,
                 "sequence_verified": expected == observed,
                 "omega_to_alpha_verified": (
                     post.get("next_phase") == "RECEIVE"

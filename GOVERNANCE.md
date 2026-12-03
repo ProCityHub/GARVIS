@@ -1,5 +1,20 @@
 # ProCityHub / GARVIS Governance
 
+## Article XIX — Mathematics-First Governance and Linguistic Accountability
+
+Architect: Adrien D. Thomas. Proposed downstream adoption of https://github.com/ProCityHub/procityhub/pull/11, subject to authorized canonical and downstream merges.
+
+For formal quantitative claims, mathematical definitions, domains, assumptions, derivations and proof precede linguistic interpretation. Language must preserve the mathematical result and its scope. Challenges must identify a logical error, invalid assumption, counterexample or evidence of inapplicability. Unresolved challenges remain recorded; a failed challenge does not establish empirical applicability.
+
+Canonical identities: φ=(1+√5)/2; α=1/φ; β=1/φ²; α+β=1 exactly. For defined positive inputs, C_t=O_t·A_t^α·B_t^β. After a verified heartbeat, R_(t+1)=R_t^β·C_t^α; otherwise R_(t+1)=R_t. The Lattice Law is a project modeling hypothesis, not an established physical law.
+
+Propagation order: mathematical definition → derivation → proof or explicit unverified status → linguistic interpretation → contradiction testing → controlled propagation. Preserve RAW_PRE → PREDICT → ACT → RAW_POST → DIFF → VERIFY → LEARN, frozen predictions, provenance and failed results. Empirical applicability requires observation; hashes verify integrity, not truth.
+
+Existing legal, safety, privacy, security and human authorization constraints remain binding throughout. Mathematics does not grant permission or override law. No consequential external action without applicable approval. This amendment specifies internal governance, not runtime enforcement.
+
+Downstream implementation requirements: reasoning must preserve assumptions and proof status; memory must not promote unverified candidates; linguistic output must preserve units, conditions and uncertainty; execution must retain the OAB authorization gate; tests must cover contradictions, invalid domains and failed heartbeats. Runtime integration and tests remain outstanding.
+
+
 ## Canonical Creator and Ownership Law
 
 PROCITYHUB / GARVIS CREATOR AND OWNERSHIP LAW
