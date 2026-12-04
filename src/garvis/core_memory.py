@@ -13,7 +13,10 @@ from .memory_lifecycle import EvidenceStatus, MemoryKind, MemoryStore
 
 PROTOCOL_VERSION = "1.0.0"
 EXPECTED_MANIFEST_SHA256 = "e1092c2418d506c3c87bd6ba07bd166f6ea9b7d820fe87d03c5373ba7d1539c1"
-DEFAULT_MANIFEST = Path(__file__).resolve().parents[2] / "config" / "garvis_core_memory.json"
+DEFAULT_MANIFEST = Path(__file__).parent / "data" / "garvis_core_memory.json"
+if not DEFAULT_MANIFEST.exists():
+    # Source checkouts keep the authoritative manifest under config/.
+    DEFAULT_MANIFEST = Path(__file__).resolve().parents[2] / "config" / "garvis_core_memory.json"
 
 
 @dataclass(frozen=True)
