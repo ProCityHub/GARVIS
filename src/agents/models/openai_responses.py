@@ -302,6 +302,8 @@ class OpenAIResponsesModel(Model):
             else:
                 response_format = {"verbosity": model_settings.verbosity}
 
+        # OpenAI Python 2 types some of these parameters as Omit. NOT_GIVEN is still
+        # stripped as "absent" by the client, and callers compare that sentinel by identity.
         return await self._client.responses.create(
             previous_response_id=self._non_null_or_not_given(previous_response_id),
             conversation=self._non_null_or_not_given(conversation_id),
@@ -315,13 +317,13 @@ class OpenAIResponsesModel(Model):
             top_p=self._non_null_or_not_given(model_settings.top_p),
             truncation=self._non_null_or_not_given(model_settings.truncation),
             max_output_tokens=self._non_null_or_not_given(model_settings.max_tokens),
-            tool_choice=tool_choice,
-            parallel_tool_calls=parallel_tool_calls,
+            tool_choice=cast(Any, tool_choice),
+            parallel_tool_calls=cast(Any, parallel_tool_calls),
             stream=stream,
             extra_headers=self._merge_headers(model_settings),
             extra_query=model_settings.extra_query,
             extra_body=model_settings.extra_body,
-            text=response_format,
+            text=cast(Any, response_format),
             store=self._non_null_or_not_given(model_settings.store),
             reasoning=self._non_null_or_not_given(model_settings.reasoning),
             metadata=self._non_null_or_not_given(model_settings.metadata),
@@ -371,10 +373,9 @@ class Converter:
                 "type": "file_search",
             }
         elif tool_choice == "web_search":
-            return {
-                # TODO: revist the type: ignore comment when ToolChoice is updated in the future
-                "type": "web_search",  # type: ignore [typeddict-item]
-            }
+            # The typed union names preview search web_search_preview. The request
+            # payload stays web_search, which is what callers already send.
+            return cast(response_create_params.ToolChoice, {"type": "web_search"})
         elif tool_choice == "web_search_preview":
             return {
                 "type": "web_search_preview",
@@ -394,7 +395,7 @@ class Converter:
         elif tool_choice == "mcp":
             # Note that this is still here for backwards compatibility,
             # but migrating to MCPToolChoice is recommended.
-            return {"type": "mcp"}  # type: ignore [typeddict-item]
+            return cast(response_create_params.ToolChoice, {"type": "mcp"})
         else:
             return {
                 "type": "function",

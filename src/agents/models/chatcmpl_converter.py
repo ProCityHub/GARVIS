@@ -281,12 +281,17 @@ class Converter:
                     raise UserError(
                         f"Only image URLs are supported for input_image {casted_image_param}"
                     )
+                detail = casted_image_param.get("detail", "auto")
+                if detail == "original":
+                    # Chat Completions accepts auto, low, and high. "original" is the
+                    # Responses API's highest-fidelity setting, so map it to "high".
+                    detail = "high"
                 out.append(
                     ChatCompletionContentPartImageParam(
                         type="image_url",
                         image_url={
                             "url": casted_image_param["image_url"],
-                            "detail": casted_image_param.get("detail", "auto"),
+                            "detail": detail,
                         },
                     )
                 )
@@ -504,7 +509,10 @@ class Converter:
                 msg: ChatCompletionToolMessageParam = {
                     "role": "tool",
                     "tool_call_id": func_output["call_id"],
-                    "content": func_output["output"],
+                    "content": cast(
+                        str | Iterable[ChatCompletionContentPartTextParam],
+                        func_output["output"],
+                    ),
                 }
                 result.append(msg)
 

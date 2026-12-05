@@ -13,7 +13,7 @@ class Usage:
     """Total input tokens sent, across all requests."""
 
     input_tokens_details: InputTokensDetails = field(
-        default_factory=lambda: InputTokensDetails(cached_tokens=0)
+        default_factory=lambda: InputTokensDetails(cached_tokens=0, cache_write_tokens=0)
     )
     """Details about the input tokens, matching responses API usage details."""
     output_tokens: int = 0
@@ -34,7 +34,9 @@ class Usage:
         self.total_tokens += other.total_tokens if other.total_tokens else 0
         self.input_tokens_details = InputTokensDetails(
             cached_tokens=self.input_tokens_details.cached_tokens
-            + other.input_tokens_details.cached_tokens
+            + other.input_tokens_details.cached_tokens,
+            cache_write_tokens=self.input_tokens_details.cache_write_tokens
+            + other.input_tokens_details.cache_write_tokens,
         )
 
         self.output_tokens_details = OutputTokensDetails(
