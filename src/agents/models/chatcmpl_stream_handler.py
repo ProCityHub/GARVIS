@@ -600,7 +600,13 @@ class ChatCmplStreamHandler:
                 input_tokens_details=InputTokensDetails(
                     cached_tokens=usage.prompt_tokens_details.cached_tokens
                     if usage.prompt_tokens_details and usage.prompt_tokens_details.cached_tokens
-                    else 0
+                    else 0,
+                    cache_write_tokens=(
+                        usage.prompt_tokens_details.cache_write_tokens
+                        if usage.prompt_tokens_details
+                        and usage.prompt_tokens_details.cache_write_tokens
+                        else 0
+                    ),
                 ),
             )
             if usage

@@ -26,7 +26,11 @@ from __future__ import annotations
 from typing import Literal, cast
 
 import pytest
-from openai.types.chat import ChatCompletionMessage, ChatCompletionMessageFunctionToolCall
+from openai.types.chat import (
+    ChatCompletionContentPartImageParam,
+    ChatCompletionMessage,
+    ChatCompletionMessageFunctionToolCall,
+)
 from openai.types.chat.chat_completion_message_tool_call import Function
 from openai.types.responses import (
     ResponseFunctionToolCall,
@@ -428,3 +432,22 @@ def test_assistant_messages_in_history():
     assert messages[1]["content"] == "Hello?"
     assert messages[2]["role"] == "user"
     assert messages[2]["content"] == "What was my Name?"
+
+
+def _image_detail(parts: object) -> str:
+    assert isinstance(parts, list)
+    part = cast(ChatCompletionContentPartImageParam, parts[0])
+    assert part["type"] == "image_url"
+    return part["image_url"]["detail"]
+
+
+def test_extract_all_content_maps_original_image_detail_to_high():
+    """Responses 'original' detail is not valid for Chat Completions."""
+    auto = Converter.extract_all_content(
+        [{"type": "input_image", "image_url": "https://example.com/a.png", "detail": "auto"}]
+    )
+    original = Converter.extract_all_content(
+        [{"type": "input_image", "image_url": "https://example.com/b.png", "detail": "original"}]
+    )
+    assert _image_detail(auto) == "auto"
+    assert _image_detail(original) == "high"

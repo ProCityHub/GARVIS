@@ -29,6 +29,9 @@ from openai.types.chat.chat_completion_message import (
     AnnotationURLCitation,
     ChatCompletionMessage,
 )
+from openai.types.chat.chat_completion_message_custom_tool_call import (
+    Custom as ChatCompletionCustomTool,
+)
 from openai.types.chat.chat_completion_message_function_tool_call import Function
 from openai.types.responses import Response
 
@@ -133,7 +136,11 @@ class LitellmModel(Model):
                             cached_tokens=getattr(
                                 response_usage.prompt_tokens_details, "cached_tokens", 0
                             )
-                            or 0
+                            or 0,
+                            cache_write_tokens=getattr(
+                                response_usage.prompt_tokens_details, "cache_write_tokens", 0
+                            )
+                            or 0,
                         ),
                         output_tokens_details=OutputTokensDetails(
                             reasoning_tokens=getattr(
@@ -402,11 +409,23 @@ class LitellmConverter:
 
         tool_calls: (
             list[ChatCompletionMessageFunctionToolCall | ChatCompletionMessageCustomToolCall] | None
-        ) = (
-            [LitellmConverter.convert_tool_call_to_openai(tool) for tool in message.tool_calls]
-            if message.tool_calls
-            else None
-        )
+        ) = None
+        if message.tool_calls:
+            tool_calls = []
+            for tool in message.tool_calls:
+                if isinstance(tool, litellm.types.utils.ChatCompletionMessageCustomToolCall):
+                    tool_calls.append(
+                        ChatCompletionMessageCustomToolCall(
+                            id=tool.id,
+                            type="custom",
+                            custom=ChatCompletionCustomTool(
+                                name=tool.custom.name,
+                                input=tool.custom.input,
+                            ),
+                        )
+                    )
+                else:
+                    tool_calls.append(LitellmConverter.convert_tool_call_to_openai(tool))
 
         provider_specific_fields = message.get("provider_specific_fields", None)
         refusal = (
@@ -423,18 +442,19 @@ class LitellmConverter:
             # Convert thinking blocks to dict format for compatibility
             thinking_blocks = []
             for block in message.thinking_blocks:
-                if isinstance(block, dict):
-                    thinking_blocks.append(cast(dict[str, Any], block))
+                # LiteLLM 1.112 types these blocks as TypedDicts, which are dicts at
+                # runtime and have no model_dump. Objects from other providers still do.
+                block_any = cast(Any, block)
+                if isinstance(block_any, dict):
+                    thinking_blocks.append(block_any)
                 else:
-                    # Convert object to dict by accessing its attributes
                     block_dict: dict[str, Any] = {}
-                    if hasattr(block, "__dict__"):
-                        block_dict = dict(block.__dict__.items())
-                    elif hasattr(block, "model_dump"):
-                        block_dict = block.model_dump()
+                    if hasattr(block_any, "__dict__"):
+                        block_dict = dict(block_any.__dict__.items())
+                    elif hasattr(block_any, "model_dump"):
+                        block_dict = block_any.model_dump()
                     else:
-                        # Last resort: convert to string representation
-                        block_dict = {"thinking": str(block)}
+                        block_dict = {"thinking": str(block_any)}
                     thinking_blocks.append(block_dict)
 
         return InternalChatCompletionMessage(
