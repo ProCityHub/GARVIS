@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://procityhub.local/lattice/journal_entry.schema.json",
+  "title": "Fleet journal entry",
+  "description": "One fleet-journal entry. evidence and refs are arrays of strings. to is optional and names the agent a handoff is addressed to. confidence is in [0, 1].",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "ts", "agent", "cycle", "kind", "text", "evidence", "refs", "verified", "confidence"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^fj-\\S+$",
+      "description": "Fleet journal id, prefixed fj-."
+    },
+    "ts": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\\.[0-9]+)?(?:Z|[+-][0-9]{2}:[0-9]{2})$",
+      "description": "Timestamp with a timezone, ISO-8601."
+    },
+    "agent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "cycle": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "text": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "confidence": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 1
+    },
+    "to": {
+      "type": "string",
+      "description": "Optional handoff target agent."
+    }
+  }
+}

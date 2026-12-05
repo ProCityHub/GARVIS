@@ -31,7 +31,21 @@ The digest reports that value beside the half-exponent control:
 C_unif = O * A^(1/2) * B^(1/2)
 ```
 
-Both are `HYPOTHESIS_UNDER_TEST`. If any axis is below 0.3, `stabilized_C` is 0 and the state is FRAGMENTED. Empty memory hints add nothing to the hint contribution. An Echo link is not stamped by this adapter.
+Both are `HYPOTHESIS_UNDER_TEST`. If any axis is below 0.3, `stabilized_C` is 0 and the state is FRAGMENTED. Empty memory hints add nothing to the hint contribution.
+
+Journal O, A, and B are the body's fractions: evidence opened, verified after a check, and linkage. The AGI bridge `--json` score is a different measurement and is recorded beside them. It is not copied over those fractions. An Echo link is recorded only when that bridge result includes `echoLinkedToPriorMemory`. With no bridge command, the echo result is `unavailable`. Positive-domain C is undefined when a bridge input is missing, zero, negative, or nonfinite. This path does not substitute an epsilon and it does not apply an RSI update. RSI stays on the Article XIX heartbeat.
+
+## External commands
+
+The body calls three CLIs only when a command is configured. A missing command, a timeout, or a reply that does not match the vendored contract is `unavailable`. The adapters do not invent hints, echo, verification, or a bridge score.
+
+| Role | Command | Environment |
+| --- | --- | --- |
+| Memory hints | `python -m memori.lattice.hints --query --db --k 4 --json` | `GARVIS_MEMORI_HINTS_CMD`, or `MEMORI_REPO` |
+| Bridge score | `npm run lattice:cycle -- --hints-json <file> --json <objective>` | `GARVIS_AGI_BRIDGE_CMD`, or `AGI_REPO` |
+| Claim check | `python -m thunderbird.verify --claims <file> --json --root <dir>` | `GARVIS_THUNDERBIRD_VERIFY_CMD`, or `THUNDERBIRD_REPO` |
+
+`GARVIS_LATTICE_CLI_TIMEOUT` sets the timeout in seconds (default 20). `GARVIS_MEMORI_DB` or `MEMORI_DB` selects the hints database. Claim checks use the local verifier when THUNDERBIRD is not configured or does not return a contract result, and that result is labeled `fallback`. Network verification is not enabled. Schemas are vendored from ProCityHub/AGI `lattice_contract/` at main `1c644a68e8770b204b0414b9fa1fa12d1ea1b28e` (schema commit `1ad1808a70122b225e7a20af3a03499df816c287`). `lattice_constants.json` is not vendored.
 
 ## Tools
 

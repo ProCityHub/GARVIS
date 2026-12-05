@@ -1,0 +1,15 @@
+[
+  {
+    "claim": "evidence contains checked-fact",
+    "status": "ok",
+    "method": "substring",
+    "evidence": [
+      {
+        "path_or_url": "evidence.txt",
+        "check": "substring",
+        "expected": "checked-fact",
+        "observed": true
+      }
+    ]
+  }
+]

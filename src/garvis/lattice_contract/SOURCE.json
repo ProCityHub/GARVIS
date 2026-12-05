@@ -1,0 +1,16 @@
+{
+  "upstream": "ProCityHub/AGI",
+  "path": "lattice_contract/",
+  "main": "1c644a68e8770b204b0414b9fa1fa12d1ea1b28e",
+  "schemas_commit": "1ad1808a70122b225e7a20af3a03499df816c287",
+  "omitted": ["lattice_constants.json"],
+  "omitted_reason": "The numeric contract is frozen and is not part of this vendor.",
+  "files": {
+    "memory_hint.schema.json": "f454caf6d115d93475eede8b4ebff6a817690d5b",
+    "journal_entry.schema.json": "be0977cc63e0519f91f518e1c1f9d32fa385e5a0",
+    "verifier_result.schema.json": "9af4bb95afee75f8e60e7b584ed44fe66b43d808",
+    "schedule_advice.schema.json": "535003e23d7d4345b060db34e82276ef48743507",
+    "bridge_cycle_io.schema.json": "025636d76f6a1c4881c7b779de9ccfad178129fa",
+    "README.md": "72967e8aca59ad693c89c1b68ef572f34042d71b"
+  }
+}

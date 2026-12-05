@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://procityhub.local/lattice/schedule_advice.schema.json",
+  "title": "Lattice schedule advice",
+  "description": "Backoff advice. cap is the constant 144 seconds. next_delay_s cannot exceed that cap. policy is fibonacci or exponential.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["next_delay_s", "policy", "attempt", "cap"],
+  "properties": {
+    "next_delay_s": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 144
+    },
+    "policy": {
+      "enum": ["fibonacci", "exponential"]
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cap": {
+      "const": 144
+    }
+  }
+}
