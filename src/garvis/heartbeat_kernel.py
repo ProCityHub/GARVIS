@@ -8,6 +8,7 @@ automatic non-blocking evidence operation, not a pause state.
 from __future__ import annotations
 
 import json
+from copy import deepcopy
 import math
 import sqlite3
 import time
@@ -351,7 +352,7 @@ class HeartbeatKernel:
     ) -> OABState:
         cycle_id = "hb_" + uuid.uuid4().hex
         raw_pre = observe()
-        prediction = dict(predict(raw_pre))
+        prediction = deepcopy(dict(predict(deepcopy(raw_pre))))
 
         # Automatic witness capture; no manual approval or pause.
         prediction_id, prediction_sha = self.prediction_ledger.capture(
@@ -359,8 +360,8 @@ class HeartbeatKernel:
             prediction,
         )
 
-        proposal = dict(propose(raw_pre, prediction))
-        plan_payload = dict(plan(raw_pre, prediction, proposal))
+        proposal = dict(propose(deepcopy(raw_pre), deepcopy(prediction)))
+        plan_payload = dict(plan(deepcopy(raw_pre), deepcopy(prediction), deepcopy(proposal)))
         protected = bool(is_protected(proposal))
         artifact_sha = self._artifact_identity(
             cycle_id,
@@ -398,9 +399,9 @@ class HeartbeatKernel:
         else:
             try:
                 raw_post = execute_internal(proposal)
-                observed_diff = diff(raw_pre, raw_post)
+                observed_diff = diff(deepcopy(raw_pre), deepcopy(raw_post))
                 verification = dict(
-                    verify(raw_pre, raw_post, prediction)
+                    verify(deepcopy(raw_pre), deepcopy(raw_post), deepcopy(prediction))
                 )
                 contradictions = list(
                     verification.get("contradictions", [])
