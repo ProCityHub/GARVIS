@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import time
 from collections.abc import AsyncIterator
-from typing import TYPE_CHECKING, Any, Literal, overload
+from typing import TYPE_CHECKING, Any, Literal, cast, overload
 
 from openai import NOT_GIVEN, AsyncOpenAI, AsyncStream
 from openai.types import ChatModel
@@ -105,6 +105,10 @@ class OpenAIChatCompletionsModel(Model):
                     input_tokens_details=InputTokensDetails(
                         cached_tokens=getattr(
                             response.usage.prompt_tokens_details, "cached_tokens", 0
+                        )
+                        or 0,
+                        cache_write_tokens=getattr(
+                            response.usage.prompt_tokens_details, "cache_write_tokens", 0
                         )
                         or 0,
                     ),
@@ -288,18 +292,20 @@ class OpenAIChatCompletionsModel(Model):
             self._get_client(), model_settings, stream=stream
         )
 
+        # OpenAI Python 2 types tools, tool_choice, response_format, and
+        # parallel_tool_calls as Omit. NOT_GIVEN is still omitted by the client.
         ret = await self._get_client().chat.completions.create(
             model=self.model,
             messages=converted_messages,
-            tools=converted_tools or NOT_GIVEN,
+            tools=cast(Any, converted_tools or NOT_GIVEN),
             temperature=self._non_null_or_not_given(model_settings.temperature),
             top_p=self._non_null_or_not_given(model_settings.top_p),
             frequency_penalty=self._non_null_or_not_given(model_settings.frequency_penalty),
             presence_penalty=self._non_null_or_not_given(model_settings.presence_penalty),
             max_tokens=self._non_null_or_not_given(model_settings.max_tokens),
-            tool_choice=tool_choice,
-            response_format=response_format,
-            parallel_tool_calls=parallel_tool_calls,
+            tool_choice=cast(Any, tool_choice),
+            response_format=cast(Any, response_format),
+            parallel_tool_calls=cast(Any, parallel_tool_calls),
             stream=stream,
             stream_options=self._non_null_or_not_given(stream_options),
             store=self._non_null_or_not_given(store),

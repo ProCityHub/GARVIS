@@ -31,7 +31,9 @@ class DummyUsage:
         self.output_tokens = output_tokens
         self.total_tokens = total_tokens
         self.input_tokens_details = (
-            input_tokens_details if input_tokens_details else InputTokensDetails(cached_tokens=0)
+            input_tokens_details
+            if input_tokens_details
+            else InputTokensDetails(cached_tokens=0, cache_write_tokens=0)
         )
         self.output_tokens_details = (
             output_tokens_details
