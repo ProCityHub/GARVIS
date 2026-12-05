@@ -8,11 +8,11 @@ automatic non-blocking evidence operation, not a pause state.
 from __future__ import annotations
 
 import json
-from copy import deepcopy
 import math
 import sqlite3
 import time
 import uuid
+from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
 from hashlib import sha256
@@ -104,6 +104,7 @@ class OABState:
     contradictions: List[Mapping[str, Any]] = field(default_factory=list)
     self_claims: List[SelfClaim] = field(default_factory=list)
     provenance: Mapping[str, Any] = field(default_factory=dict)
+    latency_ns: Mapping[str, int] = field(default_factory=dict)
 
 
 class PredictionWitnessLedger:
@@ -351,7 +352,18 @@ class HeartbeatKernel:
         provenance: Optional[Mapping[str, Any]] = None,
     ) -> OABState:
         cycle_id = "hb_" + uuid.uuid4().hex
-        raw_pre = observe()
+        started = time.perf_counter_ns()
+        stage = started
+        timing: dict[str, int] = {}
+
+        def mark(name: str) -> None:
+            nonlocal stage
+            now = time.perf_counter_ns()
+            timing[name] = now - stage
+            stage = now
+
+        raw_pre = deepcopy(observe())
+        mark("RAW_PRE")
         prediction = deepcopy(dict(predict(deepcopy(raw_pre))))
 
         # Automatic witness capture; no manual approval or pause.
@@ -360,9 +372,11 @@ class HeartbeatKernel:
             prediction,
         )
 
-        proposal = dict(propose(deepcopy(raw_pre), deepcopy(prediction)))
-        plan_payload = dict(plan(deepcopy(raw_pre), deepcopy(prediction), deepcopy(proposal)))
-        protected = bool(is_protected(proposal))
+        proposal = deepcopy(dict(propose(deepcopy(raw_pre), deepcopy(prediction))))
+        plan_payload = deepcopy(dict(plan(
+            deepcopy(raw_pre), deepcopy(prediction), deepcopy(proposal)
+        )))
+        protected = bool(is_protected(deepcopy(proposal)))
         artifact_sha = self._artifact_identity(
             cycle_id,
             prediction_sha,
@@ -372,12 +386,14 @@ class HeartbeatKernel:
         )
         claims = [self.self_claim(item) for item in self_claims]
 
+        mark("PREDICT")
         if protected:
             queue_id = self.side_effect_queue.enqueue(
                 cycle_id,
                 artifact_sha,
                 proposal,
             )
+            mark("QUEUE")
             state = OABState(
                 cycle_id=cycle_id,
                 raw_pre=raw_pre,
@@ -398,11 +414,16 @@ class HeartbeatKernel:
             )
         else:
             try:
-                raw_post = execute_internal(proposal)
+                observed = execute_internal(deepcopy(proposal))
+                mark("ACT")
+                raw_post = deepcopy(observed)
+                mark("RAW_POST_CAPTURE")
                 observed_diff = diff(deepcopy(raw_pre), deepcopy(raw_post))
+                mark("DIFF")
                 verification = dict(
                     verify(deepcopy(raw_pre), deepcopy(raw_post), deepcopy(prediction))
                 )
+                mark("VERIFY")
                 contradictions = list(
                     verification.get("contradictions", [])
                 )
@@ -424,6 +445,7 @@ class HeartbeatKernel:
                     provenance=dict(provenance or {}),
                 )
             except Exception as exc:
+                mark("FAILED_STAGE")
                 state = OABState(
                     cycle_id=cycle_id,
                     raw_pre=raw_pre,
@@ -439,6 +461,7 @@ class HeartbeatKernel:
                     provenance=dict(provenance or {}),
                 )
 
+        state.latency_ns = dict(timing)
         self.prediction_ledger.append_result(
             prediction_id,
             {
@@ -447,7 +470,12 @@ class HeartbeatKernel:
                 "verification": dict(state.verification),
                 "contradictions": list(state.contradictions),
                 "error": state.error,
+                "latency_ns": dict(timing),
             },
         )
+        mark("RESULT_PERSIST")
         learn(state)
+        mark("LEARN_CALLBACK")
+        timing["TOTAL"] = time.perf_counter_ns() - started
+        state.latency_ns = dict(timing)
         return state
