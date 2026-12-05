@@ -1,0 +1,23 @@
+{
+  "objective": "Read the fixture lattice note and record it.",
+  "O": 0.8,
+  "A": 0.6,
+  "B": 0.5,
+  "C": 0.25,
+  "state": {"code": "111", "name": "INTEGRATED"},
+  "integrated": true,
+  "evidence": {
+    "memoryHintsCount": 1,
+    "memoryHintsScore": 0.05,
+    "echoLinkedToPriorMemory": true,
+    "echoMemoryScore": 0.28,
+    "commandCenterValidTrace": true,
+    "commandCenterScore": 0.12,
+    "moralCoreCompleted": true,
+    "moralCoreScore": 0.12,
+    "pythonCubeEngineAgreed": true,
+    "pythonCubeEngineScore": 0.28,
+    "preCubeB": 0.57,
+    "totalB": 0.85
+  }
+}

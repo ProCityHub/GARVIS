@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://procityhub.local/lattice/memory_hint.schema.json",
+  "title": "Lattice memory hint",
+  "description": "One memory hint passed across the lattice. text is at most 280 characters. evidence is required and may be empty only when verified is false.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["text", "evidence", "verified", "source_id", "refs"],
+  "properties": {
+    "text": {
+      "type": "string",
+      "maxLength": 280
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "source_id": {
+      "type": "string"
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "verified": { "const": true }
+        },
+        "required": ["verified"]
+      },
+      "then": {
+        "properties": {
+          "evidence": {
+            "type": "array",
+            "minItems": 1
+          }
+        }
+      }
+    }
+  ]
+}
