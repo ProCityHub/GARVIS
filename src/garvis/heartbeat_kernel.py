@@ -237,9 +237,12 @@ class SideEffectQueue:
 
 
 def phi_candidate(observer: float, actor: float, bridge: float) -> float:
-    if min(observer, actor, bridge) < 0.0:
-        raise ValueError("observer, actor, bridge must be non-negative")
-    return observer * (actor ** ALPHA) * (bridge ** BETA)
+    from .directive666_math import coherence
+
+    value = coherence(observer, actor, bridge)
+    if value is None:
+        raise ValueError("canonical scalar undefined or unrepresentable")
+    return value
 
 
 def lambda_candidate(
