@@ -9,7 +9,12 @@ ALPHA = 1 / PHI
 BETA = 1 / PHI**2
 
 def positive(value):
-    return type(value) in (int, float) and math.isfinite(value) and value > 0
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(value) and value > 0
+    except OverflowError:
+        return False
 
 def coherence(observer, actor, bridge):
     """Return None for undefined or unrepresentable scalar; never clamp inputs."""
