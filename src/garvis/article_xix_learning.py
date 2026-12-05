@@ -36,7 +36,8 @@ def replay_math(
     """Recompute frozen arithmetic, never equate arithmetic with evidence."""
     hold = {"previous": previous, "candidate": None, "next_state": previous,
             "verification": "AMBIGUOUS", "updated": False}
-    if previous is None or witness.get("previous") != previous:
+    if (previous is None or isinstance(witness.get("previous"), bool)
+            or witness.get("previous") != previous):
         return hold
     raw = witness.get("measurements")
     if not isinstance(raw, dict):
@@ -46,7 +47,7 @@ def replay_math(
         if frozen != dict(witness):
             return hold
         return asdict(rsi_transition(
-            previous, frozen["coherence"], "VERIFIED" if verified else "AMBIGUOUS"
+            previous, frozen["coherence"], "VERIFIED" if verified is True else "AMBIGUOUS"
         ))
     except (TypeError, ValueError, OverflowError):
         return hold
