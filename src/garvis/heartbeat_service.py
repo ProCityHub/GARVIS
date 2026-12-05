@@ -10,6 +10,7 @@ from pathlib import Path
 from typing import Any, Mapping, Optional
 
 from .article_xix_learning import freeze_math, replay_math
+from .directive666_checkpoint import CheckpointStore
 from .article_xix_math import Measurement, positive
 from .creator_authority import CreatorAuthority
 from .brain_binding import HeartbeatBrainBinding
@@ -57,6 +58,7 @@ class AutomaticHeartbeatService:
         repository_root: Optional[Path] = None,
         speak: bool = False,
         initial_rsi: float | None = None,
+        sqlite_checkpoint: bool = False,
     ) -> None:
         """Open local ledgers, restore the checkpoint, and reconcile committed results."""
         self.root = Path(root)
@@ -77,6 +79,11 @@ class AutomaticHeartbeatService:
                 InternalAction.HEARTBEAT,
             )
 
+        checkpoint_path = self.root / "heartbeat_checkpoint.sqlite3"
+        self._checkpoint = (
+            CheckpointStore(checkpoint_path, self.state_path, initial_rsi)
+            if sqlite_checkpoint or checkpoint_path.exists() else None
+        )
         self.brain = HeartbeatBrainBinding(self._read_state().get("brain_checkpoint"))
         self.predictions = PredictionWitnessLedger(
             self.root / "heartbeat_predictions.sqlite3"
@@ -116,7 +123,9 @@ class AutomaticHeartbeatService:
         return self.root / "heartbeat_state.json"
 
     def _read_state(self) -> Mapping[str, Any]:
-        """Read the checkpoint, treating missing or unreadable JSON as empty state."""
+        """Read authoritative SQLite state when migrated; otherwise legacy JSON."""
+        if self._checkpoint is not None:
+            return self._checkpoint.read()
         try:
             raw = json.loads(
                 self.state_path.read_text(encoding="utf-8")
@@ -182,6 +191,9 @@ class AutomaticHeartbeatService:
 
     def _write_state(self, payload: Mapping[str, Any]) -> None:
         """Atomically replace the checkpoint and its incorporated-result cursor."""
+        if self._checkpoint is not None:
+            self._checkpoint.save(dict(payload))
+            return
         temporary = self.state_path.with_suffix(".tmp")
         temporary.write_text(
             json.dumps(payload, indent=2, sort_keys=True),
