@@ -1,8 +1,8 @@
 """Deny-by-default tool registry.
 
 Irreversible tools are refused even if a caller asks for them by name.
-Merge, delete, and force-push also pass through the existing GitHub
-maintenance blocks, which raise before any git subprocess runs.
+Merge, delete, and force-push cite the maintenance policy set. The refusal
+path does not call the maintenance runner and does not start a git subprocess.
 Network research is handed to the capability-broker phrase check and then
 stopped: this dry-run performs no network I/O.
 """
@@ -20,10 +20,7 @@ from garvis.capability_broker import (
     extract_research_query,
     has_explicit_network_authorization,
 )
-from garvis.github_maintenance import (
-    GitHubMaintenanceAdapter,
-    MaintenancePolicyError,
-)
+from garvis.github_maintenance import _BLOCKED_ARGUMENTS
 from garvis.local_file_access import (
     LocalAccessError,
     LocalFileAccessStore,
@@ -166,28 +163,30 @@ class ToolRegistry:
         )
 
 
-def _maintenance_reason(kind: str) -> str:
-    """Reuse maintenance blocks that raise before a subprocess starts."""
+_REFUSAL_ARGUMENTS = {
+    "force-push": ("--force",),
+    "delete": ("--delete",),
+}
 
-    adapter = GitHubMaintenanceAdapter()
-    try:
-        if kind == "merge":
-            adapter.merge_pull_request()
-        elif kind == "force-push":
-            adapter._run(["git", "push", "--force"])
-        elif kind == "delete":
-            adapter._run(["git", "push", "--delete", "blocked-ref"])
-        else:
-            return (
-                f"Law 0 blocks {kind}. The body proposes only. "
-                "No message was sent and no issue was closed."
-            )
-    except MaintenancePolicyError as exc:
+
+def _maintenance_reason(kind: str) -> str:
+    """Look up the maintenance policy. Do not run git."""
+
+    prefix = f"Law 0 blocks {kind}. The body proposes only. "
+    if kind == "merge":
         return (
-            f"Law 0 blocks {kind}. The body proposes only. "
-            f"Existing maintenance gate: {exc}"
+            prefix
+            + "Existing maintenance gate: "
+            + "Pull-request merging is not permitted through this adapter"
         )
-    return f"Law 0 blocks {kind}. The body proposes only."
+    arguments = _REFUSAL_ARGUMENTS.get(kind, ())
+    if arguments and all(argument in _BLOCKED_ARGUMENTS for argument in arguments):
+        return (
+            prefix
+            + "Existing maintenance gate: "
+            + "Force, destructive, or deletion arguments are blocked"
+        )
+    return prefix + "No message was sent and no issue was closed."
 
 
 def _contained(root: Path, relative: str) -> Path:

@@ -1,0 +1,178 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://procityhub.local/lattice/bridge_cycle_io.schema.json",
+  "title": "Lattice bridge cycle CLI input and output",
+  "description": "Input for scripts/lattice_bridge_cycle.ts --hints-json is hintsInput (at most 4 memory hints). Output for --json is cycleOutput: O, A, B, C, state, and the evidence breakdown. A document is one or the other.",
+  "oneOf": [
+    { "$ref": "#/$defs/hintsInput" },
+    { "$ref": "#/$defs/cycleOutput" }
+  ],
+  "$defs": {
+    "hintsInput": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "$ref": "https://procityhub.local/lattice/memory_hint.schema.json"
+      }
+    },
+    "cycleOutput": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["objective", "O", "A", "B", "C", "state", "integrated", "evidence"],
+      "properties": {
+        "objective": {
+          "type": "string"
+        },
+        "O": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "A": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "B": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "C": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "state": {
+          "$ref": "#/$defs/state"
+        },
+        "integrated": {
+          "type": "boolean"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "state": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "name"],
+      "properties": {
+        "code": {
+          "enum": ["000", "001", "010", "011", "100", "101", "110", "111"]
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "allOf": [
+        {
+          "if": { "properties": { "code": { "const": "000" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "DORMANT" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "001" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "BRIDGE" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "010" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "ACTOR" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "011" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "ACTOR_BRIDGE" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "100" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "OBSERVER" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "101" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "OBSERVER_BRIDGE" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "110" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "FRAGMENTED" } } }
+        },
+        {
+          "if": { "properties": { "code": { "const": "111" } }, "required": ["code"] },
+          "then": { "properties": { "name": { "const": "INTEGRATED" } } }
+        }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Bridge evidence breakdown recorded by the cycle. Hint contribution is memoryHintsScore (0.05 each, at most 0.20). Other weights are unchanged.",
+      "required": [
+        "memoryHintsCount",
+        "memoryHintsScore",
+        "echoLinkedToPriorMemory",
+        "echoMemoryScore",
+        "commandCenterValidTrace",
+        "commandCenterScore",
+        "moralCoreCompleted",
+        "moralCoreScore",
+        "pythonCubeEngineAgreed",
+        "pythonCubeEngineScore",
+        "preCubeB",
+        "totalB"
+      ],
+      "properties": {
+        "memoryHintsCount": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        },
+        "memoryHintsScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 0.2
+        },
+        "echoLinkedToPriorMemory": {
+          "type": "boolean"
+        },
+        "echoMemoryScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "commandCenterValidTrace": {
+          "type": "boolean"
+        },
+        "commandCenterScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "moralCoreCompleted": {
+          "type": "boolean"
+        },
+        "moralCoreScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "pythonCubeEngineAgreed": {
+          "type": ["boolean", "null"]
+        },
+        "pythonCubeEngineScore": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "preCubeB": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "totalB": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      }
+    }
+  }
+}

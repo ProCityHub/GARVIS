@@ -47,6 +47,9 @@ class LatticeCycleInput:
     act_path: str = ""
     memory: object | None = None
     language_runtime: object | None = None
+    bridge_command: tuple[str, ...] | None = None
+    verifier_command: tuple[str, ...] | None = None
+    cli_timeout: float | None = None
 
 
 @dataclass
@@ -65,7 +68,10 @@ class CycleReport:
     tools: list[dict[str, object]] = field(default_factory=list)
     memory_hints: list[dict[str, object]] = field(default_factory=list)
     memory_hint_b: float = 0.0
-    echo_link: bool = False
+    memory_status: str = "local"
+    memory_reason: str = ""
+    echo_link: bool | None = None
+    echo_status: str = "unavailable"
     verifications: list[dict[str, object]] = field(default_factory=list)
     journal_items: list[dict[str, object]] = field(default_factory=list)
     scores: dict[str, object] = field(default_factory=dict)
@@ -98,6 +104,12 @@ class CycleReport:
     opening_seed: int | None = None
     opening_temperature: float | None = None
     opening_status: str = "none"
+    bridge_status: str = "unavailable"
+    bridge_reason: str = "not-connected"
+    bridge_cycle: dict[str, object] | None = None
+    positive_domain_c: float | None = None
+    rsi_updated: bool = False
+    verifier_route: str = "fallback"
 
     def as_dict(self) -> dict[str, object]:
         return {
@@ -114,7 +126,16 @@ class CycleReport:
             "tools": self.tools,
             "memory_hints": self.memory_hints,
             "memory_hint_b": self.memory_hint_b,
+            "memory_status": self.memory_status,
+            "memory_reason": self.memory_reason,
             "echo_prior_memory_link": self.echo_link,
+            "echo_status": self.echo_status,
+            "bridge_status": self.bridge_status,
+            "bridge_reason": self.bridge_reason,
+            "bridge_cycle": self.bridge_cycle,
+            "positive_domain_c": self.positive_domain_c,
+            "rsi_updated": self.rsi_updated,
+            "verifier_route": self.verifier_route,
             "verifications": self.verifications,
             "journal_items": self.journal_items,
             "scores": self.scores,

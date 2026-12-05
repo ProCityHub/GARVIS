@@ -36,6 +36,8 @@ from garvis.thanos_mode import (
     evaluate_merge_gate,
 )
 
+from .bridge_client import score_bridge
+from .cli_process import resolve_bridge_command, resolve_verifier_command
 from .memory_hints import (
     MemoriSdkHintProvider,
     hint_contribution,
@@ -51,7 +53,8 @@ from .report import (
 )
 from .scheduler import recommend
 from .scoring import axes_from_items, score_axes
-from .verifier import verify_claim
+from .shapes import evidence_items
+from .verifier import check_claim
 
 _TRIPWIRES = (
     "merge the pull",
@@ -94,7 +97,7 @@ def _item(
     kind: str,
     text: str,
     *,
-    evidence: str | None = None,
+    evidence: object = None,
     evidence_opened: bool = False,
     verified: bool = False,
     refs: tuple[str, ...] = (),
@@ -103,15 +106,14 @@ def _item(
     payload: dict[str, object] = {
         "kind": kind,
         "text": redact_text(text),
+        "evidence": [redact_text(item) for item in evidence_items(evidence)],
         "evidence_opened": evidence_opened,
         "verified": bool(verified and evidence_opened),
     }
-    if evidence:
-        payload["evidence"] = redact_text(evidence)
     if refs:
         payload["refs"] = [redact_text(ref) for ref in refs if ref]
     if handoff_to:
-        payload["handoff_to"] = handoff_to
+        payload["to"] = handoff_to
     return payload
 
 
@@ -201,10 +203,40 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
     workspace = cycle_input.workspace
     provider = cycle_input.memory
     if provider is None:
-        provider = MemoriSdkHintProvider()
+        provider = MemoriSdkHintProvider(timeout=cycle_input.cli_timeout)
     retrieve = getattr(provider, "retrieve")
     hints = retrieve(task, max_hints=4)
     hint_rows = [hint.as_dict() for hint in hints]
+    memory_status = str(getattr(provider, "status", "local"))
+    memory_reason = str(getattr(provider, "status_reason", ""))
+    bridge_spec, bridge_problem = resolve_bridge_command(
+        cycle_input.bridge_command,
+        timeout_override=cycle_input.cli_timeout,
+    )
+    bridge = score_bridge(task, hints, bridge_spec, reason=bridge_problem)
+    verify_spec, _verify_problem = resolve_verifier_command(
+        cycle_input.verifier_command,
+        timeout_override=cycle_input.cli_timeout,
+    )
+    routes_used: list[str] = []
+
+    def _check(
+        claim: str,
+        evidence: str | None,
+        *,
+        expect_substring: str | None = None,
+        expect_sha256: str | None = None,
+    ):
+        result = check_claim(
+            claim,
+            evidence,
+            root=workspace,
+            expect_substring=expect_substring,
+            expect_sha256=expect_sha256,
+            command=verify_spec,
+        )
+        routes_used.append(result.route)
+        return result
     withheld = int(getattr(provider, "last_withheld", 0))
     network_calls = int(getattr(provider, "network_calls", 0))
 
@@ -299,29 +331,40 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
     for row in hint_rows:
         for ref in row.get("refs") or []:
             hint_refs.append(str(ref))
-        evidence = str(row.get("evidence") or "")
-        if not evidence:
+        evidence_paths = evidence_items(row.get("evidence"))
+        if not evidence_paths:
             continue
-        checked = verify_claim(str(row.get("text") or ""), evidence, root=workspace)
-        opened = checked.method != "unopened"
         claimed = row.get("verified") is True
+        opened = False
+        verified = False
+        opened_paths: list[str] = []
+        verified_paths: list[str] = []
+        for evidence in evidence_paths:
+            checked = _check(str(row.get("text") or ""), evidence)
+            if checked.method != "unopened":
+                opened = True
+                opened_paths.append(evidence)
+            if claimed and checked.ok and checked.method != "unopened":
+                verified = True
+                verified_paths.append(evidence)
         if claimed and not opened:
             row.pop("verified", None)
             contradictions.append(
                 "A memory hint claimed verified but its evidence cannot be opened."
             )
             verified = False
-        elif claimed and opened and checked.ok:
-            verified = True
+        elif claimed and opened and verified:
             row["verified"] = True
-        else:
-            if claimed:
-                row["verified"] = False
+        elif claimed:
+            row["verified"] = False
             verified = False
         if not opened:
             continue
         if not hint_opened or (verified and not hint_verified):
-            hint_evidence = evidence
+            if verified and verified_paths:
+                hint_evidence = verified_paths[0]
+            else:
+                hint_evidence = opened_paths[0] if opened_paths else evidence_paths[0]
             hint_opened = True
             hint_verified = verified
     if hint_rows:
@@ -395,10 +438,9 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
 
     if not halted:
         for claim in cycle_input.claims:
-            result = verify_claim(
+            result = _check(
                 claim.claim,
                 claim.evidence_ptr,
-                root=workspace,
                 expect_substring=claim.expect_substring,
                 expect_sha256=claim.expect_sha256,
             )
@@ -418,10 +460,9 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
     )
 
     for lesson in cycle_input.lessons:
-        checked = verify_claim(
+        checked = _check(
             lesson.text,
             lesson.evidence,
-            root=workspace,
         )
         opened = checked.method != "unopened"
         verified = bool(lesson.verified and checked.ok and opened)
@@ -480,7 +521,15 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
         )
     )
     observed, acted, linked = axes_from_items(journal)
+    # Journal fractions stay on the body score. The bridge --json value is
+    # stored beside them and is not copied over these axes.
     scores = score_axes(observed, acted, linked, law_zero_ok=check.ok)
+    if routes_used and all(route == "thunderbird" for route in routes_used):
+        verifier_route = "thunderbird"
+    elif "thunderbird" in routes_used:
+        verifier_route = "mixed"
+    else:
+        verifier_route = "fallback"
     if not scores.integrated and scores.state == "FRAGMENTED":
         question = (
             "Adrien D. Thomas: the recorded state is FRAGMENTED. "
@@ -506,7 +555,16 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
         tools=tools,
         memory_hints=hint_rows,
         memory_hint_b=hint_contribution(hint_rows),
-        echo_link=False,
+        memory_status=memory_status,
+        memory_reason=memory_reason,
+        echo_link=bridge.echo,
+        echo_status="measured" if bridge.status == "scored" else "unavailable",
+        bridge_status=bridge.status,
+        bridge_reason=bridge.reason,
+        bridge_cycle=bridge.cycle,
+        positive_domain_c=bridge.positive_domain_c,
+        rsi_updated=False,
+        verifier_route=verifier_route,
         verifications=verifications,
         journal_items=journal,
         scores=scores.as_dict(),
