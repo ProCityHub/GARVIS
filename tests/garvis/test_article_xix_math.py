@@ -1,5 +1,6 @@
 """Synthetic arithmetic regressions, not evidence of cognitive performance."""
 import math
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -55,3 +56,14 @@ def test_missing_coherence_and_invalid_status():
     assert result.candidate is None
     with pytest.raises(ValueError):
         rsi_transition(2, 3, "unknown")
+
+
+@pytest.mark.parametrize("direction", [1, -1])
+def test_lattice_representable_after_extreme_factors_cancel(direction):
+    o, a, b = (10.0 ** (power * direction) for power in (240, 200, -280))
+    with localcontext() as context:
+        context.prec = 80
+        phi = (1 + Decimal(5).sqrt()) / 2
+        expected = Decimal(o) * Decimal(a) ** (1 / phi) * Decimal(b) ** (1 / phi**2)
+    actual = lattice_law(measurement(o), measurement(a), measurement(b))
+    assert math.isclose(actual, float(expected), rel_tol=1e-12, abs_tol=0.0)
