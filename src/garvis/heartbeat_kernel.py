@@ -18,6 +18,8 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, List, Mapping, Optional, Tuple
 
+from .article_xix_math import positive
+
 PHI = (1.0 + math.sqrt(5.0)) / 2.0
 ALPHA = 1.0 / PHI
 BETA = 1.0 / (PHI * PHI)
@@ -237,9 +239,8 @@ class SideEffectQueue:
 
 
 def phi_candidate(observer: float, actor: float, bridge: float) -> float:
-    if min(observer, actor, bridge) < 0.0:
-        raise ValueError("observer, actor, bridge must be non-negative")
-    return observer * (actor ** ALPHA) * (bridge ** BETA)
+    observer, actor, bridge = (positive(value) for value in (observer, actor, bridge))
+    return positive(observer * (actor ** ALPHA) * (bridge ** BETA))
 
 
 def lambda_candidate(
@@ -250,9 +251,8 @@ def lambda_candidate(
 ) -> float:
     if not 0.0 <= lam <= 1.0:
         raise ValueError("lambda must be in [0,1]")
-    if min(observer, actor, bridge) < 0.0:
-        raise ValueError("observer, actor, bridge must be non-negative")
-    return observer * (actor ** lam) * (bridge ** (1.0 - lam))
+    observer, actor, bridge = (positive(value) for value in (observer, actor, bridge))
+    return positive(observer * (actor ** lam) * (bridge ** (1.0 - lam)))
 
 
 def benchmark_phi(
