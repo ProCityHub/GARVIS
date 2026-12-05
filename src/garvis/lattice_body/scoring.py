@@ -19,6 +19,8 @@ from dataclasses import asdict, dataclass
 
 from hypercube_brain.core import coherence as coherence
 
+from .shapes import journal_target
+
 FORMULA = "C = O^1 * A^(1/phi) * B^(1/phi^2)"
 CONTROL_FORMULA = "C_unif = O * A^(1/2) * B^(1/2)"
 HYPOTHESIS = "HYPOTHESIS_UNDER_TEST"
@@ -145,6 +147,6 @@ def axes_from_items(items: list[dict[str, object]]) -> tuple[float, float, float
     linked = sum(
         1
         for item in items
-        if item.get("refs") or item.get("handoff_to")
+        if item.get("refs") or journal_target(item)
     )
     return opened / total, verified / total, linked / total

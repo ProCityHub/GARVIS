@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://procityhub.local/lattice/verifier_result.schema.json",
+  "title": "Lattice verifier result",
+  "description": "Result of checking one claim. status is ok, fail, or cannot_determine. Each evidence item names a path or URL and the check that was applied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["claim", "status", "method", "evidence"],
+  "properties": {
+    "claim": {
+      "type": "string"
+    },
+    "status": {
+      "enum": ["ok", "fail", "cannot_determine"]
+    },
+    "method": {
+      "type": "string"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/evidenceItem"
+      }
+    }
+  },
+  "$defs": {
+    "evidenceItem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path_or_url", "check"],
+      "properties": {
+        "path_or_url": {
+          "type": "string"
+        },
+        "check": {
+          "enum": ["exists", "substring", "sha256"]
+        },
+        "expected": {
+          "type": ["string", "boolean", "null"]
+        },
+        "observed": {
+          "type": ["string", "boolean", "null"]
+        }
+      }
+    }
+  }
+}
