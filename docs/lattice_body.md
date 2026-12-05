@@ -42,7 +42,7 @@ The body calls three CLIs only when a command is configured. A missing command, 
 | Role | Command | Environment |
 | --- | --- | --- |
 | Memory hints | `python -m memori.lattice.hints --query --db --k 4 --json` | `GARVIS_MEMORI_HINTS_CMD`, or `MEMORI_REPO` |
-| Bridge score | `npm run lattice:cycle -- --hints-json <file> --json <objective>` | `GARVIS_AGI_BRIDGE_CMD`, or `AGI_REPO` |
+| Bridge score | `npm --silent run lattice:cycle -- --hints-json <file> --json <objective>` | `GARVIS_AGI_BRIDGE_CMD`, or `AGI_REPO` |
 | Claim check | `python -m thunderbird.verify --claims <file> --json --root <dir>` | `GARVIS_THUNDERBIRD_VERIFY_CMD`, or `THUNDERBIRD_REPO` |
 
 `GARVIS_LATTICE_CLI_TIMEOUT` sets the timeout in seconds (default 20). `GARVIS_MEMORI_DB` or `MEMORI_DB` selects the hints database. Claim checks use the local verifier when THUNDERBIRD is not configured or does not return a contract result, and that result is labeled `fallback`. Network verification is not enabled. Schemas are vendored from ProCityHub/AGI `lattice_contract/` at main `1c644a68e8770b204b0414b9fa1fa12d1ea1b28e` (schema commit `1ad1808a70122b225e7a20af3a03499df816c287`). `lattice_constants.json` is not vendored.

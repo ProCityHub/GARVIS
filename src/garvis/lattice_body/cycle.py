@@ -338,6 +338,7 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
         opened = False
         verified = False
         opened_paths: list[str] = []
+        verified_paths: list[str] = []
         for evidence in evidence_paths:
             checked = _check(str(row.get("text") or ""), evidence)
             if checked.method != "unopened":
@@ -345,6 +346,7 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
                 opened_paths.append(evidence)
             if claimed and checked.ok and checked.method != "unopened":
                 verified = True
+                verified_paths.append(evidence)
         if claimed and not opened:
             row.pop("verified", None)
             contradictions.append(
@@ -359,7 +361,10 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
         if not opened:
             continue
         if not hint_opened or (verified and not hint_verified):
-            hint_evidence = opened_paths[0] if opened_paths else evidence_paths[0]
+            if verified and verified_paths:
+                hint_evidence = verified_paths[0]
+            else:
+                hint_evidence = opened_paths[0] if opened_paths else evidence_paths[0]
             hint_opened = True
             hint_verified = verified
     if hint_rows:

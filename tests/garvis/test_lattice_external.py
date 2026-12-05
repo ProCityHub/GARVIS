@@ -12,10 +12,11 @@ import pytest
 
 from garvis.article_xix_math import positive
 from garvis.lattice_body.bridge_client import positive_domain_c
-from garvis.lattice_body.cli_process import child_env
+from garvis.lattice_body.cli_process import child_env, resolve_bridge_command
 from garvis.lattice_body.memory_hints import MemoriSdkHintProvider, _hint_from_cli
 from garvis.lattice_body.scoring import axes_from_items
 from garvis.lattice_body.shapes import export_journal_entry
+from garvis.lattice_body.verifier import _from_thunderbird
 from garvis.lattice_contract import (
     SCHEMAS_COMMIT,
     UPSTREAM_MAIN,
@@ -47,6 +48,14 @@ def _clear_lattice_env(monkeypatch: pytest.MonkeyPatch) -> None:
         "LATTICE_FIXTURE",
         "LATTICE_FIXTURE_CODE",
         "LATTICE_ARGV_OUT",
+        "GARVIS_LOCAL_MODEL",
+        "GARVIS_LLAMA_CHAT",
+        "GARVIS_REMOTE_MODEL",
+        "GARVIS_LATTICE_PROVIDER",
+        "GROQ_API_KEY",
+        "XAI_API_KEY",
+        "OPENROUTER_API_KEY",
+        "GARVIS_COMPAT_API_KEY",
     ):
         monkeypatch.delenv(name, raising=False)
 
@@ -387,3 +396,73 @@ def test_network_verification_flag_is_refused(
     )
     assert result.verifier_route == "fallback"
     assert os.environ.get("LATTICE_ARGV_OUT") is None
+
+
+def test_malformed_command_and_bridge_npm_are_contained(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GARVIS_MEMORI_HINTS_CMD", "python -m 'unterminated")
+    broken = MemoriSdkHintProvider()
+    assert broken.retrieve("fixture") == []
+    assert broken.status_reason == "command is not valid"
+
+    monkeypatch.setenv("AGI_REPO", str(tmp_path))
+    spec, reason = resolve_bridge_command()
+    assert reason == ""
+    assert spec is not None
+    assert spec.argv[:4] == ("npm", "--silent", "run", "lattice:cycle")
+
+
+def test_cli_output_limits_and_decoding(tmp_path: Path) -> None:
+    noisy = tmp_path / "noisy.py"
+    noisy.write_text("import sys\nsys.stdout.write('x' * 2000000)\n", encoding="utf-8")
+    huge = MemoriSdkHintProvider(command=(sys.executable, str(noisy)), timeout=5)
+    assert huge.retrieve("fixture") == []
+    assert huge.status_reason == "command output exceeded 1 MiB"
+
+    binary = tmp_path / "binary.py"
+    binary.write_text(
+        "import sys\nsys.stdout.buffer.write(bytes([255]))\n",
+        encoding="utf-8",
+    )
+    raw = MemoriSdkHintProvider(command=(sys.executable, str(binary)), timeout=5)
+    assert raw.retrieve("fixture") == []
+    assert raw.status_reason == "command output is not UTF-8"
+
+    stderr_noise = tmp_path / "stderr.py"
+    stderr_noise.write_text(
+        "import sys\nsys.stderr.buffer.write(bytes([255]))\nsys.stdout.write('[]')\n",
+        encoding="utf-8",
+    )
+    kept = MemoriSdkHintProvider(command=(sys.executable, str(stderr_noise)), timeout=5)
+    assert kept.retrieve("fixture") == []
+    assert kept.status == "ok"
+
+
+def test_undetermined_external_check_stays_unopened() -> None:
+    result = _from_thunderbird(
+        {
+            "claim": "missing",
+            "status": "cannot_determine",
+            "method": "exists",
+            "evidence": [],
+        },
+        "missing.txt",
+    )
+    assert result is not None
+    assert result.method == "unopened"
+    assert result.reason == "cannot determine"
+
+
+def test_large_integers_do_not_overflow_validation() -> None:
+    huge = 10**400
+    assert (
+        validate_schedule_advice(
+            {"next_delay_s": 5, "policy": "fibonacci", "attempt": huge, "cap": 144}
+        )
+        == []
+    )
+    cycle = json.loads((_FIXTURES / "bridge_cycle.json").read_text(encoding="utf-8"))
+    cycle["O"] = huge
+    assert validate_bridge_cycle(cycle)

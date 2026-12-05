@@ -73,11 +73,11 @@ def _pointer(root: Mapping[str, object], ref: str) -> dict[str, object]:
 
 
 def _is_number(value: object) -> bool:
-    return (
-        isinstance(value, (int, float))
-        and not isinstance(value, bool)
-        and math.isfinite(float(value))
-    )
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    if isinstance(value, int):
+        return True
+    return math.isfinite(value)
 
 
 def _is_integer(value: object) -> bool:
@@ -143,10 +143,18 @@ def _errors(schema: dict[str, object], instance: object, path: str, root: dict[s
         lower = schema.get("minimum")
         upper = schema.get("maximum")
         if isinstance(lower, (int, float)) and not isinstance(lower, bool):
-            if float(instance) < float(lower):  # type: ignore[arg-type]
+            try:
+                below = instance < lower  # type: ignore[operator]
+            except (TypeError, OverflowError):
+                below = True
+            if below:
                 errors.append(f"{path} is below the minimum")
         if isinstance(upper, (int, float)) and not isinstance(upper, bool):
-            if float(instance) > float(upper):  # type: ignore[arg-type]
+            try:
+                above = instance > upper  # type: ignore[operator]
+            except (TypeError, OverflowError):
+                above = True
+            if above:
                 errors.append(f"{path} is above the maximum")
     if schema.get("type") == "array" or "items" in schema or "minItems" in schema or "maxItems" in schema:
         if not isinstance(instance, list):

@@ -142,6 +142,17 @@ def _claim_document(
     return {"claim": claim, "evidence": [item]}
 
 
+def _thunderbird_observed(evidence: object) -> bool:
+    """True when a check recorded an observation, not only an attempted method."""
+
+    if not isinstance(evidence, list):
+        return False
+    for item in evidence:
+        if isinstance(item, dict) and item.get("observed") is not None:
+            return True
+    return False
+
+
 def _from_thunderbird(document: dict[str, object], evidence_ptr: str | None) -> VerificationResult | None:
     if validate_verifier_result(document):
         return None
@@ -161,6 +172,8 @@ def _from_thunderbird(document: dict[str, object], evidence_ptr: str | None) -> 
         summary = CANNOT_DETERMINE
         ok = False
         reason = CANNOT_DETERMINE
+        if not _thunderbird_observed(document.get("evidence")):
+            method = "unopened"
     else:
         return None
     return VerificationResult(

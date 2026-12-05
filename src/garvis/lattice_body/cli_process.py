@@ -13,6 +13,7 @@ import os
 import shlex
 import subprocess
 import sys
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Sequence
@@ -104,7 +105,10 @@ def _split_command(spec: str) -> tuple[str, ...] | None:
         ):
             return tuple(parsed)
         return None
-    parts = tuple(shlex.split(text))
+    try:
+        parts = tuple(shlex.split(text))
+    except ValueError:
+        return None
     return parts or None
 
 
@@ -195,7 +199,7 @@ def resolve_bridge_command(
     if repo is None:
         return None, "not-connected"
     return _finish(
-        ("npm", "run", "lattice:cycle", "--"),
+        ("npm", "--silent", "run", "lattice:cycle", "--"),
         "",
         True,
         timeout=timeout,
@@ -239,6 +243,26 @@ def memori_db(explicit: str | None = None) -> str | None:
     return None
 
 
+def _drain(stream: object, box: list[bytes], overflow: dict[str, bool], proc: subprocess.Popen[bytes]) -> None:
+    """Read one pipe up to the cap, then stop the process."""
+
+    total = 0
+    chunks: list[bytes] = []
+    try:
+        while True:
+            block = stream.read(65536)  # type: ignore[attr-defined]
+            if not block:
+                break
+            total += len(block)
+            if total > MAX_OUTPUT_CHARS:
+                overflow["hit"] = True
+                proc.kill()
+                break
+            chunks.append(block)
+    finally:
+        box.append(b"".join(chunks))
+
+
 def run_process(spec: CommandSpec, extra: Sequence[str]) -> ProcessResult:
     """Run ``spec`` plus ``extra`` arguments. Do not use a shell."""
 
@@ -248,23 +272,44 @@ def run_process(spec: CommandSpec, extra: Sequence[str]) -> ProcessResult:
     if "--allow-network" in argv:
         return ProcessResult(None, "", "network verification is disabled")
     try:
-        completed = subprocess.run(
+        proc = subprocess.Popen(
             argv,
-            capture_output=True,
-            text=True,
-            timeout=spec.timeout,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
             cwd=str(spec.cwd) if spec.cwd is not None else None,
             env=child_env(spec.pythonpath),
-            check=False,
         )
-    except subprocess.TimeoutExpired:
-        return ProcessResult(None, "", "command timed out")
     except OSError:
         return ProcessResult(None, "", "command could not start")
-    stdout = completed.stdout or ""
-    if len(stdout) > MAX_OUTPUT_CHARS:
-        return ProcessResult(completed.returncode, "", "command output exceeded 1 MiB")
-    return ProcessResult(completed.returncode, stdout, "")
+    assert proc.stdout is not None and proc.stderr is not None
+    stdout_box: list[bytes] = []
+    stderr_box: list[bytes] = []
+    overflow = {"hit": False}
+    readers = (
+        threading.Thread(target=_drain, args=(proc.stdout, stdout_box, overflow, proc)),
+        threading.Thread(target=_drain, args=(proc.stderr, stderr_box, overflow, proc)),
+    )
+    for reader in readers:
+        reader.start()
+    timed_out = False
+    try:
+        proc.wait(timeout=spec.timeout)
+    except subprocess.TimeoutExpired:
+        timed_out = True
+        proc.kill()
+        proc.wait(timeout=5)
+    for reader in readers:
+        reader.join(timeout=5)
+    if timed_out:
+        return ProcessResult(None, "", "command timed out")
+    if overflow["hit"]:
+        return ProcessResult(proc.returncode, "", "command output exceeded 1 MiB")
+    raw = stdout_box[0] if stdout_box else b""
+    try:
+        stdout = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return ProcessResult(proc.returncode, "", "command output is not UTF-8")
+    return ProcessResult(proc.returncode, stdout, "")
 
 
 def parse_json_document(
