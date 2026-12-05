@@ -28,6 +28,12 @@ class Ledger:
             n = len(history)
             if history != STAGES[:n] or n >= len(STAGES) or stage != STAGES[n]:
                 raise ValueError('invalid stage order')
+            if stage == 'LEARN':
+                prior, prior_digest = self.db.execute('SELECT payload,digest FROM signals WHERE cycle=? AND stage=?', (cycle,'VERIFY')).fetchone()
+                if sha256(prior.encode()).hexdigest() != prior_digest:
+                    raise ValueError('verification integrity mismatch')
+                if json.loads(prior)['status'] != payload['status']:
+                    raise ValueError('learning must preserve verification status')
             self.db.execute('INSERT INTO signals VALUES (?,?,?,?,?,?,?)', (cycle,n,stage,encoded,digest,time.time_ns(),time.monotonic_ns()))
         return digest
 
