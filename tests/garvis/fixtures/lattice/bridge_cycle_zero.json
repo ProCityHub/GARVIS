@@ -1,0 +1,23 @@
+{
+  "objective": "Read the fixture lattice note and record it.",
+  "O": 0,
+  "A": 0,
+  "B": 0,
+  "C": 0,
+  "state": {"code": "000", "name": "DORMANT"},
+  "integrated": false,
+  "evidence": {
+    "memoryHintsCount": 0,
+    "memoryHintsScore": 0,
+    "echoLinkedToPriorMemory": false,
+    "echoMemoryScore": 0,
+    "commandCenterValidTrace": true,
+    "commandCenterScore": 0.12,
+    "moralCoreCompleted": true,
+    "moralCoreScore": 0.12,
+    "pythonCubeEngineAgreed": null,
+    "pythonCubeEngineScore": 0,
+    "preCubeB": 0.24,
+    "totalB": 0.24
+  }
+}

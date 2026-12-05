@@ -5,7 +5,7 @@ Model arithmetic only; a score never establishes empirical verification.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import isfinite, sqrt
+from math import frexp, isfinite, ldexp, sqrt
 
 PHI = (1 + sqrt(5)) / 2
 ALPHA = 1 / PHI
@@ -37,7 +37,15 @@ class Measurement:
 
 def lattice_law(observer: Measurement, actor: Measurement, bridge: Measurement) -> float:
     """C = O * A**alpha * B**beta, for explicitly sourced positive inputs."""
-    return positive(observer.value * actor.value**ALPHA * bridge.value**BETA)
+    # Multiply mantissas first so an intermediate float cannot overflow
+    # or underflow before the third factor restores the product's scale.
+    o, oe = frexp(observer.value)
+    a, ae = frexp(actor.value**ALPHA)
+    b, be = frexp(bridge.value**BETA)
+    try:
+        return positive(ldexp(o * a * b, oe + ae + be))
+    except OverflowError as exc:
+        raise ValueError("lattice result exceeds the finite float range") from exc
 
 
 @dataclass(frozen=True)

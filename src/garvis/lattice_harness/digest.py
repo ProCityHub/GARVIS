@@ -50,6 +50,44 @@ def _answer_lines(answer: str | None) -> list[str]:
     return ["answer:", fence + "text", answer, fence]
 
 
+def _echo_text(report: CycleReport) -> str:
+    if report.echo_status != "measured" or not isinstance(report.echo_link, bool):
+        return "unavailable"
+    return "true" if report.echo_link else "false"
+
+
+def _positive_domain(report: CycleReport) -> str:
+    if report.positive_domain_c is None:
+        return "undefined"
+    return str(report.positive_domain_c)
+
+
+def _bridge_lines(report: CycleReport) -> list[str]:
+    lines = [
+        f"- bridge status: {report.bridge_status}",
+        f"- bridge reason: {report.bridge_reason}",
+        f"- Echo prior-memory link: {_echo_text(report)}",
+        f"- positive-domain C: {_positive_domain(report)}",
+        f"- RSI updated: {str(report.rsi_updated).lower()}",
+    ]
+    cycle = report.bridge_cycle
+    if report.bridge_status == "scored" and isinstance(cycle, dict):
+        lines.extend(
+            [
+                f"- bridge O: {cycle.get('O')}",
+                f"- bridge A: {cycle.get('A')}",
+                f"- bridge B: {cycle.get('B')}",
+                f"- bridge C: {cycle.get('C')}",
+            ]
+        )
+    else:
+        lines.append("- bridge score: unavailable")
+    lines.append(
+        "- journal O, A, and B above are body fractions and are not the bridge axes"
+    )
+    return lines
+
+
 def _fraction(report: CycleReport) -> tuple[int, int, float]:
     items = report.journal_items
     verified = sum(1 for item in items if item.get("verified") is True)
@@ -93,7 +131,7 @@ def render_markdown(report: CycleReport) -> str:
         f"- phi_changes_decision: {str(scores.get('phi_changes_decision', False)).lower()}",
         f"- hypothesis: {scores.get('hypothesis', '')}",
         f"- memoryHints contribution: {report.memory_hint_b} (cap 0.20)",
-        "- Echo prior-memory link: not stamped",
+        *_bridge_lines(report),
         "",
         "## Contradictions",
     ]

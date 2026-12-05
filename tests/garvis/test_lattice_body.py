@@ -70,6 +70,18 @@ def _clear_model_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("XAI_API_KEY", raising=False)
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     monkeypatch.delenv("GARVIS_COMPAT_API_KEY", raising=False)
+    for name in (
+        "GARVIS_MEMORI_HINTS_CMD",
+        "GARVIS_AGI_BRIDGE_CMD",
+        "GARVIS_THUNDERBIRD_VERIFY_CMD",
+        "GARVIS_LATTICE_CLI_TIMEOUT",
+        "GARVIS_MEMORI_DB",
+        "MEMORI_DB",
+        "MEMORI_REPO",
+        "AGI_REPO",
+        "THUNDERBIRD_REPO",
+    ):
+        monkeypatch.delenv(name, raising=False)
 
 
 def _journal_names(steps: list[dict[str, str]]) -> list[str]:
@@ -185,7 +197,12 @@ def test_dry_run_cycle_on_fixture_state(tmp_path: Path) -> None:
     assert result.heartbeat_consulted is True
     assert result.operational_authorization is False
     assert result.merge_allowed is False
-    assert result.echo_link is False
+    assert result.echo_link is None
+    assert result.echo_status == "unavailable"
+    assert result.bridge_status == "unavailable"
+    assert result.positive_domain_c is None
+    assert result.rsi_updated is False
+    assert result.verifier_route == "fallback"
     assert result.closed is True
     assert result.schedule_action == "close-cycle"
     assert result.fibonacci_adopted is False
@@ -207,8 +224,14 @@ def test_dry_run_cycle_on_fixture_state(tmp_path: Path) -> None:
     parsed = json.loads(payload)
     assert isinstance(parsed, dict)
     journal = (Path(result.output_dir) / "journal.jsonl").read_text(encoding="utf-8")
-    for line in journal.splitlines():
-        json.loads(line)
+    journal_items = [json.loads(line) for line in journal.splitlines()]
+    handoff = next(item for item in journal_items if item["kind"] == "handoff")
+    assert handoff["to"] == "GARVIS"
+    assert "handoff_to" not in handoff
+    assert isinstance(handoff["evidence"], list)
+    assert "Echo prior-memory link: unavailable" in digest
+    assert "positive-domain C: undefined" in digest
+    assert "RSI updated: false" in digest
     assert "s3cret-value" not in payload
     assert "C_unif" in digest
     assert "Final authority: Adrien D. Thomas alone." in payload
@@ -249,7 +272,8 @@ def test_cold_cycle_without_hints_stays_fragmented(tmp_path: Path) -> None:
     )
     assert result.memory_hints == []
     assert result.memory_hint_b == 0
-    assert result.echo_link is False
+    assert result.echo_link is None
+    assert result.memory_status == "unavailable"
     assert result.state == "FRAGMENTED"
     assert result.scores["stabilized_c"] == 0
     assert result.scores["integrated"] is False
@@ -289,6 +313,10 @@ def test_forbidden_tools_are_refused(
         raise AssertionError("subprocess must not run")
 
     monkeypatch.setattr("garvis.github_maintenance.subprocess.run", explode)
+    monkeypatch.setattr(
+        "garvis.github_maintenance.GitHubMaintenanceAdapter._run",
+        explode,
+    )
     registry = build_tool_registry(tmp_path)
     result = registry.invoke(name)
     assert result.ok is False
@@ -411,6 +439,8 @@ def test_memory_hints_omit_empty_fields_and_cap_at_four() -> None:
 
     stub = MemoriSdkHintProvider()
     assert stub.retrieve("lattice fixture") == []
+    assert stub.status == "unavailable"
+    assert stub.status_reason == "not-connected"
     assert stub.network_calls == 0
     assert stub.sdk_calls == 0
 
@@ -516,7 +546,7 @@ def test_banner_is_stripped_and_off_topic_is_unusable() -> None:
     assert kept == "I want Adrien D. Thomas to review the open handoff."
     assert opening_status(kept, prompt="What do you want from Adrien now?") == "recorded"
     drifted = (
-        'I propose that we begin by addressing the research question: '
+        "I propose that we begin by addressing the research question: "
         '"What is today\'s weather in Philadelphia?"'
     )
     assert opening_status(drifted, prompt="What do you want from Adrien now?") == "answer_unusable"
