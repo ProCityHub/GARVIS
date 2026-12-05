@@ -5,17 +5,11 @@ Model arithmetic only; a score never establishes empirical verification.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from math import isfinite, sqrt
-
-PHI = (1 + sqrt(5)) / 2
-ALPHA = 1 / PHI
-BETA = 1 / PHI**2
+from .directive666_math import PHI, ALPHA, BETA, coherence as scalar_coherence, positive as valid_positive
 
 
 def positive(value: float) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise ValueError("a positive finite numeric value is required")
-    if not isfinite(value) or value <= 0:
+    if not valid_positive(value):
         raise ValueError("a positive finite numeric value is required")
     return float(value)
 
@@ -37,7 +31,7 @@ class Measurement:
 
 def lattice_law(observer: Measurement, actor: Measurement, bridge: Measurement) -> float:
     """C = O * A**alpha * B**beta, for explicitly sourced positive inputs."""
-    return positive(observer.value * actor.value**ALPHA * bridge.value**BETA)
+    return positive(scalar_coherence(observer.value, actor.value, bridge.value))
 
 
 @dataclass(frozen=True)
