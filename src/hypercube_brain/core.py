@@ -178,6 +178,7 @@ class HypercubeBrainEngine:
 
         self.effects: dict[str, Counter[str]] = defaultdict(Counter)
         self.plasticity: dict[str, float] = {}
+        self.candidate_effects: list[dict[str, Any]] = []
 
     def _event(self, kind: str, **payload: Any) -> None:
         self.events.append(
@@ -243,12 +244,19 @@ class HypercubeBrainEngine:
     ) -> dict[str, Any]:
         predicted, previous_confidence = self.predict(action)
 
-        self.effects[action][observed_outcome] += 1
-
         key = f"{action}->{observed_outcome}"
         current = self.plasticity.get(key, 0.50)
-        delta = 0.08 if verified else -0.12
-        self.plasticity[key] = clamp01(current + delta)
+        if verified is True:
+            self.effects[action][observed_outcome] += 1
+            self.plasticity[key] = clamp01(current + 0.08)
+        else:
+            self.candidate_effects.append({
+                "cycle_id": self.cycle_id,
+                "action": action,
+                "observed_outcome": observed_outcome,
+                "predicted_before": predicted,
+                "status": "UNVERIFIED",
+            })
 
         new_prediction, new_confidence = self.predict(action)
 
@@ -259,7 +267,7 @@ class HypercubeBrainEngine:
             "observed": observed_outcome,
             "prediction_error": predicted is not None and predicted != observed_outcome,
             "verified": verified,
-            "plasticity_weight": self.plasticity[key],
+            "plasticity_weight": self.plasticity.get(key, current),
             "predicted_after": new_prediction,
             "prediction_confidence_after": new_confidence,
         }
@@ -353,4 +361,5 @@ class HypercubeBrainEngine:
             "event_count": len(self.events),
             "learned_actions": len(self.effects),
             "plasticity_links": len(self.plasticity),
+            "candidate_effects": len(self.candidate_effects),
         }
