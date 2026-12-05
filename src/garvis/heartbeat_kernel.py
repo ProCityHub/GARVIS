@@ -133,6 +133,18 @@ class PredictionWitnessLedger:
             )
             """
         )
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS cycle_timings("
+            "prediction_id TEXT PRIMARY KEY, payload_json TEXT NOT NULL, "
+            "recorded_at REAL NOT NULL)"
+        )
+        self.db.commit()
+
+    def record_timing(self, prediction_id: str, timing: Mapping[str, Any]) -> None:
+        self.db.execute(
+            "INSERT INTO cycle_timings VALUES(?,?,?)",
+            (prediction_id, _canonical(timing), _now()),
+        )
         self.db.commit()
 
     def capture(
@@ -474,8 +486,18 @@ class HeartbeatKernel:
             },
         )
         mark("RESULT_PERSIST")
-        learn(state)
-        mark("LEARN_CALLBACK")
-        timing["TOTAL"] = time.perf_counter_ns() - started
-        state.latency_ns = dict(timing)
+        callback_status = "returned"
+        try:
+            learn(state)
+        except BaseException:
+            callback_status = "raised"
+            raise
+        finally:
+            mark("LEARN_CALLBACK")
+            timing["TOTAL"] = time.perf_counter_ns() - started
+            state.latency_ns = dict(timing)
+            self.prediction_ledger.record_timing(
+                prediction_id,
+                {"latency_ns": dict(timing), "callback_status": callback_status},
+            )
         return state
