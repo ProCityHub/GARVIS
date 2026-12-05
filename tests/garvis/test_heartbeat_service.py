@@ -8,6 +8,8 @@ from garvis.heartbeat_kernel import (
     BETA,
     ClaimStatus,
     benchmark_phi,
+    lambda_candidate,
+    phi_candidate,
 )
 from garvis.heartbeat_service import AutomaticHeartbeatService
 from garvis.self_authority import GarvisSelfAuthority, InternalAction
@@ -95,3 +97,20 @@ def test_disabled_self_authority_blocks_internal_heartbeat(tmp_path) -> None:
             creator_authority=CreatorAuthority(),
             self_authority=GarvisSelfAuthority(enabled=False),
         )
+
+
+@pytest.mark.parametrize("invalid", [0.0, -1.0, math.inf, -math.inf, math.nan, True])
+@pytest.mark.parametrize("index", [0, 1, 2])
+def test_heartbeat_candidates_reject_invalid_domain(invalid, index) -> None:
+    values = [1.0, 1.0, 1.0]
+    values[index] = invalid
+    with pytest.raises(ValueError):
+        phi_candidate(*values)
+    with pytest.raises(ValueError):
+        lambda_candidate(*values, lam=ALPHA)
+
+
+def test_heartbeat_candidates_preserve_canonical_formula() -> None:
+    expected = 2.0 * 3.0**ALPHA * 4.0**BETA
+    assert phi_candidate(2.0, 3.0, 4.0) == pytest.approx(expected)
+    assert lambda_candidate(2.0, 3.0, 4.0, ALPHA) == pytest.approx(expected)
