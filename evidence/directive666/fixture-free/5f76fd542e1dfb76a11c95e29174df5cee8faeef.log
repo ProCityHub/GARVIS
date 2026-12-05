@@ -1,0 +1,21 @@
+test_duplicate (test_body.BodyTests.test_duplicate) ... ok
+test_extra_authority (test_body.BodyTests.test_extra_authority) ... ok
+test_invalid (test_body.BodyTests.test_invalid) ... ok
+test_missing_ledger (test_body.BodyTests.test_missing_ledger) ... ok
+test_native (test_body.BodyTests.test_native) ... ok
+test_unsupported (test_body.BodyTests.test_unsupported) ... ok
+test_bad_previous (test_cognition.CognitiveTests.test_bad_previous) ... ok
+test_frozen (test_cognition.CognitiveTests.test_frozen) ... ok
+test_hold (test_cognition.CognitiveTests.test_hold) ... ok
+test_invalid (test_cognition.CognitiveTests.test_invalid) ... ok
+test_prediction (test_cognition.CognitiveTests.test_prediction) ... ok
+test_will (test_cognition.CognitiveTests.test_will) ... ok
+test_invalid_input (test_persistent_cognition.IntegrationTests.test_invalid_input) ... ok
+test_missing_cycle (test_persistent_cognition.IntegrationTests.test_missing_cycle) ... ok
+test_prediction (test_persistent_cognition.IntegrationTests.test_prediction) ... ok
+test_restart (test_persistent_cognition.IntegrationTests.test_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 16 tests in 0.042s
+
+OK
