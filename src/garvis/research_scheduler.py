@@ -5,6 +5,7 @@ import json
 import os
 import time
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from types import MappingProxyType
 
@@ -71,13 +72,29 @@ class ResearchScheduler:
             observation = _read(root,module)
             observation['authority_hash'] = ref
             return observation
-        def validate_authority(prediction, post, outcome):
+        def validate_authority(prediction, post, outcome, verification, frozen_at, recorded_at):
             # Historical source permissions are evidence, not new grants.
             rows = {row['hash']: row for row in audit.recover()}
             observations = [(prediction['origin'], prediction['raw_pre'])]
             if prediction['target'] is not None and post is not None:
                 observations.append((prediction['target'], post))
             used = set()
+            def timestamp(row):
+                dt = datetime.fromisoformat(row['utc'])
+                if dt.tzinfo is None:
+                    raise ValueError('authority time missing timezone')
+                delta = dt.astimezone(timezone.utc) - datetime(1970,1,1,tzinfo=timezone.utc)
+                return (delta.days*86400+delta.seconds)*10**9+delta.microseconds*1000
+            def check_stage(ref, action, evidence, lower, upper):
+                row = rows.get(ref)
+                if (row is None or ref in used or row.get('action') != action
+                        or row.get('decision') != 'ALLOW' or row.get('scope') != 'offline_source_research'
+                        or row.get('reason') != 'BOTH_POLICIES_PERMIT' or row.get('policy_version') != 1
+                        or row.get('evidence_ref') != digest(evidence)
+                        or not lower <= timestamp(row) <= upper):
+                    raise ValueError('historical stage authority inconsistent')
+                used.add(ref)
+                return row
             for module, observation in observations:
                 ref = observation.get('authority_hash')
                 row = rows.get(ref)
@@ -87,10 +104,22 @@ class ResearchScheduler:
                         or row.get('reason') != 'INSPECT_AND_OBSERVE' or row.get('policy_version') != 1
                         or row.get('evidence_ref') != expected):
                     raise ValueError('original source authority evidence missing or inconsistent')
+                if timestamp(row) > observation["observed_at_ns"]:
+                    raise ValueError("source authority occurs after observation")
                 used.add(ref)
             # Recovery cannot substitute a fresh permission for a historical read.
             if outcome == 'VERIFIED_SOURCE' and len(used) != 2:
                 raise ValueError('verified source requires two original authority records')
+            if post is not None and recorded_at is not None:
+                plan = check_stage(post.get('planning_authority_hash'), 'plan', prediction,
+                                   int(frozen_at*1e9), post['observed_at_ns'])
+                verify = check_stage(verification.get('verification_authority_hash'), 'verify',
+                                     {'prediction':prediction,'post':post},
+                                     post.get('captured_at_ns',post['observed_at_ns']), int(recorded_at*1e9))
+                if prediction['target'] is not None:
+                    before, after = (rows[o['authority_hash']] for _,o in observations)
+                    if not before['sequence'] < plan['sequence'] < after['sequence'] < verify['sequence']:
+                        raise ValueError('historical authority sequence inconsistent')
         pred = PredictionWitnessLedger(self.state/'research_predictions.sqlite')
         queue = SideEffectQueue(self.state/'research_queue.sqlite')
         try:

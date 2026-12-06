@@ -90,7 +90,7 @@ def _recover_reports(kernel, ledger, scope, pins, guard=None, validate_authority
         outcome = 'AMBIGUOUS'
         if result.get('status') == CycleStatus.COMPLETED.value and isinstance(post, dict):
             recomputed = _verify_source(pred['raw_pre'], post, pred, pins)
-            if recomputed != verification or result.get('contradictions') != recomputed['contradictions']:
+            if recomputed != {k:v for k,v in verification.items() if k != "verification_authority_hash"} or result.get('contradictions') != recomputed['contradictions']:
                 raise ValueError('inconsistent research verification')
             if not (pred['raw_pre']['captured_at_ns'] <= int(frozen_at * 1e9) <= post['observed_at_ns'] <= int(recorded_at * 1e9)):
                 raise ValueError('inconsistent research timestamps')
@@ -98,7 +98,7 @@ def _recover_reports(kernel, ledger, scope, pins, guard=None, validate_authority
         elif result.get('status') == CycleStatus.FAILED.value:
             outcome = 'FAILED'
         if validate_authority:
-            validate_authority(pred, post, outcome)
+            validate_authority(pred, post, outcome, verification, frozen_at, recorded_at)
         knowledge = [{'origin': origin, 'target': target, 'symbol': symbol,
                       'source_blob': pins[origin], 'target_blob': pins[target]}
                      for symbol in pred['symbols']] if outcome == 'VERIFIED_SOURCE' else []
@@ -135,7 +135,7 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
     root = Path(root).resolve()
     ledger_path = Path(ledger_path)
     ledger = KnowledgeLedger(ledger_path)
-    scope = sha256(canonical({'version': 2, 'seed': seed, 'pins': pins}).encode()).hexdigest()
+    scope = sha256(canonical({'version': 3 if validate_authority else 2, 'seed': seed, 'pins': pins}).encode()).hexdigest()
     action = 'offline_source_research:' + scope
     read = reader or _read
     reports = _recover_reports(kernel, ledger, scope, pins, guard, validate_authority)
@@ -181,6 +181,11 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
         if selected is None:
             break
         origin, target = selected
+        plan_ref = None
+        def plan(pre, pred, proposal):
+            nonlocal plan_ref
+            plan_ref = guard("plan", pred) if guard else None
+            return {"scope": "offline_pinned_source_read", "audit": plan_ref}
         def observe():
             return read(root, origin)
         def predict(pre):
@@ -197,20 +202,25 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
         def execute(proposal):
             if classify(proposal):
                 raise PermissionError('only pinned local source reads allowed')
-            return read(root, target) if target is not None else {'observed_at_ns': time_ns(), 'error': 'MissingPinnedOrigin'}
+            post = read(root, target) if target is not None else {'observed_at_ns': time_ns(), 'error': 'MissingPinnedOrigin'}
+            if guard:
+                post['planning_authority_hash'] = plan_ref
+            return post
         def difference(pre, post):
             return {'missing': sorted(set(pre.get('imports', {}).get(target, [])) - set(post.get('declared', [])))}
         def verify(pre, post, pred):
+            ref = guard('verify', {'prediction': pred, 'post': post}) if guard else None
+            result = _verify_source(pre, post, pred, pins)
             if guard:
-                guard('verify', pred)
-            return _verify_source(pre, post, pred, pins)
+                result['verification_authority_hash'] = ref
+            return result
         def learn(state):
             recovered = _recover_reports(kernel, ledger, scope, pins, guard, validate_authority)
             report = next(r for r in recovered if r['cycle_id'] == state.cycle_id)
             learn_report(report)
             new.append(report)
         state = kernel.run_cycle(observe=observe, predict=predict, propose=propose,
-                                 plan=lambda pre, pred, proposal: {'scope': 'offline_pinned_source_read', 'audit': guard('plan', pred) if guard else None},
+                                 plan=plan,
                                  is_protected=classify, execute_internal=execute, verify=verify,
                                  diff=difference, learn=learn, provenance={'scope': 'offline_source_research', 'research_scope': scope})
         timings.append({'cycle_id': state.cycle_id, 'latency_ns': dict(state.latency_ns)})
