@@ -9,6 +9,10 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import asdict
 from typing import Any, Mapping
+from pathlib import Path
+
+from .knowledge_map import investigate
+from .knowledge_persistence import KnowledgeLedger
 
 from hypercube_brain.core import ActionProposal, HypercubeBrainEngine, Observation
 
@@ -61,6 +65,28 @@ class HeartbeatBrainBinding:
         payload["external_action_allowed"] = False
         payload["math_status"] = "HYPOTHESIS_UNDER_TEST"
         return payload
+
+    def investigate_source(self, root: Path, origin: str, target: str,
+                           expected: dict[str, str]) -> dict[str, Any]:
+        """Explicit offline source investigation; no automatic execution or RSI update."""
+        return investigate(root, origin, target, expected)
+
+    def investigate_and_preserve(self, root: Path, origin: str, target: str,
+                                 expected: dict[str, str], ledger_path: Path) -> dict[str, Any]:
+        """Explicit caller-selected offline investigation and evidence persistence."""
+        report = self.investigate_source(root, origin, target, expected)
+        digest = KnowledgeLedger(ledger_path).record(report)
+        return {"report": report, "evidence_sha256": digest}
+
+    def recover_knowledge_evidence(self, ledger_path: Path) -> list[dict]:
+        """Read evidence without replaying actions or applying learning."""
+        return KnowledgeLedger(ledger_path).recover()
+
+    def run_offline_research(self, kernel, root: Path, seed: str,
+                             pins: dict[str, str], ledger_path: Path, *, max_steps: int = 8) -> dict[str, Any]:
+        """Run bounded source research through the existing heartbeat kernel."""
+        from .brain_research import run_research
+        return run_research(self, kernel, root, seed, pins, ledger_path, max_steps=max_steps)
 
     def learn_verified_cycle(self) -> None:
         """Record one caller-verified internal outcome and bound memory history."""

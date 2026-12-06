@@ -22,7 +22,7 @@ Core invariants:
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from hashlib import sha256
 from typing import Final, Tuple, Union
@@ -155,6 +155,23 @@ class GarvisSelfAuthority:
         action.value for action in DEFAULT_INTERNAL_ACTIONS
     )
 
+    def __post_init__(self) -> None:
+        if type(self.enabled) is not bool:
+            raise ValueError("enabled must be a boolean")
+        if type(self.allowed_actions) is not tuple or any(
+            type(action) is not str or action not in {item.value for item in InternalAction}
+            for action in self.allowed_actions
+        ):
+            raise ValueError("unknown or non-internal authority action")
+
+    def restrict(self, actions: tuple[str, ...]) -> GarvisSelfAuthority:
+        """Derive a narrower internal scope; never grant new authority."""
+        if type(actions) is not tuple or any(
+            type(action) is not str or not self.permits(action) for action in actions
+        ):
+            raise PermissionError("Article XXII: delegation cannot expand authority")
+        return replace(self, allowed_actions=actions)
+
     def payload(self) -> dict:
         return {
             "identity": self.identity,
@@ -180,7 +197,8 @@ class GarvisSelfAuthority:
             return False
 
         return (
-            self.enabled
+            self.enabled is True
+            and value in {item.value for item in InternalAction}
             and self.identity == IDENTITY
             and self.project == PROJECT
             and value in self.allowed_actions

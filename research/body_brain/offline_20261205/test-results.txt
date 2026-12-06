@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: actual cross-language canonical models and minimal payload
+ok 1 - actual cross-language canonical models and minimal payload
+  ---
+  duration_ms: 845.561321
+  type: 'test'
+  ...
+# Subtest: symmetry
+ok 2 - symmetry
+  ---
+  duration_ms: 617.424702
+  type: 'test'
+  ...
+# Subtest: extreme asymmetry
+ok 3 - extreme asymmetry
+  ---
+  duration_ms: 779.592869
+  type: 'test'
+  ...
+# Subtest: default disconnected
+ok 4 - default disconnected
+  ---
+  duration_ms: 0.233351
+  type: 'test'
+  ...
+# Subtest: unsupported request blocked before subprocess
+ok 5 - unsupported request blocked before subprocess
+  ---
+  duration_ms: 0.144398
+  type: 'test'
+  ...
+# Subtest: invalid input rejected before subprocess
+ok 6 - invalid input rejected before subprocess
+  ---
+  duration_ms: 0.140731
+  type: 'test'
+  ...
+# Subtest: subprocess failure closed
+ok 7 - subprocess failure closed
+  ---
+  duration_ms: 0.151498
+  type: 'test'
+  ...
+# Subtest: untrusted output authority stripped
+ok 8 - untrusted output authority stripped
+  ---
+  duration_ms: 624.355238
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2946.150386
