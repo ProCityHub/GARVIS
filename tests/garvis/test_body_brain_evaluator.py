@@ -16,7 +16,9 @@ def test_canonical_models():
     assert ALPHA + BETA == pytest.approx(1)
     assert result["coherence"] == pytest.approx(0.8 * 2**ALPHA * 3**BETA)
     assert result["qm_visibility"] == pytest.approx(1.6 * math.sqrt(6) / 5)
-    assert result["phi_visibility"] == pytest.approx(0.8 * (2**ALPHA * 3**BETA + 2**BETA * 3**ALPHA) / 5)
+    assert result["phi_visibility"] == pytest.approx(
+        0.8 * (2**ALPHA * 3**BETA + 2**BETA * 3**ALPHA) / 5
+    )
     assert result["external_action_allowed"] is False
     assert result["rsi_updated"] is False
     assert result["empirical_status"] == "NOT_EVALUATED"
@@ -42,7 +44,7 @@ def test_invalid_observer(o):
 
 def test_no_implicit_measurements():
     with pytest.raises(ValueError):
-        evaluate_visibility(1, 2, 3)
+        evaluate_visibility(1, 2, 3)  # type: ignore[arg-type]
 
 
 def test_scale_mismatch():

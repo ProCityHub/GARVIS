@@ -107,7 +107,7 @@ def test_heartbeat_candidates_reject_invalid_domain(invalid, index) -> None:
     with pytest.raises(ValueError):
         phi_candidate(*values)
     with pytest.raises(ValueError):
-        lambda_candidate(*values, lam=ALPHA)
+        lambda_candidate(values[0], values[1], values[2], lam=ALPHA)
 
 
 def test_heartbeat_candidates_preserve_canonical_formula() -> None:
