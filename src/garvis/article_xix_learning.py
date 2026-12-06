@@ -31,11 +31,15 @@ def freeze_math(
 
 
 def replay_math(
-    previous: float | None, witness: Mapping[str, Any], verified: bool
+    previous: float | None, witness: Mapping[str, Any], verified: bool, *, outcome: str | None = None
 ) -> dict[str, Any]:
     """Recompute frozen arithmetic, never equate arithmetic with evidence."""
+    if outcome not in (None, "VERIFIED", "FAILED", "AMBIGUOUS"):
+        raise ValueError("unknown outcome")
+    status = ("FAILED" if outcome == "FAILED" else
+              "VERIFIED" if verified is True and outcome in (None, "VERIFIED") else "AMBIGUOUS")
     hold = {"previous": previous, "candidate": None, "next_state": previous,
-            "verification": "AMBIGUOUS", "updated": False}
+            "verification": "FAILED" if status == "FAILED" else "AMBIGUOUS", "updated": False}
     if (previous is None or isinstance(witness.get("previous"), bool)
             or witness.get("previous") != previous):
         return hold
@@ -47,7 +51,7 @@ def replay_math(
         if frozen != dict(witness):
             return hold
         return asdict(rsi_transition(
-            previous, frozen["coherence"], "VERIFIED" if verified is True else "AMBIGUOUS"
+            previous, frozen["coherence"], status
         ))
     except (TypeError, ValueError, OverflowError):
         return hold

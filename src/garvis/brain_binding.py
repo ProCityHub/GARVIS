@@ -82,6 +82,12 @@ class HeartbeatBrainBinding:
         """Read evidence without replaying actions or applying learning."""
         return KnowledgeLedger(ledger_path).recover()
 
+    def run_offline_research(self, kernel, root: Path, seed: str,
+                             pins: dict[str, str], ledger_path: Path, *, max_steps: int = 8) -> dict[str, Any]:
+        """Run bounded source research through the existing heartbeat kernel."""
+        from .brain_research import run_research
+        return run_research(self, kernel, root, seed, pins, ledger_path, max_steps=max_steps)
+
     def learn_verified_cycle(self) -> None:
         """Record one caller-verified internal outcome and bound memory history."""
         self.engine.learn_action_effect(
