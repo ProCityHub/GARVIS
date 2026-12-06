@@ -12,6 +12,7 @@ from typing import Any, Mapping
 from pathlib import Path
 
 from .knowledge_map import investigate
+from .knowledge_persistence import KnowledgeLedger
 
 from hypercube_brain.core import ActionProposal, HypercubeBrainEngine, Observation
 
@@ -69,6 +70,17 @@ class HeartbeatBrainBinding:
                            expected: dict[str, str]) -> dict[str, Any]:
         """Explicit offline source investigation; no automatic execution or RSI update."""
         return investigate(root, origin, target, expected)
+
+    def investigate_and_preserve(self, root: Path, origin: str, target: str,
+                                 expected: dict[str, str], ledger_path: Path) -> dict[str, Any]:
+        """Explicit caller-selected offline investigation and evidence persistence."""
+        report = self.investigate_source(root, origin, target, expected)
+        digest = KnowledgeLedger(ledger_path).record(report)
+        return {"report": report, "evidence_sha256": digest}
+
+    def recover_knowledge_evidence(self, ledger_path: Path) -> list[dict]:
+        """Read evidence without replaying actions or applying learning."""
+        return KnowledgeLedger(ledger_path).recover()
 
     def learn_verified_cycle(self) -> None:
         """Record one caller-verified internal outcome and bound memory history."""
