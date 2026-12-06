@@ -1,0 +1,63 @@
+{
+  "id": "dc91mk247qes73bit28g",
+  "created": "2026-12-04T01:45:52.344316Z",
+  "backend": "ibm_fez",
+  "status": "Completed",
+  "archive_sha256": "3411310380cec506f2efebf3e101ba4af31fc48edd2eb69d48d793c85504e379",
+  "compiled_qasm": "OPENQASM 3.0;\ninclude \"stdgates.inc\";\ngate rzz(p0) _gate_q_0, _gate_q_1 {\n  cx _gate_q_0, _gate_q_1;\n  rz(p0) _gate_q_1;\n  cx _gate_q_0, _gate_q_1;\n}\nbit[5] c;\nrx(-0.5707963267948968) $12;\nrz(-pi/2) $12;\nrz(pi/2) $13;\nrx(pi/2) $13;\nrz(-3.0943889803846893) $13;\nrx(0.6179999999999997) $14;\ncz $13, $14;\nsx $13;\ncz $13, $12;\nsx $12;\nsx $13;\ncz $13, $12;\nsx $12;\nsx $13;\ncz $13, $12;\nrz(pi/2) $13;\nsx $13;\nrz(pi/2) $13;\nrz(pi/2) $14;\nsx $14;\nrz(pi/2) $14;\nrx(1.6179999999999994) $15;\ncz $14, $15;\nsx $14;\nrz(pi/2) $15;\nsx $15;\nrz(pi/2) $15;\nrx(0.6179999999999997) $19;\ncz $15, $19;\nrx(-pi/2) $15;\nrx(-pi/2) $19;\nrz(-pi/2) $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\ncz $14, $15;\nsx $14;\nsx $15;\ncz $14, $15;\nsx $14;\nsx $15;\ncz $14, $15;\ncz $14, $13;\nrz(pi/2) $13;\nrx(pi/2) $13;\nrz(pi/2) $13;\nrz(pi/2) $14;\nrx(pi/2) $14;\nrz(-pi/2) $14;\nrzz(pi/4) $15, $14;\nrz(pi/4) $14;\nrx(-pi/2) $14;\nrz(-pi/4) $15;\nrx(pi/2) $15;\nrz(-pi/2) $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\ncz $14, $15;\nsx $14;\nsx $15;\ncz $14, $15;\nsx $14;\nsx $15;\ncz $14, $15;\nrzz(pi/4) $14, $13;\nrz(pi/4) $13;\nrx(-pi/2) $13;\nrz(-pi/4) $14;\nrx(pi/2) $14;\nrz(-pi/2) $14;\ncz $13, $14;\nsx $13;\nsx $14;\ncz $13, $14;\nsx $13;\nsx $14;\ncz $13, $14;\ncz $12, $13;\nrz(pi/2) $13;\nrx(-pi/2) $13;\nrzz(pi/4) $13, $14;\nrz(pi/4) $13;\nrx(pi/2) $13;\nrz(-pi/2) $13;\ncz $12, $13;\nrx(-pi/2) $12;\nrx(-pi/2) $13;\ncz $13, $12;\nsx $12;\nsx $13;\ncz $13, $12;\nsx $12;\nsx $13;\ncz $13, $12;\nsx $12;\nrz(pi/4) $14;\nrx(pi) $14;\nrzz(pi/4) $13, $14;\nrz(-3*pi/4) $13;\nrx(pi/2) $13;\nrz(-pi/2) $13;\nrz(3*pi/4) $14;\nrx(pi/2) $14;\nrz(pi/2) $14;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\ncz $14, $15;\nrz(pi/2) $15;\nrx(-pi/2) $15;\nrzz(pi/4) $15, $19;\nrz(pi/4) $15;\nrx(pi/2) $15;\nrz(-pi/2) $15;\ncz $14, $15;\nrx(-pi/2) $14;\nrx(-pi/2) $15;\nrz(-pi) $15;\ncz $15, $14;\nsx $14;\nsx $15;\ncz $15, $14;\nsx $14;\nsx $15;\ncz $15, $14;\nrz(pi/4) $19;\nrx(pi) $19;\nrzz(pi/4) $15, $19;\nrz(-pi/4) $15;\nrzz(pi/4) $14, $15;\nrz(pi/4) $14;\nrx(pi/2) $14;\nrz(-pi/2) $14;\ncz $13, $14;\nrz(pi/2) $14;\nrx(-pi/2) $14;\nrz(pi/4) $15;\nrx(pi) $15;\nrzz(pi/4) $14, $15;\nrz(pi/4) $14;\nrx(pi/2) $14;\nrz(-pi/2) $14;\ncz $13, $14;\nrx(-pi/2) $13;\nrx(-pi/2) $14;\nrz(-pi) $14;\ncz $14, $13;\nsx $13;\nsx $14;\ncz $14, $13;\nsx $13;\nsx $14;\ncz $14, $13;\nsx $13;\ncz $13, $12;\nsx $12;\nsx $13;\ncz $13, $12;\nsx $12;\nsx $13;\ncz $13, $12;\nsx $13;\nrz(pi/4) $15;\nrx(pi) $15;\nrzz(pi/4) $14, $15;\nrz(3*pi/4) $14;\nrx(pi/2) $14;\nrz(pi/2) $14;\ncz $14, $13;\nsx $13;\nsx $14;\ncz $14, $13;\nsx $13;\nsx $14;\ncz $14, $13;\nrz(pi/4) $15;\nrz(-3*pi/4) $19;\nrzz(pi/4) $19, $15;\nrz(pi/4) $15;\nrx(-pi/2) $15;\nrz(-pi/4) $19;\nrx(pi/2) $19;\nrz(-pi/2) $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\ncz $14, $15;\nrz(pi/2) $15;\nrx(-pi/2) $15;\nrzz(pi/4) $15, $19;\nrz(pi/4) $15;\nrx(pi/2) $15;\nrz(-pi/2) $15;\ncz $14, $15;\nx $14;\nrx(-pi/2) $15;\nrz(-pi) $15;\nrz(pi/4) $19;\nrx(-pi/2) $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nsx $15;\nsx $19;\ncz $15, $19;\nrzz(pi/4) $14, $15;\nrz(pi/4) $14;\nrx(pi/2) $14;\nrz(pi/2) $14;\nrz(3*pi/4) $15;\nrx(pi/2) $15;\nrz(-pi/2) $15;\nc[0] = measure $13;\nc[1] = measure $12;\nc[2] = measure $14;\nc[3] = measure $19;\nc[4] = measure $15;\n",
+  "shots": 1024,
+  "result": {
+    "schema_version": "v2.0",
+    "data": [
+      {
+        "results": {
+          "c": {
+            "data": "eJwBgAJ//fpFt2dlFtR8KIdDxlg/7N2YWDrgUcYX4rwIvh3Ju/iFeBnyh8Py2Eb9MfYSZUnfx+R9i8b300ZcDm5K15EQKAlh1MH25OBud07VIFKyUq6yPBlCDlOTjBOfqtW5lHk/vSfJ3+GavPMXeQnKyjBQlNA3rnT8xQZovZc7gpnXo+IW0ku8b+yJv20x/p46ryTCyc04L1JCdp08bl72eL2dHyaQEh45QwCT2kVPZEQz0+TUIe7ZW7EYck6v6LBmUYU57WmfCtUQVDhsh/HwX4jwnbEbL1zh0bBgj3+OHk8Ez1+LTrw2/PBpo3U2mCIFM8DzgyytPk5sD7ST2OD8TQYThNzP/xLx6mHM/x+u5YzFUzze947bWccUPB+pw0vKyZXDyPjghfULGeM8vlJzG5yPHJkdHrphR6u71nr7Hfl+Xt8hbvCKLyOx0n6VTPFpdAhor3JD9s+c1J8wI0EM9ir5MLPd2yWPwS1iZoMYzvgjj+AGec35UQAr4ZsyAkZ57L6zvVtAjRt42nqcYJ9/qra3yPuTYlJljFNB3v5o9GH2WD2pvsdfj2m90HjEhFYQx0uXy9jvuidd8lqFYRDZc1QnwZNupyiy9qc5/BwLbZeoAni4vOru2HOI7Dv1Cn+NDaK2flf2Fxl6G997emnLb45TGhf2Xzk/kpi92XleJslPRPBQkk5PVQq1ySeYTEgglFQX51UJmQ3R9laepHchglLTuGDXhbzGv+wq3NwKWUPyVDHtUnbC7xvkWmJ5GQSBCwlhBBDpm/egkuD6d5fcf2KHJf1GGGO+N0Jbe5Zk12U74roRHthkvBdlZfio+ImwUEZInoE8tpMZFo0ffhQHBPY9jrlqYkcP",
+            "shape": [
+              1,
+              1024,
+              5
+            ],
+            "dtype": "bool"
+          }
+        },
+        "metadata": {
+          "scheduler_timing": null,
+          "stretch_values": null
+        }
+      }
+    ],
+    "metadata": {
+      "chunk_timing": [
+        {
+          "start": "2026-12-04T01:45:56.089625",
+          "stop": "2026-12-04T01:45:57.431611",
+          "parts": [
+            {
+              "idx_item": 0,
+              "size": 1,
+              "permutation": [
+                0
+              ],
+              "element_range": [
+                0,
+                1,
+                1
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "passthrough_data": {
+      "post_processor": {
+        "context": "sampler_v2",
+        "pub_shapes": [
+          1
+        ],
+        "version": "v1"
+      }
+    },
+    "semantic_role": null
+  }
+}
