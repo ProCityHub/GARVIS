@@ -9,6 +9,9 @@ from __future__ import annotations
 from collections import Counter
 from dataclasses import asdict
 from typing import Any, Mapping
+from pathlib import Path
+
+from .knowledge_map import investigate
 
 from hypercube_brain.core import ActionProposal, HypercubeBrainEngine, Observation
 
@@ -61,6 +64,11 @@ class HeartbeatBrainBinding:
         payload["external_action_allowed"] = False
         payload["math_status"] = "HYPOTHESIS_UNDER_TEST"
         return payload
+
+    def investigate_source(self, root: Path, origin: str, target: str,
+                           expected: dict[str, str]) -> dict[str, Any]:
+        """Explicit offline source investigation; no automatic execution or RSI update."""
+        return investigate(root, origin, target, expected)
 
     def learn_verified_cycle(self) -> None:
         """Record one caller-verified internal outcome and bound memory history."""
