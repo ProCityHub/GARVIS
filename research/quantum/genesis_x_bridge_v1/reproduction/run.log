@@ -1,0 +1,57 @@
+{
+  "checks": {
+    "real_translation_error": true,
+    "mirror_roundtrip_error": true,
+    "phase_probabilities": true,
+    "sector_mixing_probability": true,
+    "bell_local_difference": true,
+    "bell_joint_difference": true,
+    "rsi_error": true,
+    "prime_antipodes": true,
+    "bell_pair_schmidt_ranks": true,
+    "rank_one_discarded_weights": true
+  },
+  "prediction_sha256": "e2fee636f5b65aecd6bf1af96b5ea98f1da6e233b3bd02cfd40865a77cd03b88",
+  "latency_ns": {
+    "RAW_PRE": 510314,
+    "PREDICT": 412646,
+    "ACT": 5094373,
+    "RAW_POST": 717163,
+    "DIFF": 652130,
+    "VERIFY": 2521,
+    "LEARN": 1235
+  },
+  "total_ns": 7390797,
+  "learning": {
+    "synthetic_controls_pass": true,
+    "P_equals_BQP": "OPEN",
+    "live_RSI_update": false
+  }
+}
+{
+  "real_translation_error": 1.4946834900704541e-16,
+  "mirror_roundtrip_error": 2.237726045655905e-16,
+  "phase_probabilities": [
+    0.9999999999999996,
+    5.004680467665246e-34
+  ],
+  "sector_mixing_probability": 0.9999999999999996,
+  "bell_local_difference": 0.0,
+  "bell_joint_difference": 0.9999999999999998,
+  "rsi_error": 8.881784197001252e-16,
+  "prime_antipodes": true,
+  "bell_pair_schmidt_ranks": [
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "rank_one_discarded_weights": [
+    0.4999999999999999,
+    0.75,
+    0.8749999999999999,
+    0.9375,
+    0.9687499999999999
+  ]
+}

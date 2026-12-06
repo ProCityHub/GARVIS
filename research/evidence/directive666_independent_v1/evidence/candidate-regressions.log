@@ -1,0 +1,50 @@
+test_duplicate (test_directive666_body.BodyTests.test_duplicate) ... ok
+test_extra_authority (test_directive666_body.BodyTests.test_extra_authority) ... ok
+test_invalid (test_directive666_body.BodyTests.test_invalid) ... ok
+test_missing_ledger (test_directive666_body.BodyTests.test_missing_ledger) ... ok
+test_native (test_directive666_body.BodyTests.test_native) ... ok
+test_unsupported (test_directive666_body.BodyTests.test_unsupported) ... ok
+test_bad_previous (test_directive666_cognition.CognitiveTests.test_bad_previous) ... ok
+test_frozen (test_directive666_cognition.CognitiveTests.test_frozen) ... ok
+test_hold (test_directive666_cognition.CognitiveTests.test_hold) ... ok
+test_invalid (test_directive666_cognition.CognitiveTests.test_invalid) ... ok
+test_prediction (test_directive666_cognition.CognitiveTests.test_prediction) ... ok
+test_will (test_directive666_cognition.CognitiveTests.test_will) ... ok
+test_ambiguous_review_holds (test_directive666_independent_evidence.IndependentEvidenceTests.test_ambiguous_review_holds) ... ok
+test_conditions_mismatch_preserved (test_directive666_independent_evidence.IndependentEvidenceTests.test_conditions_mismatch_preserved) ... ok
+test_distinct_trust_roles_and_keys_required (test_directive666_independent_evidence.IndependentEvidenceTests.test_distinct_trust_roles_and_keys_required) ... ok
+test_failed_threshold_holds (test_directive666_independent_evidence.IndependentEvidenceTests.test_failed_threshold_holds) ... ok
+test_frozen_contract_not_changed_by_caller (test_directive666_independent_evidence.IndependentEvidenceTests.test_frozen_contract_not_changed_by_caller) ... ok
+test_hash_chain_detects_interior_tampering (test_directive666_independent_evidence.IndependentEvidenceTests.test_hash_chain_detects_interior_tampering) ... ok
+test_invalid_observation_attestation_rejected_and_audited (test_directive666_independent_evidence.IndependentEvidenceTests.test_invalid_observation_attestation_rejected_and_audited) ... ok
+test_invalid_review_attestation_rejected_and_audited (test_directive666_independent_evidence.IndependentEvidenceTests.test_invalid_review_attestation_rejected_and_audited) ... ok
+test_missing_tolerance_and_invalid_inputs_rejected (test_directive666_independent_evidence.IndependentEvidenceTests.test_missing_tolerance_and_invalid_inputs_rejected) ... ok
+test_no_implicit_or_replacement_seed (test_directive666_independent_evidence.IndependentEvidenceTests.test_no_implicit_or_replacement_seed) ... ok
+test_observation_before_action_is_not_verified (test_directive666_independent_evidence.IndependentEvidenceTests.test_observation_before_action_is_not_verified) ... ok
+test_out_of_order_and_duplicate_blocked (test_directive666_independent_evidence.IndependentEvidenceTests.test_out_of_order_and_duplicate_blocked) ... ok
+test_oversize_rejected_without_advancement (test_directive666_independent_evidence.IndependentEvidenceTests.test_oversize_rejected_without_advancement) ... ok
+test_policy_drift_blocks_resume (test_directive666_independent_evidence.IndependentEvidenceTests.test_policy_drift_blocks_resume) ... ok
+test_replay_observation_different_cycle_rejected (test_directive666_independent_evidence.IndependentEvidenceTests.test_replay_observation_different_cycle_rejected) ... ok
+test_restart_keeps_prediction_and_state (test_directive666_independent_evidence.IndependentEvidenceTests.test_restart_keeps_prediction_and_state) ... ok
+test_review_before_diff_is_not_verified (test_directive666_independent_evidence.IndependentEvidenceTests.test_review_before_diff_is_not_verified) ... ok
+test_reviewer_rejection_holds (test_directive666_independent_evidence.IndependentEvidenceTests.test_reviewer_rejection_holds) ... ok
+test_signed_malformed_measurement_is_preserved (test_directive666_independent_evidence.IndependentEvidenceTests.test_signed_malformed_measurement_is_preserved) ... ok
+test_signed_nonfinite_measurement_is_preserved (test_directive666_independent_evidence.IndependentEvidenceTests.test_signed_nonfinite_measurement_is_preserved) ... ok
+test_stale_revision_holds_current_state (test_directive666_independent_evidence.IndependentEvidenceTests.test_stale_revision_holds_current_state) ... ok
+test_synthetic_path_remains_separate_and_cannot_promote (test_directive666_independent_evidence.IndependentEvidenceTests.test_synthetic_path_remains_separate_and_cannot_promote) ... ok
+test_undefined_prediction_cannot_promote (test_directive666_independent_evidence.IndependentEvidenceTests.test_undefined_prediction_cannot_promote) ... ok
+test_verified_fixture_full_cycle_and_actual_file_read (test_directive666_independent_evidence.IndependentEvidenceTests.test_verified_fixture_full_cycle_and_actual_file_read) ... ok
+test_authority (test_directive666_native_cli.NativeTransportTests.test_authority) ... ok
+test_duplicate (test_directive666_native_cli.NativeTransportTests.test_duplicate) ... ok
+test_malformed (test_directive666_native_cli.NativeTransportTests.test_malformed) ... ok
+test_native (test_directive666_native_cli.NativeTransportTests.test_native) ... ok
+test_oversize (test_directive666_native_cli.NativeTransportTests.test_oversize) ... ok
+test_invalid_input (test_directive666_persistent_cognition.IntegrationTests.test_invalid_input) ... ok
+test_missing_cycle (test_directive666_persistent_cognition.IntegrationTests.test_missing_cycle) ... ok
+test_prediction (test_directive666_persistent_cognition.IntegrationTests.test_prediction) ... ok
+test_restart (test_directive666_persistent_cognition.IntegrationTests.test_restart) ... ok
+
+----------------------------------------------------------------------
+Ran 45 tests in 0.609s
+
+OK

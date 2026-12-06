@@ -1,0 +1,62 @@
+{
+  "observations": {
+    "real_translation_error": 1.4946834900704541e-16,
+    "mirror_roundtrip_error": 2.237726045655905e-16,
+    "phase_probabilities": [
+      0.9999999999999996,
+      5.004680467665246e-34
+    ],
+    "sector_mixing_probability": 0.9999999999999996,
+    "bell_local_difference": 0.0,
+    "bell_joint_difference": 0.9999999999999998,
+    "rsi_error": 8.881784197001252e-16,
+    "prime_antipodes": true,
+    "bell_pair_schmidt_ranks": [
+      2,
+      4,
+      8,
+      16,
+      32
+    ],
+    "rank_one_discarded_weights": [
+      0.4999999999999999,
+      0.75,
+      0.8749999999999999,
+      0.9375,
+      0.9687499999999999
+    ]
+  },
+  "scaling": [
+    {
+      "qubits": 2,
+      "rank": 2,
+      "dense_complex128_bytes": 64,
+      "svd_ns": 390794
+    },
+    {
+      "qubits": 4,
+      "rank": 4,
+      "dense_complex128_bytes": 256,
+      "svd_ns": 37626
+    },
+    {
+      "qubits": 6,
+      "rank": 8,
+      "dense_complex128_bytes": 1024,
+      "svd_ns": 18602
+    },
+    {
+      "qubits": 8,
+      "rank": 16,
+      "dense_complex128_bytes": 4096,
+      "svd_ns": 20829
+    },
+    {
+      "qubits": 10,
+      "rank": 32,
+      "dense_complex128_bytes": 16384,
+      "svd_ns": 24953
+    }
+  ],
+  "rsi": 7.493155922234023
+}

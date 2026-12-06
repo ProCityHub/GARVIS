@@ -1,0 +1,1 @@
+Synthetic controls only; no hardware, general complexity proof, or live RSI update. Reproduce: python audit.py (numpy required). Canonical source files copied from prior pinned reproduction, base ce826f2f5045f8095ca296fd731734ef73d08d03. No GitHub mutation.

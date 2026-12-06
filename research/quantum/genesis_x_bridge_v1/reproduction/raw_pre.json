@@ -1,0 +1,13 @@
+{
+  "source": "local synthetic controls",
+  "utc": "2026-12-06T13:30:31.682655+00:00",
+  "seed": 666,
+  "qubits": [
+    2,
+    4,
+    6,
+    8,
+    10
+  ],
+  "tolerance": 1e-10
+}

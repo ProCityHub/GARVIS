@@ -1,0 +1,23 @@
+Base commit: ce826f2f5045f8095ca296fd731734ef73d08d03
+GitHub branch: directive-666-native-genesis-x
+Local reconstructed source subset (not a full Git checkout).
+Git blob SHA-1 | path | state
+e5ad2c5aa30343f143a5c418004ca1a8d2cfaff4 -> e5ad2c5aa30343f143a5c418004ca1a8d2cfaff4 | LICENSE | UNCHANGED
+b3ab6e5a01453235a58fd71e3a63162f415e7348 -> b3ab6e5a01453235a58fd71e3a63162f415e7348 | src/garvis/__init__.py | UNCHANGED
+90ca92e3139dfb21f2a51ea3ee1a7e6818ed74cd -> 90ca92e3139dfb21f2a51ea3ee1a7e6818ed74cd | src/garvis/directive666_body.py | UNCHANGED
+85e3c2123080c7c2f3fe40b015c86bb49fc18e83 -> 85e3c2123080c7c2f3fe40b015c86bb49fc18e83 | src/garvis/directive666_cli.py | UNCHANGED
+7368f1b01cb0ce0cbecd6b71d26ff72ab295345f -> 7368f1b01cb0ce0cbecd6b71d26ff72ab295345f | src/garvis/directive666_cognition.py | UNCHANGED
+NONE -> 30d399761d9eccdb371ab39d3d8cfe09cf3ea8fc | src/garvis/directive666_evidence_organs.py | NEW
+NONE -> a5f6fe7178044497a1f939da436f7970cfe4928e | src/garvis/directive666_independent_evidence.py | NEW
+032782b30a98eb827a08f1575fdb0f32c46ad599 -> 032782b30a98eb827a08f1575fdb0f32c46ad599 | src/garvis/directive666_ledger.py | UNCHANGED
+11650c4c12d9555346371f07a7babbcee3f1d890 -> 11650c4c12d9555346371f07a7babbcee3f1d890 | src/garvis/directive666_math.py | UNCHANGED
+4f60ed1f71405bfd9818c9a450c812e8f1e17331 -> 4f60ed1f71405bfd9818c9a450c812e8f1e17331 | src/garvis/directive666_organs.py | UNCHANGED
+b3bade244ca54c82b9b9b9a31601d8175e682259 -> b3bade244ca54c82b9b9b9a31601d8175e682259 | src/garvis/directive666_routing.py | UNCHANGED
+a678ae13a6c05c29f4b19aaa956a299c1cdaa0b3 -> a678ae13a6c05c29f4b19aaa956a299c1cdaa0b3 | src/garvis/directive666_runtime.py | UNCHANGED
+c015cc668c1f1a2f0882c01157915963198ab27c -> c015cc668c1f1a2f0882c01157915963198ab27c | src/garvis/directive666_unified_organs.py | UNCHANGED
+fa88d92815ac4e537d039efdc0b6dabf29b32b19 -> fa88d92815ac4e537d039efdc0b6dabf29b32b19 | src/garvis/prime_oab_reciprocal.py | UNCHANGED
+349aa99afc51fde2aca3d0f831e372148d0e60ca -> 349aa99afc51fde2aca3d0f831e372148d0e60ca | tests/garvis/test_directive666_body.py | UNCHANGED
+82bcf012022b1889f9ecac257da97c56e0c5d6e2 -> 82bcf012022b1889f9ecac257da97c56e0c5d6e2 | tests/garvis/test_directive666_cognition.py | UNCHANGED
+NONE -> 2c6d29e1e03f21bf950049328af8c317d23d6842 | tests/garvis/test_directive666_independent_evidence.py | NEW
+cd5d8b7cad45154b7d164a3e7beae345eb988d80 -> 72661e337820ac35066bfb3cf79bc7c21894239e | tests/garvis/test_directive666_native_cli.py | MODIFIED
+0a64ddddaeb68d7af306834f8892732fb4c7d7f1 -> 0a64ddddaeb68d7af306834f8892732fb4c7d7f1 | tests/garvis/test_directive666_persistent_cognition.py | UNCHANGED

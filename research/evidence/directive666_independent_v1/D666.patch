@@ -1,0 +1,812 @@
+--- /dev/null
++++ b/src/garvis/directive666_evidence_organs.py
+@@ -0,0 +1,139 @@
++"""Bounded evidence organ handlers; architect Adrien D. Thomas / ProCityHub.
++Local research only. No release, external execution, or truth authority.
++"""
++import hashlib
++import hmac
++import json
++import math
++import time
++
++from .directive666_organs import next_stage
++
++MAX_RAW_BYTES = 65536
++DOMAIN = b"GARVIS-D666-EVIDENCE-V1\x00"
++
++
++def skeletal(value):
++    """Canonical transport representation (not a scientific truth assertion)."""
++    return json.dumps(value, sort_keys=True, separators=(",", ":"),
++                      ensure_ascii=True, allow_nan=False).encode("ascii")
++
++
++def finite_number(value):
++    try:
++        return type(value) in (int, float) and math.isfinite(value)
++    except OverflowError:
++        return False
++
++
++def digest(raw):
++    return hashlib.sha256(raw).hexdigest()
++
++
++def integumentary(key, purpose, packet, signature):
++    """Authenticate a role packet against a trusted local HMAC key."""
++    expected = hmac.new(key, DOMAIN + purpose.encode("ascii") + b"\x00" +
++                        skeletal(packet), hashlib.sha256).hexdigest()
++    return isinstance(signature, str) and signature.isascii() and hmac.compare_digest(expected, signature)
++
++
++def digestive(raw):
++    """Parse exact bounded measurement bytes; reject duplicate keys/nonfinite values."""
++    def unique(pairs):
++        result = {}
++        for key, value in pairs:
++            if key in result:
++                raise ValueError("duplicate JSON key")
++            result[key] = value
++        return result
++
++    def invalid_constant(_):
++        raise ValueError("nonfinite JSON constant")
++
++    if not isinstance(raw, bytes) or not 0 < len(raw) <= MAX_RAW_BYTES:
++        raise ValueError("invalid measurement size")
++    value = json.loads(raw.decode("utf-8"), object_pairs_hook=unique,
++                       parse_constant=invalid_constant)
++    if not isinstance(value, dict) or set(value) != {"target", "unit", "method", "conditions", "value"}:
++        raise ValueError("invalid measurement fields")
++    if not finite_number(value["value"]):
++        raise ValueError("invalid measured value")
++    skeletal(value)  # Also reject nested nonfinite numbers.
++    return value
++
++
++def endocrine(contract, observers, reviewers):
++    """Validate explicitly supplied measurement conditions; no default tolerances."""
++    keys = {"target", "unit", "method", "conditions", "absolute_tolerance", "source", "reviewer"}
++    if not isinstance(contract, dict) or set(contract) != keys:
++        raise ValueError("invalid measurement contract")
++    if contract["target"] != "coherence":
++        raise ValueError("only the explicitly defined coherence target is supported")
++    if any(not isinstance(contract[k], str) or not contract[k].strip()
++           for k in ("unit", "method", "source", "reviewer")):
++        raise ValueError("missing source, reviewer, unit or method")
++    if (contract["source"] not in observers or contract["reviewer"] not in reviewers or
++            contract["source"] == contract["reviewer"]):
++        raise ValueError("distinct configured observer and reviewer required")
++    if not isinstance(contract["conditions"], dict) or not contract["conditions"]:
++        raise ValueError("explicit measurement conditions required")
++    tolerance = contract["absolute_tolerance"]
++    if not finite_number(tolerance) or tolerance < 0:
++        raise ValueError("explicit nonnegative finite tolerance required")
++    return json.loads(skeletal(contract))
++
++
++def muscular():
++    """Prepare a read-only observation request; never execute an external action."""
++    return {"kind": "READ_ONLY_OBSERVATION_REQUEST", "executed": False,
++            "execution_authorized": False}
++
++
++def nervous(history, stage):
++    if next_stage(history) != stage:
++        raise ValueError("unexpected heartbeat stage")
++
++
++def respiratory():
++    """Capture actual local wall and monotonic clock readings."""
++    return time.time_ns(), time.monotonic_ns()
++
++
++def cardiovascular(db, row):
++    """Persist one routed evidence signal in the caller's transaction."""
++    db.execute("INSERT INTO evidence_signals VALUES (?,?,?,?,?,?,?,?,?)", row)
++
++
++def urinary(db, stream, version, value, cycle, learn_digest):
++    """Advance existing state only through a compare-and-swap, never delete evidence."""
++    result = db.execute("UPDATE evidence_states SET value=?, version=version+1, last_cycle=?, last_digest=? WHERE stream=? AND version=?",
++                        (value, cycle, learn_digest, stream, version))
++    if result.rowcount != 1:
++        raise ValueError("stale state revision")
++
++
++def immune_lymphatic(predicted, contract, measurement):
++    """Compare an authenticated measurement under frozen conditions."""
++    if measurement is None:
++        return {"comparable": False, "error": None, "within_tolerance": None,
++                "reason": "MISSING_OR_INVALID_OBSERVATION"}
++    for field in ("target", "unit", "method", "conditions"):
++        if skeletal(measurement[field]) != skeletal(contract[field]):
++            return {"comparable": False, "error": None, "within_tolerance": None,
++                    "reason": "CONTRACT_MISMATCH:" + field}
++    try:
++        error = abs(measurement["value"] - predicted)
++    except OverflowError:
++        error = None
++    if not finite_number(error):
++        return {"comparable": False, "error": None, "within_tolerance": None,
++                "reason": "NONREPRESENTABLE_DIFFERENCE"}
++    return {"comparable": True, "error": error,
++            "within_tolerance": error <= contract["absolute_tolerance"], "reason": "COMPARED"}
++
++
++def reproductive(records):
++    """Prepare a local integrity manifest, not release authorization."""
++    return {"status": "LOCAL_MANIFEST_ONLY", "release_authorized": False,
++            "record_count": len(records), "head_digest": records[-1]["digest"] if records else None,
++            "manifest_sha256": digest(skeletal(records))}
+--- /dev/null
++++ b/src/garvis/directive666_independent_evidence.py
+@@ -0,0 +1,326 @@
++"""Independent evidence pathway for Genesis X / MASTER DIRECTIVE 666.
++Architect: Adrien D. Thomas / ProCityHub.
++
++Separate from the synthetic ledger. Trusted local callers configure distinct
++observer/reviewer keys; authentication does not prove physical independence.
++No network, protected action, secret provisioning, or empirical-law claim.
++"""
++import base64
++import json
++import hashlib
++import hmac
++import sqlite3
++import uuid
++from contextlib import contextmanager
++from types import MappingProxyType
++
++from .directive666_math import coherence, next_rsi, positive
++from . import directive666_evidence_organs as organs
++
++SCOPES = frozenset(("INDEPENDENT_OBSERVATION", "TEST_FIXTURE"))
++SCHEMA_VERSION = 1
++
++
++class EvidencePath:
++    def __init__(self, path, *, observer_keys, reviewer_keys, trust_policy_id, scope):
++        if scope not in SCOPES:
++            raise ValueError("explicit evidence scope required")
++        self._scope = scope
++        if not isinstance(trust_policy_id, str) or not trust_policy_id.strip():
++            raise ValueError("explicit trust policy identifier required")
++        self._observers = MappingProxyType(dict(observer_keys))
++        self._reviewers = MappingProxyType(dict(reviewer_keys))
++        keys = list(self.observers.values()) + list(self.reviewers.values())
++        if (not self.observers or not self.reviewers or
++                set(self.observers) & set(self.reviewers) or
++                any(not isinstance(name, str) or not name.strip()
++                    for name in (*self.observers, *self.reviewers)) or
++                any(type(key) is not bytes or len(key) < 32 for key in keys) or
++                len(set(keys)) != len(keys)):
++            raise ValueError("distinct local role identities and keys required")
++        self._policy = trust_policy_id
++        self.clock_id = uuid.uuid4().hex
++        self.db = sqlite3.connect(path)
++        self.db.execute("PRAGMA foreign_keys=ON")
++        self.db.executescript("""
++            CREATE TABLE IF NOT EXISTS evidence_config (
++                singleton INTEGER PRIMARY KEY CHECK(singleton=1), contract TEXT NOT NULL);
++            CREATE TABLE IF NOT EXISTS evidence_states (
++                stream TEXT PRIMARY KEY, value REAL NOT NULL, version INTEGER NOT NULL,
++                seed REAL NOT NULL, seed_source TEXT NOT NULL, seed_captured_ns INTEGER NOT NULL,
++                last_cycle TEXT, last_digest TEXT);
++            CREATE TABLE IF NOT EXISTS evidence_heads (
++                cycle TEXT PRIMARY KEY, count INTEGER NOT NULL, digest TEXT NOT NULL);
++            CREATE TABLE IF NOT EXISTS evidence_signals (
++                cycle TEXT NOT NULL, ordinal INTEGER NOT NULL, stage TEXT NOT NULL,
++                payload TEXT NOT NULL, previous_digest TEXT, digest TEXT NOT NULL,
++                captured_ns INTEGER NOT NULL, monotonic_ns INTEGER NOT NULL,
++                clock_id TEXT NOT NULL, PRIMARY KEY(cycle, ordinal));
++            CREATE TABLE IF NOT EXISTS evidence_rejections (
++                cycle TEXT NOT NULL, stage TEXT NOT NULL, reason TEXT NOT NULL,
++                candidate_digest TEXT NOT NULL, captured_ns INTEGER NOT NULL);
++        """)
++        # Bind this database to its exact local trust configuration without storing keys.
++        # Keys must be high-entropy and managed outside this prototype.
++        policy_payload = {"scope": scope, "trust_policy_id": self.policy, "schema": SCHEMA_VERSION}
++        bindings = {}
++        for role, configured in (("observer", self.observers), ("reviewer", self.reviewers)):
++            bindings[role] = {identity: hmac.new(key, organs.DOMAIN + b"POLICY\x00" +
++                             organs.skeletal({**policy_payload, "role": role, "identity": identity}),
++                             hashlib.sha256).hexdigest() for identity, key in configured.items()}
++        encoded = organs.skeletal({**policy_payload, "bindings": bindings}).decode("ascii")
++        try:
++            with self.transaction():
++                prior = self.db.execute("SELECT contract FROM evidence_config WHERE singleton=1").fetchone()
++                if prior is None:
++                    # Refuse to adopt an unbound legacy database containing evidence.
++                    if any(self.db.execute(f"SELECT 1 FROM {table} LIMIT 1").fetchone()
++                           for table in ("evidence_states", "evidence_signals", "evidence_heads", "evidence_rejections")):
++                        raise ValueError("unbound evidence database; migration not authorized")
++                    self.db.execute("INSERT INTO evidence_config VALUES (1,?)", (encoded,))
++                elif not hmac.compare_digest(prior[0], encoded):
++                    raise ValueError("evidence scope or trust policy drift")
++        except Exception:
++            self.db.close()
++            raise
++
++    @property
++    def scope(self):
++        return self._scope
++
++    @property
++    def policy(self):
++        return self._policy
++
++    @property
++    def observers(self):
++        return self._observers
++
++    @property
++    def reviewers(self):
++        return self._reviewers
++
++    def close(self):
++        self.db.close()
++
++    @contextmanager
++    def transaction(self):
++        with self.db:
++            self.db.execute("BEGIN IMMEDIATE")
++            yield
++
++    @staticmethod
++    def _name(value):
++        if not isinstance(value, str) or not value.strip() or len(value) > 256:
++            raise ValueError("invalid identifier")
++        return value
++
++    def initialize(self, stream, seed, *, source):
++        """Explicit trusted-local initialization; no automatic or replacement seed."""
++        self._name(stream)
++        self._name(source)
++        if not positive(seed):
++            raise ValueError("positive explicit RSI seed required")
++        with self.transaction():
++            self.db.execute("INSERT INTO evidence_states VALUES (?,?,0,?,?,?,NULL,NULL)",
++                            (stream, float(seed), float(seed), source, organs.respiratory()[0]))
++
++    def state(self, stream):
++        row = self.db.execute("SELECT value,version,seed,seed_source,seed_captured_ns,last_cycle,last_digest FROM evidence_states WHERE stream=?", (stream,)).fetchone()
++        if row is None:
++            raise ValueError("uninitialized RSI stream")
++        value, version, seed, source, seed_time, last_cycle, last_digest = row
++        if not positive(value) or not positive(seed) or type(version) is not int or version < 0:
++            raise ValueError("invalid persisted RSI state")
++        result = {"value": value, "version": version, "scope": self.scope,
++                  "seed_source": source, "seed_captured_ns": seed_time}
++        if version == 0:
++            if value != seed or last_cycle is not None or last_digest is not None:
++                raise ValueError("initial RSI integrity mismatch")
++        else:
++            records = self.records(last_cycle)
++            if (not records or records[-1]["stage"] != "LEARN" or records[-1]["digest"] != last_digest or
++                    records[0]["payload"]["stream"] != stream or
++                    records[-1]["payload"]["status"] != "VERIFIED" or
++                    records[-1]["payload"]["after"] != result):
++                raise ValueError("RSI evidence anchor mismatch")
++        return result
++
++    def records(self, cycle):
++        """Recompute the ordered integrity chain on every read."""
++        self._name(cycle)
++        rows = self.db.execute("SELECT cycle,ordinal,stage,payload,previous_digest,digest,captured_ns,monotonic_ns,clock_id FROM evidence_signals WHERE cycle=? ORDER BY ordinal", (cycle,)).fetchall()
++        result = []
++        previous = None
++        for row in rows:
++            c, ordinal, stage, encoded, prior, fingerprint, wall, mono, clock = row
++            organs.nervous(tuple(r["stage"] for r in result), stage)
++            if ordinal != len(result) or prior != previous:
++                raise ValueError("evidence chain order mismatch")
++            record = {"cycle": c, "ordinal": ordinal, "stage": stage, "payload": json.loads(encoded),
++                      "previous_digest": prior, "captured_ns": wall, "monotonic_ns": mono, "clock_id": clock}
++            if organs.digest(organs.skeletal(record)) != fingerprint:
++                raise ValueError("evidence integrity mismatch")
++            result.append({**record, "digest": fingerprint})
++            previous = fingerprint
++        head = self.db.execute("SELECT count,digest FROM evidence_heads WHERE cycle=?", (cycle,)).fetchone()
++        if (head is None and result) or (head is not None and (len(result), previous) != head):
++            raise ValueError("evidence head integrity mismatch")
++        return result
++
++    def _append(self, cycle, stage, payload, records, *, started_ns=None):
++        organs.nervous(tuple(r["stage"] for r in records), stage)
++        wall, mono = organs.respiratory()
++        last = records[-1] if records else None
++        first = records[0] if records else None
++        stage_ns = (mono-last["monotonic_ns"] if last and last["clock_id"] == self.clock_id
++                    else mono-started_ns if not last and started_ns is not None else None)
++        elapsed_ns = (mono-first["monotonic_ns"] + first["payload"]["elapsed_ns"]
++                      if first and first["clock_id"] == self.clock_id else stage_ns if not first else None)
++        payload = {**payload, "scope": self.scope, "execution_authorized": False,
++                   "stage_ns": stage_ns, "elapsed_ns": elapsed_ns}
++        record = {"cycle": cycle, "ordinal": len(records), "stage": stage, "payload": payload,
++                  "previous_digest": last["digest"] if last else None,
++                  "captured_ns": wall, "monotonic_ns": mono, "clock_id": self.clock_id}
++        fingerprint = organs.digest(organs.skeletal(record))
++        organs.cardiovascular(self.db, (cycle, len(records), stage, organs.skeletal(payload).decode("ascii"),
++                                       record["previous_digest"], fingerprint, wall, mono, self.clock_id))
++        if last:
++            changed = self.db.execute("UPDATE evidence_heads SET count=?,digest=? WHERE cycle=? AND count=? AND digest=?",
++                                      (len(records)+1, fingerprint, cycle, len(records), last["digest"]))
++            if changed.rowcount != 1:
++                raise ValueError("evidence head changed")
++        else:
++            self.db.execute("INSERT INTO evidence_heads VALUES (?,?,?)", (cycle, 1, fingerprint))
++        records.append({**record, "digest": fingerprint})
++        return fingerprint
++
++    def _require(self, cycle, stage):
++        records = self.records(cycle)
++        organs.nervous(tuple(r["stage"] for r in records), stage)
++        if records and records[0]["payload"]["trust_policy_id"] != self.policy:
++            raise ValueError("trust policy drift")
++        return records
++
++    def start(self, cycle, *, stream, observer, actor, bridge, contract):
++        started_ns = organs.respiratory()[1]
++        self._name(cycle)
++        self._name(stream)
++        frozen = organs.endocrine(contract, self.observers, self.reviewers)
++        if not all(positive(v) for v in (observer, actor, bridge)):
++            raise ValueError("positive finite OAB inputs required")
++        with self.transaction():
++            records = self._require(cycle, "RAW_PRE")
++            previous = self.state(stream)
++            self._append(cycle, "RAW_PRE", {"stream": stream, "previous": previous,
++                         "inputs": {"observer": observer, "actor": actor, "bridge": bridge},
++                         "contract": frozen, "trust_policy_id": self.policy}, records, started_ns=started_ns)
++            scalar = coherence(observer, actor, bridge)
++            # Preserve undefined predictions; they can never promote RSI.
++            return self._append(cycle, "PREDICT", {"coherence": scalar, "frozen": True}, records)
++
++    def request_observation(self, cycle):
++        """Commit a request receipt only. Actual observation is external to this class."""
++        with self.transaction():
++            records = self._require(cycle, "ACT")
++            return self._append(cycle, "ACT", organs.muscular(), records)
++
++    def observation_packet(self, cycle, raw, observed_ns):
++        records = self._require(cycle, "RAW_POST")
++        if not isinstance(raw, bytes) or len(raw) > organs.MAX_RAW_BYTES:
++            raise ValueError("invalid raw observation bytes")
++        if type(observed_ns) is not int or not 0 < observed_ns < 2**63:
++            raise ValueError("invalid observation timestamp")
++        contract = records[0]["payload"]["contract"]
++        return {"cycle": cycle, "prediction_digest": records[1]["digest"], "action_digest": records[2]["digest"],
++                "source": contract["source"], "observed_ns": observed_ns, "raw_sha256": organs.digest(raw),
++                "trust_policy_id": self.policy, "scope": self.scope}
++
++    def _reject(self, cycle, stage, reason, packet):
++        self.db.execute("INSERT INTO evidence_rejections VALUES (?,?,?,?,?)",
++                        (cycle, stage, reason, organs.digest(organs.skeletal(packet)), organs.respiratory()[0]))
++
++    def observe(self, cycle, raw, observed_ns, signature):
++        accepted = False
++        with self.transaction():
++            records = self._require(cycle, "RAW_POST")
++            packet = self.observation_packet(cycle, raw, observed_ns)
++            key = self.observers.get(packet["source"])
++            if key is None or not organs.integumentary(key, "OBSERVATION", packet, signature):
++                self._reject(cycle, "RAW_POST", "OBSERVER_AUTHENTICATION_FAILED", packet)
++            else:
++                accepted = True
++                valid_time = records[2]["captured_ns"] <= observed_ns <= organs.respiratory()[0]
++                try:
++                    measurement = organs.digestive(raw)
++                    parse_reason = "PARSED"
++                except (ValueError, UnicodeError, TypeError, RecursionError, OverflowError):
++                    measurement = None
++                    parse_reason = "INVALID_MEASUREMENT"
++                payload = {"attestation": packet, "signature": signature, "raw_base64": base64.b64encode(raw).decode("ascii"),
++                           "measurement": measurement, "same_clock_time_valid": valid_time, "parse_reason": parse_reason}
++                self._append(cycle, "RAW_POST", payload, records)
++                pred = records[1]["payload"]["coherence"]
++                comparison = organs.immune_lymphatic(pred, records[0]["payload"]["contract"], measurement) if pred is not None and valid_time else {
++                    "comparable": False, "error": None, "within_tolerance": None,
++                    "reason": "UNDEFINED_PREDICTION" if pred is None else "UNVERIFIED_OBSERVATION_TIME"}
++                self._append(cycle, "DIFF", comparison, records)
++        if not accepted:
++            raise ValueError("observer authentication failed; rejection preserved")
++        return comparison
++
++    def review_packet(self, cycle, decision, reason, reviewed_ns):
++        records = self._require(cycle, "VERIFY")
++        if decision not in ("ACCEPT", "REJECT", "AMBIGUOUS"):
++            raise ValueError("invalid review decision")
++        if not isinstance(reason, str) or not reason.strip() or len(reason) > 4096:
++            raise ValueError("review reason required")
++        if type(reviewed_ns) is not int or not 0 < reviewed_ns < 2**63:
++            raise ValueError("invalid review timestamp")
++        return {"cycle": cycle, "prediction_digest": records[1]["digest"], "observation_digest": records[3]["digest"],
++                "difference_digest": records[4]["digest"], "reviewer": records[0]["payload"]["contract"]["reviewer"],
++                "decision": decision, "reason": reason, "reviewed_ns": reviewed_ns, "trust_policy_id": self.policy,
++                "scope": self.scope}
++
++    def verify_and_learn(self, cycle, decision, reason, reviewed_ns, signature):
++        accepted = False
++        with self.transaction():
++            records = self._require(cycle, "VERIFY")
++            packet = self.review_packet(cycle, decision, reason, reviewed_ns)
++            key = self.reviewers.get(packet["reviewer"])
++            if key is None or not organs.integumentary(key, "REVIEW", packet, signature):
++                self._reject(cycle, "VERIFY", "REVIEWER_AUTHENTICATION_FAILED", packet)
++            else:
++                accepted = True
++                pre = records[0]["payload"]
++                current = self.state(pre["stream"])
++                diff = records[4]["payload"]
++                valid_time = records[4]["captured_ns"] <= reviewed_ns <= organs.respiratory()[0]
++                if current != pre["previous"]:
++                    status, why = "AMBIGUOUS", "STALE_STATE_REVISION"
++                elif not valid_time or not diff["comparable"] or decision == "AMBIGUOUS":
++                    status, why = "AMBIGUOUS", "UNRESOLVED_EVIDENCE"
++                elif decision == "REJECT" or not diff["within_tolerance"]:
++                    status, why = "FAILED", "REJECTED_OR_OUTSIDE_TOLERANCE"
++                else:
++                    status, why = "VERIFIED", "AUTHENTICATED_MATCH_WITHIN_FROZEN_TOLERANCE"
++                self._append(cycle, "VERIFY", {"status": status, "reason": why, "review": packet,
++                             "signature": signature, "review_time_valid": valid_time,
++                             "scope_of_verification": "MEASUREMENT_CONTRACT_ONLY", "lattice_law_validated": False}, records)
++                candidate = next_rsi(current["value"], records[1]["payload"]["coherence"], verification=status)
++                after = ({**current, "value": candidate, "version": current["version"]+1}
++                         if status == "VERIFIED" else current)
++                result = {"status": status, "before": current, "after": after,
++                          "verification_digest": records[-1]["digest"], "lattice_law_validated": False,
++                          "scope": self.scope, "execution_authorized": False}
++                learned = self._append(cycle, "LEARN", result, records)
++                if status == "VERIFIED":
++                    organs.urinary(self.db, pre["stream"], current["version"], candidate, cycle, learned)
++                    if self.state(pre["stream"]) != after:
++                        raise ValueError("RSI anchor readback mismatch")
++        if not accepted:
++            raise ValueError("reviewer authentication failed; rejection preserved")
++        return result
++
++    def manifest(self, cycle):
++        return organs.reproductive(self.records(cycle))
+--- /dev/null
++++ b/tests/garvis/test_directive666_independent_evidence.py
+@@ -0,0 +1,318 @@
++"""Local synthetic fixtures only; no hardware or empirical-law claim."""
++import base64
++import hashlib
++import hmac
++import json
++import math
++import sqlite3
++import tempfile
++import time
++import unittest
++from pathlib import Path
++
++from garvis.directive666_independent_evidence import EvidencePath
++from garvis.directive666_evidence_organs import DOMAIN, skeletal
++from garvis.directive666_math import coherence, next_rsi
++from garvis.directive666_organs import STAGES
++from garvis.directive666_ledger import Ledger
++from garvis.directive666_runtime import simulate
++
++# Deliberately public fixture keys, not credentials and not suitable for deployment.
++OBSERVER = b"test-observer-not-a-real-secret-0001"
++REVIEWER = b"test-reviewer-not-a-real-secret-0002"
++
++
++def sign(key, purpose, packet):
++    return hmac.new(key, DOMAIN + purpose.encode("ascii") + b"\x00" + skeletal(packet), hashlib.sha256).hexdigest()
++
++
++class IndependentEvidenceTests(unittest.TestCase):
++    def setUp(self):
++        self.tmp = tempfile.TemporaryDirectory()
++        self.addCleanup(self.tmp.cleanup)
++        self.path = Path(self.tmp.name) / "evidence.db"
++        self.ep = self.open_path()
++        self.addCleanup(lambda: self.ep.close())
++        self.ep.initialize("stream", 1.0, source="explicit test fixture seed")
++        self.contract = {"target": "coherence", "unit": "fixture-unit", "method": "read fixture",
++                         "conditions": {"kind": "software-fixture"}, "absolute_tolerance": 0.01,
++                         "source": "observer", "reviewer": "reviewer"}
++
++    def open_path(self, policy="test-policy", scope="TEST_FIXTURE"):
++        return EvidencePath(self.path, observer_keys={"observer": OBSERVER},
++                            reviewer_keys={"reviewer": REVIEWER}, trust_policy_id=policy, scope=scope)
++
++    def start(self, cycle="c"):
++        self.ep.start(cycle, stream="stream", observer=2, actor=2, bridge=2, contract=self.contract)
++        self.ep.request_observation(cycle)
++
++    def raw(self, value=4.0, **overrides):
++        return skeletal({"target": "coherence", "unit": "fixture-unit", "method": "read fixture",
++                         "conditions": {"kind": "software-fixture"}, "value": value, **overrides})
++
++    def observe(self, cycle="c", raw=None, captured=None, key=OBSERVER):
++        if raw is None:
++            raw = self.raw()
++        if captured is None:
++            captured = time.time_ns()
++        packet = self.ep.observation_packet(cycle, raw, captured)
++        return self.ep.observe(cycle, raw, captured, sign(key, "OBSERVATION", packet))
++
++    def finish(self, cycle="c", decision="ACCEPT", key=REVIEWER, reviewed=None):
++        if reviewed is None:
++            reviewed = time.time_ns()
++        reason = "explicit test-fixture review"
++        packet = self.ep.review_packet(cycle, decision, reason, reviewed)
++        return self.ep.verify_and_learn(cycle, decision, reason, reviewed, sign(key, "REVIEW", packet))
++
++    def assert_held(self, result, status):
++        self.assertEqual(result["status"], status)
++        self.assertEqual(result["before"], result["after"])
++        self.assertFalse(result["lattice_law_validated"])
++        self.assertFalse(result["execution_authorized"])
++
++    def test_verified_fixture_full_cycle_and_actual_file_read(self):
++        self.start()
++        raw_path = Path(self.tmp.name) / "observation.json"
++        raw_path.write_bytes(self.raw())  # Independent fixture, not a scientific experiment.
++        observed = raw_path.read_bytes()
++        self.observe(raw=observed)
++        result = self.finish()
++        self.assertEqual(result["status"], "VERIFIED")
++        self.assertEqual(result["after"]["version"], 1)
++        self.assertAlmostEqual(result["after"]["value"], next_rsi(1.0, coherence(2,2,2), verification="VERIFIED"))
++        self.assertFalse(result["lattice_law_validated"])
++        self.assertEqual(result["scope"], "TEST_FIXTURE")
++        self.assertEqual(result["after"]["scope"], "TEST_FIXTURE")
++        records = self.ep.records("c")
++        self.assertEqual(tuple(r["stage"] for r in records), STAGES)
++        self.assertEqual(base64.b64decode(records[3]["payload"]["raw_base64"]), observed)
++        self.assertEqual(records[3]["payload"]["attestation"]["raw_sha256"], hashlib.sha256(observed).hexdigest())
++        self.assertEqual(records[3]["payload"]["attestation"]["prediction_digest"], records[1]["digest"])
++        self.assertEqual(records[5]["payload"]["review"]["difference_digest"], records[4]["digest"])
++        self.assertTrue(all(not r["payload"]["execution_authorized"] for r in records))
++        self.assertTrue(all(r["payload"]["stage_ns"] >= 0 for r in records))
++        self.assertEqual(sum(r["payload"]["stage_ns"] for r in records), records[-1]["payload"]["elapsed_ns"])
++        self.assertEqual(self.ep.manifest("c")["record_count"], 7)
++        self.assertFalse(self.ep.manifest("c")["release_authorized"])
++
++    def test_failed_threshold_holds(self):
++        self.start()
++        self.observe(raw=self.raw(6.0))
++        self.assert_held(self.finish(), "FAILED")
++        self.assertEqual((self.ep.state("stream")["value"], self.ep.state("stream")["version"]), (1.0, 0))
++
++    def test_reviewer_rejection_holds(self):
++        self.start()
++        self.observe()
++        self.assert_held(self.finish(decision="REJECT"), "FAILED")
++
++    def test_ambiguous_review_holds(self):
++        self.start()
++        self.observe()
++        self.assert_held(self.finish(decision="AMBIGUOUS"), "AMBIGUOUS")
++
++    def test_conditions_mismatch_preserved(self):
++        self.start()
++        diff = self.observe(raw=self.raw(unit="different-unit"))
++        self.assertFalse(diff["comparable"])
++        self.assert_held(self.finish(), "AMBIGUOUS")
++
++    def test_frozen_contract_not_changed_by_caller(self):
++        self.start()
++        self.contract["absolute_tolerance"] = 100
++        self.contract["conditions"]["kind"] = "changed"
++        self.observe(raw=self.raw(6.0))
++        self.assert_held(self.finish(), "FAILED")
++        self.assertEqual(self.ep.records("c")[0]["payload"]["contract"]["absolute_tolerance"], .01)
++
++    def test_invalid_observation_attestation_rejected_and_audited(self):
++        self.start()
++        with self.assertRaisesRegex(ValueError, "authentication failed"):
++            self.observe(key=REVIEWER)
++        self.assertEqual(len(self.ep.records("c")), 3)
++        self.assertEqual(self.ep.db.execute("SELECT reason FROM evidence_rejections").fetchone()[0], "OBSERVER_AUTHENTICATION_FAILED")
++        self.observe()
++        self.assertEqual(self.finish()["status"], "VERIFIED")
++
++    def test_invalid_review_attestation_rejected_and_audited(self):
++        self.start()
++        self.observe()
++        with self.assertRaisesRegex(ValueError, "authentication failed"):
++            self.finish(key=OBSERVER)
++        self.assertEqual(len(self.ep.records("c")), 5)
++        self.assertEqual(self.ep.state("stream")["version"], 0)
++        self.assertEqual(self.ep.db.execute("SELECT reason FROM evidence_rejections").fetchone()[0], "REVIEWER_AUTHENTICATION_FAILED")
++        self.assertEqual(self.finish()["status"], "VERIFIED")
++
++    def test_replay_observation_different_cycle_rejected(self):
++        self.start("a")
++        self.start("b")
++        raw, captured = self.raw(), time.time_ns()
++        packet = self.ep.observation_packet("a", raw, captured)
++        with self.assertRaisesRegex(ValueError, "authentication failed"):
++            self.ep.observe("b", raw, captured, sign(OBSERVER, "OBSERVATION", packet))
++        self.assertEqual(len(self.ep.records("b")), 3)
++
++    def test_observation_before_action_is_not_verified(self):
++        before = time.time_ns()
++        self.start()
++        diff = self.observe(captured=before)
++        self.assertFalse(diff["comparable"])
++        self.assert_held(self.finish(), "AMBIGUOUS")
++
++    def test_review_before_diff_is_not_verified(self):
++        self.start()
++        before = time.time_ns()
++        self.observe()
++        self.assert_held(self.finish(reviewed=before), "AMBIGUOUS")
++
++    def test_signed_malformed_measurement_is_preserved(self):
++        self.start()
++        raw = b'{"value":4,"value":5}'
++        diff = self.observe(raw=raw)
++        self.assertFalse(diff["comparable"])
++        self.assert_held(self.finish(), "AMBIGUOUS")
++        self.assertEqual(base64.b64decode(self.ep.records("c")[3]["payload"]["raw_base64"]), raw)
++
++    def test_signed_nonfinite_measurement_is_preserved(self):
++        self.start()
++        raw = self.raw().replace(b'4.0', b'1e999')
++        diff = self.observe(raw=raw)
++        self.assertFalse(diff["comparable"])
++        self.assert_held(self.finish(), "AMBIGUOUS")
++
++    def test_oversize_rejected_without_advancement(self):
++        self.start()
++        with self.assertRaisesRegex(ValueError, "invalid raw"):
++            self.observe(raw=b"x" * 65537)
++        self.assertEqual(len(self.ep.records("c")), 3)
++        self.assertEqual(self.ep.state("stream")["version"], 0)
++
++    def test_stale_revision_holds_current_state(self):
++        self.start("a")
++        self.start("b")
++        self.observe("a")
++        self.observe("b")
++        self.assertEqual(self.finish("a")["status"], "VERIFIED")
++        result = self.finish("b")
++        self.assert_held(result, "AMBIGUOUS")
++        self.assertEqual(result["before"]["version"], 1)
++        self.assertEqual(self.ep.records("b")[5]["payload"]["reason"], "STALE_STATE_REVISION")
++
++    def test_restart_keeps_prediction_and_state(self):
++        self.start()
++        frozen = self.ep.records("c")[1]["digest"]
++        self.ep.close()
++        self.ep = self.open_path()
++        self.observe()
++        self.assertEqual(self.finish()["status"], "VERIFIED")
++        records = self.ep.records("c")
++        self.assertEqual(records[1]["digest"], frozen)
++        self.assertIsNone(records[3]["payload"]["stage_ns"])
++        self.assertIsNone(records[-1]["payload"]["elapsed_ns"])
++        expected = self.ep.state("stream")
++        self.ep.close()
++        self.ep = self.open_path()
++        self.assertEqual(self.ep.state("stream"), expected)
++        self.assertEqual(len(self.ep.records("c")), 7)
++
++    def test_policy_drift_blocks_resume(self):
++        self.start()
++        with self.assertRaisesRegex(ValueError, "trust policy drift"):
++            self.open_path("different-policy")
++        self.assertEqual(len(self.ep.records("c")), 3)
++
++    def test_out_of_order_and_duplicate_blocked(self):
++        with self.assertRaises(ValueError):
++            self.ep.request_observation("missing")
++        self.start()
++        with self.assertRaises(ValueError):
++            self.start()
++        self.observe()
++        self.finish()
++        with self.assertRaises(ValueError):
++            self.finish()
++        self.assertEqual(self.ep.state("stream")["version"], 1)
++
++    def test_hash_chain_detects_interior_tampering(self):
++        self.start()
++        with self.ep.db:
++            self.ep.db.execute("UPDATE evidence_signals SET payload='{}' WHERE cycle='c' AND ordinal=1")
++        with self.assertRaisesRegex(ValueError, "integrity mismatch"):
++            self.ep.records("c")
++        self.assertEqual(self.ep.state("stream")["version"], 0)
++
++    def test_no_implicit_or_replacement_seed(self):
++        with self.assertRaises(ValueError):
++            self.ep.start("no-seed", stream="missing", observer=2, actor=2, bridge=2, contract=self.contract)
++        with self.assertRaises(sqlite3.IntegrityError):
++            self.ep.initialize("stream", 9, source="replacement attempt")
++        self.assertEqual((self.ep.state("stream")["value"], self.ep.state("stream")["version"]), (1.0, 0))
++
++    def test_distinct_trust_roles_and_keys_required(self):
++        with self.assertRaises(ValueError):
++            EvidencePath(self.path, observer_keys={"same": OBSERVER}, reviewer_keys={"same": REVIEWER}, trust_policy_id="p", scope="TEST_FIXTURE")
++        with self.assertRaises(ValueError):
++            EvidencePath(self.path, observer_keys={"a": OBSERVER}, reviewer_keys={"b": OBSERVER}, trust_policy_id="p", scope="TEST_FIXTURE")
++
++    def test_missing_tolerance_and_invalid_inputs_rejected(self):
++        del self.contract["absolute_tolerance"]
++        with self.assertRaises(ValueError):
++            self.start()
++        self.contract["absolute_tolerance"] = .01
++        with self.assertRaises(ValueError):
++            self.ep.start("bad", stream="stream", observer=True, actor=2, bridge=2, contract=self.contract)
++        self.assertEqual(self.ep.records("c"), [])
++
++    def test_undefined_prediction_cannot_promote(self):
++        self.ep.start("c", stream="stream", observer=1e308, actor=1e308, bridge=1e308, contract=self.contract)
++        self.ep.request_observation("c")
++        self.assertIsNone(self.ep.records("c")[1]["payload"]["coherence"])
++        self.observe()
++        self.assert_held(self.finish(), "AMBIGUOUS")
++
++    def test_synthetic_path_remains_separate_and_cannot_promote(self):
++        ledger = Ledger(self.path)
++        try:
++            simulate(2,2,2,previous=1,ledger=ledger,cycle="synthetic")
++            self.assertEqual(self.ep.records("synthetic"), [])
++            self.assertEqual(self.ep.state("stream")["version"], 0)
++            self.assertEqual(json.loads(ledger.records("synthetic")[-1][2])["status"], "AMBIGUOUS")
++        finally:
++            ledger.close()
++
++    def test_fixture_database_cannot_be_reopened_as_live(self):
++        with self.assertRaisesRegex(ValueError, "scope or trust policy drift"):
++            self.open_path(scope="INDEPENDENT_OBSERVATION")
++        self.assertEqual(self.ep.state("stream")["scope"], "TEST_FIXTURE")
++
++    def test_same_policy_label_different_key_rejected(self):
++        with self.assertRaisesRegex(ValueError, "scope or trust policy drift"):
++            EvidencePath(self.path, observer_keys={"observer": b"other-public-fixture-key-00000000"},
++                         reviewer_keys={"reviewer": REVIEWER}, trust_policy_id="test-policy", scope="TEST_FIXTURE")
++
++    def test_tail_removal_detected_against_head(self):
++        self.start()
++        with self.ep.db:
++            self.ep.db.execute("DELETE FROM evidence_signals WHERE cycle='c' AND ordinal=2")
++        with self.assertRaisesRegex(ValueError, "head integrity mismatch"):
++            self.ep.records("c")
++
++    def test_state_change_without_learn_anchor_detected(self):
++        self.start()
++        self.observe()
++        self.finish()
++        with self.ep.db:
++            self.ep.db.execute("UPDATE evidence_states SET value=100 WHERE stream='stream'")
++        with self.assertRaisesRegex(ValueError, "RSI evidence anchor mismatch"):
++            self.ep.state("stream")
++
++    def test_public_configuration_cannot_be_mutated(self):
++        with self.assertRaises(AttributeError):
++            self.ep.scope = "INDEPENDENT_OBSERVATION"
++        with self.assertRaises(AttributeError):
++            self.ep.policy = "changed"
++        with self.assertRaises(TypeError):
++            self.ep.observers["observer"] = REVIEWER
++        self.assertEqual(self.ep.state("stream")["scope"], "TEST_FIXTURE")
+--- a/tests/garvis/test_directive666_native_cli.py
++++ b/tests/garvis/test_directive666_native_cli.py
+@@ -4,6 +4,7 @@
+ import tempfile
+ import unittest
+ from pathlib import Path
++import garvis
+ from garvis.directive666_ledger import Ledger, STAGES
+ 
+ 
+@@ -18,7 +19,8 @@
+     def invoke(self, raw):
+         run = subprocess.run([sys.executable, '-E', '-S', '-m', 'garvis.directive666_cli',
+                               '--ledger', str(self.path)], input=raw, capture_output=True,
+-                             timeout=10)
++                             timeout=10, cwd=Path(garvis.__file__).resolve().parent.parent)
++        self.assertTrue(run.stdout, run.stderr.decode(errors="replace"))
+         return run.returncode, json.loads(run.stdout)
+ 
+     def test_native(self):

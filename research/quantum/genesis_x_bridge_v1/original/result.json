@@ -1,0 +1,30 @@
+{
+  "checks": {
+    "real_translation_error": true,
+    "mirror_roundtrip_error": true,
+    "phase_probabilities": true,
+    "sector_mixing_probability": true,
+    "bell_local_difference": true,
+    "bell_joint_difference": true,
+    "rsi_error": true,
+    "prime_antipodes": true,
+    "bell_pair_schmidt_ranks": true,
+    "rank_one_discarded_weights": true
+  },
+  "prediction_sha256": "e2fee636f5b65aecd6bf1af96b5ea98f1da6e233b3bd02cfd40865a77cd03b88",
+  "latency_ns": {
+    "RAW_PRE": 527656,
+    "PREDICT": 526242,
+    "ACT": 8921309,
+    "RAW_POST": 369622,
+    "DIFF": 781336,
+    "VERIFY": 2234,
+    "LEARN": 1107
+  },
+  "total_ns": 11129848,
+  "learning": {
+    "synthetic_controls_pass": true,
+    "P_equals_BQP": "OPEN",
+    "live_RSI_update": false
+  }
+}

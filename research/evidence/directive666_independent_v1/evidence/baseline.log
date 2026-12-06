@@ -1,0 +1,126 @@
+test_duplicate (test_directive666_body.BodyTests.test_duplicate) ... ok
+test_extra_authority (test_directive666_body.BodyTests.test_extra_authority) ... ok
+test_invalid (test_directive666_body.BodyTests.test_invalid) ... ok
+test_missing_ledger (test_directive666_body.BodyTests.test_missing_ledger) ... ok
+test_native (test_directive666_body.BodyTests.test_native) ... ok
+test_unsupported (test_directive666_body.BodyTests.test_unsupported) ... ok
+test_bad_previous (test_directive666_cognition.CognitiveTests.test_bad_previous) ... ok
+test_frozen (test_directive666_cognition.CognitiveTests.test_frozen) ... ok
+test_hold (test_directive666_cognition.CognitiveTests.test_hold) ... ok
+test_invalid (test_directive666_cognition.CognitiveTests.test_invalid) ... ok
+test_prediction (test_directive666_cognition.CognitiveTests.test_prediction) ... ok
+test_will (test_directive666_cognition.CognitiveTests.test_will) ... ok
+test_authority (test_directive666_native_cli.NativeTransportTests.test_authority) ... ERROR
+test_duplicate (test_directive666_native_cli.NativeTransportTests.test_duplicate) ... ERROR
+test_malformed (test_directive666_native_cli.NativeTransportTests.test_malformed) ... ERROR
+test_native (test_directive666_native_cli.NativeTransportTests.test_native) ... ERROR
+test_oversize (test_directive666_native_cli.NativeTransportTests.test_oversize) ... ERROR
+test_invalid_input (test_directive666_persistent_cognition.IntegrationTests.test_invalid_input) ... ok
+test_missing_cycle (test_directive666_persistent_cognition.IntegrationTests.test_missing_cycle) ... ok
+test_prediction (test_directive666_persistent_cognition.IntegrationTests.test_prediction) ... ok
+test_restart (test_directive666_persistent_cognition.IntegrationTests.test_restart) ... ok
+
+======================================================================
+ERROR: test_authority (test_directive666_native_cli.NativeTransportTests.test_authority)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 47, in test_authority
+    code, reply = self.invoke(json.dumps(self.envelope).encode())
+                  ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 22, in invoke
+    return run.returncode, json.loads(run.stdout)
+                           ~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_duplicate (test_directive666_native_cli.NativeTransportTests.test_duplicate)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 36, in test_duplicate
+    self.assertEqual(self.invoke(raw)[0], 0)
+                     ~~~~~~~~~~~^^^^^
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 22, in invoke
+    return run.returncode, json.loads(run.stdout)
+                           ~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_malformed (test_directive666_native_cli.NativeTransportTests.test_malformed)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 40, in test_malformed
+    self.assertEqual(self.invoke(b'{')[0], 1)
+                     ~~~~~~~~~~~^^^^^^
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 22, in invoke
+    return run.returncode, json.loads(run.stdout)
+                           ~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_native (test_directive666_native_cli.NativeTransportTests.test_native)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 25, in test_native
+    code, reply = self.invoke(json.dumps(self.envelope).encode())
+                  ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 22, in invoke
+    return run.returncode, json.loads(run.stdout)
+                           ~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+======================================================================
+ERROR: test_oversize (test_directive666_native_cli.NativeTransportTests.test_oversize)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 43, in test_oversize
+    self.assertEqual(self.invoke(b' ' * 65537)[0], 1)
+                     ~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/mnt/data/garvis-native-evidence-work/repo/tests/garvis/test_directive666_native_cli.py", line 22, in invoke
+    return run.returncode, json.loads(run.stdout)
+                           ~~~~~~~~~~^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 345, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+               ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/json/decoder.py", line 363, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+
+----------------------------------------------------------------------
+Ran 21 tests in 0.121s
+
+FAILED (errors=5)

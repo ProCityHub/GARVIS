@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+import garvis
 from garvis.directive666_ledger import Ledger, STAGES
 
 
@@ -18,7 +19,8 @@ class NativeTransportTests(unittest.TestCase):
     def invoke(self, raw):
         run = subprocess.run([sys.executable, '-E', '-S', '-m', 'garvis.directive666_cli',
                               '--ledger', str(self.path)], input=raw, capture_output=True,
-                             timeout=10)
+                             timeout=10, cwd=Path(garvis.__file__).resolve().parent.parent)
+        self.assertTrue(run.stdout, run.stderr.decode(errors="replace"))
         return run.returncode, json.loads(run.stdout)
 
     def test_native(self):
