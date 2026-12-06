@@ -4,11 +4,12 @@ Adrien D. Thomas / ProCityHub. No external execution or live RSI updates.
 from __future__ import annotations
 
 import ast
+import json
 from hashlib import sha256
 from pathlib import Path
 from time import time_ns
 
-from .heartbeat_kernel import CycleStatus
+from .heartbeat_kernel import CycleStatus, _hash
 from .knowledge_map import blob_id
 from .knowledge_persistence import KnowledgeLedger
 from .recursive_research import canonical
@@ -41,6 +42,82 @@ def _read(root, module):
     return result
 
 
+
+def _verify_source(pre, post, pred, pins):
+    origin, target = pred['origin'], pred['target']
+    complete = ('error' not in pre and 'error' not in post and target in pins and
+                pre.get('module') == origin and post.get('module') == target and
+                pre.get('blob') == pins[origin] and post.get('blob') == pins[target] and
+                pred['raw_pre'] == pre and pred['symbols'] == pre.get('imports', {}).get(target, [])
+                and bool(pred['symbols']) and pred['expected_target_blob'] == pins[target])
+    missing = sorted(set(pred['symbols']) - set(post.get('declared', [])))
+    status = 'FAILED' if complete and missing else 'VERIFIED_SOURCE' if complete else 'AMBIGUOUS'
+    return {'research_outcome': status, 'missing_symbols': missing,
+            'contradictions': [{'missing_symbols': missing}] if status == 'FAILED' else [],
+            'research_raw_post': post}
+
+
+def _recover_reports(kernel, ledger, scope, pins):
+    """Recover committed results without repeating source reads; single writer only."""
+    prior = ledger.recover() if ledger.path.exists() else []
+    known = {}
+    for report in prior:
+        if report.get('research_scope') == scope:
+            if report['cycle_id'] in known:
+                raise ValueError('duplicate research cycle in knowledge ledger')
+            known[report['cycle_id']] = report
+    rows = kernel.prediction_ledger.db.execute(
+        'SELECT p.cycle_id,p.payload_json,p.payload_sha256,p.frozen_at,r.payload_json,r.recorded_at '
+        'FROM frozen_predictions p LEFT JOIN results r ON p.prediction_id=r.prediction_id '
+        'ORDER BY p.rowid,r.rowid').fetchall()
+    seen = set()
+    recovered = []
+    for cycle, payload, digest, frozen_at, result_json, recorded_at in rows:
+        pred = json.loads(payload)
+        if pred.get('research_scope') != scope:
+            continue
+        if cycle in seen or _hash(pred) != digest:
+            raise ValueError('duplicate or inconsistent frozen research prediction')
+        seen.add(cycle)
+        origin, target = pred['origin'], pred['target']
+        if origin not in pins or (target is not None and target not in pins):
+            raise ValueError('research scope mismatch')
+        result = json.loads(result_json) if result_json is not None else {}
+        verification = result.get('verification', {})
+        post = verification.get('research_raw_post')
+        outcome = 'AMBIGUOUS'
+        if result.get('status') == CycleStatus.COMPLETED.value and isinstance(post, dict):
+            recomputed = _verify_source(pred['raw_pre'], post, pred, pins)
+            if recomputed != verification or result.get('contradictions') != recomputed['contradictions']:
+                raise ValueError('inconsistent research verification')
+            if not (pred['raw_pre']['captured_at_ns'] <= int(frozen_at * 1e9) <= post['observed_at_ns'] <= int(recorded_at * 1e9)):
+                raise ValueError('inconsistent research timestamps')
+            outcome = recomputed['research_outcome']
+        elif result.get('status') == CycleStatus.FAILED.value:
+            outcome = 'FAILED'
+        knowledge = [{'origin': origin, 'target': target, 'symbol': symbol,
+                      'source_blob': pins[origin], 'target_blob': pins[target]}
+                     for symbol in pred['symbols']] if outcome == 'VERIFIED_SOURCE' else []
+        question = (f'Which pinned dependencies of {target} can be verified next, and which imports are exercised at runtime?'
+                    if knowledge else f'What additional observation is needed to resolve {origin} -> {target}?')
+        report = {'research_scope': scope, 'cycle_id': cycle, 'origin': origin, 'target': target,
+                  'raw_pre': pred['raw_pre'], 'prediction': pred, 'prediction_sha256': digest,
+                  'raw_post': post, 'diff': {'missing': verification['missing_symbols']} if post is not None else None,
+                  'outcome': outcome, 'verification': verification, 'error': result.get('error'),
+                  'recovery_status': 'COMMITTED_RESULT' if result_json is not None else 'INTERRUPTED_NO_RESULT',
+                  'frozen_at': frozen_at, 'result_recorded_at': recorded_at,
+                  'knowledge': knowledge, 'next_question': question,
+                  'rsi_updated': False, 'external_action_allowed': False}
+        if cycle in known:
+            if known[cycle] != report:
+                raise ValueError('knowledge record conflicts with heartbeat evidence')
+        else:
+            ledger.record(report)
+        recovered.append(report)
+    if set(known) - seen:
+        raise ValueError('knowledge record has no matching heartbeat prediction')
+    return recovered
+
 def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], ledger_path: Path,
                  *, max_steps: int = 8) -> dict:
     """Resume a finite, pinned research graph; retain unsuccessful cycles too."""
@@ -54,10 +131,9 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
     root = Path(root).resolve()
     ledger_path = Path(ledger_path)
     ledger = KnowledgeLedger(ledger_path)
-    scope = sha256(canonical({'seed': seed, 'pins': pins}).encode()).hexdigest()
+    scope = sha256(canonical({'version': 2, 'seed': seed, 'pins': pins}).encode()).hexdigest()
     action = 'offline_source_research:' + scope
-    prior = ledger.recover() if ledger_path.exists() else []
-    reports = [r for r in prior if r.get('research_scope') == scope]
+    reports = _recover_reports(kernel, ledger, scope, pins)
     # Rehydrate the dedicated research effect history, not service counters or RSI.
     if not hasattr(brain, '_research_seen'):
         brain._research_seen = set()
@@ -102,7 +178,7 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
             return _read(root, origin)
         def predict(pre):
             prior_effect, prior_confidence = brain.engine.predict(action)
-            return {'raw_pre': pre, 'target': target, 'expected_target_blob': pins.get(target),
+            return {'research_scope': scope, 'origin': origin, 'raw_pre': pre, 'target': target, 'expected_target_blob': pins.get(target),
                     'symbols': pre.get('imports', {}).get(target, []),
                     'brain_prior_outcome': prior_effect, 'brain_prior_frequency': prior_confidence}
         def propose(pre, pred):
@@ -116,26 +192,10 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
         def difference(pre, post):
             return {'missing': sorted(set(pre.get('imports', {}).get(target, [])) - set(post.get('declared', [])))}
         def verify(pre, post, pred):
-            complete = ('error' not in pre and 'error' not in post and target is not None and
-                        pre.get('blob') == pins[origin] and post.get('blob') == pins[target] and
-                        pred['raw_pre'] == pre and bool(pred['symbols']))
-            missing = sorted(set(pred['symbols']) - set(post.get('declared', [])))
-            status = ('FAILED' if complete and missing else 'VERIFIED_SOURCE' if complete else 'AMBIGUOUS')
-            return {'research_outcome': status, 'missing_symbols': missing,
-                    'contradictions': [{'missing_symbols': missing}] if status == 'FAILED' else []}
+            return _verify_source(pre, post, pred, pins)
         def learn(state):
-            outcome = state.verification.get('research_outcome', 'FAILED' if state.status is CycleStatus.FAILED else 'AMBIGUOUS')
-            knowledge = [{'origin': origin, 'target': target, 'symbol': symbol,
-                          'source_blob': pins[origin], 'target_blob': pins[target]}
-                         for symbol in state.prediction['symbols']] if outcome == 'VERIFIED_SOURCE' else []
-            question = (f'Which pinned dependencies of {target} can be verified next, and which imports are exercised at runtime?'
-                        if knowledge else f'What additional observation is needed to resolve {origin} -> {target}?')
-            report = {'research_scope': scope, 'cycle_id': state.cycle_id, 'origin': origin, 'target': target,
-                      'raw_pre': state.raw_pre, 'prediction': dict(state.prediction), 'prediction_sha256': state.prediction_sha256,
-                      'raw_post': state.raw_post, 'diff': state.diff, 'outcome': outcome,
-                      'verification': dict(state.verification), 'error': state.error, 'knowledge': knowledge,
-                      'next_question': question, 'rsi_updated': False, 'external_action_allowed': False}
-            ledger.record(report)
+            recovered = _recover_reports(kernel, ledger, scope, pins)
+            report = next(r for r in recovered if r['cycle_id'] == state.cycle_id)
             learn_report(report)
             new.append(report)
         state = kernel.run_cycle(observe=observe, predict=predict, propose=propose,
