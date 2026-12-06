@@ -47,7 +47,7 @@ class AuthorityAudit:
             raise ValueError('authority checkpoint mismatch')
         return rows
 
-    def decide(self, decision_id, action, scope, creator, self_authority):
+    def decide(self, decision_id, action, scope, creator, self_authority, *, evidence_ref=None):
         start = time.perf_counter_ns()
         if type(creator) is not CreatorAuthority or type(self_authority) is not GarvisSelfAuthority:
             raise ValueError('exact authority types required')
@@ -58,9 +58,12 @@ class AuthorityAudit:
             raise ValueError('unsupported prototype scope')
         protected = {a.value for a in ProtectedAction}
         known = protected | {a.value for a in CreatorAction} | {a.value for a in InternalAction}
-        normalized = action if type(action) is str and action in known else 'UNKNOWN'
+        normalized = action if type(action) is str and action in known | {"source_read"} else 'UNKNOWN'
         if normalized in protected:
             decision, reason = 'REVIEW_REQUIRED', 'PROTECTED_ACTION'
+        elif normalized == 'source_read':
+            allowed = creator.permits(CreatorAction.INSPECT) and self_authority.permits(InternalAction.OBSERVE)
+            decision, reason = ('ALLOW', 'INSPECT_AND_OBSERVE') if allowed else ('DENY', 'POLICY_DENIAL')
         elif normalized not in ('reason', 'plan', 'verify', 'learn', 'test'):
             decision, reason = 'DENY', 'OUTSIDE_PROTOTYPE_SCOPE'
         elif creator.permits(normalized) and self_authority.permits(normalized):
@@ -70,6 +73,10 @@ class AuthorityAudit:
         request = {'action': normalized, 'scope': scope, 'creator_hash': creator.sha256,
                    'self_hash': self_authority.sha256, 'policy_version': 1,
                    'decision': decision, 'reason': reason, 'approval_reference': None}
+        if evidence_ref is not None:
+            if type(evidence_ref) is not str or not re.fullmatch(r'[0-9a-f]{64}', evidence_ref):
+                raise ValueError('invalid evidence reference')
+            request['evidence_ref'] = evidence_ref
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('BEGIN IMMEDIATE')
             rows = self._read(db)

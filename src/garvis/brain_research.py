@@ -57,7 +57,7 @@ def _verify_source(pre, post, pred, pins):
             'research_raw_post': post}
 
 
-def _recover_reports(kernel, ledger, scope, pins):
+def _recover_reports(kernel, ledger, scope, pins, guard=None, validate_authority=None):
     """Recover committed results without repeating source reads; single writer only."""
     prior = ledger.recover() if ledger.path.exists() else []
     known = {}
@@ -82,6 +82,8 @@ def _recover_reports(kernel, ledger, scope, pins):
         origin, target = pred['origin'], pred['target']
         if origin not in pins or (target is not None and target not in pins):
             raise ValueError('research scope mismatch')
+        if guard:
+            guard('verify', {'prediction_sha256': digest})
         result = json.loads(result_json) if result_json is not None else {}
         verification = result.get('verification', {})
         post = verification.get('research_raw_post')
@@ -95,6 +97,8 @@ def _recover_reports(kernel, ledger, scope, pins):
             outcome = recomputed['research_outcome']
         elif result.get('status') == CycleStatus.FAILED.value:
             outcome = 'FAILED'
+        if validate_authority:
+            validate_authority(pred, post, outcome)
         knowledge = [{'origin': origin, 'target': target, 'symbol': symbol,
                       'source_blob': pins[origin], 'target_blob': pins[target]}
                      for symbol in pred['symbols']] if outcome == 'VERIFIED_SOURCE' else []
@@ -119,7 +123,7 @@ def _recover_reports(kernel, ledger, scope, pins):
     return recovered
 
 def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], ledger_path: Path,
-                 *, max_steps: int = 8) -> dict:
+                 *, max_steps: int = 8, guard=None, reader=None, validate_authority=None) -> dict:
     """Resume a finite, pinned research graph; retain unsuccessful cycles too."""
     if type(max_steps) is not int or not 1 <= max_steps <= 64:
         raise ValueError('bounded step count required')
@@ -133,7 +137,8 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
     ledger = KnowledgeLedger(ledger_path)
     scope = sha256(canonical({'version': 2, 'seed': seed, 'pins': pins}).encode()).hexdigest()
     action = 'offline_source_research:' + scope
-    reports = _recover_reports(kernel, ledger, scope, pins)
+    read = reader or _read
+    reports = _recover_reports(kernel, ledger, scope, pins, guard, validate_authority)
     # Rehydrate the dedicated research effect history, not service counters or RSI.
     if not hasattr(brain, '_research_seen'):
         brain._research_seen = set()
@@ -141,6 +146,8 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
     def learn_report(report):
         key = (scope, report['cycle_id'])
         if report['outcome'] == 'VERIFIED_SOURCE' and key not in brain._research_seen:
+            if guard:
+                guard('learn', {'prediction_sha256': report['prediction_sha256']})
             brain.engine.learn_action_effect(action=action, observed_outcome='verified_import_relationship', verified=True)
             brain._research_seen.add(key)
 
@@ -159,7 +166,7 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
     for _ in range(max_steps):
         selected = None
         for origin in sorted(reachable, key=lambda n: (n != seed, n)):
-            current = _read(root, origin)
+            current = read(root, origin)
             if current.get('blob') != pins[origin] or 'error' in current:
                 if (origin, None) not in attempted:
                     selected = (origin, None)
@@ -175,8 +182,10 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
             break
         origin, target = selected
         def observe():
-            return _read(root, origin)
+            return read(root, origin)
         def predict(pre):
+            if guard:
+                guard('reason', pre)
             prior_effect, prior_confidence = brain.engine.predict(action)
             return {'research_scope': scope, 'origin': origin, 'raw_pre': pre, 'target': target, 'expected_target_blob': pins.get(target),
                     'symbols': pre.get('imports', {}).get(target, []),
@@ -188,18 +197,20 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
         def execute(proposal):
             if classify(proposal):
                 raise PermissionError('only pinned local source reads allowed')
-            return _read(root, target) if target is not None else {'observed_at_ns': time_ns(), 'error': 'MissingPinnedOrigin'}
+            return read(root, target) if target is not None else {'observed_at_ns': time_ns(), 'error': 'MissingPinnedOrigin'}
         def difference(pre, post):
             return {'missing': sorted(set(pre.get('imports', {}).get(target, [])) - set(post.get('declared', [])))}
         def verify(pre, post, pred):
+            if guard:
+                guard('verify', pred)
             return _verify_source(pre, post, pred, pins)
         def learn(state):
-            recovered = _recover_reports(kernel, ledger, scope, pins)
+            recovered = _recover_reports(kernel, ledger, scope, pins, guard, validate_authority)
             report = next(r for r in recovered if r['cycle_id'] == state.cycle_id)
             learn_report(report)
             new.append(report)
         state = kernel.run_cycle(observe=observe, predict=predict, propose=propose,
-                                 plan=lambda pre, pred, proposal: {'scope': 'offline_pinned_source_read'},
+                                 plan=lambda pre, pred, proposal: {'scope': 'offline_pinned_source_read', 'audit': guard('plan', pred) if guard else None},
                                  is_protected=classify, execute_internal=execute, verify=verify,
                                  diff=difference, learn=learn, provenance={'scope': 'offline_source_research', 'research_scope': scope})
         timings.append({'cycle_id': state.cycle_id, 'latency_ns': dict(state.latency_ns)})
