@@ -1,7 +1,7 @@
 import pytest
 from garvis.hybrid_reasoning import rank_hybrid, select_targets
 from garvis.probability_reasoning import rank_expected
-from test_probability_reasoning import questions
+from tests.test_probability_reasoning import questions
 
 
 def test_cold_start():

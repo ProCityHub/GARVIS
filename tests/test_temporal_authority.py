@@ -2,7 +2,7 @@
 import json
 import sqlite3
 import pytest
-from test_research_scheduler import make, tick
+from tests.test_research_scheduler import make, tick
 from garvis.authority_audit import AuthorityAudit
 
 

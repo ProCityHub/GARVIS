@@ -4,7 +4,7 @@ from garvis.durable_frontier import DurableFrontier
 from garvis.brain_binding import HeartbeatBrainBinding
 from garvis.creator_authority import CreatorAuthority
 from garvis.self_authority import GarvisSelfAuthority
-from test_research_scheduler import make
+from tests.test_research_scheduler import make
 
 def drain(s):
     c,a=CreatorAuthority(),GarvisSelfAuthority(); f=DurableFrontier(s,c,a); b=HeartbeatBrainBinding()

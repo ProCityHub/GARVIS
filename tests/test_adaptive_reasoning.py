@@ -1,7 +1,7 @@
 import pytest
 from garvis.adaptive_reasoning import rank_recent
 from garvis.probability_reasoning import rank_expected
-from test_probability_reasoning import questions
+from tests.test_probability_reasoning import questions
 
 def obs(i, outcome, target='a'):
     return dict(trial_id=str(i), target=target, outcome=outcome)
