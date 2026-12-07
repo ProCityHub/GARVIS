@@ -5,10 +5,10 @@ from __future__ import annotations
 from collections import Counter, defaultdict, deque
 from dataclasses import asdict, dataclass
 from enum import Enum
-from math import sqrt
 from typing import Any
 
-PHI = (1.0 + sqrt(5.0)) / 2.0
+from garvis.article_xix_math import PHI as PHI
+from garvis.article_xix_math import lattice_c
 
 
 def clamp01(value: float) -> float:
@@ -16,11 +16,25 @@ def clamp01(value: float) -> float:
 
 
 def coherence(observer: float, actor: float, background: float) -> float:
-    """Adrien-framework coherence metric C = O * A^(1/phi) * B^(1/phi^2)."""
+    """Unit-interval wrapper around canonical C.
+
+    Inputs are clamped to [0, 1] before ``lattice_c``. On that clamped
+    positive domain the result is the canonical product. A zero factor
+    stays 0. This wrapper is not a second formula and it does not apply
+    to unbounded journal scores.
+    """
     o = clamp01(observer)
     a = clamp01(actor)
     b = clamp01(background)
-    return clamp01(o * a ** (1.0 / PHI) * b ** (1.0 / (PHI * PHI)))
+    if o <= 0.0 or a <= 0.0 or b <= 0.0:
+        return 0.0
+    try:
+        return clamp01(lattice_c(o, a, b))
+    except ValueError:
+        # Clamped inputs are at most 1, so this product cannot overflow.
+        # A result that is not a positive finite float is the historical
+        # underflow, which the unit-interval wrapper reported as 0.
+        return 0.0
 
 
 class TruthState(str, Enum):

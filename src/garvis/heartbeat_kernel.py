@@ -18,11 +18,11 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, List, Mapping, Optional, Tuple
 
+from .article_xix_math import ALPHA as ALPHA
+from .article_xix_math import BETA as BETA
+from .article_xix_math import PHI as PHI
+from .article_xix_math import lattice_c
 from .episodes.filer import EpisodeFiler
-
-PHI = (1.0 + math.sqrt(5.0)) / 2.0
-ALPHA = 1.0 / PHI
-BETA = 1.0 / (PHI * PHI)
 
 if not math.isclose(ALPHA + BETA, 1.0, rel_tol=0.0, abs_tol=1e-15):
     raise RuntimeError("canonical phi identity failed")
@@ -241,7 +241,12 @@ class SideEffectQueue:
 def phi_candidate(observer: float, actor: float, bridge: float) -> float:
     if min(observer, actor, bridge) < 0.0:
         raise ValueError("observer, actor, bridge must be non-negative")
-    return observer * (actor ** ALPHA) * (bridge ** BETA)
+    try:
+        return lattice_c(observer, actor, bridge)
+    except ValueError:
+        # Zero and nonfinite inputs are outside the positive domain.
+        # The historical non-negative product is kept for those inputs only.
+        return observer * (actor ** ALPHA) * (bridge ** BETA)
 
 
 def lambda_candidate(

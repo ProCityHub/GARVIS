@@ -7,11 +7,11 @@ Forbidden retracted lattice: C = (O×A×B)·φ.
 """
 from __future__ import annotations
 
-import math
+from garvis.article_xix_math import ALPHA as INV_PHI
+from garvis.article_xix_math import BETA as INV_PHI2
+from garvis.article_xix_math import PHI as PHI
+from garvis.article_xix_math import lattice_c
 
-PHI = (1.0 + math.sqrt(5.0)) / 2.0
-INV_PHI = 1.0 / PHI
-INV_PHI2 = 1.0 / (PHI * PHI)
 CORE = (0.0, 0.6, 1.0, 6, 8, 8, 666, PHI, INV_PHI, INV_PHI2, 1)
 MAX_ACTIONS = 666
 CORNERS = 8
@@ -21,7 +21,12 @@ CAPACITY = 144
 def lattice_C(O: float, A: float, B: float) -> float:
     if O <= 0 or A <= 0 or B <= 0:
         raise ValueError("O,A,B must be > 0")
-    return (O ** 1.0) * (A ** INV_PHI) * (B ** INV_PHI2)
+    try:
+        return lattice_c(O, A, B)
+    except ValueError:
+        # Nonfinite values that pass the historical > 0 check stay on that
+        # boundary. Positive finite inputs return the canonical product.
+        return (O ** 1.0) * (A ** INV_PHI) * (B ** INV_PHI2)
 
 
 def identity_checks() -> list[dict]:
