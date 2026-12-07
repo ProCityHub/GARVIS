@@ -2,13 +2,44 @@
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 from collections import Counter, defaultdict, deque
 from dataclasses import asdict, dataclass
 from enum import Enum
+from pathlib import Path
 from typing import Any
 
-from garvis.article_xix_math import PHI as PHI
-from garvis.article_xix_math import lattice_c
+
+def _canonical_math():
+    """Load Article XIX math without initializing the GARVIS agent package.
+
+    Local Eyes imports this module with only Pillow installed. A normal
+    ``import garvis`` runs ``garvis.__init__``, which pulls in ``agents``
+    and ``openai``. Reuse the package module when it is already loaded so
+    ``PHI`` stays the same object. Otherwise execute the math file alone.
+    """
+
+    loaded = sys.modules.get("garvis.article_xix_math")
+    if loaded is not None:
+        return loaded
+    if "garvis" in sys.modules:
+        import garvis.article_xix_math as math_api
+
+        return math_api
+    path = Path(__file__).resolve().parents[1] / "garvis" / "article_xix_math.py"
+    spec = importlib.util.spec_from_file_location("_hypercube_article_xix_math", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_math = _canonical_math()
+PHI = _math.PHI
+lattice_c = _math.lattice_c
 
 
 def clamp01(value: float) -> float:
