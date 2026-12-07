@@ -33,6 +33,8 @@ C_unif = O * A^(1/2) * B^(1/2)
 
 Both are `HYPOTHESIS_UNDER_TEST`. If any axis is below 0.3, `stabilized_C` is 0 and the state is FRAGMENTED. Empty memory hints add nothing to the hint contribution.
 
+The digest stores the raw axis inputs and any phase beside that normalized score. A real zero stays zero. A signed or nonfinite input stays in the raw fields. Journal positive-domain C follows Article XIX and is undefined when an input is missing, zero, negative, or nonfinite. The normalized `C` line remains the journal heuristic. Opposite phases with the same raw O, A, and B keep the same scalar and remain different stored records. The nine-phase close-cycle scheduler is unchanged.
+
 Journal O, A, and B are the body's fractions: evidence opened, verified after a check, and linkage. The AGI bridge `--json` score is a different measurement and is recorded beside them. It is not copied over those fractions. An Echo link is recorded only when that bridge result includes `echoLinkedToPriorMemory`. With no bridge command, the echo result is `unavailable`. Positive-domain C is undefined when a bridge input is missing, zero, negative, or nonfinite. This path does not substitute an epsilon and it does not apply an RSI update. RSI stays on the Article XIX heartbeat.
 
 ## External commands

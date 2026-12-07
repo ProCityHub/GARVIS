@@ -17,6 +17,7 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass
 
+from garvis.raw_observation import raw_observation
 from hypercube_brain.core import coherence as coherence
 
 from .shapes import journal_target
@@ -48,6 +49,14 @@ def _finite01(value: float) -> float:
     return number
 
 
+def _heuristic_axis(value: object) -> float:
+    """Clamp a journal axis for the normalized score. The raw value is kept apart."""
+
+    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
+        return 0.0
+    return _finite01(float(value))
+
+
 def c_unif(observer: float, actor: float, background: float) -> float:
     """Half-exponent control. Inputs are clamped to [0, 1]."""
 
@@ -72,6 +81,14 @@ class ScoreReport:
     integrated: bool
     any_axis_below_0_3: bool
     phi_changes_decision: bool
+    raw_o: object = None
+    raw_a: object = None
+    raw_b: object = None
+    phase: object = None
+    phase_unit: str = "unavailable"
+    raw_units: str = "journal_fraction"
+    positive_domain_c: float | None = None
+    positive_domain_c_status: str = "undefined"
     formula: str = FORMULA
     control_formula: str = CONTROL_FORMULA
     hypothesis: str = HYPOTHESIS
@@ -89,17 +106,28 @@ def _bits(observed: float, acted: float, linked: float) -> str:
 
 
 def score_axes(
-    observer: float,
-    actor: float,
-    background: float,
+    observer: object,
+    actor: object,
+    background: object,
     *,
     law_zero_ok: bool = True,
+    phase: object = None,
+    phase_unit: str = "unavailable",
+    units: str = "journal_fraction",
+    source_time: str | None = None,
 ) -> ScoreReport:
-    """Score one batch and name the state Law 0 still permits."""
+    """Score one batch and name the state Law 0 still permits.
 
-    observed = _finite01(observer)
-    acted = _finite01(actor)
-    linked = _finite01(background)
+    ``o``, ``a``, ``b``, and ``c`` remain the normalized journal heuristic.
+    The raw inputs, including real zeros and signed errors, are stored beside
+    them. Positive-domain C is undefined when an input is missing, zero,
+    negative, or nonfinite. Phase is stored so opposite phases with the same
+    intensities stay distinguishable.
+    """
+
+    observed = _heuristic_axis(observer)
+    acted = _heuristic_axis(actor)
+    linked = _heuristic_axis(background)
     canonical = coherence(observed, acted, linked)
     control = c_unif(observed, acted, linked)
     bit_code = _bits(observed, acted, linked)
@@ -120,6 +148,17 @@ def score_axes(
         stabilized = canonical
         integrated = state == "INTEGRATED"
 
+    raw = raw_observation(
+        observer,
+        actor,
+        background,
+        phase=phase,
+        phase_unit=phase_unit,
+        units=units,
+        source="lattice_body.scoring",
+        source_time=source_time,
+    )
+    defined = raw["positive_domain_c"]
     return ScoreReport(
         o=observed,
         a=acted,
@@ -133,6 +172,14 @@ def score_axes(
         integrated=integrated,
         any_axis_below_0_3=below,
         phi_changes_decision=scalar_split,
+        raw_o=raw["raw_o"],
+        raw_a=raw["raw_a"],
+        raw_b=raw["raw_b"],
+        phase=raw["phase"],
+        phase_unit=str(raw["phase_unit"]),
+        raw_units=str(raw["units"]),
+        positive_domain_c=defined if isinstance(defined, float) else None,
+        positive_domain_c_status=str(raw["positive_domain_c_status"]),
     )
 
 

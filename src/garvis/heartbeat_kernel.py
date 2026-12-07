@@ -18,6 +18,8 @@ from hashlib import sha256
 from pathlib import Path
 from typing import Any, Callable, List, Mapping, Optional, Tuple
 
+from .episodes.filer import EpisodeFiler
+
 PHI = (1.0 + math.sqrt(5.0)) / 2.0
 ALPHA = 1.0 / PHI
 BETA = 1.0 / (PHI * PHI)
@@ -300,9 +302,11 @@ class HeartbeatKernel:
         self,
         prediction_ledger: PredictionWitnessLedger,
         side_effect_queue: SideEffectQueue,
+        episode_filer: Optional[EpisodeFiler] = None,
     ) -> None:
         self.prediction_ledger = prediction_ledger
         self.side_effect_queue = side_effect_queue
+        self.episode_filer = episode_filer
 
     @staticmethod
     def self_claim(statement: str) -> SelfClaim:
@@ -351,13 +355,16 @@ class HeartbeatKernel:
     ) -> OABState:
         cycle_id = "hb_" + uuid.uuid4().hex
         raw_pre = observe()
+        self._file_raw_pre(cycle_id, raw_pre)
         prediction = dict(predict(raw_pre))
 
         # Automatic witness capture; no manual approval or pause.
+        # The episode PREDICT line is frozen in the same window, before ACT.
         prediction_id, prediction_sha = self.prediction_ledger.capture(
             cycle_id,
             prediction,
         )
+        self._file_predict(cycle_id, prediction, prediction_sha, prediction_id)
 
         proposal = dict(propose(raw_pre, prediction))
         plan_payload = dict(plan(raw_pre, prediction, proposal))
@@ -371,11 +378,21 @@ class HeartbeatKernel:
         )
         claims = [self.self_claim(item) for item in self_claims]
 
+        authority = str((provenance or {}).get("creator") or "unavailable")
         if protected:
             queue_id = self.side_effect_queue.enqueue(
                 cycle_id,
                 artifact_sha,
                 proposal,
+            )
+            self._file_act(
+                cycle_id,
+                receipt=queue_id,
+                kind="queued_protected",
+                protected=True,
+                artifact_sha=artifact_sha,
+                authority=authority,
+                source_time=self._source_time(raw_pre),
             )
             state = OABState(
                 cycle_id=cycle_id,
@@ -396,6 +413,15 @@ class HeartbeatKernel:
                 provenance=dict(provenance or {}),
             )
         else:
+            self._file_act(
+                cycle_id,
+                receipt=artifact_sha,
+                kind="internal",
+                protected=False,
+                artifact_sha=artifact_sha,
+                authority=authority,
+                source_time=self._source_time(raw_pre),
+            )
             try:
                 raw_post = execute_internal(proposal)
                 observed_diff = diff(raw_pre, raw_post)
@@ -450,3 +476,76 @@ class HeartbeatKernel:
         )
         learn(state)
         return state
+
+    @staticmethod
+    def _source_time(raw_pre: Any) -> str:
+        if isinstance(raw_pre, Mapping):
+            stamp = raw_pre.get("observed_at")
+            if stamp is not None and str(stamp).strip():
+                return str(stamp)
+        return "unavailable"
+
+    def _file_raw_pre(self, cycle_id: str, raw_pre: Any) -> None:
+        filer = self.episode_filer
+        if filer is None:
+            return
+        filer.append_raw_pre(
+            cycle_id,
+            body=raw_pre,
+            producing_component="garvis.heartbeat_kernel",
+            source="heartbeat.observe",
+            source_time=self._source_time(raw_pre),
+            units="unavailable",
+        )
+
+    def _file_predict(
+        self,
+        cycle_id: str,
+        prediction: Mapping[str, Any],
+        prediction_sha: str,
+        prediction_id: str,
+    ) -> None:
+        filer = self.episode_filer
+        if filer is None:
+            return
+        filer.append_predict(
+            cycle_id,
+            body=dict(prediction),
+            producing_component="garvis.heartbeat_kernel",
+            source="heartbeat.predict",
+            source_time="unavailable",
+            units="unavailable",
+            references=[
+                f"ledger_prediction:{prediction_id}",
+                f"ledger_sha256:{prediction_sha}",
+            ],
+        )
+
+    def _file_act(
+        self,
+        cycle_id: str,
+        *,
+        receipt: str,
+        kind: str,
+        protected: bool,
+        artifact_sha: str,
+        authority: str,
+        source_time: str,
+    ) -> None:
+        filer = self.episode_filer
+        if filer is None:
+            return
+        filer.append_act(
+            cycle_id,
+            body={
+                "receipt": receipt,
+                "kind": kind,
+                "protected": protected,
+                "authority": authority,
+                "artifact_sha256": artifact_sha,
+            },
+            producing_component="garvis.heartbeat_kernel",
+            source="heartbeat.act",
+            source_time=source_time,
+            units="unavailable",
+        )

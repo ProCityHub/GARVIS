@@ -12,6 +12,8 @@ from typing import Any, Mapping, Optional
 from .article_xix_learning import freeze_math, replay_math
 from .article_xix_math import Measurement, positive
 from .creator_authority import CreatorAuthority
+from .episodes.filer import EpisodeFiler
+from .raw_observation import raw_observation, raw_observation_from_measurements
 from .brain_binding import HeartbeatBrainBinding
 from .genesis_context import ContextMemory
 from .self_authority import GarvisSelfAuthority, InternalAction, require_self_authority
@@ -84,9 +86,14 @@ class AutomaticHeartbeatService:
         self.side_effects = SideEffectQueue(
             self.root / "heartbeat_side_effects.sqlite3"
         )
+        # Episode files sit beside the witness ledger. Opening them reads the
+        # last checkpoint and any ACT receipt that never reached LEARN.
+        self.episodes = EpisodeFiler(self.root / "episodes")
+        self.episode_restart = self.episodes.restart_view()
         self.kernel = HeartbeatKernel(
             self.predictions,
             self.side_effects,
+            episode_filer=self.episodes,
         )
         self.sequence = self._load_sequence()
         self.rebound_count = self._load_rebound_count()
@@ -176,6 +183,17 @@ class AutomaticHeartbeatService:
             "article_xix_rsi": self.rsi,
             "article_xix_rsi_record": self.rsi_record,
             "contradictions": list(state.contradictions),
+            "episode_root": "episodes",
+            "episode_last_stage": (
+                None
+                if self.episode_restart.last_checkpoint is None
+                else self.episode_restart.last_checkpoint.stage
+            ),
+            "episode_outstanding_act": (
+                None
+                if self.episode_restart.outstanding_act is None
+                else self.episode_restart.outstanding_act.record_id
+            ),
         }
 
         self._write_state(payload)
@@ -188,6 +206,88 @@ class AutomaticHeartbeatService:
             encoding="utf-8",
         )
         temporary.replace(self.state_path)
+
+    def _episode_outcome(self, state: OABState) -> str:
+        """Label the cycle without opening a second RSI gate.
+
+        FAILED records a missed prediction. VERIFIED is used only when the
+        existing Article XIX replay already accepted the transition.
+        Everything else stays AMBIGUOUS, including a caller verification flag.
+        """
+
+        if state.status is CycleStatus.FAILED or state.contradictions:
+            return "FAILED"
+        record = self.rsi_record if isinstance(self.rsi_record, dict) else {}
+        if record.get("verification") == "VERIFIED":
+            return "VERIFIED"
+        return "AMBIGUOUS"
+
+    def _file_episode_tail(self, state: OABState) -> None:
+        """Append RAW_POST through LEARN after the kernel has frozen ACT.
+
+        A queued protected action stays an outstanding ACT receipt. LEARN
+        commits the memory reference and the Article XIX transition together.
+        """
+
+        if state.status is CycleStatus.QUEUED_PROTECTED_ACTION:
+            return
+        if self.episodes.latest_committed_stage(state.cycle_id) != "ACT":
+            return
+        source_time = HeartbeatKernel._source_time(state.raw_pre)
+        post = state.raw_post if state.raw_post is not None else {"error": state.error}
+        diff = state.diff if state.diff is not None else {"unavailable": True}
+        units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_delta" in diff else "unavailable"
+        common = {
+            "producing_component": "garvis.heartbeat_service",
+            "source": "heartbeat.learn",
+            "source_time": source_time,
+        }
+        self.episodes.append_raw_post(
+            state.cycle_id,
+            body=post,
+            units="unavailable",
+            **common,
+        )
+        self.episodes.append_diff(
+            state.cycle_id,
+            body=diff,
+            units=units,
+            **common,
+        )
+        outcome = self._episode_outcome(state)
+        self.episodes.append_verify(
+            state.cycle_id,
+            outcome=outcome,
+            body={
+                "outcome": outcome,
+                "verification": dict(state.verification),
+                "contradictions": list(state.contradictions),
+            },
+            units="unavailable",
+            **common,
+        )
+        witness = state.prediction.get("article_xix_learning")
+        coherence = witness.get("coherence") if isinstance(witness, dict) else None
+        previous = None
+        if isinstance(self.rsi_record, dict):
+            previous = self.rsi_record.get("previous")
+        hold_reason = None
+        if state.contradictions:
+            hold_reason = "prediction contradictions retained; RSI held"
+        elif state.status is CycleStatus.FAILED:
+            hold_reason = "cycle failed; RSI held"
+        self.episodes.append_learn(
+            state.cycle_id,
+            previous=previous,
+            coherence=coherence,
+            claim=(
+                "Article XIX mathematical-model replay accepted this RSI transition."
+            ),
+            memory_ref=f"heartbeat_state.json#{state.cycle_id}",
+            units="unavailable",
+            hold_reason=hold_reason,
+            **common,
+        )
 
     def _recover_brain_results(self, persist: bool = True) -> None:
         """Replay committed results after the checkpoint without repeating actions.
@@ -293,10 +393,18 @@ class AutomaticHeartbeatService:
         *,
         measurements_verified: bool = False,
         mathematical_model_only: bool = False,
+        phase: float | None = None,
+        phase_unit: str = "unavailable",
     ) -> OABState:
         """Reconcile durable results and run one governed heartbeat cycle."""
         self._recover_brain_results()
         math_input = freeze_math(self.rsi, measurements)
+        raw_obs = raw_observation_from_measurements(
+            measurements,
+            phase=phase,
+            phase_unit=phase_unit,
+            source="heartbeat.run_once",
+        )
 
         def observe() -> Mapping[str, Any]:
             """Capture the current sequence and read-only repository evidence."""
@@ -311,6 +419,7 @@ class AutomaticHeartbeatService:
                 ),
                 "observed_at": time.time(),
                 "system": snapshot.to_payload(),
+                "raw_observations": raw_obs,
             }
 
         def predict(pre: Mapping[str, Any]) -> Mapping[str, Any]:
@@ -337,6 +446,7 @@ class AutomaticHeartbeatService:
                 "next_sequence": math_witness["sequence_expected"],
                 "article_xix_math": math_witness,
                 "article_xix_learning": math_input,
+                "raw_observations": raw_obs,
                 "article_xix_scope": "MATHEMATICAL_MODEL" if mathematical_model_only is True else "MEASUREMENT",
                 "heartbeat_should_continue": True,
                 "system_attention_expected": needs_attention,
@@ -395,6 +505,32 @@ class AutomaticHeartbeatService:
                     )
                 ]
             )
+            observer = 1.0
+            actor = 0.8
+            bridge = 0.6
+            target = 0.7
+            baseline = dict(
+                benchmark_phi(
+                    observer=observer,
+                    actor=actor,
+                    bridge=bridge,
+                    target=target,
+                )
+            )
+            baseline["raw_inputs"] = {
+                "observer": observer,
+                "actor": actor,
+                "bridge": bridge,
+                "target": target,
+            }
+            baseline["raw_observation"] = raw_observation(
+                observer,
+                actor,
+                bridge,
+                source="heartbeat_service.phi_baseline",
+                source_time="unavailable",
+                units="dimensionless",
+            )
             return {
                 "sequence": self.sequence,
                 "genesis_post_system": observe_system(self.repository_root, self.side_effects.pending_count()).to_payload(),
@@ -403,12 +539,7 @@ class AutomaticHeartbeatService:
                 ),
                 "next_phase": next_phase,
                 "brain": dict(proposal["brain"]),
-                "phi_baseline": benchmark_phi(
-                    observer=1.0,
-                    actor=0.8,
-                    bridge=0.6,
-                    target=0.7,
-                ),
+                "phi_baseline": baseline,
             }
 
         def verify(
@@ -479,6 +610,8 @@ class AutomaticHeartbeatService:
                 InternalAction.LEARN,
             )
             self._recover_brain_results(persist=False)
+            self._file_episode_tail(state)
+            self.episode_restart = self.episodes.restart_view()
             self._persist_state(state)
             if isinstance(state.raw_post, Mapping):
                 dialogue = state.raw_post.get("internal_dialogue", {})
