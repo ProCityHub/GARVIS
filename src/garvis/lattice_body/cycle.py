@@ -521,9 +521,16 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
         )
     )
     observed, acted, linked = axes_from_items(journal)
-    # Journal fractions stay on the body score. The bridge --json value is
-    # stored beside them and is not copied over these axes.
-    scores = score_axes(observed, acted, linked, law_zero_ok=check.ok)
+    # Journal fractions stay on the body score. Raw inputs and phase are
+    # stored beside them. The bridge --json value is not copied over either.
+    scores = score_axes(
+        observed,
+        acted,
+        linked,
+        law_zero_ok=check.ok,
+        phase=cycle_input.phase,
+        phase_unit=cycle_input.phase_unit,
+    )
     if routes_used and all(route == "thunderbird" for route in routes_used):
         verifier_route = "thunderbird"
     elif "thunderbird" in routes_used:

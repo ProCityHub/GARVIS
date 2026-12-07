@@ -56,6 +56,18 @@ def _echo_text(report: CycleReport) -> str:
     return "true" if report.echo_link else "false"
 
 
+def _shown(value: object) -> str:
+    if value is None:
+        return "unavailable"
+    return str(value)
+
+
+def _journal_positive_domain(scores: dict[str, object]) -> str:
+    if scores.get("positive_domain_c_status") != "defined":
+        return "undefined"
+    return str(scores.get("positive_domain_c"))
+
+
 def _positive_domain(report: CycleReport) -> str:
     if report.positive_domain_c is None:
         return "undefined"
@@ -124,6 +136,11 @@ def render_markdown(report: CycleReport) -> str:
         f"- C: {scores.get('c', 0)}",
         f"- C_unif: {scores.get('c_unif', 0)}",
         f"- stabilized_C: {scores.get('stabilized_c', 0)}",
+        f"- raw O: {_shown(scores.get('raw_o'))}",
+        f"- raw A: {_shown(scores.get('raw_a'))}",
+        f"- raw B: {_shown(scores.get('raw_b'))}",
+        f"- phase: {_shown(scores.get('phase'))}",
+        f"- journal positive-domain C: {_journal_positive_domain(scores)}",
         f"- state: {report.state}",
         f"- bit_code: {scores.get('bit_code', '')}",
         f"- formula: {scores.get('formula', '')}",

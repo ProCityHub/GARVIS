@@ -50,6 +50,8 @@ class LatticeCycleInput:
     bridge_command: tuple[str, ...] | None = None
     verifier_command: tuple[str, ...] | None = None
     cli_timeout: float | None = None
+    phase: float | None = None
+    phase_unit: str = "unavailable"
 
 
 @dataclass
