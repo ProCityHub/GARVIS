@@ -1,7 +1,8 @@
 """Vendored lattice contract schemas from ProCityHub/AGI.
 
 ``lattice_constants.json`` is not included. Canonical C stays in
-``hypercube_brain.core.coherence``.
+``garvis.article_xix_math``. ``hypercube_brain.core.coherence`` clamps
+to the unit interval and then calls that product.
 """
 
 from .validate import (

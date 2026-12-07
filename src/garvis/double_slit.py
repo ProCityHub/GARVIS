@@ -1,9 +1,11 @@
-"""ProCityHub double-slit phase resolver. Python 3; standard library only.
+"""ProCityHub double-slit phase resolver. Python 3.
 Framework: Adrien D. Thomas. Four equal-exposure, background-corrected
 intensities at the same screen position, with imposed phase steps 0,90,180,270
 degrees. Requires a stable sinusoidal response and calibrated phase steps.
-Run: python resolve.py 15 10 5 10
-Or run: python resolve.py --demo NEW_DIRECTORY
+Path intensities are Article XIX alpha and beta. That is an experimental
+choice of weights, not a second lattice law.
+Run: python -m garvis.double_slit 15 10 5 10
+Or run: python -m garvis.double_slit --demo NEW_DIRECTORY
 """
 from pathlib import Path
 from datetime import datetime, timezone
@@ -12,8 +14,9 @@ import json
 import math
 import time
 
-PHI = (1 + math.sqrt(5)) / 2
-ALPHA, BETA = 1/PHI, 1/PHI**2
+from garvis.article_xix_math import ALPHA as ALPHA
+from garvis.article_xix_math import BETA as BETA
+from garvis.article_xix_math import PHI as PHI
 
 
 def resolve(values, tolerance=1e-10):

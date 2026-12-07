@@ -2,13 +2,44 @@
 
 from __future__ import annotations
 
+import importlib.util
+import sys
 from collections import Counter, defaultdict, deque
 from dataclasses import asdict, dataclass
 from enum import Enum
-from math import sqrt
+from pathlib import Path
 from typing import Any
 
-PHI = (1.0 + sqrt(5.0)) / 2.0
+
+def _canonical_math():
+    """Load Article XIX math without initializing the GARVIS agent package.
+
+    Local Eyes imports this module with only Pillow installed. A normal
+    ``import garvis`` runs ``garvis.__init__``, which pulls in ``agents``
+    and ``openai``. Reuse the package module when it is already loaded so
+    ``PHI`` stays the same object. Otherwise execute the math file alone.
+    """
+
+    loaded = sys.modules.get("garvis.article_xix_math")
+    if loaded is not None:
+        return loaded
+    if "garvis" in sys.modules:
+        import garvis.article_xix_math as math_api
+
+        return math_api
+    path = Path(__file__).resolve().parents[1] / "garvis" / "article_xix_math.py"
+    spec = importlib.util.spec_from_file_location("_hypercube_article_xix_math", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_math = _canonical_math()
+PHI = _math.PHI
+lattice_c = _math.lattice_c
 
 
 def clamp01(value: float) -> float:
@@ -16,11 +47,25 @@ def clamp01(value: float) -> float:
 
 
 def coherence(observer: float, actor: float, background: float) -> float:
-    """Adrien-framework coherence metric C = O * A^(1/phi) * B^(1/phi^2)."""
+    """Unit-interval wrapper around canonical C.
+
+    Inputs are clamped to [0, 1] before ``lattice_c``. On that clamped
+    positive domain the result is the canonical product. A zero factor
+    stays 0. This wrapper is not a second formula and it does not apply
+    to unbounded journal scores.
+    """
     o = clamp01(observer)
     a = clamp01(actor)
     b = clamp01(background)
-    return clamp01(o * a ** (1.0 / PHI) * b ** (1.0 / (PHI * PHI)))
+    if o <= 0.0 or a <= 0.0 or b <= 0.0:
+        return 0.0
+    try:
+        return clamp01(lattice_c(o, a, b))
+    except ValueError:
+        # Clamped inputs are at most 1, so this product cannot overflow.
+        # A result that is not a positive finite float is the historical
+        # underflow, which the unit-interval wrapper reported as 0.
+        return 0.0
 
 
 class TruthState(str, Enum):

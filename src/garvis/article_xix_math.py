@@ -35,17 +35,30 @@ class Measurement:
                 raise ValueError("measurement provenance is required")
 
 
-def lattice_law(observer: Measurement, actor: Measurement, bridge: Measurement) -> float:
-    """C = O * A**alpha * B**beta, for explicitly sourced positive inputs."""
+def lattice_c(observer: float, actor: float, bridge: float) -> float:
+    """C = O * A**ALPHA * B**BETA for positive finite inputs.
+
+    Single arithmetic implementation of the canonical product. ``lattice_law``
+    is this product after measurement provenance is checked. There is no
+    epsilon floor: missing, zero, negative, and nonfinite inputs raise.
+    """
     # Multiply mantissas first so an intermediate float cannot overflow
     # or underflow before the third factor restores the product's scale.
-    o, oe = frexp(observer.value)
-    a, ae = frexp(actor.value**ALPHA)
-    b, be = frexp(bridge.value**BETA)
+    observer = positive(observer)
+    actor = positive(actor)
+    bridge = positive(bridge)
+    o, oe = frexp(observer)
+    a, ae = frexp(actor**ALPHA)
+    b, be = frexp(bridge**BETA)
     try:
         return positive(ldexp(o * a * b, oe + ae + be))
     except OverflowError as exc:
         raise ValueError("lattice result exceeds the finite float range") from exc
+
+
+def lattice_law(observer: Measurement, actor: Measurement, bridge: Measurement) -> float:
+    """C = O * A**alpha * B**beta, for explicitly sourced positive inputs."""
+    return lattice_c(observer.value, actor.value, bridge.value)
 
 
 @dataclass(frozen=True)

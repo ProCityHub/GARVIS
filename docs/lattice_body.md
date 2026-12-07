@@ -19,7 +19,7 @@ Law 0 is loaded and checked before the heartbeat is consulted. A cycle whose sta
 
 The opening question is asked through `local_language_runtime.run_noninteractive` when `GARVIS_LOCAL_MODEL` or `GARVIS_LLAMA_CHAT` is set. The prompt is Law 0, a compact recorded-state summary, and the question last, in non-interactive mode (`--single-turn`, `-p`, `-n`). Engine console text is removed from the stored reply. The model sentence itself is kept. An empty or off-topic reply is marked `answer_unusable`. Seed and temperature are recorded. A remote reply uses `provider_bridge` and the existing assistant only when `GARVIS_REMOTE_MODEL` is set. Otherwise the answer is null and the reason is `no answering component wired`. Tests do not download weights or call a model service. Tool calls are a deny-by-default view over `capability_broker` and `local_file_access`; merge, delete, close, force-push, and send stay refused. Model weights stay out of git (`models/*.gguf`).
 
-The canonical score is imported from `hypercube_brain.core.coherence` and is not redefined:
+The canonical score is imported from `hypercube_brain.core.coherence`, which calls `garvis.article_xix_math.lattice_c` and does not redefine it:
 
 ```text
 C = O^1 * A^(1/phi) * B^(1/phi^2)
