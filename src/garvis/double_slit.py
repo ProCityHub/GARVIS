@@ -20,7 +20,11 @@ from garvis.article_xix_math import PHI as PHI
 
 
 def resolve(values, tolerance=1e-10):
-    if len(values) != 4 or any(v < 0 or not math.isfinite(v) for v in values):
+    if isinstance(tolerance, bool) or not math.isfinite(tolerance) or tolerance < 0:
+        raise ValueError("Supply a finite nonnegative tolerance.")
+    if len(values) != 4 or any(
+        isinstance(v, bool) or v < 0 or not math.isfinite(v) for v in values
+    ):
         raise ValueError("Supply four finite nonnegative intensities.")
     scale = max(values)
     if scale == 0:

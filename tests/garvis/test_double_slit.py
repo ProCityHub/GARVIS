@@ -75,3 +75,14 @@ def test_phase_round_trip(phase: int) -> None:
 
 def test_demo_controls_pass(tmp_path: Path) -> None:
     assert demo(tmp_path / "demo") is True
+
+
+@pytest.mark.parametrize("tolerance", [math.nan, math.inf, -math.inf, -1, True])
+def test_invalid_tolerance_cannot_produce_phase(tolerance: float) -> None:
+    with pytest.raises(ValueError, match="tolerance"):
+        resolve([1, 1, 1, 1], tolerance=tolerance)
+
+
+def test_boolean_intensity_is_invalid() -> None:
+    with pytest.raises(ValueError, match="intensities"):
+        resolve([True, 0, 0, 1])
