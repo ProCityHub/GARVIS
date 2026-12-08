@@ -23,6 +23,8 @@ class KnowledgeLedger:
         return digest
 
     def recover(self) -> list[dict]:
+        if not self.path.exists():
+            return []
         with sqlite3.connect(self.path) as db:
             rows = db.execute('SELECT digest, payload FROM observations ORDER BY rowid').fetchall()
         result = []
