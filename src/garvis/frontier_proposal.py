@@ -10,19 +10,20 @@ def propose_frontier(reports, pins):
     for report in reports:
         if report.get('outcome') != 'VERIFIED_SOURCE':
             continue
-        origin = report['origin']
-        pre = report['raw_pre']
-        if pre.get('blob') != pins.get(origin) or 'error' in pre:
-            continue
-        for target, symbols in pre.get('imports', {}).items():
-            if target not in pins and target.isidentifier() and symbols:
-                key = (origin, target)
-                proposals[key] = {'origin': origin, 'target': target,
-                                  'symbols': sorted(set(symbols)),
-                                  'source_blob': pre['blob'],
-                                  'prediction_sha256': report['prediction_sha256'],
-                                  'status': 'PROPOSED_UNVERIFIED',
-                                  'requires_scope_approval': True}
+        for origin, observation in ((report['origin'], report['raw_pre']),
+                                    (report.get('target'), report.get('raw_post'))):
+            if (origin not in pins or not isinstance(observation, dict)
+                    or observation.get('blob') != pins[origin] or 'error' in observation):
+                continue
+            for target, symbols in observation.get('imports', {}).items():
+                if target not in pins and target.isidentifier() and symbols:
+                    key = (origin, target)
+                    proposals[key] = {'origin': origin, 'target': target,
+                                      'symbols': sorted(set(symbols)),
+                                      'source_blob': observation['blob'],
+                                      'prediction_sha256': report['prediction_sha256'],
+                                      'status': 'PROPOSED_UNVERIFIED',
+                                      'requires_scope_approval': True}
     return [proposals[key] for key in sorted(proposals)]
 
 
