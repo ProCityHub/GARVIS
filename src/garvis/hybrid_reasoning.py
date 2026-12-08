@@ -5,6 +5,8 @@ from .adaptive_reasoning import rank_recent
 
 def rank_hybrid(questions, observations, *, window=16):
     """Blend recent and cumulative estimates; no new read or authority grant."""
+    questions = list(questions)
+    observations = list(observations)
     cumulative = rank_expected(questions, observations)
     recent = {q['target']: q for q in rank_recent(questions, observations, window=window)}
     out = []
