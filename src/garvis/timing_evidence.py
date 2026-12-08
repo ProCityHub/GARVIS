@@ -1,6 +1,7 @@
 """Read-only recovery of actually persisted timing evidence; Adrien D. Thomas."""
 import json
 import sqlite3
+from contextlib import closing
 from pathlib import Path
 from .heartbeat_kernel import _hash
 
@@ -14,7 +15,7 @@ def _latencies(payload):
 
 def inspect_timing(path):
     """Never reconstruct elapsed time from wall-clock timestamps or write original DB."""
-    with sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True) as db:
+    with closing(sqlite3.connect(Path(path).resolve().as_uri()+'?mode=ro', uri=True)) as db, db:
         db.execute('BEGIN')
         predictions = db.execute('SELECT prediction_id,cycle_id,payload_json,payload_sha256 FROM frozen_predictions ORDER BY rowid').fetchall()
         results = db.execute('SELECT prediction_id,payload_json FROM results').fetchall()
