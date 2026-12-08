@@ -18,7 +18,10 @@ def test_hold(outcome):
     assert r['verification']==outcome and not r['updated'] and r['next_state']==1. and r['candidate']>1.
 
 def test_strict():
-    assert not replay_math(1.,witness(),1,outcome='VERIFIED')  # type: ignore[arg-type]['updated']
+    result = replay_math(1.0, witness(), 1, outcome='VERIFIED')  # type: ignore[arg-type]
+    assert result['verification'] == 'AMBIGUOUS'
+    assert result['updated'] is False
+    assert result['next_state'] == 1.0
     assert replay_math(1.,witness(),True)['updated']
     bad=copy.deepcopy(witness());bad['coherence']+=1
     assert not replay_math(1.,bad,True,outcome='VERIFIED')['updated']
