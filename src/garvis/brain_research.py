@@ -10,7 +10,7 @@ from pathlib import Path
 from time import time_ns
 
 from .heartbeat_kernel import CycleStatus, _hash
-from .knowledge_map import blob_id
+from .knowledge_map import assignment_names, blob_id
 from .knowledge_persistence import KnowledgeLedger
 from .recursive_research import canonical
 
@@ -32,7 +32,7 @@ def _read(root, module):
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 declared.add(node.name)
             elif isinstance(node, ast.Assign):
-                declared.update(x.id for x in node.targets if isinstance(x, ast.Name))
+                declared.update(name for x in node.targets for name in assignment_names(x))
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
                 declared.add(node.target.id)
         result.update(imports={k: sorted(v) for k, v in imports.items()}, declared=sorted(declared))
