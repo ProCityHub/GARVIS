@@ -12,6 +12,18 @@ def blob_id(data: bytes) -> str:
     return sha1(b"blob " + str(len(data)).encode() + b"\0" + data).hexdigest()
 
 
+
+def assignment_names(target):
+    """Names bound by a supported assignment target, including unpacking."""
+    if isinstance(target, ast.Name):
+        return {target.id}
+    if isinstance(target, (ast.Tuple, ast.List)):
+        return {name for item in target.elts for name in assignment_names(item)}
+    if isinstance(target, ast.Starred):
+        return assignment_names(target.value)
+    return set()
+
+
 def investigate(root: Path, origin: str, target: str, expected: dict[str, str]) -> dict:
     """Verify a direct relative import against pinned source, not runtime behavior."""
     root = Path(root).resolve()
@@ -51,7 +63,7 @@ def investigate(root: Path, origin: str, target: str, expected: dict[str, str]) 
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
                 declared.add(node.name)
             elif isinstance(node, ast.Assign):
-                declared.update(x.id for x in node.targets if isinstance(x, ast.Name))
+                declared.update(name for x in node.targets for name in assignment_names(x))
             elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
                 declared.add(node.target.id)
         post["declared_symbols"] = sorted(declared)
