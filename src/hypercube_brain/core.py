@@ -288,12 +288,13 @@ class HypercubeBrainEngine:
     ) -> dict[str, Any]:
         predicted, previous_confidence = self.predict(action)
 
-        self.effects[action][observed_outcome] += 1
-
+        # Only independently verified outcomes enter predictive memory.
+        # Unverified observations remain in the event record below.
         key = f"{action}->{observed_outcome}"
-        current = self.plasticity.get(key, 0.50)
-        delta = 0.08 if verified else -0.12
-        self.plasticity[key] = clamp01(current + delta)
+        if verified is True:
+            self.effects[action][observed_outcome] += 1
+            current = self.plasticity.get(key, 0.50)
+            self.plasticity[key] = clamp01(current + 0.08)
 
         new_prediction, new_confidence = self.predict(action)
 
@@ -303,8 +304,8 @@ class HypercubeBrainEngine:
             "prediction_confidence_before": previous_confidence,
             "observed": observed_outcome,
             "prediction_error": predicted is not None and predicted != observed_outcome,
-            "verified": verified,
-            "plasticity_weight": self.plasticity[key],
+            "verified": verified is True,
+            "plasticity_weight": self.plasticity.get(key),
             "predicted_after": new_prediction,
             "prediction_confidence_after": new_confidence,
         }
