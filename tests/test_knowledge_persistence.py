@@ -86,3 +86,60 @@ def test_corruption_blocks_read_retry_and_backup(tmp_path):
     with pytest.raises(ValueError, match="integrity mismatch"):
         ledger.backup_to(backup)
     assert not backup.exists()
+
+
+def test_non_dictionary_input_leaves_ledger_absent(tmp_path):
+    ledger = KnowledgeLedger(tmp_path / "live.sqlite")
+    with pytest.raises(TypeError, match="dictionary"):
+        ledger.record(["FAILED"])
+    assert not ledger.path.exists()
+
+
+@pytest.mark.parametrize(
+    ("payload", "message"),
+    [
+        ('["FAILED"]', "must contain an object"),
+        ('{"reading": [NaN]}', "finite"),
+        ('{"reading": Infinity}', "finite"),
+        ('{"reading": -Infinity}', "finite"),
+        ('{"reading": 1e999}', "finite"),
+    ],
+)
+def test_matching_digest_does_not_validate_invalid_report(tmp_path, payload, message):
+    ledger = KnowledgeLedger(tmp_path / "live.sqlite")
+    ledger.record({"status": "FAILED"})
+    digest = hashlib.sha256(payload.encode()).hexdigest()
+    with closing(sqlite3.connect(ledger.path)) as db, db:
+        db.execute("INSERT INTO observations VALUES (?, ?)", (digest, payload))
+    original = ledger.path.read_bytes()
+    with pytest.raises(ValueError, match=message):
+        ledger.recover()
+    backup = tmp_path / "backup.sqlite"
+    with pytest.raises(ValueError, match=message):
+        ledger.backup_to(backup)
+    assert not backup.exists()
+    assert ledger.path.read_bytes() == original
+
+
+def test_database_constraint_failure_blocks_snapshot_publication(tmp_path):
+    ledger = KnowledgeLedger(tmp_path / "live.sqlite")
+    report = {"status": "AMBIGUOUS"}
+    ledger.record(report)
+    with closing(sqlite3.connect(ledger.path)) as db, db:
+        db.execute("CREATE TABLE metadata (version INTEGER CHECK (version > 0))")
+        db.execute("PRAGMA ignore_check_constraints=ON")
+        db.execute("INSERT INTO metadata VALUES (0)")
+    backup = tmp_path / "backup.sqlite"
+    with pytest.raises(ValueError, match="database integrity check failed"):
+        ledger.backup_to(backup)
+    assert list(tmp_path.iterdir()) == [ledger.path]
+    assert ledger.recover() == [report]
+
+
+def test_finite_measurements_round_trip_through_snapshot(tmp_path):
+    ledger = KnowledgeLedger(tmp_path / "live.sqlite")
+    report = {"readings": [sys.float_info.max, 5e-324, -0.25, 0]}
+    ledger.record(report)
+    snapshot = KnowledgeLedger(tmp_path / "snapshot.sqlite")
+    ledger.backup_to(snapshot.path)
+    assert snapshot.recover() == [report]

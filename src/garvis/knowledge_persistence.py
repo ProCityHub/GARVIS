@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import math
 import os
 import sqlite3
 from contextlib import closing
@@ -11,6 +12,13 @@ from tempfile import TemporaryDirectory
 
 def _digest(payload: str) -> str:
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _finite_float(token: str) -> float:
+    value = float(token)
+    if not math.isfinite(value):
+        raise ValueError("knowledge record numbers must be finite")
+    return value
 
 
 class KnowledgeLedger:
@@ -56,7 +64,9 @@ class KnowledgeLedger:
             ):
                 if not isinstance(payload, str) or _digest(payload) != digest:
                     raise ValueError("knowledge record integrity mismatch")
-                report = json.loads(payload)
+                report = json.loads(
+                    payload, parse_constant=_finite_float, parse_float=_finite_float
+                )
                 if not isinstance(report, dict):
                     raise ValueError("knowledge record must contain an object")
                 result.append(report)
