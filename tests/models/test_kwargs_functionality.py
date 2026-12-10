@@ -1,5 +1,6 @@
 import litellm
 import pytest
+from litellm.types.llms.openai import InputTokensDetails
 from litellm.types.utils import Choices, Message, ModelResponse, Usage
 from openai.types.chat.chat_completion import ChatCompletion, Choice
 from openai.types.chat.chat_completion_message import ChatCompletionMessage
@@ -9,6 +10,13 @@ from agents.extensions.models.litellm_model import LitellmModel
 from agents.model_settings import ModelSettings
 from agents.models.interface import ModelTracing
 from agents.models.openai_chatcompletions import OpenAIChatCompletionsModel
+
+
+def test_litellm_cache_usage_omits_absent_counts_and_preserves_zero():
+    details = InputTokensDetails().model_dump()
+    assert "cache_write_tokens" not in details
+    assert "cache_write_tokens_details" not in details
+    assert InputTokensDetails(cache_write_tokens=0).model_dump()["cache_write_tokens"] == 0
 
 
 @pytest.mark.allow_call_model_methods
