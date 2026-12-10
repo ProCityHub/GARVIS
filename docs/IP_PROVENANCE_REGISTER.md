@@ -40,3 +40,15 @@ Previously reported dates (not verified here): September 21, October 9, October 
 - Obtain qualified IP review before relicensing, patent filing, infringement allegations or commercial assignments.
 - Require creator approval for protected stage transitions; no automatic merge, authority escalation or retrospective licence restriction.
 - Open items: earliest singularity manuscript, historical commits and mail originals, full dependency and contributor audit, legal review, executable verification coverage. No claim of completion until evidence is recorded and independently checked.
+
+## ProCityHub mathematics-first propagation declaration
+
+Creator and conceptual architect of the documented original ProCityHub research and GARVIS-specific architecture: **Adrien D. Thomas / ProCityHub**.
+
+**Mathematics before language. Mathematics before linguistics. Evidence before conclusions. Propagation before commercialization.**
+
+ProCityHub describes its research mission as propagation of mathematical knowledge through reproducible software, grounded in natural law and relational responsibility. Singularity Propagation is the project-defined research concept attributed to Adrien D. Thomas; universal priority and physical singularity remain unestablished.
+
+Canonical notation: C = O^1 × A^(1/phi) × B^(1/phi^2), for O, A, B > 0. The structural code 0.6 is not alpha. The historical scalar formulation remains retracted. Preserve empirical negative results and distinguish PASS/FAIL for instrument validity from SUPPORTED/NOT_SUPPORTED for confirmatory empirical outcomes.
+
+For authorized redistribution of original ProCityHub materials, retain applicable attribution, source links, version identifiers and provenance records. Propagation means voluntary distribution and reproducibility, not self-spreading executable behavior, unauthorized access, or forced changes to independent systems. Existing licenses and third-party rights are unchanged. No claim of legal registration or universal intellectual priority follows from this declaration.
