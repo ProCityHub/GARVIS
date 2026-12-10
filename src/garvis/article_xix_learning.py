@@ -46,7 +46,7 @@ def replay_math(
         if frozen != dict(witness):
             return hold
         return asdict(rsi_transition(
-            previous, frozen["coherence"], "VERIFIED" if verified else "AMBIGUOUS"
+            previous, frozen["coherence"], "VERIFIED" if verified is True else "AMBIGUOUS"
         ))
     except (TypeError, ValueError, OverflowError):
         return hold
