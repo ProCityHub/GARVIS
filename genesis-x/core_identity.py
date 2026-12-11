@@ -53,14 +53,10 @@ CAPACITY = 144
 
 
 def lattice_C(O: float, A: float, B: float) -> float:
+    """Canonical C. Non-positive inputs raise; the product is lattice_c."""
     if O <= 0 or A <= 0 or B <= 0:
         raise ValueError("O,A,B must be > 0")
-    try:
-        return lattice_c(O, A, B)
-    except ValueError:
-        # Nonfinite values that pass the historical > 0 check stay on that
-        # boundary. Positive finite inputs return the canonical product.
-        return (O ** 1.0) * (A ** INV_PHI) * (B ** INV_PHI2)
+    return lattice_c(O, A, B)
 
 
 def identity_checks() -> list[dict]:

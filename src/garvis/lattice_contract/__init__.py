@@ -1,8 +1,9 @@
 """Vendored lattice contract schemas from ProCityHub/AGI.
 
 ``lattice_constants.json`` is not included. Canonical C stays in
-``garvis.article_xix_math``. ``hypercube_brain.core.coherence`` clamps
-to the unit interval and then calls that product.
+``garvis.article_xix_math``. ``hypercube_brain.core.coherence`` calls
+that product and is undefined outside the positive domain. It does not
+clamp and it does not keep a second formula.
 """
 
 from .validate import (

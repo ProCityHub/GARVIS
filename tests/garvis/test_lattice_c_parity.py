@@ -11,6 +11,8 @@ from __future__ import annotations
 import importlib.util
 import math
 import runpy
+import subprocess
+import sys
 from decimal import Decimal, localcontext
 from pathlib import Path
 
@@ -44,9 +46,26 @@ def _load_core_identity():
     return module
 
 
+def _load_genesis_brain():
+    spec = importlib.util.spec_from_file_location(
+        "genesis_x_brain_parity",
+        _REPO / "genesis-x" / "brain.py",
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
 @pytest.fixture(scope="module")
 def core_identity():
     return _load_core_identity()
+
+
+@pytest.fixture(scope="module")
+def genesis_brain():
+    return _load_genesis_brain()
 
 
 def test_constants_and_names_are_the_canonical_objects(core_identity) -> None:
@@ -94,20 +113,27 @@ def test_research_runpy_loader_matches_the_package() -> None:
         (4.0, 4.0, 4.0),
     ],
 )
-def test_positive_domain_call_sites_match(core_identity, axes: tuple[float, float, float]) -> None:
+def test_positive_domain_call_sites_match(
+    core_identity,
+    genesis_brain,
+    axes: tuple[float, float, float],
+) -> None:
     expected = lattice_c(*axes)
     packaged = tuple(_measurement(value) for value in axes)
     assert lattice_law(*packaged) == expected
     assert phi_candidate(*axes) == expected
     assert core_identity.lattice_C(*axes) == expected
-    if max(axes) <= 1.0:
-        assert coherence(*axes) == expected
-    else:
-        assert coherence(*axes) == lattice_c(1.0, 1.0, 1.0)
+    assert coherence(*axes) == expected
+    assert genesis_brain.canonical_lattice_score(*axes) == expected
+    assert genesis_brain.PHI is PHI
 
 
 @pytest.mark.parametrize("direction", [1, -1])
-def test_extreme_scales_match_including_issue_156(core_identity, direction: int) -> None:
+def test_extreme_scales_match_including_issue_156(
+    core_identity,
+    genesis_brain,
+    direction: int,
+) -> None:
     axes = tuple(10.0 ** (power * direction) for power in (240, 200, -280))
     expected = lattice_law(*(_measurement(value) for value in axes))
     with localcontext() as context:
@@ -120,25 +146,29 @@ def test_extreme_scales_match_including_issue_156(core_identity, direction: int)
     assert lattice_c(*axes) == expected
     assert phi_candidate(*axes) == expected
     assert core_identity.lattice_C(*axes) == expected
-    clamped = tuple(min(1.0, value) for value in axes)
-    try:
-        clamped_product = lattice_c(*clamped)
-    except ValueError:
-        clamped_product = 0.0
-    assert coherence(*axes) == clamped_product
+    assert coherence(*axes) == expected
+    assert genesis_brain.canonical_lattice_score(*axes) == expected
 
 
-def test_nonpositive_boundaries_stay_wrappers(core_identity) -> None:
-    assert phi_candidate(0.0, 1.0, 1.0) == 0.0
-    assert coherence(0.0, 1.0, 1.0) == 0.0
-    # min/max do not propagate NaN, so the historical clamp maps NaN to 1.
-    assert coherence(float("nan"), 1.0, 1.0) == lattice_c(1.0, 1.0, 1.0)
+def test_nonpositive_and_nonfinite_are_undefined(core_identity, genesis_brain) -> None:
+    undefined_inputs = (
+        (0.0, 1.0, 1.0),
+        (-1.0, 1.0, 1.0),
+        (float("nan"), 1.0, 1.0),
+        (float("inf"), 1.0, 1.0),
+        (1.0, float("-inf"), 1.0),
+        (None, 1.0, 1.0),
+    )
+    for axes in undefined_inputs:
+        assert phi_candidate(*axes) is None
+        assert coherence(*axes) is None
+        assert genesis_brain.canonical_lattice_score(*axes) is None
     with pytest.raises(ValueError):
         lattice_c(0.0, 1.0, 1.0)
     with pytest.raises(ValueError, match="O,A,B must be > 0"):
         core_identity.lattice_C(0.0, 1.0, 1.0)
-    with pytest.raises(ValueError, match="non-negative"):
-        phi_candidate(-1.0, 1.0, 1.0)
+    with pytest.raises(ValueError):
+        core_identity.lattice_C(float("nan"), 1.0, 1.0)
 
     # The journal heuristic still zeros stabilized_c below 0.3. Article XIX
     # positive-domain C stays undefined for a real zero and is not an epsilon.
@@ -159,3 +189,44 @@ def test_nonpositive_boundaries_stay_wrappers(core_identity) -> None:
     assert tiny.c is not None
     assert 0.0 < tiny.c < 1e-6
     assert tiny.state == "FRAGMENTED"
+
+
+def test_standalone_loaders_do_not_import_the_agent_package() -> None:
+    script = r"""
+import importlib.util
+import sys
+from pathlib import Path
+
+repo = Path(sys.argv[1])
+assert "garvis" not in sys.modules
+
+def load(name, path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+brain = load("standalone_brain", repo / "genesis-x" / "brain.py")
+core = load("standalone_hypercube_core", repo / "src" / "hypercube_brain" / "core.py")
+math_mod = load("standalone_math", repo / "src" / "garvis" / "article_xix_math.py")
+assert "garvis" not in sys.modules
+assert "agents" not in sys.modules
+sample = (2.0, 3.0, 5.0)
+expected = math_mod.lattice_c(*sample)
+assert brain.canonical_lattice_score(*sample) == expected
+assert core.coherence(*sample) == expected
+assert brain.canonical_lattice_score(0.0, 1.0, 1.0) is None
+assert brain.canonical_lattice_score(-1.0, 1.0, 1.0) is None
+assert brain.canonical_lattice_score(float("nan"), 1.0, 1.0) is None
+assert core.coherence(0.0, 1.0, 1.0) is None
+assert core.coherence(float("inf"), 1.0, 1.0) is None
+assert core.coherence(None, 1.0, 1.0) is None
+"""
+    completed = subprocess.run(
+        [sys.executable, "-c", script, str(_REPO)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert completed.returncode == 0, completed.stderr + completed.stdout

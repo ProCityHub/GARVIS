@@ -238,15 +238,16 @@ class SideEffectQueue:
         self.db.close()
 
 
-def phi_candidate(observer: float, actor: float, bridge: float) -> float:
-    if min(observer, actor, bridge) < 0.0:
-        raise ValueError("observer, actor, bridge must be non-negative")
+def phi_candidate(observer: float, actor: float, bridge: float) -> Optional[float]:
+    """Positive-domain C via lattice_c.
+
+    Zero, negative, and nonfinite inputs are undefined (None). This wrapper
+    does not recompute the product and does not clamp.
+    """
     try:
         return lattice_c(observer, actor, bridge)
-    except ValueError:
-        # Zero and nonfinite inputs are outside the positive domain.
-        # The historical non-negative product is kept for those inputs only.
-        return observer * (actor ** ALPHA) * (bridge ** BETA)
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 def lambda_candidate(
@@ -269,8 +270,10 @@ def benchmark_phi(
     target: float,
 ) -> Mapping[str, Any]:
     phi_value = phi_candidate(observer, actor, bridge)
-    phi_error = abs(phi_value - target)
-    best = ("phi", ALPHA, phi_error, phi_value)
+    phi_error = None if phi_value is None else abs(phi_value - target)
+    best = None
+    if phi_value is not None:
+        best = ("phi", ALPHA, phi_error, phi_value)
     comparisons = []
     for index in range(21):
         lam = index / 20.0
@@ -283,8 +286,10 @@ def benchmark_phi(
                 "absolute_error": error,
             }
         )
-        if error < best[2]:
+        if best is None or error < best[2]:
             best = ("lambda", lam, error, value)
+    if best is None:
+        raise RuntimeError("phi benchmark produced no comparison")
     return {
         "status": "HYPOTHESIS_UNDER_TEST",
         "phi": {
