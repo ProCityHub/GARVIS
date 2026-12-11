@@ -1,0 +1,45 @@
+{
+  "id": "P-SR-032",
+  "frozen_on": "2026-12-11",
+  "benchmark": "synthetic_bernoulli",
+  "loop_order_frozen": "n_before, true_p, replicate",
+  "loop_order_online": "true_p, sequence, n_before",
+  "p_grid": [0.5, 0.7, 0.81, 0.9, 0.95],
+  "frozen_n_grid": [0, 1, 2, 3, 5, 8, 10, 200],
+  "h1_n_min_paired": 1,
+  "h1_n_max": 10,
+  "replicates_per_cell": 200,
+  "online_sequences_per_p": 40,
+  "online_length": 30,
+  "seeds": {
+    "frozen": 32032001,
+    "online": 32032002,
+    "shuffled_labels": 32032003,
+    "bootstrap": 32032004
+  },
+  "bootstrap_resamples": 10000,
+  "bootstrap_interval": "percentile_hyndman_fan_type7",
+  "ece_bins": 10,
+  "alpha": 0.05,
+  "power_target": 0.8,
+  "h2_true_p": 0.7,
+  "h2_forecast": 0.8,
+  "h2_shift": 0.1,
+  "miscalibration_shifts": [-0.1, 0.1],
+  "book_20_of_20": {
+    "successes": 20,
+    "trials": 20,
+    "oracle_floor": 0.0353,
+    "status": "HYPOTHESIS_UNDER_TEST"
+  },
+  "lattice_law_status": "HYPOTHESIS_UNDER_TEST",
+  "scalar_phi_status": "RETRACTED",
+  "episode_replay": "WAITING_ON_ISSUE_168",
+  "hashed_files": [
+    "PREREGISTRATION.md",
+    "manifest.json",
+    "estimators.py",
+    "calibration.py",
+    "run_harness.py"
+  ]
+}
