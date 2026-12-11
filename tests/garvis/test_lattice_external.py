@@ -26,8 +26,7 @@ from garvis.lattice_contract import (
     validate_memory_hint,
     validate_schedule_advice,
 )
-from hypercube_brain.core import coherence as canonical_coherence
-from tests.garvis.test_lattice_body import _input
+from tests.garvis.test_lattice_body import _input, _journal_c
 
 _FIXTURES = Path(__file__).resolve().parent / "fixtures" / "lattice"
 _FAKE = _FIXTURES / "fake_cli.py"
@@ -279,7 +278,7 @@ def test_bridge_score_uses_json_and_keeps_journal_axes(
     assert result.bridge_cycle["C"] == 0.25
     assert result.positive_domain_c == 0.25
     assert result.rsi_updated is False
-    assert result.scores["c"] == canonical_coherence(
+    assert result.scores["c"] == _journal_c(
         float(result.scores["o"]),
         float(result.scores["a"]),
         float(result.scores["b"]),
@@ -302,7 +301,7 @@ def test_zero_bridge_inputs_leave_positive_domain_undefined(
     assert result.bridge_cycle is not None
     assert result.bridge_cycle["C"] == 0
     assert result.positive_domain_c is None
-    assert result.scores["c"] == canonical_coherence(
+    assert result.scores["c"] == _journal_c(
         float(result.scores["o"]),
         float(result.scores["a"]),
         float(result.scores["b"]),
@@ -325,7 +324,7 @@ def test_invalid_bridge_json_does_not_invent_a_score(
     assert result.echo_link is None
     assert result.bridge_cycle is None
     assert result.positive_domain_c is None
-    assert result.scores["c"] == canonical_coherence(
+    assert result.scores["c"] == _journal_c(
         float(result.scores["o"]),
         float(result.scores["a"]),
         float(result.scores["b"]),

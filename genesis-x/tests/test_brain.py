@@ -96,12 +96,14 @@ def test_self_test_passes():
 
 
 def test_canonical_lattice_score():
-    """Verify canonical_lattice_score function returns valid values."""
+    """Positive inputs match canonical C. Non-positive inputs are undefined."""
     score_val = canonical_lattice_score(O=1.0, A=1.0, B=1.0)
+    assert score_val is not None
     assert abs(score_val - 1.0) < 1e-12
 
-    zero_score = canonical_lattice_score(O=0.0, A=1.0, B=1.0)
-    assert zero_score == 0.0
+    assert canonical_lattice_score(O=0.0, A=1.0, B=1.0) is None
+    assert canonical_lattice_score(O=-1.0, A=1.0, B=1.0) is None
+    assert canonical_lattice_score(O=float("nan"), A=1.0, B=1.0) is None
 
 
 def test_phi_visibility_cosh_form_equivalence():
