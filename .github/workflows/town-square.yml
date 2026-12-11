@@ -24,9 +24,12 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Brain gate — predict
+      - name: Brain gate — evidence boundary
+        id: prediction
         run: |
-          python3 ci-fix-bot/brain_gate.py predict             --agent town-square             --label "town-square-${{ github.run_id }}"             --predicted 1.0             --confidence 0.9
+          echo "NO_RESONANT_ESTIMATE"
+          echo "reason=verified_prediction_source_unavailable"
+          echo "available=false" >> "$GITHUB_OUTPUT"
 
       - name: Observe agent messages
         run: python3 ci-fix-bot/agent_bus.py list --repo .
@@ -46,7 +49,10 @@ jobs:
           PYINNER
 
       - name: Brain gate — observe & falsify
-        if: always()
+        if: always() && steps.prediction.outputs.available == 'true'
         run: |
-          python3 ci-fix-bot/brain_gate.py observe             --agent town-square             --label "town-square-${{ github.run_id }}"             --observed "${{ (job.status == 'success' && 1.0) || 0.0 }}" || true
-          python3 ci-fix-bot/brain_gate.py falsify --agent town-square || true
+          observe_rc=0
+          python3 ci-fix-bot/brain_gate.py observe             --agent town-square             --label "town-square-${{ github.run_id }}"             --observed "${{ (job.status == 'success' && 1.0) || 0.0 }}" || observe_rc=$?
+          falsify_rc=0
+          python3 ci-fix-bot/brain_gate.py falsify --agent town-square || falsify_rc=$?
+          test "$observe_rc" -eq 0 && test "$falsify_rc" -eq 0
