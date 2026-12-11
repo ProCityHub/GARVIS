@@ -9,9 +9,12 @@ pull requests -- without emitting a per-stage approval prompt.
 
 An active authorization does not grant a standing merge. ``MERGE`` is
 excluded from the default action set. ``evaluate_merge_gate`` always
-returns ``allowed=False``. When every precondition in
-``MergePreconditions`` holds, the decision is technically ready for
-Adrien D. Thomas to merge by an explicit exact-SHA authorization.
+returns ``allowed=False``. ``technically_ready`` is true only when
+``permits`` accepts ``REQUEST_MERGE`` for that repository and runtime,
+every field in ``MergePreconditions`` holds, and the change does not
+touch a governance path. A paused, revoked, or out-of-scope
+authorization leaves it false even when those fields are green.
+Adrien D. Thomas then merges by an explicit exact-SHA authorization.
 ``REQUEST_MERGE`` may record that non-mutating request.
 ``AUTONOMOUS_MERGE_WHEN_GREEN`` stays disabled.
 
@@ -598,11 +601,14 @@ def evaluate_merge_gate(
 ) -> MergeDecision:
     """Decide whether a cycle may request an owner merge.
 
-    The gate never grants a standing merge. ``allowed`` is false. When
-    every precondition holds, ``technically_ready`` is true and Adrien D.
-    Thomas can merge by an explicit exact-SHA authorization. A governance
-    path adds a further block, because those files define the validation
-    profile that would be certifying the change.
+    The gate never grants a standing merge. ``allowed`` is false.
+    ``technically_ready`` is true only when ``permits`` accepts
+    ``REQUEST_MERGE``, every precondition holds, and the change does not
+    touch a governance path. A paused, revoked, or out-of-scope
+    authorization leaves it false even when the preconditions are green.
+    Adrien D. Thomas merges by an explicit exact-SHA authorization. A
+    governance path is a further block, because those files define the
+    validation profile that would be certifying the change.
     """
 
     reasons: list[str] = []
