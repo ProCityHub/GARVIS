@@ -7,6 +7,11 @@ any ACT receipt that has no LEARN after it.
 
 PREDICT is hashed before ACT or RAW_POST can be committed. LEARN calls
 ``article_xix_math.rsi_transition`` and does not reimplement that gate.
+
+Each episode has one nonce. Every record stores that nonce, the previous
+record's sha256, and a chain digest of those fields. A later report whose
+chain does not land on the current head is stale. Replaying a consumed
+nonce is rejected by the heartbeat, not by a second RSI formula.
 """
 
 from __future__ import annotations
@@ -455,6 +460,35 @@ class EpisodeFiler:
         records.sort(key=lambda record: order.get(str(record.get("record_id")), 0))
         return records
 
+    def validate_chain(self, cycle_id: str) -> None:
+        """Refuse a missing nonce, a mismatched nonce, or a broken link.
+
+        ``replay`` already refuses a body whose stored hash moved. This check
+        is the order and nonce half: each record must name the previous
+        record's sha256 and the chain digest of that link.
+        """
+
+        records = self.replay(cycle_id)
+        previous = ""
+        nonce: str | None = None
+        for record in records:
+            record_nonce = record.get("episode_nonce")
+            if not isinstance(record_nonce, str) or not record_nonce.strip():
+                raise EpisodeOrderError("episode nonce missing")
+            if nonce is None:
+                nonce = record_nonce
+            elif record_nonce != nonce:
+                raise EpisodeOrderError("episode nonce mismatch")
+            if record.get("prev_sha256") != previous:
+                raise EpisodeOrderError("stale or broken hash chain")
+            digest = record.get("sha256")
+            if not isinstance(digest, str) or not digest:
+                raise EpisodeOrderError("stale or broken hash chain")
+            expected = chain_digest(previous, digest, record_nonce, str(record.get("stage")))
+            if record.get("chain_sha256") != expected:
+                raise EpisodeOrderError("stale or broken hash chain")
+            previous = digest
+
     def replay(self, cycle_id: str) -> list[dict[str, object]]:
         """Return committed records and refuse a body whose stored hash moved."""
 
@@ -548,10 +582,15 @@ class EpisodeFiler:
             if token not in cited:
                 cited.append(token)
         digest, basis = _digest(ready, raw, source_ref)
+        nonce = self._episode_nonce(identity)
+        prev = self._prev_sha256(identity)
         record: dict[str, object] = {
             "record_id": "rec_" + uuid.uuid4().hex,
             "cycle_id": identity,
             "stage": stage,
+            "episode_nonce": nonce,
+            "prev_sha256": prev,
+            "chain_sha256": chain_digest(prev, digest, nonce, stage),
             "producing_component": _nonempty(producing_component, "producing component"),
             "source": _nonempty(source, "source"),
             "source_time": _stamp(source_time),
@@ -622,6 +661,20 @@ class EpisodeFiler:
             json.dumps(payload, sort_keys=True, separators=(",", ":")),
         )
         self._epoch_written = True
+
+    def _episode_nonce(self, cycle_id: str) -> str:
+        for record in self.committed_records(cycle_id):
+            nonce = record.get("episode_nonce")
+            if isinstance(nonce, str) and nonce.strip():
+                return nonce
+        return "epn_" + uuid.uuid4().hex
+
+    def _prev_sha256(self, cycle_id: str) -> str:
+        records = self.committed_records(cycle_id)
+        if not records:
+            return ""
+        digest = records[-1].get("sha256")
+        return digest if isinstance(digest, str) else ""
 
     def _expected_stage(self, cycle_id: str) -> str:
         present = [
@@ -709,6 +762,30 @@ class EpisodeFiler:
             if isinstance(parsed, dict):
                 rows.append(parsed)
         return rows
+
+
+def chain_digest(
+    prev_sha256: str,
+    record_sha256: str,
+    episode_nonce: str,
+    stage: str,
+) -> str:
+    """Hash the link from the previous record to this one.
+
+    The body digest stays independent. This chain only proves order, the
+    episode nonce, and which stage the link belongs to.
+    """
+
+    return sha256(
+        canonical_bytes(
+            {
+                "episode_nonce": episode_nonce,
+                "prev_sha256": prev_sha256,
+                "sha256": record_sha256,
+                "stage": stage,
+            }
+        )
+    ).hexdigest()
 
 
 def _digest(body: object, raw: bytes | None, source_ref: str | None) -> tuple[str, str]:
