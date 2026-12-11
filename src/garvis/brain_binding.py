@@ -10,6 +10,7 @@ from collections import Counter
 from dataclasses import asdict
 from typing import Any, Mapping
 
+from garvis.claim_status import ClaimStatus
 from hypercube_brain.core import ActionProposal, HypercubeBrainEngine, Observation
 
 
@@ -59,7 +60,7 @@ class HeartbeatBrainBinding:
         payload["action_decision"] = result.action_decision.value
         payload["warnings"] = list(result.warnings)
         payload["external_action_allowed"] = False
-        payload["math_status"] = "HYPOTHESIS_UNDER_TEST"
+        payload["math_status"] = ClaimStatus.HYPOTHESIS_UNDER_TEST.value
         return payload
 
     def learn_verified_cycle(self) -> None:
