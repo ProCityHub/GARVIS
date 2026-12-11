@@ -1,7 +1,9 @@
 """ProCityHub cloud prototype — Adrien D. Thomas, creator designation 666.
 
 Synthetic model propagation only. No external actions or empirical claims.
+Model-only steps update the shadow lane. Committed RSI stays where it was.
 """
+
 import argparse
 import json
 import math
@@ -47,37 +49,86 @@ def main():
     state_root = args.root / "state"
     service = AutomaticHeartbeatService(state_root, initial_rsi=2)
     try:
-        expected = require_rsi(service.rsi, "initial")
+        expected_committed = require_rsi(service.rsi, "initial")
+        expected_shadow = expected_committed
         for cycle in range(args.cycles):
             start = time.perf_counter()
-            before = require_rsi(service.rsi, "before")
-            candidate = before**beta * coherence**alpha
-            emit("FROZEN_PREDICTION", cycle=cycle, previous=before, inputs=values,
-                 coherence=coherence, candidate=candidate)
+            before_committed = require_rsi(service.rsi, "before")
+            before_shadow = before_committed
+            if service.shadow_rsi is not None:
+                before_shadow = service.shadow_rsi
+            candidate = before_shadow**beta * coherence**alpha
+            emit(
+                "FROZEN_PREDICTION",
+                cycle=cycle,
+                previous=before_committed,
+                shadow_previous=before_shadow,
+                inputs=values,
+                coherence=coherence,
+                candidate=candidate,
+            )
             result = service.run_once(inputs, mathematical_model_only=True)
             observed = require_rsi(service.rsi, "after")
-            passed = (result.verification.get("article_xix_math_verified") is True
-                      and math.isclose(observed, candidate, rel_tol=1e-10))
-            emit("RAW_POST_VERIFY", cycle=cycle, observed=observed,
-                 difference=observed-candidate, verification=result.verification,
-                 passed=passed, elapsed_ms=(time.perf_counter()-start)*1000)
+            shadow = require_rsi(service.shadow_rsi, "shadow")
+            passed = (
+                result.verification.get("article_xix_math_verified") is True
+                and result.verification.get("article_xix_measurements_verified") is False
+                and math.isclose(observed, before_committed, rel_tol=1e-10)
+                and math.isclose(shadow, candidate, rel_tol=1e-10)
+            )
+            emit(
+                "RAW_POST_VERIFY",
+                cycle=cycle,
+                observed=observed,
+                shadow=shadow,
+                difference=shadow - candidate,
+                verification=result.verification,
+                passed=passed,
+                elapsed_ms=(time.perf_counter() - start) * 1000,
+            )
             if not passed:
                 raise RuntimeError("model propagation failed")
-            expected = candidate
+            expected_shadow = candidate
             time.sleep(args.interval)
-        emit("FROZEN_HOLD_PREDICTION", expected=expected)
+        emit(
+            "FROZEN_HOLD_PREDICTION",
+            expected=expected_committed,
+            shadow=expected_shadow,
+        )
         result = service.run_once(inputs, measurements_verified=True)
-        held = (math.isclose(require_rsi(service.rsi, "hold"), expected, rel_tol=1e-10)
-                and result.verification.get("article_xix_measurements_verified") is False)
-        emit("UNTRUSTED_FLAG_POST", observed=service.rsi, passed=held)
+        held = (
+            math.isclose(require_rsi(service.rsi, "hold"), expected_committed, rel_tol=1e-10)
+            and math.isclose(
+                require_rsi(service.shadow_rsi, "shadow-hold"),
+                expected_shadow,
+                rel_tol=1e-10,
+            )
+            and result.verification.get("article_xix_measurements_verified") is False
+        )
+        emit("UNTRUSTED_FLAG_POST", observed=service.rsi, shadow=service.shadow_rsi, passed=held)
         if not held:
             raise RuntimeError("untrusted flag advanced state")
     finally:
         service.close()
     restored = AutomaticHeartbeatService(state_root)
     try:
-        passed = math.isclose(require_rsi(restored.rsi, "restart"), expected, rel_tol=1e-10)
-        emit("RESTART_VERIFY", expected=expected, observed=restored.rsi, passed=passed)
+        passed = math.isclose(
+            require_rsi(restored.rsi, "restart"),
+            expected_committed,
+            rel_tol=1e-10,
+        ) and math.isclose(
+            require_rsi(restored.shadow_rsi, "shadow-restart"),
+            expected_shadow,
+            rel_tol=1e-10,
+        )
+        emit(
+            "RESTART_VERIFY",
+            expected=expected_committed,
+            shadow=expected_shadow,
+            observed=restored.rsi,
+            observed_shadow=restored.shadow_rsi,
+            passed=passed,
+        )
         if not passed:
             raise RuntimeError("restart failed")
     finally:
