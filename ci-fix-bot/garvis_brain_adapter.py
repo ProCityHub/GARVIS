@@ -47,10 +47,15 @@ patterns accumulate across runs.
 
 from __future__ import annotations
 
+import copy
+import hashlib
 import json
 import math
+import os
+import tempfile
 import sys
 import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -146,7 +151,7 @@ else:
             }
 
 
-@dataclass
+@dataclass(frozen=True)
 class AgentPrediction:
     """A bot's prediction before CI runs."""
     label: str
@@ -200,17 +205,80 @@ class BrainAdapter:
         self.predictions: dict[str, AgentPrediction] = {}
         self.observations: list[AgentObservation] = []
         self.results: list[FalsificationResult] = []
+        self._commit_uncertain = False
         self._ledger = self._load_ledger()
+
+    @contextmanager
+    def _ledger_transaction(self):
+        """Serialize cooperating ledger transactions."""
+        import fcntl
+
+        lock_path = (
+            self.repo_path / self.LEDGER_PATH
+        ).with_suffix(".lock")
+
+        lock_path.parent.mkdir(
+            parents=True, exist_ok=True
+        )
+
+        fd = os.open(
+            lock_path,
+            os.O_CREAT | os.O_RDWR,
+            0o600,
+        )
+
+        with os.fdopen(fd, "rb+") as lock:
+            deadline = time.monotonic() + 5.0
+
+            while True:
+                try:
+                    fcntl.flock(
+                        lock.fileno(),
+                        fcntl.LOCK_EX | fcntl.LOCK_NB,
+                    )
+                    break
+                except BlockingIOError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError(
+                            "Evidence transaction lock timeout"
+                        )
+                    time.sleep(0.01)
+
+            if (
+                self._commit_uncertain
+                or os.path.lexists(self._intent_path())
+            ):
+                raise RuntimeError(
+                    "Evidence commit uncertain; "
+                    "reconciliation required"
+                )
+
+            self._ledger = self._load_ledger()
+            baseline = copy.deepcopy(self._ledger)
+
+            try:
+                yield
+            except BaseException:
+                self._ledger = baseline
+                raise
 
     def _load_ledger(self) -> dict[str, Any]:
         ledger_path = self.repo_path / self.LEDGER_PATH
         if ledger_path.exists():
             try:
                 with open(ledger_path) as f:
-                    data: dict[str, Any] = json.load(f)
+                    data = json.load(
+                        f,
+                        object_pairs_hook=self._unique_json,
+                        parse_constant=self._reject_constant,
+                        parse_float=self._finite_float,
+                    )
+                self._validate_ledger(data)
                 return data
-            except (json.JSONDecodeError, OSError):
-                pass
+            except (ValueError, OSError) as exc:
+                raise RuntimeError(
+                    "Evidence ledger unreadable; original preserved"
+                ) from exc
         return {
             "agents": {},
             "total_observations": 0,
@@ -218,11 +286,212 @@ class BrainAdapter:
             "epistemic_boundary": self._epistemic_boundary(),
         }
 
+    @staticmethod
+    def _unique_json(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError("Duplicate JSON key")
+            result[key] = value
+        return result
+
+    @staticmethod
+    def _reject_constant(value):
+        raise ValueError("Non-finite JSON constant")
+
+    @staticmethod
+    def _finite_float(value):
+        result = float(value)
+        if not math.isfinite(result):
+            raise ValueError("Non-finite JSON number")
+        return result
+
+    @staticmethod
+    def _validate_ledger(data):
+        def require(condition):
+            if not condition:
+                raise RuntimeError(
+                    "Malformed evidence ledger; original preserved"
+                )
+
+        def count(value):
+            return type(value) is int and value >= 0
+
+        require(isinstance(data, dict))
+        require(isinstance(data.get("agents"), dict))
+        require(count(data.get("total_observations")))
+        require(count(data.get("total_falsified")))
+        require(isinstance(
+            data.get("epistemic_boundary"), dict
+        ))
+
+        total = 0
+        falsified = 0
+
+        for name, record in data["agents"].items():
+            require(isinstance(name, str) and bool(name))
+            require(isinstance(record, dict))
+
+            observations = record.get("observations")
+            pending = record.get("pending_predictions", {})
+
+            require(isinstance(observations, list))
+            require(isinstance(pending, dict))
+
+            for key in (
+                "total", "confirmed",
+                "falsified", "indeterminate"
+            ):
+                require(count(record.get(key)))
+
+            labels = set()
+
+            for observation in observations:
+                require(isinstance(observation, dict))
+                label = observation.get("label")
+                require(isinstance(label, str) and bool(label))
+                require(label not in labels)
+                labels.add(label)
+
+            for label, prediction in pending.items():
+                require(isinstance(label, str) and bool(label))
+                require(label not in labels)
+                require(isinstance(prediction, dict))
+
+                for key in ("predicted", "confidence", "timestamp"):
+                    value = prediction.get(key)
+                    require(type(value) in (int, float))
+                    require(math.isfinite(value))
+
+                    if key != "timestamp":
+                        require(0.0 <= value <= 1.0)
+
+            require(record["total"] == len(observations))
+            require(record["total"] == (
+                record["confirmed"]
+                + record["falsified"]
+                + record["indeterminate"]
+            ))
+
+            total += record["total"]
+            falsified += record["falsified"]
+
+        require(data["total_observations"] == total)
+        require(data["total_falsified"] == falsified)
+
+    def _intent_path(self):
+        return (
+            self.repo_path / self.LEDGER_PATH
+        ).with_suffix(".pending")
+
+    @staticmethod
+    def _file_digest(path):
+        try:
+            return hashlib.sha256(
+                path.read_bytes()
+            ).hexdigest()
+        except FileNotFoundError:
+            return None
+
+    def _sync_ledger_directory(self, ledger_path):
+        fd = os.open(
+            ledger_path.parent, os.O_RDONLY
+        )
+        try:
+            os.fsync(fd)
+        finally:
+            os.close(fd)
+
+    def _persist_intent(self, ledger_path, before, candidate):
+        intent = self._intent_path()
+
+        fd = os.open(
+            intent,
+            os.O_CREAT | os.O_EXCL | os.O_WRONLY,
+            0o600,
+        )
+
+        with os.fdopen(fd, "w") as stream:
+            json.dump({
+                "state": "UNRESOLVED",
+                "previous_sha256": before,
+                "candidate_sha256": candidate,
+                "agent": self.agent_name,
+                "timestamp": time.time(),
+            }, stream, allow_nan=False)
+
+            stream.flush()
+            os.fsync(stream.fileno())
+
+        self._sync_ledger_directory(ledger_path)
+
+    def _clear_intent(self, ledger_path):
+        self._intent_path().unlink()
+        self._sync_ledger_directory(ledger_path)
+
     def _save_ledger(self) -> None:
+        self._validate_ledger(self._ledger)
+
         ledger_path = self.repo_path / self.LEDGER_PATH
-        ledger_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(ledger_path, "w") as f:
-            json.dump(self._ledger, f, indent=2)
+        ledger_path.parent.mkdir(
+            parents=True, exist_ok=True
+        )
+
+        before = self._file_digest(ledger_path)
+
+        fd, temporary = tempfile.mkstemp(
+            prefix=".brain-ledger-",
+            dir=ledger_path.parent,
+        )
+
+        try:
+            with os.fdopen(fd, "w") as f:
+                json.dump(
+                    self._ledger,
+                    f,
+                    indent=2,
+                    allow_nan=False,
+                )
+                f.flush()
+                os.fsync(f.fileno())
+
+            candidate = self._file_digest(Path(temporary))
+
+            self._commit_uncertain = True
+
+            self._persist_intent(
+                ledger_path, before, candidate
+            )
+
+            try:
+                os.replace(temporary, ledger_path)
+            except OSError:
+                if self._file_digest(ledger_path) == before:
+                    self._clear_intent(ledger_path)
+                    self._commit_uncertain = False
+                raise
+
+            try:
+                self._sync_ledger_directory(ledger_path)
+
+                if self._file_digest(ledger_path) != candidate:
+                    raise RuntimeError(
+                        "Committed evidence digest mismatch"
+                    )
+
+                self._clear_intent(ledger_path)
+
+            except OSError as exc:
+                raise RuntimeError(
+                    "Evidence durability uncertain; "
+                    "reconciliation required"
+                ) from exc
+
+            self._commit_uncertain = False
+
+        finally:
+            if os.path.exists(temporary):
+                os.unlink(temporary)
 
     def _epistemic_boundary(self) -> dict[str, str]:
         return {
@@ -265,22 +534,46 @@ class BrainAdapter:
 
     def _consume_pending_prediction(self, label: str) -> "AgentPrediction | None":
         record = self._agent_record()
-        pending = record.get("pending_predictions", {}).pop(label, None)
+        pending = record.get("pending_predictions", {}).get(label)
         if pending is None:
             return None
-        self._save_ledger()
         return AgentPrediction(
             label=label,
-            predicted=float(pending.get("predicted", 0.5)),
-            confidence=float(pending.get("confidence", 0.5)),
+            predicted=float(pending["predicted"]),
+            confidence=float(pending["confidence"]),
             agent_name=self.agent_name,
-            timestamp=float(pending.get("timestamp", time.time())),
+            timestamp=float(pending["timestamp"]),
         )
 
-    def predict(self, label: str, predicted: float, confidence: float = 0.9) -> AgentPrediction:
-        """Record a prediction before the bot acts."""
-        predicted = max(0.0, min(1.0, predicted))
-        confidence = max(0.0, min(1.0, confidence))
+    def predict(self, label: str, predicted: float, confidence: float) -> AgentPrediction:
+        """Persist a frozen prediction before action."""
+        with self._ledger_transaction():
+            return self._predict_locked(
+                label, predicted, confidence
+            )
+
+    def _predict_locked(self, label: str, predicted: float, confidence: float) -> AgentPrediction:
+        for name, value in (
+            ("predicted", predicted),
+            ("confidence", confidence),
+        ):
+            if (
+                isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or not math.isfinite(value)
+                or not 0.0 <= value <= 1.0
+            ):
+                raise ValueError(f"Invalid measurement: {name}")
+
+        record = self._agent_record()
+        if label in record["pending_predictions"]:
+            raise ValueError("Frozen prediction already exists")
+
+        if any(
+            item["label"] == label
+            for item in record["observations"]
+        ):
+            raise ValueError("Prediction label already completed")
 
         pred = AgentPrediction(
             label=label,
@@ -288,8 +581,8 @@ class BrainAdapter:
             confidence=confidence,
             agent_name=self.agent_name,
         )
-        self.predictions[label] = pred
         self._store_pending_prediction(pred)
+        self.predictions[label] = pred
         return pred
 
     def observe(
@@ -298,21 +591,45 @@ class BrainAdapter:
         observed: float,
         phase: float = 0.0,
     ) -> FalsificationResult:
-        """Record what actually happened and run the falsification gate."""
-        observed = max(0.0, min(1.0, observed))
+        """Record observation using committed evidence."""
+        with self._ledger_transaction():
+            return self._observe_locked(
+                label, observed, phase
+            )
 
-        pred = self.predictions.get(label)
-        if pred is None:
-            pred = self._consume_pending_prediction(label)
+    def _observe_locked(
+        self,
+        label: str,
+        observed: float,
+        phase: float,
+    ) -> FalsificationResult:
+        if (
+            isinstance(observed, bool)
+            or not isinstance(observed, (int, float))
+            or not math.isfinite(observed)
+            or not 0.0 <= observed <= 1.0
+        ):
+            raise ValueError("Invalid observation")
+
+        record = self._agent_record()
+
+        if any(
+            item["label"] == label
+            for item in record["observations"]
+        ):
+            raise ValueError(
+                "Observation label already completed"
+            )
+
+        pred = self._consume_pending_prediction(label)
 
         if pred is None:
-            # No prediction recorded — use neutral defaults
-            A = 0.5
-            O = 0.5
+            raise ValueError(
+                "NO_RESONANT_ESTIMATE: frozen prediction unavailable"
+            )
         else:
             A = pred.predicted
             O = pred.confidence
-            self.predictions.pop(label, None)
 
         B = observed
         delta_theta = phase
@@ -373,11 +690,18 @@ class BrainAdapter:
             falsified=falsified,
         )
 
+        self._record_in_ledger(result, pred, observed, phase)
+        self.predictions.pop(label, None)
         self.results.append(result)
-        self._record_in_ledger(result)
         return result
 
-    def _record_in_ledger(self, result: FalsificationResult) -> None:
+    def _record_in_ledger(
+        self,
+        result: FalsificationResult,
+        pred: AgentPrediction,
+        observed: float,
+        phase: float,
+    ) -> None:
         agent_key = self.agent_name
         if agent_key not in self._ledger["agents"]:
             self._ledger["agents"][agent_key] = {
@@ -391,6 +715,17 @@ class BrainAdapter:
         agent_record = self._ledger["agents"][agent_key]
         agent_record["observations"].append({
             "label": result.label,
+            "frozen_prediction": {
+                "predicted": pred.predicted,
+                "confidence": pred.confidence,
+                "timestamp": pred.timestamp,
+            },
+            "raw_observation": {
+                "observed": observed,
+                "phase": phase,
+                "timestamp": time.time(),
+            },
+            "prediction_error": observed - pred.predicted,
             "verdict": result.verdict,
             "path_class": result.path_class,
             "qm_residual": result.qm_residual,
@@ -399,6 +734,9 @@ class BrainAdapter:
             "phi_visibility": result.phi_visibility,
             "timestamp": time.time(),
         })
+        agent_record["pending_predictions"].pop(
+            result.label, None
+        )
         agent_record["total"] += 1
         self._ledger["total_observations"] += 1
 
@@ -413,7 +751,11 @@ class BrainAdapter:
         self._save_ledger()
 
     def score(self) -> dict[str, Any]:
-        """Return accumulated brain scores for this agent."""
+        """Return current committed scores."""
+        with self._ledger_transaction():
+            return self._score_locked()
+
+    def _score_locked(self) -> dict[str, Any]:
         agent_record = self._ledger["agents"].get(self.agent_name, {})
         return {
             "agent": self.agent_name,
@@ -492,7 +834,7 @@ class BrainAdapter:
 
 
 def brain_gate(agent_name: str, label: str, predicted: float, observed: float,
-               confidence: float = 0.9, phase: float = 0.0,
+               confidence: float, phase: float = 0.0,
                repo_path: str | Path = ".") -> FalsificationResult:
     """One-shot falsification gate for any bot.
 
