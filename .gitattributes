@@ -1,0 +1,8 @@
+# Keep the hash-locked harness bytes on LF so verify_sha256sums() matches
+# on checkouts that would otherwise rewrite line endings.
+research/strategy_reliability/PREREGISTRATION.md text eol=lf
+research/strategy_reliability/SHA256SUMS text eol=lf
+research/strategy_reliability/calibration.py text eol=lf
+research/strategy_reliability/estimators.py text eol=lf
+research/strategy_reliability/manifest.json text eol=lf
+research/strategy_reliability/run_harness.py text eol=lf

@@ -98,7 +98,12 @@ def test_murphy_identity_on_equal_mass_bins() -> None:
     assert parts["resolution"] == pytest.approx(0.0625)
     assert parts["uncertainty"] == pytest.approx(0.1875)
     assert parts["within_bin_forecast_variance"] == pytest.approx(0.0)
+    assert parts["within_bin_covariance"] == pytest.approx(0.0)
     assert parts["identity_gap"] == pytest.approx(0.0, abs=1e-12)
+    varying = murphy_decomposition([0.2, 0.8], [0, 1], n_bins=1)
+    assert varying["brier"] == pytest.approx(0.04)
+    assert varying["within_bin_covariance"] == pytest.approx(0.15)
+    assert varying["identity_gap"] == pytest.approx(0.0, abs=1e-12)
     reconstructed = (
         parts["reliability"]
         - parts["resolution"]
@@ -129,6 +134,14 @@ def test_reliability_slope_on_exact_group_rates() -> None:
     assert flat["slope"] is None
     assert flat["intercept"] is None
 
+    endpoint_forecasts = [0.0] * 400 + [1.0] * 400
+    endpoint = reliability_slope_intercept(endpoint_forecasts, calibrated_outcomes)
+    assert endpoint["slope"] == pytest.approx(0.06132947, abs=1e-4)
+    assert endpoint["converged"] is True
+    endpoint_test = h2_miscalibration_test(endpoint_forecasts, calibrated_outcomes)
+    assert endpoint_test["method"] == "reliability_slope"
+    assert endpoint_test["reject"] is True
+
 
 def test_h2_power_and_minimum_n() -> None:
     minimum_n = minimum_n_for_power(0.70, 0.80, power_target=0.80, alpha=0.05)
@@ -140,6 +153,7 @@ def test_h2_power_and_minimum_n() -> None:
     assert h2_power(0, 0.70, 0.80) is None
     assert minimum_n_for_power(0.70, 0.70) is None
     assert minimum_n_for_power(0.95, 1.0) == 32
+    assert minimum_n_for_power(0.70, 0.80, power_target=0.80, alpha=0.05, n_cap=131) == 130
     detected = h2_miscalibration_test([0.8] * 200, [0] * 100 + [1] * 100)
     assert detected["method"] == "ece_z"
     assert detected["reject"] is True
@@ -284,6 +298,26 @@ def test_full_harness_is_deterministic_and_separated() -> None:
     assert first["h3"]["constant_half_does_not_beat_base_rate"] is True
     assert first["h3"]["shuffled_label_does_not_beat_base_rate"] is True
     assert math.isfinite(first["h1"]["mean"])
+    for block_name in ("n_le_10", "n_eq_0", "n_eq_200"):
+        block = first["frozen"][block_name]
+        assert "murphy_laplace" in block
+        assert "reliability_laplace" in block
+        assert "identity_gap" in block["murphy_laplace"]
+    online_block = first["online"]["all_prequential"]
+    assert online_block["murphy_laplace"]["n"] == online_block["n_trials"]
+    assert first["frozen"]["n_eq_0"]["reliability_laplace"]["slope"] is None
+    assert (
+        first["online"]["n_before_le_10"]["murphy_laplace"]
+        is not first["frozen"]["n_le_10"]["murphy_laplace"]
+    )
+
+
+def test_run_rejects_a_manifest_that_differs_from_the_lock() -> None:
+    locked = load_manifest()
+    mutated = json.loads(json.dumps(locked))
+    mutated["seeds"]["frozen"] = 1
+    with pytest.raises(ValueError, match="hash-locked"):
+        run(mutated)
 
 
 def test_shuffled_predictor_preserves_multiset() -> None:

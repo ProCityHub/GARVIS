@@ -36,6 +36,8 @@ from research.strategy_reliability.calibration import (
     expected_calibration_error,
     h2_power,
     minimum_n_for_power,
+    murphy_decomposition,
+    reliability_slope_intercept,
 )
 from research.strategy_reliability.estimators import (
     base_rate,
@@ -199,6 +201,7 @@ def _stream_block(trials: list[Trial]) -> dict[str, Any]:
     laplace_forecasts: list[float | None] = [trial.laplace for trial in trials]
     mle_forecasts: list[float | None] = [trial.mle for trial in trials]
     jeffreys_forecasts: list[float | None] = [trial.jeffreys for trial in trials]
+    recalibration = reliability_slope_intercept(laplace_forecasts, outcomes)
     return {
         "n_trials": len(trials),
         "laplace_brier": brier_score(laplace_forecasts, outcomes),
@@ -206,6 +209,14 @@ def _stream_block(trials: list[Trial]) -> dict[str, Any]:
         "jeffreys_brier": brier_score(jeffreys_forecasts, outcomes),
         "undefined_mle": count_undefined(mle_forecasts),
         "ece_laplace": expected_calibration_error(laplace_forecasts, outcomes),
+        "murphy_laplace": murphy_decomposition(laplace_forecasts, outcomes),
+        "reliability_laplace": {
+            "intercept": recalibration["intercept"],
+            "slope": recalibration["slope"],
+            "slope_p_value": recalibration["slope_p_value"],
+            "converged": recalibration["converged"],
+            "undefined_count": recalibration["undefined_count"],
+        },
     }
 
 
@@ -493,10 +504,17 @@ def render_report(report: dict[str, Any]) -> str:
 
 
 def run(manifest: dict[str, Any] | None = None) -> dict[str, Any]:
-    """Verify the hash lock, then build the report. A mismatch does not score."""
+    """Verify the hash lock, then score the locked manifest.
+
+    A caller-supplied manifest that differs from the hash-locked file is
+    refused. It is not scored under the preregistration id.
+    """
 
     verify_sha256sums()
-    return build_report(manifest)
+    locked = load_manifest()
+    if manifest is not None and manifest != locked:
+        raise ValueError("caller-supplied manifest differs from the hash-locked manifest")
+    return build_report(locked)
 
 
 def main(argv: list[str] | None = None) -> int:

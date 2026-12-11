@@ -6,13 +6,14 @@ Definitions used here are fixed by the preregistration:
   forecast is None are excluded and counted. If every forecast is undefined,
   the score is None, not 0.0.
 * Murphy decomposition is computed on 10 equal-mass bins (or fewer when the
-  defined sample is smaller). With bin-mean forecasts,
+  defined sample is smaller). For binary outcomes,
 
       Brier = reliability - resolution + uncertainty
               + within-bin forecast variance
+              - 2 * within-bin covariance(forecast, outcome).
 
-  for binary outcomes. ``uncertainty`` is the Bernoulli variance of the
-  pooled outcome mean.
+  The covariance term is zero when every forecast inside a bin is constant.
+  ``uncertainty`` is the Bernoulli variance of the pooled outcome mean.
 * ECE is the equal-mass expected calibration error on those same bins.
 * Reliability slope and intercept come from the logistic recalibration
   logit(P(Y=1)) = a + b logit(forecast). The slope test is H0: b = 1.
@@ -153,11 +154,15 @@ def murphy_decomposition(
 
     The identity
 
-        brier = reliability - resolution + uncertainty + within_bin_forecast_variance
+        brier = reliability - resolution + uncertainty
+                + within_bin_forecast_variance
+                - 2 * within_bin_covariance
 
     holds for binary outcomes when reliability uses the bin-mean forecast.
-    When no forecast is defined, every component is None and the identity is
-    not declared true or false.
+    ``within_bin_covariance`` is the average of
+    ``(forecast - bin mean forecast) * (outcome - bin mean outcome)``.
+    It is zero when forecasts do not vary inside a bin. When no forecast is
+    defined, every component is None and the identity is not declared.
     """
 
     sorted_forecasts, sorted_outcomes, undefined = _sorted_defined(forecasts, outcomes)
@@ -168,6 +173,7 @@ def murphy_decomposition(
         "resolution": None,
         "uncertainty": None,
         "within_bin_forecast_variance": None,
+        "within_bin_covariance": None,
         "n": 0,
         "n_bins": 0,
         "undefined_count": undefined,
@@ -180,6 +186,7 @@ def murphy_decomposition(
     reliability = 0.0
     resolution = 0.0
     within = 0.0
+    covariance = 0.0
     squared_error = 0.0
     used_bins = 0
     for start, stop in _equal_mass_groups(count, n_bins):
@@ -193,17 +200,22 @@ def murphy_decomposition(
         reliability += weight * (mean_forecast - mean_outcome) ** 2
         resolution += weight * (mean_outcome - outcome_mean) ** 2
         for forecast, outcome in zip(bin_forecasts, bin_outcomes, strict=True):
-            within += (forecast - mean_forecast) ** 2 / count
-            squared_error += (forecast - outcome) ** 2 / count
+            forecast_dev = forecast - mean_forecast
+            outcome_dev = outcome - mean_outcome
+            within += (forecast_dev * forecast_dev) / count
+            covariance += (forecast_dev * outcome_dev) / count
+            error = forecast - outcome
+            squared_error += (error * error) / count
 
     uncertainty = outcome_mean * (1.0 - outcome_mean)
-    reconstructed = reliability - resolution + uncertainty + within
+    reconstructed = reliability - resolution + uncertainty + within - 2.0 * covariance
     return {
         "brier": squared_error,
         "reliability": reliability,
         "resolution": resolution,
         "uncertainty": uncertainty,
         "within_bin_forecast_variance": within,
+        "within_bin_covariance": covariance,
         "n": count,
         "n_bins": used_bins,
         "undefined_count": undefined,
@@ -274,12 +286,14 @@ def reliability_slope_intercept(
     if covariate_variance <= _CONSTANT_TOLERANCE:
         return blank
 
+    # Neutral start. A slope of 1 makes logit(0) and logit(1) saturate, and
+    # the first Newton step from that point can be unbounded.
     intercept = 0.0
-    slope = 1.0
+    slope = 0.0
     converged = False
     hessian_sum_w = 0.0
     hessian_det = 0.0
-    for _ in range(50):
+    for _ in range(80):
         sum_w = 0.0
         sum_wx = 0.0
         sum_wxx = 0.0
@@ -301,13 +315,17 @@ def reliability_slope_intercept(
             return blank
         step_intercept = (grad_intercept * sum_wxx - grad_slope * sum_wx) / hessian_det
         step_slope = (sum_w * grad_slope - sum_wx * grad_intercept) / hessian_det
-        intercept += step_intercept
-        slope += step_slope
-        if abs(intercept) > 30.0 or abs(slope) > 30.0:
+        largest = max(abs(step_intercept), abs(step_slope), 1.0)
+        scale = 1.0 / largest
+        intercept += scale * step_intercept
+        slope += scale * step_slope
+        if abs(intercept) > 20.0 or abs(slope) > 20.0:
             return blank
-        if abs(step_intercept) < 1e-12 and abs(step_slope) < 1e-12:
+        if abs(scale * step_intercept) < 1e-12 and abs(scale * step_slope) < 1e-12:
             converged = True
             break
+    if not converged:
+        return blank
 
     slope_variance = hessian_sum_w / hessian_det
     if slope_variance <= 0.0:
@@ -591,9 +609,10 @@ def minimum_n_for_power(
     upper = 1
     while upper < n_cap and not reaches(upper):
         upper = min(n_cap, upper * 2)
-    if not reaches(upper):
-        return None
-    for sample_size in range(1, upper + 1):
+    # Discrete power is not monotone, so a miss at the cap does not mean
+    # every smaller sample size missed. Scan the unchecked prefix.
+    limit = upper if reaches(upper) else upper - 1
+    for sample_size in range(1, limit + 1):
         if reaches(sample_size):
             return sample_size
     return None

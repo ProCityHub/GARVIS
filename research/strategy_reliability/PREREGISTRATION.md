@@ -87,10 +87,14 @@ Bootstrap: 10,000 resamples of the paired mean, percentile interval
 
 * Brier score, defined rows only.
 * Murphy decomposition on 10 equal-mass bins: reliability, resolution,
-  uncertainty, and within-bin forecast variance. For binary outcomes,
+  uncertainty, within-bin forecast variance, and within-bin covariance of
+  the forecast with the outcome. For binary outcomes,
 
       Brier = reliability − resolution + uncertainty
-              + within-bin forecast variance.
+              + within-bin forecast variance
+              − 2 × within-bin covariance(forecast, outcome).
+
+  The covariance term is zero when the forecast is constant inside each bin.
 
   The first bins absorb the remainder when the sample is not divisible by
   10. If the defined sample is smaller than 10, the bin count equals the
