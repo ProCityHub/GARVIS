@@ -46,26 +46,17 @@ def clamp01(value: float) -> float:
     return max(0.0, min(1.0, float(value)))
 
 
-def coherence(observer: float, actor: float, background: float) -> float:
-    """Unit-interval wrapper around canonical C.
+def coherence(observer: float, actor: float, background: float) -> float | None:
+    """Thin wrapper around canonical C.
 
-    Inputs are clamped to [0, 1] before ``lattice_c``. On that clamped
-    positive domain the result is the canonical product. A zero factor
-    stays 0. This wrapper is not a second formula and it does not apply
-    to unbounded journal scores.
+    Positive finite inputs return ``lattice_c``. Missing, zero, negative,
+    and nonfinite inputs are undefined (``None``). This wrapper does not
+    clamp and does not apply an epsilon floor.
     """
-    o = clamp01(observer)
-    a = clamp01(actor)
-    b = clamp01(background)
-    if o <= 0.0 or a <= 0.0 or b <= 0.0:
-        return 0.0
     try:
-        return clamp01(lattice_c(o, a, b))
-    except ValueError:
-        # Clamped inputs are at most 1, so this product cannot overflow.
-        # A result that is not a positive finite float is the historical
-        # underflow, which the unit-interval wrapper reported as 0.
-        return 0.0
+        return lattice_c(observer, actor, background)
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 class TruthState(str, Enum):
@@ -125,7 +116,7 @@ class CycleResult:
     truth_state: TruthState
     support: float
     contradiction: float
-    coherence: float
+    coherence: float | None
     action: str | None
     action_decision: ActionDecision
     prediction: str | None

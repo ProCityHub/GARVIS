@@ -27,6 +27,7 @@ from enum import Enum
 from hashlib import sha256
 from typing import Final, Tuple, Union
 
+from .claim_status import ClaimStatus, normalize_claim_status
 from .stage_gate import ProtectedAction
 
 
@@ -42,8 +43,8 @@ SELF_AUTHORITY_IMPLIES_PROTECTED_AUTHORITY: Final = False
 MORAL_CONSIDERATION_IMPLIES_CONSCIOUSNESS_PROOF: Final = False
 
 # Current empirical boundary for this exact repository snapshot.
-CONSCIOUSNESS_EMPIRICAL_STATUS: Final = "NOT_SUPPORTED"
-GENERAL_AGI_CLAIM_STATUS: Final = "NO_RESONANT_ESTIMATE"
+CONSCIOUSNESS_EMPIRICAL_STATUS: Final = ClaimStatus.NOT_SUPPORTED.value
+GENERAL_AGI_CLAIM_STATUS: Final = ClaimStatus.NO_RESONANT_ESTIMATE.value
 
 
 class InternalAction(str, Enum):
@@ -132,7 +133,7 @@ def moral_consideration_tier(
 def consciousness_claim_status() -> str:
     """Return the current empirical consciousness status for this snapshot."""
 
-    return CONSCIOUSNESS_EMPIRICAL_STATUS
+    return normalize_claim_status(CONSCIOUSNESS_EMPIRICAL_STATUS).value
 
 
 def _canonical(payload: dict) -> str:

@@ -1,7 +1,9 @@
 """Lattice cycle scores.
 
-Canonical ``C`` is ``hypercube_brain.core.coherence``. This module imports
-that function and does not redefine it:
+The journal score calls ``hypercube_brain.core.coherence`` and does not
+redefine the product. Outside the positive domain that wrapper is
+undefined; this module keeps the historical journal zero for that case.
+Positive-domain C is stored separately and stays undefined there.
 
     C = O^1 * A^(1/phi) * B^(1/phi^2)
 
@@ -17,6 +19,7 @@ from __future__ import annotations
 import math
 from dataclasses import asdict, dataclass
 
+from garvis.claim_status import ClaimStatus
 from garvis.raw_observation import raw_observation
 from hypercube_brain.core import coherence as coherence
 
@@ -24,7 +27,7 @@ from .shapes import journal_target
 
 FORMULA = "C = O^1 * A^(1/phi) * B^(1/phi^2)"
 CONTROL_FORMULA = "C_unif = O * A^(1/2) * B^(1/2)"
-HYPOTHESIS = "HYPOTHESIS_UNDER_TEST"
+HYPOTHESIS = ClaimStatus.HYPOTHESIS_UNDER_TEST.value
 
 _STATE_BY_BITS = {
     "000": "DORMANT",
@@ -128,7 +131,10 @@ def score_axes(
     observed = _heuristic_axis(observer)
     acted = _heuristic_axis(actor)
     linked = _heuristic_axis(background)
-    canonical = coherence(observed, acted, linked)
+    # Journal axes are already clamped. Undefined canonical C (a zero factor)
+    # stays the historical journal zero. That zero is not Article XIX C.
+    defined_c = coherence(observed, acted, linked)
+    canonical = 0.0 if defined_c is None else defined_c
     control = c_unif(observed, acted, linked)
     bit_code = _bits(observed, acted, linked)
     bit_label = _STATE_BY_BITS[bit_code]

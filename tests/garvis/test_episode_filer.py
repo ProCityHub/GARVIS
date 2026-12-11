@@ -418,24 +418,31 @@ def test_failed_execute_closes_with_held_learn(
     assert service.rsi == 2
 
 
-def test_heartbeat_model_replay_records_the_accepted_transition(tmp_path: Path) -> None:
+def test_heartbeat_model_replay_keeps_committed_rsi_on_the_shadow_lane(tmp_path: Path) -> None:
     service = AutomaticHeartbeatService(tmp_path, initial_rsi=2.0)
     expected = 2**BETA * (2 * 3**ALPHA * 5**BETA) ** ALPHA
     try:
         state = service.run_once(_inputs(), mathematical_model_only=True)
-        assert service.rsi == pytest.approx(expected)
+        assert service.rsi == 2
+        assert service.shadow_rsi == pytest.approx(expected)
     finally:
         service.close()
     records = EpisodeFiler(tmp_path / "episodes").replay(state.cycle_id)
     learned = records[-1]
-    assert learned["status"] == "accepted"
+    assert learned["status"] == "held"
     body = learned["body"]
     assert isinstance(body, dict)
     transition = body["state_transition"]
     assert isinstance(transition, dict)
-    assert transition["updated"] is True
-    assert transition["verification"] == "VERIFIED"
-    assert transition["next_state"] == pytest.approx(expected)
+    assert transition["updated"] is False
+    assert transition["verification"] == "AMBIGUOUS"
+    assert transition["next_state"] == 2
+    verify = next(record for record in records if record["stage"] == "VERIFY")
+    verify_body = verify["body"]
+    assert isinstance(verify_body, dict)
+    classification = verify_body["rsi_verification"]
+    assert isinstance(classification, dict)
+    assert classification["kind"] == "MODEL_ONLY"
     post = next(record["body"] for record in records if record["stage"] == "RAW_POST")
     assert isinstance(post, dict)
     baseline = post["phi_baseline"]

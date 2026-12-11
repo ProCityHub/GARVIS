@@ -57,6 +57,7 @@ Then:
 from __future__ import annotations
 
 import csv
+import importlib.util
 import json
 import math
 import statistics
@@ -72,9 +73,36 @@ ORGANIZATION = "ProCityHub"
 SYSTEM = "GARVIS / Genesis X"
 MODEL_NAME = "Double-Slit OAB Falsification Brain"
 
-PHI = (1.0 + math.sqrt(5.0)) / 2.0
-ALPHA = 1.0 / PHI
-BETA = 1.0 / (PHI * PHI)
+def _canonical_math():
+    """Load Article XIX math without importing the GARVIS agent package.
+
+    Standalone genesis-x does not install GARVIS. Reuse the module when it
+    is already loaded so ``PHI`` is the same object. Otherwise execute the
+    math file alone.
+    """
+
+    loaded = sys.modules.get("garvis.article_xix_math")
+    if loaded is not None:
+        return loaded
+    if "garvis" in sys.modules:
+        import garvis.article_xix_math as math_api
+
+        return math_api
+    path = Path(__file__).resolve().parents[1] / "src" / "garvis" / "article_xix_math.py"
+    spec = importlib.util.spec_from_file_location("_genesis_brain_article_xix_math", path)
+    if spec is None or spec.loader is None:
+        raise ImportError(f"cannot load {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+_math = _canonical_math()
+PHI = _math.PHI
+ALPHA = _math.ALPHA
+BETA = _math.BETA
+lattice_c = _math.lattice_c
 
 EPS = 1e-12
 
@@ -132,14 +160,18 @@ def exponent_identity_error() -> float:
     return abs((ALPHA + BETA) - 1.0)
 
 
-def canonical_lattice_score(O: float, A: float, B: float) -> float:
-    """Canonical Lattice Law: C = O^1 A^alpha B^beta."""
-    A, B, O = validate_inputs(A, B, O)
+def canonical_lattice_score(O: float, A: float, B: float) -> float | None:
+    """Canonical Lattice Law through ``article_xix_math.lattice_c``.
 
-    if A <= EPS or B <= EPS or O <= EPS:
-        return 0.0
-
-    return O * (A ** ALPHA) * (B ** BETA)
+    Positive finite inputs return that product. Zero, negative, and
+    nonfinite inputs are undefined (``None``). This wrapper does not
+    clamp and does not apply an epsilon floor. Visibility formulas in
+    this file are a separate hypothesis and are not this score.
+    """
+    try:
+        return lattice_c(O, A, B)
+    except (TypeError, ValueError, OverflowError):
+        return None
 
 
 def qm_visibility(A: float, B: float, O: float = 1.0) -> float:

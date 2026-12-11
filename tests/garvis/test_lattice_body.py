@@ -36,6 +36,13 @@ from garvis.lattice_body.scoring import c_unif, coherence, score_axes
 from garvis.lattice_harness import GITHUB_POSTING_ENABLED, post_to_github
 from hypercube_brain.core import coherence as canonical_coherence
 
+
+def _journal_c(observer: float, actor: float, bridge: float) -> float:
+    value = canonical_coherence(observer, actor, bridge)
+    if value is None:
+        return 0.0
+    return value
+
 _PROVENANCE = "\n".join(
     [
         "LICENSE_EVENT_COUNT=1",
@@ -255,7 +262,7 @@ def test_dry_run_cycle_on_fixture_state(tmp_path: Path) -> None:
     observed = cast(float, result.scores["o"])
     acted = cast(float, result.scores["a"])
     linked = cast(float, result.scores["b"])
-    assert result.scores["c"] == canonical_coherence(observed, acted, linked)
+    assert result.scores["c"] == _journal_c(observed, acted, linked)
     assert result.scores["c_unif"] == c_unif(observed, acted, linked)
 
 
@@ -396,6 +403,8 @@ def test_dual_c_imports_canonical_coherence() -> None:
 
     cold = score_axes(0.0, 0.0, 0.0)
     assert cold.state == "FRAGMENTED"
+    assert cold.c == 0.0
+    assert canonical_coherence(0.0, 0.0, 0.0) is None
     assert cold.stabilized_c == 0
     assert cold.integrated is False
 

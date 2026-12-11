@@ -7,14 +7,22 @@ authorization. While it is enabled, GARVIS may run its own maintenance
 lifecycle -- research, diagnose, patch, test, commit, push, open and repair
 pull requests -- without emitting a per-stage approval prompt.
 
-An active authorization permits autonomous squash-merge of ordinary GARVIS
-changes once every merge precondition in ``MergePreconditions`` holds.
+An active authorization does not grant a standing merge. ``MERGE`` is
+excluded from the default action set. ``evaluate_merge_gate`` always
+returns ``allowed=False``. ``technically_ready`` is true only when
+``permits`` accepts ``REQUEST_MERGE`` for that repository and runtime,
+every field in ``MergePreconditions`` holds, and the change does not
+touch a governance path. A paused, revoked, or out-of-scope
+authorization leaves it false even when those fields are green.
+Adrien D. Thomas then merges by an explicit exact-SHA authorization.
+``REQUEST_MERGE`` may record that non-mutating request.
+``AUTONOMOUS_MERGE_WHEN_GREEN`` stays disabled.
 
-Governance paths (``PROTECTED_PATHS``) are the single exception. A cycle may
-freely research, patch, test and open pull requests against them, but it
-cannot self-certify the merge, because the validation profile for those
-files -- the test suite, the CI workflows, this module -- is exactly what
-such a change edits. Enforcement lives in GitHub branch protection and
+Governance paths (``PROTECTED_PATHS``) are an additional block. A cycle may
+research, patch, test and open pull requests against them, but it cannot
+self-certify a merge, because the validation profile for those files --
+the test suite, the CI workflows, this module -- is exactly what such a
+change edits. Enforcement lives in GitHub branch protection and
 CODEOWNERS, outside the runtime GARVIS can rewrite.
 
 Python 3.9 compatible: no ``datetime.UTC``, no ``slots=True`` dataclasses,
@@ -555,7 +563,7 @@ def protected_paths_in(paths: Iterable[str]) -> tuple[str, ...]:
 
 @dataclass(frozen=True)
 class MergePreconditions:
-    """Observed facts a cycle must present before an autonomous merge."""
+    """Observed facts a cycle must present before an owner merge request."""
 
     repository: str
     changed_paths: tuple[str, ...]
@@ -591,12 +599,16 @@ def evaluate_merge_gate(
     *,
     runtime_scope: str = RUNTIME_SCOPE,
 ) -> MergeDecision:
-    """Decide whether a cycle may squash-merge its own pull request.
+    """Decide whether a cycle may request an owner merge.
 
-    Autonomous merge is permitted when the standing authorization is active
-    and every precondition holds. It is withheld when the change touches a
-    governance path, because those files define the validation profile that
-    would be certifying the change.
+    The gate never grants a standing merge. ``allowed`` is false.
+    ``technically_ready`` is true only when ``permits`` accepts
+    ``REQUEST_MERGE``, every precondition holds, and the change does not
+    touch a governance path. A paused, revoked, or out-of-scope
+    authorization leaves it false even when the preconditions are green.
+    Adrien D. Thomas merges by an explicit exact-SHA authorization. A
+    governance path is a further block, because those files define the
+    validation profile that would be certifying the change.
     """
 
     reasons: list[str] = []
