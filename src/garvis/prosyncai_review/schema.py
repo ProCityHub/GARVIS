@@ -17,7 +17,8 @@ def equal(a,b):
 
 def timestamp(s):
     require(type(s) is str and re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:\+00:00|Z)',s), 'Invalid timestamp')
-    t = datetime.fromisoformat(s)
+    # Python 3.10 accepts explicit UTC offsets, but not a trailing Z.
+    t = datetime.fromisoformat(s[:-1] + "+00:00" if s.endswith("Z") else s)
     require(t.utcoffset() == timedelta(0), 'Timestamp must be UTC-aware')
     return t
 
