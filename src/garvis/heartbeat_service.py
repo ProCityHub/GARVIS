@@ -481,13 +481,17 @@ class AutomaticHeartbeatService:
                 "raw_observations": raw_obs,
             }
 
+        predicted_sequence: int | None = None
+
         def predict(pre: Mapping[str, Any]) -> Mapping[str, Any]:
             """Assess repository availability and predict the next internal sequence."""
+            nonlocal predicted_sequence
             system = dict(pre.get("system", {}))
             # Article XIX: freeze the numerical expectation before cognition.
             math_witness = {"sequence_before": int(pre["sequence"]),
                             "sequence_delta": 1,
                             "sequence_expected": int(pre["sequence"]) + 1}
+            predicted_sequence = math_witness["sequence_expected"]
             brain = self.brain.assess(system)
             needs_attention = bool(
                 not system.get("repository_available", False)
@@ -687,6 +691,10 @@ class AutomaticHeartbeatService:
                 execute_internal=execute_internal,
                 verify=verify,
                 diff=lambda pre, post: {
+                    "sequence_prediction_residual": (
+                        None if predicted_sequence is None
+                        else abs(int(post["sequence"]) - predicted_sequence)
+                    ),
                     "sequence_delta": (
                         int(post["sequence"]) - int(pre["sequence"])
                     ),
