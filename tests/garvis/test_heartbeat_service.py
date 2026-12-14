@@ -30,6 +30,8 @@ def test_heartbeat_advances_persists_and_self_claims(tmp_path) -> None:
     try:
         state = service.run_once()
         assert state.status.value == "completed"
+        assert state.diff["sequence_delta"] == 1
+        assert state.diff["sequence_prediction_residual"] == 0
         assert state.self_claims
         assert all(
             claim.status is ClaimStatus.SELF_CLAIM
