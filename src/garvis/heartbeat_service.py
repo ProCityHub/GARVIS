@@ -273,7 +273,11 @@ class AutomaticHeartbeatService:
             **common,
         )
         assessment = assess_episode(self.episodes, state.cycle_id)
-        failed = state.status is CycleStatus.FAILED or bool(state.contradictions)
+        failed = (
+            state.status is CycleStatus.FAILED
+            or bool(state.contradictions)
+            or assessment.outcome == "FAILED"
+        )
         advance = (
             not failed
             and self.rsi is not None
