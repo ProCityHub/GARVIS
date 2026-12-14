@@ -25,11 +25,11 @@ MAX_TEXT_BYTES = 250_000
 MAX_TEXT_LINES = 20_000
 TEXT_SUFFIXES = {".py", ".md", ".txt", ".rst", ".yml", ".yaml", ".json", ".csv", ".toml"}
 RETRACTED = [
-    re.compile(r"\b(?:score|s)\s*=\s*(?:phi|\u03c6)\s*[*\u00d7\u00b7]\s*(?:o|observer)\s*[*\u00d7\u00b7]\s*(?:a|actor)\s*[*\u00d7\u00b7]\s*(?:b|bridge|environment)\b", re.I),
-    re.compile(r"\b(?:phi|\u03c6)\s*[*\u00d7\u00b7]\s*(?:o|observer)\s*[*\u00d7\u00b7]\s*(?:a|actor)\s*[*\u00d7\u00b7]\s*(?:b|bridge|environment)\b", re.I),
-    re.compile(r"\b(?:o|observer)\s*[*\u00d7\u00b7]\s*(?:a|actor)\s*[*\u00d7\u00b7]\s*(?:b|bridge|environment)\s*[*\u00d7\u00b7]\s*(?:phi|\u03c6)\b", re.I),
+    re.compile(r"\b(?:score|s)\s*=\s*(?:phi|\u03c6)\s*[*\u00d7\u00b7]\s*(?:o|observer)\s*[*\u00d7\u00b7]\s*(?:a|actor)\s*[*\u00d7\u00b7]\s*(?:b|bridge|environment)\b", re.I),  # noqa: E501 (literal policy regex)
+    re.compile(r"\b(?:phi|\u03c6)\s*[*\u00d7\u00b7]\s*(?:o|observer)\s*[*\u00d7\u00b7]\s*(?:a|actor)\s*[*\u00d7\u00b7]\s*(?:b|bridge|environment)\b", re.I),  # noqa: E501 (literal policy regex)
+    re.compile(r"\b(?:o|observer)\s*[*\u00d7\u00b7]\s*(?:a|actor)\s*[*\u00d7\u00b7]\s*(?:b|bridge|environment)\s*[*\u00d7\u00b7]\s*(?:phi|\u03c6)\b", re.I),  # noqa: E501 (literal policy regex)
 ]
-COMPLETION = re.compile(r"^\s*(?:[-*>]\s*)?(?:THANOS_MODE_IMPLEMENTATION|STANDING_AUTHORITY|PERSISTENCE|REVOCATION|INTERNET_RESEARCH_INTERFACE|ISOLATED_SELF_MODIFICATION|AUTONOMOUS_REPAIR_LOOP|GITHUB_PROVIDER|GITHUB_CI_REPAIR|MERGE_WHEN_GREEN_LOGIC|AUTONOMOUS_GITHUB_WORKFLOW|AUTONOMOUS_MERGE_WHEN_GREEN|HEALTH_CHECK|RUNTIME_HEALTH_CHECK|ROLLBACK|HEARTBEAT|AUDITOR_IMMUNE_SYSTEM|AUDIT_INTEGRITY|PYTHON_39_COMPATIBILITY|FULL_TEST_SUITE|SECURITY_REVIEW|CAPABILITY_REGISTRY)\s*=\s*PASS\b")
+COMPLETION = re.compile(r"^\s*(?:[-*>]\s*)?(?:THANOS_MODE_IMPLEMENTATION|STANDING_AUTHORITY|PERSISTENCE|REVOCATION|INTERNET_RESEARCH_INTERFACE|ISOLATED_SELF_MODIFICATION|AUTONOMOUS_REPAIR_LOOP|GITHUB_PROVIDER|GITHUB_CI_REPAIR|MERGE_WHEN_GREEN_LOGIC|AUTONOMOUS_GITHUB_WORKFLOW|AUTONOMOUS_MERGE_WHEN_GREEN|HEALTH_CHECK|RUNTIME_HEALTH_CHECK|ROLLBACK|HEARTBEAT|AUDITOR_IMMUNE_SYSTEM|AUDIT_INTEGRITY|PYTHON_39_COMPATIBILITY|FULL_TEST_SUITE|SECURITY_REVIEW|CAPABILITY_REGISTRY)\s*=\s*PASS\b")  # noqa: E501 (literal policy regex)
 VERDICT = re.compile(r"\b(?:SUPPORTED|NOT_SUPPORTED)\b")
 ALLOWLIST = {
     "docs/GARVIS_THANOS_MODE.md", "docs/GARVIS_AUTONOMOUS_UPGRADE_ARCHITECTURE.md",
@@ -58,7 +58,14 @@ def covered(path: str, entries: set[str]) -> bool:
 
 def claim_path(path: str) -> bool:
     name = Path(path).name.lower()
-    return path.startswith("claims/") or name in {"claims.json", "preregistration.md", "outcomes.md"} or (path.startswith("docs/") and any(k in name for k in ("claim", "outcome", "result", "success")))
+    return (
+        path.startswith("claims/")
+        or name in {"claims.json", "preregistration.md", "outcomes.md"}
+        or (
+            path.startswith("docs/")
+            and any(k in name for k in ("claim", "outcome", "result", "success"))
+        )
+    )
 
 
 def added_lines(before: str, after: str) -> list[str]:
@@ -66,10 +73,21 @@ def added_lines(before: str, after: str) -> list[str]:
     if len(left) > MAX_TEXT_LINES or len(right) > MAX_TEXT_LINES:
         raise PolicyError("Text file too many lines for complete inspection")
     seq = difflib.SequenceMatcher(None, left, right, autojunk=False)
-    return [line for op, _a, _b, c, d in seq.get_opcodes() if op in ("insert", "replace") for line in right[c:d]]
+    return [
+        line
+        for op, _a, _b, c, d in seq.get_opcodes()
+        if op in ("insert", "replace")
+        for line in right[c:d]
+    ]
 
 
-def validate_changes(pr: dict[str, Any], files: list[dict[str, Any]], governed: set[str], frozen: set[str], read_text: Callable[[dict[str, Any], str], tuple[str, str]]) -> list[str]:
+def validate_changes(
+    pr: dict[str, Any],
+    files: list[dict[str, Any]],
+    governed: set[str],
+    frozen: set[str],
+    read_text: Callable[[dict[str, Any], str], tuple[str, str]],
+) -> list[str]:
     """Pure policy decision; read_text returns (base text, proposed head text)."""
     reasons: list[str] = []
     if not isinstance(pr.get("number"), int) or pr["number"] <= 0:
@@ -77,7 +95,12 @@ def validate_changes(pr: dict[str, Any], files: list[dict[str, Any]], governed: 
     if pr.get("state") != "open":
         raise PolicyError("PR not open")
     expected_count = pr.get("changed_files")
-    if not isinstance(expected_count, int) or expected_count < 0 or expected_count > MAX_CHANGED_FILES or len(files) != expected_count:
+    if (
+        not isinstance(expected_count, int)
+        or expected_count < 0
+        or expected_count > MAX_CHANGED_FILES
+        or len(files) != expected_count
+    ):
         raise PolicyError("Incomplete or oversized changed-file listing")
     if pr.get("base", {}).get("ref") != "main" or not pr.get("base", {}).get("sha"):
         raise PolicyError("Unexpected or missing base revision")
@@ -86,7 +109,10 @@ def validate_changes(pr: dict[str, Any], files: list[dict[str, Any]], governed: 
     labels = {i.get("name", "") for i in pr["labels"] if isinstance(i, dict)}
     if "security-gate:hold" in labels:
         reasons.append("SECURITY_GATE HOLD label present")
-    if re.search(r"(?im)^\s*(?:SECURITY_GATE\s*:\s*HOLD|No merge authorized)\b", pr.get("body") or ""):
+    if re.search(
+        r"(?im)^\s*(?:SECURITY_GATE\s*:\s*HOLD|No merge authorized)\b",
+        pr.get("body") or "",
+    ):
         reasons.append("SECURITY_GATE HOLD statement present in PR description")
     for change in files:
         if not isinstance(change, dict) or not isinstance(change.get("filename"), str):
@@ -111,7 +137,11 @@ def validate_changes(pr: dict[str, Any], files: list[dict[str, Any]], governed: 
         for line in added_lines(before, after):
             if any(p.search(line) for p in RETRACTED):
                 reasons.append(f"Retracted formula introduced: {path}")
-            if Path(path).suffix.lower() in {".md", ".txt", ".rst"} and path not in ALLOWLIST and COMPLETION.search(line):
+            if (
+                Path(path).suffix.lower() in {".md", ".txt", ".rst"}
+                and path not in ALLOWLIST
+                and COMPLETION.search(line)
+            ):
                 reasons.append(f"Unverified completion marker: {path}")
             if claim_path(path) and VERDICT.search(line):
                 reasons.append(f"Reserved empirical verdict in claim-controlled file: {path}")
@@ -173,7 +203,11 @@ class GitHubReader:
         if status != "added":
             encoded = urllib.parse.quote(old, safe="/")
             record = self.api(f"/contents/{encoded}?ref={urllib.parse.quote(base_sha, safe='')}")
-            if not isinstance(record, dict) or record.get("type") != "file" or not isinstance(record.get("sha"), str):
+            if (
+                not isinstance(record, dict)
+                or record.get("type") != "file"
+                or not isinstance(record.get("sha"), str)
+            ):
                 raise PolicyError("Missing base file blob")
             before = self.blob(record["sha"])
         sha = change.get("sha")
@@ -187,7 +221,10 @@ def main() -> int:
     parser.add_argument("--pr", type=int, required=True)
     args = parser.parse_args()
     try:
-        reader = GitHubReader(os.environ.get("GITHUB_REPOSITORY", ""), os.environ.get("GITHUB_TOKEN", ""))
+        reader = GitHubReader(
+            os.environ.get("GITHUB_REPOSITORY", ""),
+            os.environ.get("GITHUB_TOKEN", ""),
+        )
         pr = reader.api(f"/pulls/{args.pr}")
         if not isinstance(pr, dict) or pr.get("number") != args.pr:
             raise PolicyError("PR metadata mismatch")
