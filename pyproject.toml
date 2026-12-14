@@ -129,6 +129,8 @@ isort = { combine-as-imports = true, known-first-party = ["agents"] }
 convention = "google"
 
 [tool.ruff.lint.per-file-ignores]
+# Frozen 2026-12-05 research evidence: keep original bytes and manifest.
+"research/body_brain/offline_20261205/evaluator_cli.py" = ["I001"]
 "examples/**/*.py" = ["E501"]
 
 [tool.mypy]
@@ -137,6 +139,8 @@ disallow_incomplete_defs = false
 disallow_untyped_defs = false
 disallow_untyped_calls = false
 exclude = [
+    # Frozen evidence snapshot; existing active-source policy remains unchanged.
+    "(^|/)research/body_brain/offline_20261205/garvis/body_brain_evaluator[.]py$",
     "ci-fix-bot/",
     "genesis-x/",
     "tools/",
