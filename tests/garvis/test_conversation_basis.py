@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from math import isclose
 
-from garvis.article_xix_math import ALPHA, BETA, PHI, lattice_c
+from garvis.article_xix_math import ALPHA, BETA, lattice_c
 from garvis.conversation_basis import render_conversation_basis
 from garvis.local_language_runtime import classify_request, render_local_prompt
 
