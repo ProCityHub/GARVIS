@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from math import isclose
 
-from garvis.article_xix_math import ALPHA, BETA, lattice_c
+from garvis.article_xix_math import ALPHA, BETA, lattice_c, rsi_transition
 from garvis.conversation_basis import render_conversation_basis
 from garvis.local_language_runtime import classify_request, render_local_prompt
 
@@ -28,6 +28,9 @@ def test_prompt_preserves_mathematical_policy_and_action_boundaries() -> None:
         "alpha+beta=1 EXACTLY",
         "0.6 is NOT alpha",
         "C=O * A**alpha * B**beta",
+        "O=Observer, A=Actor, B=Bridge",
+        "R_(t+1)=R_t**beta * C_t**alpha",
+        "If not VERIFIED, R_(t+1)=R_t",
         "PASS",
         "FAILED",
         "UNDEFINED",
@@ -61,3 +64,14 @@ def test_mathematics_never_grants_external_authorization() -> None:
     envelope = classify_request("Please publish the verified calculation")
     assert envelope.permission == "approval_required_before_external_action"
     assert envelope.evidence_status == "user_supplied"
+
+
+def test_existing_rsi_implementation_accepts_only_verified_update() -> None:
+    verified = rsi_transition(2.0, 8.0, "VERIFIED")
+    failed = rsi_transition(2.0, 8.0, "FAILED")
+    ambiguous = rsi_transition(2.0, 8.0, "AMBIGUOUS")
+    assert verified.updated is True
+    assert isclose(verified.next_state, 2.0**BETA * 8.0**ALPHA)
+    assert failed.updated is False and failed.next_state == 2.0
+    assert ambiguous.updated is False and ambiguous.next_state == 2.0
+    assert isclose(rsi_transition(3.0, 3.0, "VERIFIED").next_state, 3.0)
