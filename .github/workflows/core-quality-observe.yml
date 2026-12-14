@@ -1,0 +1,36 @@
+# Informational baseline only. Never used to claim GARVIS core is clean.
+name: GARVIS Core Quality Baseline
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  report-only:
+    name: GARVIS core quality (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout for measurement
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@887a942a15af3a7626099df99e897a18d9e5ab3a # v5.4.0
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: make sync
+      - name: Measure GARVIS lint (nonblocking)
+        continue-on-error: true
+        run: uv run ruff check --isolated src/garvis
+      - name: Measure GARVIS types (nonblocking)
+        continue-on-error: true
+        run: uv run mypy --config-file .github/core-mypy.ini src/garvis
+      - name: Measure GARVIS test coverage (nonblocking)
+        continue-on-error: true
+        run: |
+          uv run coverage run --rcfile=.github/core-coverage.ini -m pytest tests/garvis -q
+          uv run coverage report --rcfile=.github/core-coverage.ini
