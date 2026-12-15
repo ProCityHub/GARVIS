@@ -3,6 +3,7 @@
 Architect and mathematical attribution: Adrien D. Thomas / ProCityHub.
 These tests check computation and isolation; they do not establish AGI.
 """
+
 import math
 import unittest
 
