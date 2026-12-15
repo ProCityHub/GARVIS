@@ -97,7 +97,8 @@ def test_heartbeat_propagates_only_sourced_oab_candidate(tmp_path) -> None:
         expected = 2.0 * 3.0**ALPHA * 4.0**BETA
         assert baseline["coherence_candidate"] == pytest.approx(expected)
         assert baseline["status"] == "HYPOTHESIS_UNDER_TEST"
-        assert baseline["frozen_measurements"] == state.prediction["article_xix_learning"]["measurements"]
+        frozen = state.prediction["article_xix_learning"]["measurements"]
+        assert baseline["frozen_measurements"] == frozen
         assert baseline["empirical_verified"] is False
         assert service.rsi == 1.5
     finally:
