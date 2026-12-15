@@ -6,10 +6,13 @@ import argparse
 import json
 import os
 from collections.abc import Sequence
+from dataclasses import asdict
 from pathlib import Path
 
 from .creator_authority import CREATOR
 from .heartbeat_service import AutomaticHeartbeatService
+from .meaning_memory import MeaningMemory
+from .problem_table import TABLE, diagnose
 
 
 def default_root() -> Path:
@@ -30,11 +33,24 @@ def build_parser() -> argparse.ArgumentParser:
     daemon = sub.add_parser("daemon")
     daemon.add_argument("--speak", action="store_true")
     sub.add_parser("health")
+    sub.add_parser("problem-table", help="List advisory stop reasons")
+    diagnostic = sub.add_parser("diagnose", help="Suggest a check without performing it")
+    diagnostic.add_argument("--stop", required=True)
+    diagnostic.add_argument("--term", default="")
+    diagnostic.add_argument("--role", choices=("observer", "actor", "bridge"))
     return parser
 
 
-def main(argv: Sequence[str] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
+    if args.command == "problem-table":
+        print(json.dumps([asdict(row) for row in TABLE], sort_keys=True))
+        return 0
+    if args.command == "diagnose":
+        glossary = MeaningMemory((args.root or default_root()) / "glossary")
+        entry = diagnose(glossary, args.term, stop_code=args.stop, measured_role=args.role)
+        print(json.dumps({"advisory": asdict(entry), "stop_code": args.stop}, sort_keys=True))
+        return 3
     service = AutomaticHeartbeatService(
         args.root or default_root(),
         speak=bool(getattr(args, "speak", False)),
@@ -42,6 +58,10 @@ def main(argv: Sequence[str] = None) -> int:
     try:
         if args.command == "run-once":
             state = service.run_once()
+            extra = {}
+            if state.status.value != "completed":
+                entry = TABLE[4] if state.status.value == "queued_protected_action" else TABLE[7]
+                extra["advisory"] = asdict(entry)
             print(
                 json.dumps(
                     {
@@ -53,6 +73,7 @@ def main(argv: Sequence[str] = None) -> int:
                         "cycle_id": state.cycle_id,
                         "artifact_sha256": state.artifact_sha256,
                         "creator": CREATOR,
+                        **extra,
                     },
                     sort_keys=True,
                 )
