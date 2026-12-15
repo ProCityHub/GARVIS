@@ -244,7 +244,7 @@ class AutomaticHeartbeatService:
         source_time = HeartbeatKernel._source_time(state.raw_pre)
         post = state.raw_post if state.raw_post is not None else {"error": state.error}
         diff = state.diff if state.diff is not None else {"unavailable": True}
-        units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_delta" in diff else "unavailable"
+        units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_residual" in diff else "unavailable"
         common = {
             "producing_component": "garvis.heartbeat_service",
             "source": "heartbeat.learn",
@@ -488,6 +488,8 @@ class AutomaticHeartbeatService:
             math_witness = {"sequence_before": int(pre["sequence"]),
                             "sequence_delta": 1,
                             "sequence_expected": int(pre["sequence"]) + 1}
+            require_self_authority(self.self_authority, InternalAction.REASON)
+            require_self_authority(self.self_authority, InternalAction.PREDICT)
             brain = self.brain.assess(system)
             needs_attention = bool(
                 not system.get("repository_available", False)
@@ -537,8 +539,10 @@ class AutomaticHeartbeatService:
             proposal: Mapping[str, Any],
         ) -> Mapping[str, Any]:
             """Describe phase progression without authorizing a repair."""
+            require_self_authority(self.self_authority, InternalAction.PLAN)
             dialogue = dict(proposal["internal_dialogue"])
             return {
+                "will": {"goal": "observe_internal_system", "external_action_allowed": False},
                 "steps": PHASE_NAMES + ("RECEIVE",),
                 "proposal_kind": proposal["kind"],
                 "repair_candidate": dialogue.get(
@@ -607,6 +611,7 @@ class AutomaticHeartbeatService:
             pred: Mapping[str, Any],
         ) -> Mapping[str, Any]:
             """Compare sequence and return phase with the frozen prediction."""
+            require_self_authority(self.self_authority, InternalAction.VERIFY)
             expected = int(pred["next_sequence"])
             observed = int(post["sequence"])
             witness = pred.get("article_xix_math", {})
@@ -650,6 +655,11 @@ class AutomaticHeartbeatService:
                       pre_value == post_value and pre_system.get("branch") == post_system.get("branch"))
             return {
                 "genesis_context_observation": {"key": context.get("key"), "value": int(post_value) if type(post_value) is bool else None, "verified": stable, "prediction": context.get("value"), "matched": context.get("value") == int(post_value) if type(post_value) is bool and context.get("value") is not None else None},
+                "judgment": {
+                    "scope": "internal_software_cycle",
+                    "verified": math_verified and not contradictions,
+                    "external_action_allowed": False,
+                },
                 "article_xix_math_verified": math_verified,
                 "article_xix_measurements_verified": False,
                 "article_xix_measurements_status": "AMBIGUOUS",
@@ -686,9 +696,9 @@ class AutomaticHeartbeatService:
                 is_protected=lambda _proposal: False,
                 execute_internal=execute_internal,
                 verify=verify,
-                diff=lambda pre, post: {
-                    "sequence_delta": (
-                        int(post["sequence"]) - int(pre["sequence"])
+                diff=lambda pred, post: {
+                    "sequence_residual": abs(
+                        int(post["sequence"]) - int(pred["next_sequence"])
                     ),
                     "returned_to_receive": (
                         post.get("next_phase") == "RECEIVE"
