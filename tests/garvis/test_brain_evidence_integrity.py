@@ -10,9 +10,9 @@ from importlib import util
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-
 ADAPTER = Path(__file__).resolve().parents[2] / "ci-fix-bot" / "garvis_brain_adapter.py"
 spec = util.spec_from_file_location("garvis_brain_adapter_tested", ADAPTER)
+assert spec is not None and spec.loader is not None
 module = util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
