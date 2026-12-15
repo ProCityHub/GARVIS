@@ -2,6 +2,7 @@ import math
 
 import pytest
 
+from garvis.article_xix_math import Measurement
 from garvis.creator_authority import CreatorAuthority
 from garvis.heartbeat_kernel import (
     ALPHA,
@@ -66,6 +67,41 @@ def test_phi_is_benchmarked_not_privileged() -> None:
     assert result["status"] == "HYPOTHESIS_UNDER_TEST"
     assert result["winner"]["family"] in {"phi", "lambda"}
     assert len(result["comparisons"]) == 21
+
+
+
+def test_heartbeat_does_not_fabricate_oab_measurements(tmp_path) -> None:
+    service = AutomaticHeartbeatService(tmp_path)
+    try:
+        state = service.run_once()
+        baseline = state.raw_post["phi_baseline"]
+        assert baseline["status"] == "NO_RESONANT_ESTIMATE"
+        assert baseline["coherence_candidate"] is None
+        assert baseline["frozen_measurements"] is None
+        assert baseline["empirical_verified"] is False
+        assert service.rsi is None
+    finally:
+        service.close()
+
+
+def test_heartbeat_propagates_only_sourced_oab_candidate(tmp_path) -> None:
+    measured = {
+        key: Measurement(value, key, "dimensionless", "synthetic test fixture",
+                         "2026-12-15T00:00:00Z")
+        for key, value in (("observer", 2.0), ("actor", 3.0), ("bridge", 4.0))
+    }
+    service = AutomaticHeartbeatService(tmp_path, initial_rsi=1.5)
+    try:
+        state = service.run_once(measured, mathematical_model_only=True)
+        baseline = state.raw_post["phi_baseline"]
+        expected = 2.0 * 3.0**ALPHA * 4.0**BETA
+        assert baseline["coherence_candidate"] == pytest.approx(expected)
+        assert baseline["status"] == "HYPOTHESIS_UNDER_TEST"
+        assert baseline["frozen_measurements"] == state.prediction["article_xix_learning"]["measurements"]
+        assert baseline["empirical_verified"] is False
+        assert service.rsi == 1.5
+    finally:
+        service.close()
 
 
 def test_real_heartbeat_runs_on_garvis_self_authority(tmp_path) -> None:
