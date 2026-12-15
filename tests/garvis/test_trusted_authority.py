@@ -7,7 +7,9 @@ from pathlib import Path
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-SPEC = importlib.util.spec_from_file_location("trusted_authority", ROOT / ".github/scripts/trusted_authority.py")
+SPEC = importlib.util.spec_from_file_location(
+    "trusted_authority", ROOT / ".github/scripts/trusted_authority.py"
+)
 assert SPEC and SPEC.loader
 mod = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(mod)
@@ -37,7 +39,8 @@ def test_benign_pr_passes():
 
 
 def test_governed_change_fails_without_external_grant():
-    assert any("external authorization" in r for r in check(pr(), [file("src/garvis/stage_gate.py")]))
+    reasons = check(pr(), [file("src/garvis/stage_gate.py")])
+    assert any("external authorization" in reason for reason in reasons)
 
 
 def test_commit_trailer_cannot_self_authorize():
@@ -96,7 +99,8 @@ def test_fake_completion_in_document_blocked():
 
 
 def test_claim_document_empirical_word_blocked():
-    assert any("empirical" in r for r in check(pr(), [file("claims/report.md")], "", "verdict: SUPPORTED\n"))
+    reasons = check(pr(), [file("claims/report.md")], "", "verdict: SUPPORTED\n")
+    assert any("empirical" in reason for reason in reasons)
 
 
 def test_incomplete_file_listing_fails_closed():
@@ -137,20 +141,20 @@ def test_text_diff_ignores_deletion_only():
 
 
 def test_file_pagination_mismatch_fails_closed():
-    class Stub(mod.GitHubReader):
+    class Stub:
         def __init__(self):
             pass
         def api(self, path):
             return [file()]
     with pytest.raises(mod.PolicyError, match="count mismatch"):
-        Stub().files(27, 2)
+        mod.GitHubReader.files(Stub(), 27, 2)
 
 
 def test_file_pagination_missing_page_fails_closed():
-    class Stub(mod.GitHubReader):
+    class Stub:
         def __init__(self):
             pass
         def api(self, path):
             return []
     with pytest.raises(mod.PolicyError, match="Incomplete"):
-        Stub().files(27, 1)
+        mod.GitHubReader.files(Stub(), 27, 1)
