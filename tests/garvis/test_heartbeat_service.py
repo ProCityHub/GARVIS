@@ -104,8 +104,9 @@ def test_disabled_self_authority_blocks_internal_heartbeat(tmp_path) -> None:
 def test_heartbeat_candidates_reject_invalid_domain(invalid, index) -> None:
     values = [1.0, 1.0, 1.0]
     values[index] = invalid
-    with pytest.raises(ValueError):
-        phi_candidate(*values)
+    # Undefined canonical lattice inputs return no estimate, not a fake value.
+    assert phi_candidate(*values) is None
+    # Comparison functions reject the same invalid domain explicitly.
     with pytest.raises(ValueError):
         lambda_candidate(values[0], values[1], values[2], lam=ALPHA)
 
