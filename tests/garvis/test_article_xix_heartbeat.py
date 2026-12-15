@@ -60,7 +60,8 @@ def test_measurement_claim_does_not_authorize_rsi_learning(tmp_path):
     try:
         service.run_once(_model_measurements(), measurements_verified=True)
         assert service.rsi == 1.5
-        assert service.rsi_record is not None
-        assert service.rsi_record["updated"] is False
+        # An unverified caller flag cannot create a committed RSI record.
+        assert service.rsi_record is None
+        assert service.shadow_record is None
     finally:
         service.close()
