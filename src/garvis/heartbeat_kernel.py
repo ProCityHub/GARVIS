@@ -270,10 +270,15 @@ def lambda_candidate(
     bridge: float,
     lam: float,
 ) -> float:
+    # Comparison model uses the same strictly positive measurement domain as OAB.
+    # It never supplies epsilon floors or silently coerces invalid inputs.
+    if isinstance(lam, bool) or not isinstance(lam, (int, float)) or not math.isfinite(lam):
+        raise ValueError("lambda must be finite and within [0,1]")
     if not 0.0 <= lam <= 1.0:
         raise ValueError("lambda must be in [0,1]")
-    if min(observer, actor, bridge) < 0.0:
-        raise ValueError("observer, actor, bridge must be non-negative")
+    observer = positive(observer)
+    actor = positive(actor)
+    bridge = positive(bridge)
     return observer * (actor ** lam) * (bridge ** (1.0 - lam))
 
 
