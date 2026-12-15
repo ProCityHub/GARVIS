@@ -119,9 +119,9 @@ def main() -> int:
     p_predict = sub.add_parser("predict", help="Record a prediction before acting")
     p_predict.add_argument("--agent", required=True, help="Agent name")
     p_predict.add_argument("--label", required=True, help="Decision label")
-    p_predict.add_argument("--predicted", type=float, default=1.0,
+    p_predict.add_argument("--predicted", type=float, required=True,
                            help="Predicted outcome amplitude [0, 1]")
-    p_predict.add_argument("--confidence", type=float, default=0.9,
+    p_predict.add_argument("--confidence", type=float, required=True,
                            help="Confidence factor [0, 1]")
     add_repo(p_predict)
     p_predict.set_defaults(func=cmd_predict)
