@@ -22,7 +22,7 @@ from typing import Any, Callable, List, Mapping, Optional, Tuple
 from .article_xix_math import ALPHA as ALPHA
 from .article_xix_math import BETA as BETA
 from .article_xix_math import PHI as PHI
-from .article_xix_math import lattice_c
+from .article_xix_math import lattice_c, positive
 from .episodes.filer import EpisodeFiler
 
 if not math.isclose(ALPHA + BETA, 1.0, rel_tol=0.0, abs_tol=1e-15):
