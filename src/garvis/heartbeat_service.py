@@ -30,7 +30,6 @@ from .heartbeat_kernel import (
     OABState,
     PredictionWitnessLedger,
     SideEffectQueue,
-    benchmark_phi,
 )
 from .heartbeat_self_dialogue import (
     build_internal_dialogue,
@@ -568,32 +567,21 @@ class AutomaticHeartbeatService:
                     )
                 ]
             )
-            observer = 1.0
-            actor = 0.8
-            bridge = 0.6
-            target = 0.7
-            baseline = dict(
-                benchmark_phi(
-                    observer=observer,
-                    actor=actor,
-                    bridge=bridge,
-                    target=target,
-                )
-            )
-            baseline["raw_inputs"] = {
-                "observer": observer,
-                "actor": actor,
-                "bridge": bridge,
-                "target": target,
+            # Propagate only the sourced candidate frozen before ACT.
+            # No demonstration values or unsourced targets enter runtime evidence.
+            coherence_candidate = math_input.get("coherence")
+            baseline = {
+                "status": (
+                    "HYPOTHESIS_UNDER_TEST"
+                    if coherence_candidate is not None
+                    else "NO_RESONANT_ESTIMATE"
+                ),
+                "coherence_candidate": coherence_candidate,
+                "frozen_measurements": math_input.get("measurements"),
+                "provenance": "frozen_article_xix_learning",
+                "empirical_verified": False,
+                "operational_rsi_update": False,
             }
-            baseline["raw_observation"] = raw_observation(
-                observer,
-                actor,
-                bridge,
-                source="heartbeat_service.phi_baseline",
-                source_time="unavailable",
-                units="dimensionless",
-            )
             return {
                 "sequence": self.sequence,
                 "genesis_post_system": observe_system(self.repository_root, self.side_effects.pending_count()).to_payload(),
