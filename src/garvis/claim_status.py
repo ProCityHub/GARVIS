@@ -92,6 +92,11 @@ class ClaimStatus(str, Enum):
     WONT_FIX = "wont_fix"
     BASELINE = "BASELINE"
     COMPARED = "COMPARED"
+    # Persisted timing/transaction callback statuses: not epistemic claims.
+    COMMITTED_RESULT = "COMMITTED_RESULT"
+    INTERRUPTED_NO_RESULT = "INTERRUPTED_NO_RESULT"
+    CALLBACK_RAISED = "raised"
+    CALLBACK_RETURNED = "returned"
 
 
 CANONICAL_CLAIM_STATUSES = (
