@@ -2,17 +2,17 @@
 Uses an isolated temporary ledger. No network, runtime memory, or PR writes.
 """
 
-import importlib.util
 import json
 import sys
+from importlib import util
 from pathlib import Path
 
 import pytest
 
 
 ADAPTER = Path(__file__).resolve().parents[2] / "ci-fix-bot" / "garvis_brain_adapter.py"
-spec = importlib.util.spec_from_file_location("garvis_brain_adapter_tested", ADAPTER)
-module = importlib.util.module_from_spec(spec)
+spec = util.spec_from_file_location("garvis_brain_adapter_tested", ADAPTER)
+module = util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 BrainAdapter = module.BrainAdapter
