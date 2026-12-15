@@ -350,6 +350,25 @@ class BrainAdapter:
                 labels.add(label)
                 prediction = observation.get("frozen_prediction")
                 measured = observation.get("raw_observation")
+                if prediction is None and measured is None:
+                    # Legacy ledger entries contain outcomes but not their
+                    # frozen pre-action predictions. Preserve them as historical
+                    # data only; never promote them to verified learning.
+                    require(set(observation) == {
+                        "label", "verdict", "path_class",
+                        "qm_residual", "phi_residual",
+                        "qm_visibility", "phi_visibility", "timestamp",
+                    })
+                    require(stamp(observation.get("timestamp")))
+                    require(isinstance(observation.get("path_class"), str))
+                    require(all(finite(observation.get(k)) for k in (
+                        "qm_residual", "phi_residual",
+                        "qm_visibility", "phi_visibility",
+                    )))
+                    verdict = observation.get("verdict")
+                    require(verdict in local_counts)
+                    local_counts[verdict] += 1
+                    continue
                 require(isinstance(prediction, dict) and isinstance(measured, dict))
                 require(unit(prediction.get("predicted")))
                 require(unit(prediction.get("confidence")))
@@ -776,12 +795,25 @@ class BrainAdapter:
 
     def _score_locked(self) -> dict[str, Any]:
         agent_record = self._ledger["agents"].get(self.agent_name, {})
+        # Only complete, independently inspectable evidence can influence
+        # model confirmation/falsification. Legacy totals remain historical.
+        completed = [
+            item for item in agent_record.get("observations", [])
+            if isinstance(item.get("frozen_prediction"), dict)
+            and isinstance(item.get("raw_observation"), dict)
+        ]
+        scored = {
+            "CONFIRMED": sum(item["verdict"] == "CONFIRMED" for item in completed),
+            "FALSIFIED": sum(item["verdict"] == "FALSIFIED" for item in completed),
+            "INDETERMINATE": sum(item["verdict"] == "INDETERMINATE" for item in completed),
+        }
         return {
             "agent": self.agent_name,
-            "total_observations": agent_record.get("total", 0),
-            "confirmed": agent_record.get("confirmed", 0),
-            "falsified": agent_record.get("falsified", 0),
-            "indeterminate": agent_record.get("indeterminate", 0),
+            "total_observations": len(completed),
+            "confirmed": scored["CONFIRMED"],
+            "falsified": scored["FALSIFIED"],
+            "indeterminate": scored["INDETERMINATE"],
+            "historical_unverified": agent_record.get("total", 0) - len(completed),
             "epistemic_boundary": self._epistemic_boundary(),
             "phi": PHI,
             "alpha": ALPHA,
