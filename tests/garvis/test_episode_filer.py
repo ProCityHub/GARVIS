@@ -17,6 +17,7 @@ from garvis.heartbeat_kernel import (
     SideEffectQueue,
 )
 from garvis.heartbeat_service import AutomaticHeartbeatService
+from garvis.self_authority import GarvisSelfAuthority, InternalAction
 
 
 def _measurement(value: float) -> Measurement:
@@ -395,14 +396,17 @@ def test_heartbeat_episode_keeps_phase_and_article_xix_hold(tmp_path: Path) -> N
     assert (tmp_path / "heartbeat_predictions.sqlite3").exists()
 
 
-def test_failed_execute_closes_with_held_learn(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    def boom(*_args: object, **_kwargs: object) -> tuple[str, str]:
-        raise RuntimeError("internal execution failed")
-
-    monkeypatch.setattr("garvis.heartbeat_service.alpha_omega_closure", boom)
-    service = AutomaticHeartbeatService(tmp_path, initial_rsi=2.0)
+def test_failed_execute_closes_with_held_learn(tmp_path: Path) -> None:
+    # Reject ACT at its own authority boundary, without changing the
+    # phase-closure function that is also needed for durable recovery.
+    permitted = tuple(
+        action.value for action in InternalAction
+        if action is not InternalAction.CONSOLIDATE
+    )
+    service = AutomaticHeartbeatService(
+        tmp_path, initial_rsi=2.0,
+        self_authority=GarvisSelfAuthority(allowed_actions=permitted),
+    )
     try:
         state = service.run_once()
     finally:
