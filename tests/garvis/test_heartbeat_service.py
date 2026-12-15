@@ -111,6 +111,15 @@ def test_heartbeat_candidates_reject_invalid_domain(invalid, index) -> None:
         lambda_candidate(values[0], values[1], values[2], lam=ALPHA)
 
 
+
+def test_benchmark_candidate_rejects_overflow_result() -> None:
+    # Positive finite inputs may produce an unrepresentable result.
+    # No infinity may enter model comparison or verified learning.
+    with pytest.raises(ValueError):
+        lambda_candidate(1e308, 1e308, 1e308, lam=ALPHA)
+    assert phi_candidate(1e308, 1e308, 1e308) is None
+
+
 def test_heartbeat_candidates_preserve_canonical_formula() -> None:
     expected = 2.0 * 3.0**ALPHA * 4.0**BETA
     assert phi_candidate(2.0, 3.0, 4.0) == pytest.approx(expected)
