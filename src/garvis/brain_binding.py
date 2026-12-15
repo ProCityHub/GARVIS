@@ -8,8 +8,9 @@ from __future__ import annotations
 
 from collections import Counter
 from dataclasses import asdict
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 from pathlib import Path
+from uuid import uuid4
 
 from .knowledge_map import investigate
 from .knowledge_persistence import KnowledgeLedger
@@ -88,6 +89,29 @@ class HeartbeatBrainBinding:
         """Run bounded source research through the existing heartbeat kernel."""
         from .brain_research import run_research
         return run_research(self, kernel, root, seed, pins, ledger_path, max_steps=max_steps)
+
+    def run_exploration(
+        self, initial: Any, transition: Callable[[Any], Any], ledger_path: Path,
+        *, steps: int, source: str, describe: Callable[[Any], str] | None = None,
+    ) -> dict[str, Any]:
+        """Persist prediction-free local model outcomes without training the brain.
+
+        The caller supplies a trusted local function, source, and finite budget.
+        This is separate from the verification heartbeat and operational RSI.
+        """
+        from .exploration import explore
+
+        if not isinstance(source, str) or not source.strip():
+            raise ValueError("exploration model source is required")
+        ledger = KnowledgeLedger(ledger_path)
+        run_id = uuid4().hex
+
+        def record(event: dict[str, Any]) -> None:
+            ledger.record({"exploration_id": run_id, "source": source,
+                           "scope": "LOCAL_MODEL_EXPLORATION", "event": event})
+
+        result = explore(initial, transition, steps=steps, record=record, describe=describe)
+        return {**result, "exploration_id": run_id}
 
     def learn_verified_cycle(self) -> None:
         """Record one caller-verified internal outcome and bound memory history."""
