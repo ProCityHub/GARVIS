@@ -209,7 +209,7 @@ class BrainAdapter:
         self._ledger = self._load_ledger()
 
     @contextmanager
-    def _ledger_transaction(self):
+    def _ledger_transaction(self, *, reconcile=False):
         """Serialize cooperating ledger transactions."""
         import fcntl
 
@@ -244,7 +244,7 @@ class BrainAdapter:
                         )
                     time.sleep(0.01)
 
-            if (
+            if not reconcile and (
                 self._commit_uncertain
                 or os.path.lexists(self._intent_path())
             ):
@@ -261,6 +261,68 @@ class BrainAdapter:
             except BaseException:
                 self._ledger = baseline
                 raise
+
+    def recover_pending(self) -> str:
+        """Reconcile only an exact local before/after image under the writer lock.
+
+        This is crash recovery, not authentication of a ledger or permission to
+        learn. Unknown states remain blocked and their evidence is preserved.
+        """
+        with self._ledger_transaction(reconcile=True):
+            intent_path = self._intent_path()
+            if not intent_path.exists():
+                if self._commit_uncertain:
+                    raise RuntimeError("Missing intent; reconciliation required")
+                return "NO_PENDING_TRANSACTION"
+            try:
+                raw = intent_path.read_bytes()
+                intent = json.loads(raw, object_pairs_hook=self._unique_json,
+                                    parse_constant=self._reject_constant)
+                if not isinstance(intent, dict) or set(intent) != {
+                    "state", "previous_sha256", "candidate_sha256", "agent", "timestamp"
+                }:
+                    raise ValueError("invalid intent fields")
+                def digest(value):
+                    return (isinstance(value, str) and len(value) == 64
+                            and all(c in "0123456789abcdef" for c in value))
+                if (intent["state"] != "UNRESOLVED"
+                        or not digest(intent["candidate_sha256"])
+                        or not (intent["previous_sha256"] is None
+                                or digest(intent["previous_sha256"]))
+                        or not isinstance(intent["agent"], str)
+                        or not intent["agent"]
+                        or type(intent["timestamp"]) not in (int, float)
+                        or not math.isfinite(intent["timestamp"])
+                        or intent["timestamp"] <= 0):
+                    raise ValueError("invalid intent")
+                ledger_path = self.repo_path / self.LEDGER_PATH
+                current = self._file_digest(ledger_path)
+                if current == intent["candidate_sha256"]:
+                    outcome = "COMMITTED"
+                elif current == intent["previous_sha256"]:
+                    outcome = "NOT_COMMITTED"
+                else:
+                    raise ValueError("neither recorded image matches")
+                self._sync_ledger_directory(ledger_path)
+                archive = intent_path.with_name(
+                    "brain-recovery-" + hashlib.sha256(raw).hexdigest() + ".json"
+                )
+                archived = json.dumps({"intent": intent, "outcome": outcome},
+                                      sort_keys=True, allow_nan=False).encode()
+                if archive.exists():
+                    if archive.read_bytes() != archived:
+                        raise ValueError("recovery archive mismatch")
+                else:
+                    with archive.open("xb") as stream:
+                        stream.write(archived)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                self._sync_ledger_directory(ledger_path)
+                self._clear_intent(ledger_path)
+                self._commit_uncertain = False
+                return outcome
+            except (ValueError, OSError) as exc:
+                raise RuntimeError("Evidence reconciliation required; original preserved") from exc
 
     def _load_ledger(self) -> dict[str, Any]:
         ledger_path = self.repo_path / self.LEDGER_PATH
@@ -390,6 +452,23 @@ class BrainAdapter:
                 require(isinstance(observation.get("path_class"), str))
                 verdict = observation.get("verdict")
                 require(verdict in local_counts)
+                error = abs(measured["observed"] - prediction["predicted"])
+                expected_verdict = ("CONFIRMED" if error <= 0.15 else
+                                    "FALSIFIED" if error > 0.5 else "INDETERMINATE")
+                require(verdict == expected_verdict)
+                expected_path = classify_path_pair(prediction["predicted"], measured["observed"])
+                expected_path = expected_path if isinstance(expected_path, str) else expected_path.value
+                require(observation["path_class"] == expected_path)
+                require(math.isclose(observation["phi_residual"],
+                                     measured["observed"] - prediction["predicted"],
+                                     rel_tol=1e-10, abs_tol=1e-10))
+                a, b, o = prediction["predicted"], measured["observed"], prediction["confidence"]
+                for key, expected in (
+                    ("qm_visibility", qm_visibility(a, b, o) if a + b > 0 else 0.0),
+                    ("phi_visibility", phi_visibility(a, b, o) if a + b > 0 else 0.0),
+                ):
+                    require(math.isclose(observation[key], expected,
+                                         rel_tol=1e-10, abs_tol=1e-10))
                 local_counts[verdict] += 1
             for label, prediction in pending.items():
                 require(isinstance(label, str) and bool(label) and label not in labels)

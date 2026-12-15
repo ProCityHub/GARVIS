@@ -6,9 +6,11 @@ The tests use only isolated temporary ledgers; no network or runtime memory.
 import json
 import sys
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from importlib import util
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 ADAPTER = Path(__file__).resolve().parents[2] / "ci-fix-bot" / "garvis_brain_adapter.py"
 spec = util.spec_from_file_location("garvis_brain_adapter_tested", ADAPTER)
@@ -117,6 +119,73 @@ class EvidenceIntegrityTests(unittest.TestCase):
         self.ledger.with_suffix(".pending").write_text('{"state":"UNRESOLVED"}')
         with self.assertRaisesRegex(RuntimeError, "reconciliation required"):
             brain.observe("case", 0.3)
+
+    def test_concurrent_writers_preserve_all_predictions(self):
+        def write(index):
+            BrainAdapter("test", self.root).predict(f"case-{index}", 0.5, 0.8)
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            list(pool.map(write, range(12)))
+        pending = self.read_record()["agents"]["test"]["pending_predictions"]
+        self.assertEqual(len(pending), 12)
+
+    def test_restart_recovers_committed_image_without_duplicate_observation(self):
+        brain = BrainAdapter("test", self.root)
+        brain.predict("case", 0.5, 0.8)
+        with patch.object(brain, "_clear_intent", side_effect=OSError("interrupted")):
+            with self.assertRaisesRegex(RuntimeError, "reconciliation required"):
+                brain.observe("case", 0.5)
+        restarted = BrainAdapter("test", self.root)
+        self.assertEqual(restarted.recover_pending(), "COMMITTED")
+        self.assertEqual(restarted.recover_pending(), "NO_PENDING_TRANSACTION")
+        self.assertEqual(restarted.score()["total_observations"], 1)
+        with self.assertRaisesRegex(ValueError, "already completed"):
+            restarted.observe("case", 0.5)
+        self.assertEqual(len(list(self.ledger.parent.glob("brain-recovery-*.json"))), 1)
+
+    def test_restart_recovers_uncommitted_image(self):
+        brain = BrainAdapter("test", self.root)
+        brain.predict("case", 0.5, 0.8)
+        original = self.ledger.read_bytes()
+        with patch.object(module.os, "replace", side_effect=OSError("interrupted")):
+            with patch.object(brain, "_clear_intent", side_effect=OSError("interrupted")):
+                with self.assertRaises(OSError):
+                    brain.observe("case", 0.5)
+        restarted = BrainAdapter("test", self.root)
+        self.assertEqual(restarted.recover_pending(), "NOT_COMMITTED")
+        self.assertEqual(self.ledger.read_bytes(), original)
+        restarted.observe("case", 0.5)
+        self.assertEqual(restarted.score()["total_observations"], 1)
+
+    def test_partial_temporary_write_preserves_committed_ledger(self):
+        brain = BrainAdapter("test", self.root)
+        brain.predict("case", 0.5, 0.8)
+        original = self.ledger.read_bytes()
+        with patch.object(module.os, "fsync", side_effect=OSError("disk unavailable")):
+            with self.assertRaises(OSError):
+                brain.observe("case", 0.5)
+        self.assertEqual(self.ledger.read_bytes(), original)
+        self.assertEqual(BrainAdapter("test", self.root).score()["total_observations"], 0)
+
+    def test_malformed_intent_remains_blocked(self):
+        brain = BrainAdapter("test", self.root)
+        brain.predict("case", 0.5, 0.8)
+        pending = self.ledger.with_suffix(".pending")
+        pending.write_text('{"state":"UNRESOLVED"}')
+        original = pending.read_bytes()
+        with self.assertRaisesRegex(RuntimeError, "reconciliation required"):
+            brain.recover_pending()
+        self.assertEqual(pending.read_bytes(), original)
+
+    def test_contradictory_verdict_rejected_even_with_matching_counters(self):
+        record = self.committed_cycle()
+        agent = record["agents"]["test"]
+        agent["observations"][0]["verdict"] = "CONFIRMED"
+        agent["confirmed"], agent["falsified"] = 1, 0
+        record["total_falsified"] = 0
+        self.save_record(record)
+        with self.assertRaisesRegex(RuntimeError, "original preserved"):
+            BrainAdapter("test", self.root)
 
 
 if __name__ == "__main__":
