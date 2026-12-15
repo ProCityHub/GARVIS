@@ -279,7 +279,8 @@ def lambda_candidate(
     observer = positive(observer)
     actor = positive(actor)
     bridge = positive(bridge)
-    return observer * (actor ** lam) * (bridge ** (1.0 - lam))
+    result = observer * (actor ** lam) * (bridge ** (1.0 - lam))
+    return positive(result)
 
 
 def benchmark_phi(
