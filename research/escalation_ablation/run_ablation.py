@@ -406,6 +406,7 @@ def build_report() -> dict[str, Any]:
             "contrast": "matched_cap determinate accuracy A3 minus C1",
             "label_uses": "matched_trigger_rate_and_matched_cap",
             "interval": h3_interval,
+            "natural_mean_difference": _mean(paired_differences(natural["A3"], natural["C1"])),
             "a3_escalations": a3_escalations,
             "c1_escalations": c1_escalations,
             "trigger_rates_matched": rates_matched,

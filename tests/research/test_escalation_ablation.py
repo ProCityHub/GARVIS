@@ -404,6 +404,9 @@ def test_full_run_keeps_protocol_invariants(report: dict[str, Any]) -> None:
         report["h4"]["n_correct"],
     )
     assert report["h1"]["label_uses"] == "matched_cap"
+    assert "natural_mean_difference" in report["h1"]
+    assert "natural_mean_difference" in report["h2"]
+    assert "natural_mean_difference" in report["h3"]
     assert "brier" in report["h4"]
     assert "auroc" in report["h4"]
 

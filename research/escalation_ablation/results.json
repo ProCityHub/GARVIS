@@ -443,7 +443,7 @@
     "__init__.py": "aa911947c0b4c04481f2ea958a3da7ccfcf4c6e713a6457c128daf71f5b67d57",
     "analysis.py": "73f95a15f94302b74a1993216ccdfcf5b84bf19122a86af766041293dafb6405",
     "arms.py": "416c26fb74b51dbcb39caf00865f4810275a3cac06f31e3ec0daf98ecf4a8ffb",
-    "run_ablation.py": "2177b96d6d952428142b14e307fa2b615ca1bcac13601c9cb0fdbf48c3ef7182",
+    "run_ablation.py": "150515ecee756e1cfa49a3a3d18e205d1d4f4031d8d131c2487f763634467a14",
     "signals.py": "89aea95d2cafde343f23811b07474fc08c772713812ccffeb4ce4745d89a18f3"
   },
   "costs_are_not_energy": true,
@@ -589,6 +589,7 @@
     },
     "label_uses": "matched_trigger_rate_and_matched_cap",
     "name": "trigger_informative",
+    "natural_mean_difference": 0.09538461538461539,
     "outcome": "VERIFIED",
     "trigger_rates_matched": true
   },

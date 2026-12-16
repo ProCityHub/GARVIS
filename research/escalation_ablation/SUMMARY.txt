@@ -4,7 +4,7 @@ sanity_check: PASS
 oracle_check: PASS
 shuffled_check: PASS
 hypotheses_reported: true
-wall_clock_seconds: 15.679231
+wall_clock_seconds: 15.424868
 energy_conversion: not_performed
 lattice_law: HYPOTHESIS_UNDER_TEST
 scalar_phi_formula: RETRACTED
