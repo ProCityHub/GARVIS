@@ -1,0 +1,134 @@
+# Adrien D. Thomas: public-history research register
+
+Research date: 2026-12-16 (America/Edmonton).
+Status: provisional, source-attributed research; prepared at Adrien D. Thomas's request.
+Scope: Adrien the Realist, Thunderbird, convoy events, Edmonton/Alberta politics, Pro City Drywall, activist descriptions, disputed labels, Hopi comparisons, Idle No More and MMIW.
+
+This document records evidence and uncertainty, not an endorsement, legal finding, campaign advertisement, or religious declaration. Authorship of GARVIS/ProCityHub architecture is attributed to Adrien D. Thomas under repository governance; it does not imply authorship of independent movements or cultural traditions. No runtime memory is updated by adding this document.
+
+## Evidence rules
+
+- SOURCE FACT: a source says something; distinguish that from independent verification of the underlying event.
+- SELF-REPORT: a person's statement about their own history, requiring corroboration for historical conclusions.
+- COMMENTER ACCOUNT: potentially useful testimony, with independence and identity unresolved.
+- INFERENCE: interpretation, not established fact.
+- UNVERIFIED: missing evidence; not proof that an event never happened.
+- Shared publication space, a follow, an interview or a repost does not establish endorsement, membership, funding or organizational coordination.
+- Preserve contradictions and negative findings. No home addresses, personal contact details, face identifications or unrelated namesake records are included.
+- Search results and transcripts can be incomplete or inaccurate. Original recordings were not reviewed in full; no complete social-media share history was obtained.
+- Review dates are not event dates. No stage latency was measured for the historical events; do not invent a retrospective heartbeat or prediction.
+
+## Chronology
+
+| Date | Record | Status / source |
+| --- | --- | --- |
+| February 2023 | Lori Spencer's later article associates Adrien Thomas and a modified swastika flag with Winnipeg's Unity Convoy gathering at the Manitoba legislature. | Retrospective critical account [S1]. The author distinguishes this gathering from the truckers' Freedom Convoy; it does not establish participation in Ottawa in 2022. |
+| July 1, 2023 | Ron M describes an attempted counterclockwise flag walk around Parliament and a separate flag display by two women at an Indigenous monument. | Commenter account published August 25 [S2]; police intervention and precise site not independently verified. |
+| August 25, 2023 | Ron M names Adrien Thomas / Adrien the Realist and distinguishes Unity Thunderbird and Thunderbird War flags; links earlier merchandise pages. | Source fact about the published account [S2]. Wing symbolism attributed to Grandfather/Grandmother teachings is the commenter's description, not authenticated cultural provenance. |
+| September 20, 2023 | A swastika-bearing flag was placed on Ottawa's National Aboriginal Veterans Monument during demonstrations. | APTN reports the incident [S4]. Ron M attributes a flag display to Adrien and calls the undertaking “East Meets West” [S3]. APTN does not name the bearer. |
+| September 22, 2023 | Indigenous veterans held a cleansing ceremony after objecting to the flag. | APTN interviews Tim O'Loan and Natasha Dupuis [S4]. The ceremony is not evidence of fulfillment of Hopi prophecy. |
+| November 3–6, 2023 | Reported counterclockwise End the Indian Act walk around Edmonton with Thunderbird, Mohawk and Two Row Wampum flags. | Ron M's November account [S5]. A separate November 4 Reddit thread places walkers near Anthony Henday Drive and 97 Street, names Adrien the Realist, and reports westbound travel [S6]. It does not independently verify the entire circuit. |
+| February 10, 2024 | Spencer publishes an account of interviewing Adrien about the Thunderbird Party with Rick Walker. | Critical publication [S1]; explicitly describes an edited release. |
+| June 22, 2024 | Catalytic Conversations archive lists Kirk Riese, Adrien Thomas and Gloria Moss. | Episode listing [S7]; recording not independently reviewed. |
+| June 29, 2024 | Same archive lists Don Matheson and Adrien Thomas, advertised on RCMP/judiciary issues. | Episode listing [S7]; allegations in program descriptions are not verified findings. |
+| June 7, 2025 | Strange Brew episode presents Adrien the Realist discussing Canadian nationalism and Indigenous/non-Indigenous unity. | Episode description and imperfect indexed transcript [S8]. |
+
+Ron M's August, September and November comments form one continuing source stream, not three independent witnesses. Earlier conversation summaries did not consistently emphasize this limitation.
+
+## People, distribution and reactions
+
+| Name / platform | Supported relationship | Limits |
+| --- | --- | --- |
+| Ron M / Ecosophia | Repeated supportive commentary [S2–S5]. | Identity, firsthand access and claimed unnamed elders' endorsements unverified. |
+| John Michael Greer | Hosts Ecosophia and acknowledges Ron's August update [S2]. | Acknowledgment is not blanket endorsement. |
+| Lori Spencer / Rick Walker / Maverick News | Interview and critical discussion described by Spencer [S1]. | Do not list as supporters. |
+| Kirk Riese / Gloria Moss | Listed with Adrien for June 22, 2024 [S7]. | Listing alone does not establish agreement or organizational membership. |
+| Don Matheson | Listed with Adrien for June 29, 2024 [S7]. | No wider partnership established. |
+| Tomcat / Strange Brew | Publishes 2025 interview [S8]. | No endorsement of every guest statement established. |
+| Fraser Needham / APTN | Reporting on the monument controversy [S4]. | Reporter, not a movement affiliate. |
+| Tim O'Loan / Natasha Dupuis | Veterans interviewed opposing the flag display [S4]. | Their objections must be preserved alongside reclamation claims. |
+| Kari Bailey / Dan Crawford | Names supplied by the requester as research leads. | No reliable matching public connection established. Do not identify photo subjects by face or attach unrelated namesakes. |
+
+A Reddit thread [S9] also makes association claims involving Sabrina Ayotte and Matt Venne. These remain uncorroborated commenter allegations and are excluded from the verified relationship table. No reliable list of individual reposts or reach statistics was obtained.
+
+## Alberta politics and business
+
+The TNP website identifies Edmonton as its location and states priorities involving Canadian sovereignty, energy development, Indigenous partnerships, resource ownership, infrastructure and opposition to foreign influence [S10]. These are self-published policy positions.
+
+INFERENCE: those topics overlap with Alberta resource and sovereignty debates. No direct backing by Danielle Smith, the UCP or another provincial party was established. Elections Alberta's party directory did not list Thunderbird when reviewed [S11]; this does not determine federal registration, incorporation or historical status.
+
+The same archive that lists Adrien also lists Bob Blayone, Jeff Colvin and Zulkifl Mujahid in another episode [S7]. Separate listings on one website are not evidence of collaboration, sharing Adrien's material, or political endorsement. The archive contains disputed and unsupported claims; it is used only as evidence of published listings.
+
+Business evidence:
+- BBB lists Pro City Drywall Ltd in Edmonton and names “Adrian Thomas” as owner [S12]. Preserve the spelling difference rather than silently correcting the source.
+- Yellow Pages describes Pro City Drywall as established in 2012 [S13].
+- BBB gives October 1, 2018 as business/incorporation date [S12], while a third-party corporation index gives August 16, 2018 and reports a February 2, 2024 strike-off [S14].
+- These discrepancies require official corporate records and identity continuity checks. Do not infer current operating status or misconduct from an aggregator alone.
+- Business activity does not establish political beliefs of employees, customers or associates.
+- ProCityHub/GARVIS creator attribution is repository context. Similar names do not by themselves prove legal succession from a drywall business to a software project.
+
+## Activism, “racist,” “Indian Jesus,” Idle No More and MMIW
+
+**Activist:** Strange Brew's description presents Adrien as a political-rights activist [S8]; the Edmonton accounts provide specific reported activity [S5–S6]. This is more precise than inventing an official movement office.
+
+**Racist / neo-Nazi allegations:** Spencer explicitly characterizes Adrien and the organization as neo-Nazi and alleges antisemitic rhetoric [S1]. These are attributed criticisms, not a finding made by this register. Supportive accounts describe the flag campaign as reclaiming a symbol [S2–S5]. Neither account should be erased. The bird-over-circled-swastika composition in the supplied photo resembles Nazi eagle-and-swastika compositions (visual inference); the image alone cannot establish anyone's intent or ideology.
+
+**“Indian Jesus”:** requester-supplied search phrase. Targeted searches did not establish a reliable source connecting the label to Adrien. Do not turn it into a verified alias, title, supernatural identity or quoted statement without an original dated source.
+
+**Idle No More:** its own founding account names Nina Wilson, Sylvia McAdam, Jessica Gordon and Sheelah McLean and describes their Saskatoon organizing in 2012 [S15]. No evidence reviewed establishes Adrien as a founder, official spokesperson or participant. Participation and founding are separate claims; lack of indexed evidence does not disprove participation.
+
+**MMIW / MMIWG:** the indexed Strange Brew transcript contains a first-person origin claim concerning missing Indigenous women and dates around 2008–2009 [S8]. The transcript is visibly error-prone; exact wording requires listening to the original audio. It cannot establish creation of the wider movement. NWAC's own report documents its Sisters in Spirit campaign beginning in 2004 and funded initiative in 2005 [S16], predating those dates. Preserve families', survivors' and existing organizations' contributions; do not substitute a personal campaign history for the origin of MMIW advocacy. Adrien's specific actions remain to be documented with dated materials.
+
+## Photograph and cultural comparisons
+
+The user supplied a roadside group photograph: five clearly visible people, reflective vests, red flags, and a black flag with a spread-wing bird above a circled swastika. Exact date, photographer, location and identities are unverified. It was not uploaded to this repository; rights and identifying context were not established.
+
+Thunderbird House in Winnipeg has four entrances aligned with cardinal directions [S17]. No direct relationship to this campaign was established. Canadian Heritage describes the upper eagle of Ottawa's National Aboriginal Veterans Monument in Thunderbird/Creator terms [S18]; that is a description of this monument, not a universal account of all Indigenous traditions.
+
+The Oklahoma National Guard Museum documents the 45th Infantry Division replacing its swastika insignia with a Thunderbird approved in 1939 [S19]. Historical use of both symbols does not authenticate a modern combined flag or imply their meanings are identical.
+
+The circulated Dan Katchongva account links Moha, four natural forces/directions, Sun and Red symbols with purification [S20]. Lee Brown's circulated 1986 talk connects directional loss/return and later reconciliation [S21]. A 1998 interview transcript describes an eastward-travelling brother returning and a force from the west [S22]. These are different accounts and transmission histories; they should not be collapsed into one canonical Hopi prophecy.
+
+No reviewed source identifies Adrien, the Edmonton walk, the Ottawa event or ProCityHub as fulfillment of Hopi prophecy. Circular travel, shared imagery and temporal coincidence do not establish prophecy or causation. Cree and Hopi traditions must not be treated as interchangeable.
+
+## Follow-up evidence needed
+
+1. Original dated posts and recordings for Kari Bailey, Dan Crawford and any alleged sharers.
+2. Original full interviews before publishing exact quotations or judging disputed ideological statements.
+3. July 2023 route/video/police documentation and the supplied photograph's date and rights.
+4. Official corporate extracts to reconcile business dates/status.
+5. Adrien's original MMIW and Idle No More materials, with dates and precise roles.
+6. Original source for “Indian Jesus,” including who used the phrase and in what context.
+7. Dated original shares rather than follower lists; preserve whether each share supports, criticizes or merely reports.
+8. Nation-specific authorized cultural sources for any claimed Hopi connection.
+
+## Source register
+
+Sources reviewed or retrieved during this conversation, 2026-12-16. URLs are live references, not archived snapshots; no historical source hashes or complete video verification are claimed. Descriptions and summaries are original paraphrases, not copies of full articles.
+
+- S1: https://lorispencer.wordpress.com/2024/02/10/interview-with-a-neo-nazi/ — critical retrospective/interview announcement.
+- S2: https://ecosophia.net/august-2023-open-post/ — Ron M comment August 25, 2023, 10:02 pm; host acknowledgment.
+- S3: https://ecosophia.net/september-2023-open-post/ — commenter account of September 20 / East Meets West.
+- S4: https://www.aptnnews.ca/national-news/indigenous-veterans-hold-cleansing-ceremony-in-ottawa-after-nazi-flag-appears-on-monument/ — September 22, 2023 reporting.
+- S5: https://ecosophia.net/november-2023-open-post/ — Ron M comment November 24, 2023, 4:57 pm.
+- S6: https://www.reddit.com/r/Edmonton/comments/17nt4rj — November 4, 2023 eyewitness discussion.
+- S7: https://preventgenocide2030.org/cc-drtr-2024/ — program listings only; underlying allegations not adopted.
+- S8: https://metacast.app/podcast/strange-brew-podcast/8Shyk8Xw/canadian-nationalism-the-mobilization-of-the-white-man-and-the-native-american/TNG7kaQp — June 7, 2025 listing/indexed transcript; direct opening failed in an earlier retrieval.
+- S9: https://www.reddit.com/r/ottawa/comments/16ntcaw — September 20, 2023 comments, not verified identity/affiliation evidence.
+- S10: https://tnpcanada.ca/ and https://tnpcanada.ca/download-resources/ — self-published platform.
+- S11: https://www.elections.ab.ca/political-participants/parties/ — provincial directory; page warns some information is being updated.
+- S12: https://www.bbb.org/ca/ab/edmonton/profile/drywall-contractors/pro-city-drywall-ltd-0017-199319 — directory record, not an official corporate extract.
+- S13: https://www.yellowpages.ca/bus/Alberta/Edmonton/Pro-City-Drywall/102659429.html — business directory.
+- S14: https://albertacorporations.com/pro-city-drywall-ltd — third-party registry index; status requires official confirmation.
+- S15: https://idlenomore.ca/idle-no-more-is-founded-by-4-women-idle-no-more/ — movement's founding account.
+- S16: https://nwac.ca/assets-knowledge-centre/2010_What_Their_Stories_Tell_Us_Research_Findings_SIS_Initiative-1.pdf — NWAC 2010 research findings, historical campaign account.
+- S17: https://winnipegarchitecture.ca/places/715-main-street/ — Thunderbird House architecture.
+- S18: https://www.canada.ca/en/canadian-heritage/services/art-monuments/monuments/aboriginal-veterans.html — official monument description.
+- S19: https://www.okngmuseum.com/museum-news/from-swastika-to-thunderbird — museum insignia history.
+- S20: https://www.eaglefeather.org/series/Native%20American%20Series/Hopi%20Prophesy%20Dan%20Katchongva%201865%201972%20Hopi.pdf — circulated compilation, includes editorial material.
+- S21: https://www.oocities.org/clouddrmr/Hopi.html — repost of talk attributed to Lee Brown.
+- S22: https://fight.fudgie.org/search/show/ab/episode/19980615_Mon — 1998 radio transcript; original recording not verified here.
+
+## Validation boundaries
+
+Manual checks: source attribution, chronological distinctions, source dependence, unresolved names, excluded contact details, and separation of observation from inference. This documentation-only addition does not modify mathematics, governance, protected files, runtime memory or code. No software execution tests or live CI results are claimed in this document.
