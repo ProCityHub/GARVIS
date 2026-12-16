@@ -113,6 +113,11 @@ class HeartbeatBrainBinding:
         result = explore(initial, transition, steps=steps, record=record, describe=describe)
         return {**result, "exploration_id": run_id}
 
+    def run_codegen_model(self, source: Path, ledger_path: Path, *, steps: int = 1) -> dict[str, Any]:
+        """Connect the reviewed historical Codegen model to candidate evidence."""
+        from .codegen_bridge import run_codegen_model
+        return run_codegen_model(source, ledger_path, steps=steps)
+
     def learn_verified_cycle(self) -> None:
         """Record one caller-verified internal outcome and bound memory history."""
         self.engine.learn_action_effect(
