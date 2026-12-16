@@ -12,6 +12,7 @@ import math
 import sqlite3
 import time
 import uuid
+from copy import deepcopy
 from dataclasses import dataclass, field
 from enum import Enum
 from hashlib import sha256
@@ -21,7 +22,7 @@ from typing import Any, Callable, List, Mapping, Optional, Tuple
 from .article_xix_math import ALPHA as ALPHA
 from .article_xix_math import BETA as BETA
 from .article_xix_math import PHI as PHI
-from .article_xix_math import lattice_c
+from .article_xix_math import lattice_c, positive
 from .episodes.filer import EpisodeFiler
 
 if not math.isclose(ALPHA + BETA, 1.0, rel_tol=0.0, abs_tol=1e-15):
@@ -103,6 +104,7 @@ class OABState:
     contradictions: List[Mapping[str, Any]] = field(default_factory=list)
     self_claims: List[SelfClaim] = field(default_factory=list)
     provenance: Mapping[str, Any] = field(default_factory=dict)
+    latency_ns: Mapping[str, int] = field(default_factory=dict)
 
 
 class PredictionWitnessLedger:
@@ -130,6 +132,18 @@ class PredictionWitnessLedger:
                 recorded_at REAL NOT NULL
             )
             """
+        )
+        self.db.execute(
+            "CREATE TABLE IF NOT EXISTS cycle_timings("
+            "prediction_id TEXT PRIMARY KEY, payload_json TEXT NOT NULL, "
+            "recorded_at REAL NOT NULL)"
+        )
+        self.db.commit()
+
+    def record_timing(self, prediction_id: str, timing: Mapping[str, Any]) -> None:
+        self.db.execute(
+            "INSERT INTO cycle_timings VALUES(?,?,?)",
+            (prediction_id, _canonical(timing), _now()),
         )
         self.db.commit()
 
@@ -256,11 +270,22 @@ def lambda_candidate(
     bridge: float,
     lam: float,
 ) -> float:
+    # Comparison model uses the same strictly positive measurement domain as OAB.
+    # It never supplies epsilon floors or silently coerces invalid inputs.
+    if isinstance(lam, bool) or not isinstance(lam, (int, float)) or not math.isfinite(lam):
+        raise ValueError("lambda must be finite and within [0,1]")
     if not 0.0 <= lam <= 1.0:
         raise ValueError("lambda must be in [0,1]")
-    if min(observer, actor, bridge) < 0.0:
-        raise ValueError("observer, actor, bridge must be non-negative")
-    return observer * (actor ** lam) * (bridge ** (1.0 - lam))
+    observer = positive(observer)
+    actor = positive(actor)
+    bridge = positive(bridge)
+    o, oe = math.frexp(observer)
+    a, ae = math.frexp(actor ** lam)
+    b, be = math.frexp(bridge ** (1.0 - lam))
+    try:
+        return positive(math.ldexp(o * a * b, oe + ae + be))
+    except OverflowError as exc:
+        raise ValueError("comparison result exceeds the finite float range") from exc
 
 
 def benchmark_phi(
@@ -269,16 +294,24 @@ def benchmark_phi(
     bridge: float,
     target: float,
 ) -> Mapping[str, Any]:
+    if isinstance(target, bool) or not isinstance(target, (int, float)) or not math.isfinite(target):
+        raise ValueError("benchmark target must be finite")
+    def residual(value: float) -> float:
+        difference = abs(value - target)
+        if not math.isfinite(difference):
+            raise ValueError("benchmark residual exceeds the finite float range")
+        return difference
+
     phi_value = phi_candidate(observer, actor, bridge)
-    phi_error = None if phi_value is None else abs(phi_value - target)
+    phi_error = None if phi_value is None else residual(phi_value)
     best = None
-    if phi_value is not None:
+    if phi_value is not None and phi_error is not None:
         best = ("phi", ALPHA, phi_error, phi_value)
     comparisons = []
     for index in range(21):
         lam = index / 20.0
         value = lambda_candidate(observer, actor, bridge, lam)
-        error = abs(value - target)
+        error = residual(value)
         comparisons.append(
             {
                 "lambda": lam,
@@ -364,9 +397,20 @@ class HeartbeatKernel:
         provenance: Optional[Mapping[str, Any]] = None,
     ) -> OABState:
         cycle_id = "hb_" + uuid.uuid4().hex
-        raw_pre = observe()
+        started = time.perf_counter_ns()
+        stage = started
+        timing: dict[str, int] = {}
+
+        def mark(name: str) -> None:
+            nonlocal stage
+            now = time.perf_counter_ns()
+            timing[name] = now - stage
+            stage = now
+
+        raw_pre = deepcopy(observe())
         self._file_raw_pre(cycle_id, raw_pre)
-        prediction = dict(predict(raw_pre))
+        mark("RAW_PRE")
+        prediction = deepcopy(dict(predict(deepcopy(raw_pre))))
 
         # Automatic witness capture; no manual approval or pause.
         # The episode PREDICT line is frozen in the same window, before ACT.
@@ -376,9 +420,11 @@ class HeartbeatKernel:
         )
         self._file_predict(cycle_id, prediction, prediction_sha, prediction_id)
 
-        proposal = dict(propose(raw_pre, prediction))
-        plan_payload = dict(plan(raw_pre, prediction, proposal))
-        protected = bool(is_protected(proposal))
+        proposal = deepcopy(dict(propose(deepcopy(raw_pre), deepcopy(prediction))))
+        plan_payload = deepcopy(dict(plan(
+            deepcopy(raw_pre), deepcopy(prediction), deepcopy(proposal)
+        )))
+        protected = bool(is_protected(deepcopy(proposal)))
         artifact_sha = self._artifact_identity(
             cycle_id,
             prediction_sha,
@@ -389,6 +435,7 @@ class HeartbeatKernel:
         claims = [self.self_claim(item) for item in self_claims]
 
         authority = str((provenance or {}).get("creator") or "unavailable")
+        mark("PREDICT")
         if protected:
             queue_id = self.side_effect_queue.enqueue(
                 cycle_id,
@@ -404,6 +451,7 @@ class HeartbeatKernel:
                 authority=authority,
                 source_time=self._source_time(raw_pre),
             )
+            mark("QUEUE")
             state = OABState(
                 cycle_id=cycle_id,
                 raw_pre=raw_pre,
@@ -433,11 +481,16 @@ class HeartbeatKernel:
                 source_time=self._source_time(raw_pre),
             )
             try:
-                raw_post = execute_internal(proposal)
-                observed_diff = diff(raw_pre, raw_post)
+                observed = execute_internal(deepcopy(proposal))
+                mark("ACT")
+                raw_post = deepcopy(observed)
+                mark("RAW_POST_CAPTURE")
+                observed_diff = diff(deepcopy(prediction), deepcopy(raw_post))
+                mark("DIFF")
                 verification = dict(
-                    verify(raw_pre, raw_post, prediction)
+                    verify(deepcopy(raw_pre), deepcopy(raw_post), deepcopy(prediction))
                 )
+                mark("VERIFY")
                 contradictions = list(
                     verification.get("contradictions", [])
                 )
@@ -459,6 +512,7 @@ class HeartbeatKernel:
                     provenance=dict(provenance or {}),
                 )
             except Exception as exc:
+                mark("FAILED_STAGE")
                 state = OABState(
                     cycle_id=cycle_id,
                     raw_pre=raw_pre,
@@ -474,6 +528,7 @@ class HeartbeatKernel:
                     provenance=dict(provenance or {}),
                 )
 
+        state.latency_ns = dict(timing)
         self.prediction_ledger.append_result(
             prediction_id,
             {
@@ -482,9 +537,24 @@ class HeartbeatKernel:
                 "verification": dict(state.verification),
                 "contradictions": list(state.contradictions),
                 "error": state.error,
+                "latency_ns": dict(timing),
             },
         )
-        learn(state)
+        mark("RESULT_PERSIST")
+        callback_status = "returned"
+        try:
+            learn(state)
+        except BaseException:
+            callback_status = "raised"
+            raise
+        finally:
+            mark("LEARN_CALLBACK")
+            timing["TOTAL"] = time.perf_counter_ns() - started
+            state.latency_ns = dict(timing)
+            self.prediction_ledger.record_timing(
+                prediction_id,
+                {"latency_ns": dict(timing), "callback_status": callback_status},
+            )
         return state
 
     @staticmethod

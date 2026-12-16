@@ -65,7 +65,7 @@ def _legacy_status() -> None:
     print("CREATOR_ASSERTION=" + CREATOR_ASSERTION)
 
 
-def main(argv: Sequence[str] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = build_parser().parse_args(argv)
     root = (
         Path(args.store_root)

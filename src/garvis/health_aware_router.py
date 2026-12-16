@@ -9,7 +9,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Iterable, Mapping, Optional, Tuple
 
-from .universal_ai_registry import AIOrgan, CandidateType, UniversalAIRegistry
+from .universal_ai_registry import CandidateType, UniversalAIRegistry
 
 
 @dataclass(frozen=True)

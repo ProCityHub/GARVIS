@@ -314,7 +314,7 @@ def _repository_context(repository_root: Path) -> str:
     ]
     return "\n".join(
         (
-            f"repository=ProCityHub/GARVIS",
+            "repository=ProCityHub/GARVIS",
             f"branch={branch or 'detached'}",
             f"head={head}",
             f"python_files={python_files}",

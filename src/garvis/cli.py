@@ -12,7 +12,6 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
-    from .assistant import GarvisAssistant
     from .capability_runtime import CapabilityAwareRuntime
 
 DEFAULT_REMOTE_MODEL = "gpt-5.1"
@@ -224,6 +223,8 @@ def _check_configuration(model: str | None = None) -> str | None:
     )
 
     resolved = model or os.getenv("GARVIS_MODEL", DEFAULT_REMOTE_MODEL)
+    if resolved is None:
+        resolved = DEFAULT_REMOTE_MODEL
     if is_anthropic_model(resolved):
         if not os.getenv("ANTHROPIC_API_KEY"):
             return (

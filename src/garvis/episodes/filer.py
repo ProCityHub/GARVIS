@@ -531,7 +531,8 @@ class EpisodeFiler:
             if cycle_id in learned:
                 continue
             record = self._record_from_checkpoint(row)
-            body = record.get("body") if isinstance(record.get("body"), dict) else {}
+            raw_body = record.get("body")
+            body = raw_body if isinstance(raw_body, dict) else {}
             outstanding = ActReceipt(
                 cycle_id=cycle_id,
                 record_id=str(row.get("record_id")),

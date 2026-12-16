@@ -11,6 +11,7 @@ import sys
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
+from typing import Protocol
 
 from .repository_context import (
     build_query_repository_context,
@@ -281,8 +282,14 @@ def _research_memory_required(
     )
 
 
+class RuntimeMemoryReader(Protocol):
+    def render_research_context(self, query: str, *, session_id: str) -> str: ...
+
+    def render_context(self, query: str, *, session_id: str) -> str: ...
+
+
 def _recall_runtime_memory_context(
-    memory_store: object,
+    memory_store: RuntimeMemoryReader,
     envelope: FilingEnvelope,
     *,
     session_id: str,

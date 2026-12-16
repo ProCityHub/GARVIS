@@ -9,7 +9,7 @@ This module defines standing authority for automatic internal heartbeat work.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from hashlib import sha256
 from typing import Final, Union
@@ -63,6 +63,23 @@ class CreatorAuthority:
         action.value for action in DEFAULT_CREATOR_ACTIONS
     )
 
+    def __post_init__(self) -> None:
+        if type(self.enabled) is not bool:
+            raise ValueError("enabled must be a boolean")
+        if type(self.allowed_actions) is not tuple or any(
+            type(action) is not str or action not in {item.value for item in CreatorAction}
+            for action in self.allowed_actions
+        ):
+            raise ValueError("unknown or non-internal authority action")
+
+    def restrict(self, actions: tuple[str, ...]) -> CreatorAuthority:
+        """Derive a narrower internal scope; never grant new authority."""
+        if type(actions) is not tuple or any(
+            type(action) is not str or not self.permits(action) for action in actions
+        ):
+            raise PermissionError("Article XXII: delegation cannot expand authority")
+        return replace(self, allowed_actions=actions)
+
     def payload(self) -> dict:
         return {
             "creator": self.creator,
@@ -82,9 +99,11 @@ class CreatorAuthority:
     def permits(self, action: Union[CreatorAction, str]) -> bool:
         value = action.value if isinstance(action, CreatorAction) else str(action)
         return (
-            self.enabled
+            self.enabled is True
+            and value in {item.value for item in CreatorAction}
             and self.creator == CREATOR
             and self.project == PROJECT
+            and self.runtime_scope == RUNTIME_SCOPE
             and self.authority_source == AUTHORITY_SOURCE
             and value in self.allowed_actions
         )

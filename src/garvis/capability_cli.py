@@ -39,8 +39,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
     with ApprovalStore() as store:
         if args.command == "pending":
-            pending = store.pending()
-            print(pending.render() if pending else "No pending capability approval.")
+            capability_pending = store.pending()
+            print(capability_pending.render() if capability_pending else "No pending capability approval.")
             return 0
         if args.command == "audit":
             print(json.dumps(store.recent_audit(args.limit), indent=2, sort_keys=True))
