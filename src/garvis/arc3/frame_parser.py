@@ -16,8 +16,8 @@ DIRECTIVE-011; implementation drafted by Claude; merge authority Adrien.
 from __future__ import annotations
 
 from collections import Counter, deque
-from dataclasses import dataclass, field
-from typing import Any, Mapping, Optional, Sequence, Tuple
+from dataclasses import dataclass
+from typing import Any, Optional, Sequence, Tuple
 
 
 class FrameValidationError(ValueError):

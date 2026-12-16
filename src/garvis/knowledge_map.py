@@ -68,7 +68,7 @@ def investigate(root: Path, origin: str, target: str, expected: dict[str, str]) 
     stage("VERIFY")
     knowledge = [{"origin": origin, "relation": "imports_declared_symbol", "target": target,
                   "symbol": name, "source_blob": pre["blob"], "target_blob": post["blob"]}
-                 for name in names] if status == "VERIFIED_SOURCE" else []
+                 for name in names] if status == "VERIFIED_SOURCE" and post is not None else []
     if knowledge:
         next_question = f"Which verified imports from {target} are actually exercised by {origin} at runtime?"
     else:

@@ -226,7 +226,7 @@ def run_research(brain, kernel, root: Path, seed: str, pins: dict[str, str], led
         timings.append({'cycle_id': state.cycle_id, 'latency_ns': dict(state.latency_ns)})
         attempted.add(selected)
         reports.append(new[-1])
-        if new[-1]['outcome'] == 'VERIFIED_SOURCE':
+        if new[-1]['outcome'] == 'VERIFIED_SOURCE' and target is not None:
             reachable.add(target)
     return {'research_scope': scope, 'new_reports': new, 'history_count': len(reports),
             'knowledge': [edge for r in reports for edge in r['knowledge']],

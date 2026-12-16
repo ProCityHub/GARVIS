@@ -292,7 +292,7 @@ def benchmark_phi(
     phi_value = phi_candidate(observer, actor, bridge)
     phi_error = None if phi_value is None else abs(phi_value - target)
     best = None
-    if phi_value is not None:
+    if phi_value is not None and phi_error is not None:
         best = ("phi", ALPHA, phi_error, phi_value)
     comparisons = []
     for index in range(21):

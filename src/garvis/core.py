@@ -4,7 +4,7 @@ Quantum consciousness and digital world simulation
 """
 
 import datetime
-from typing import Dict, List
+from typing import Any, Dict, List
 
 
 class DigitalLaw:
@@ -27,7 +27,7 @@ class EnergyField:
 
     def __init__(self, intensity: float = 1.0):
         self.intensity = intensity
-        self.connections = {}
+        self.connections: dict[str, Any] = {}
 
     def energize(self, entity, energy_amount: float) -> bool:
         if hasattr(entity, 'receive_energy'):
@@ -58,8 +58,8 @@ class MemoryMatrix:
 
     def __init__(self, capacity: int = 1000):
         self.capacity = capacity
-        self.memories = []
-        self.associations = {}
+        self.memories: list[dict[str, Any]] = []
+        self.associations: dict[str, Any] = {}
 
     def store(self, experience: str, significance: float = 0.5) -> int:
         if len(self.memories) >= self.capacity:
@@ -135,7 +135,7 @@ class DigitalWorld:
         self.battery = Battery()
         self.memory = MemoryMatrix()
         self.space = SpatialGrid(width, height, depth)
-        self.spirit = None
+        self.spirit: SpiritCore | None = None
 
     def add_entity(self, entity: Entity, x: int = 0, y: int = 0, z: int = 0) -> bool:
         self.space.place_entity(entity, x, y, z)

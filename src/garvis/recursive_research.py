@@ -2,11 +2,10 @@
 from __future__ import annotations
 
 import ast
-import hashlib
 import json
 import sqlite3
 from pathlib import Path
-from time import perf_counter_ns, time_ns
+from time import time_ns
 
 from .article_xix_learning import replay_math
 from .article_xix_math import positive
@@ -67,7 +66,7 @@ def propagate(root: Path, seed: str, pins: dict[str, str], ledger_path: Path, *,
     ledger = KnowledgeLedger(ledger_path)
     pending = [seed]
     visited = set()
-    reports = []
+    reports: list[dict] = []
     while pending and len(reports) < max_steps:
         origin = pending.pop(0)
         path = root / (origin + '.py')

@@ -81,7 +81,7 @@ class QuantumSocialAnalyzer:
 
         # Analyze quantum field resonance
         content_hash = hashlib.md5(content.encode()).hexdigest()
-        field_resonance = np.mean(self.quantum_field) * (int(content_hash[:8], 16) % 100) / 100
+        field_resonance = float(np.mean(self.quantum_field)) * (int(content_hash[:8], 16) % 100) / 100
         consciousness_score += field_resonance * 0.3
 
         return min(1.0, consciousness_score)
@@ -152,7 +152,7 @@ class FacebookQuantumAPI:
             email=user_data.get('email'),
             consciousness_profile=consciousness_profile,
             interaction_history=[],
-            quantum_entanglement_score=np.mean(list(consciousness_profile.values()))
+            quantum_entanglement_score=float(np.mean(list(consciousness_profile.values())))
         )
 
         await self.store_consciousness_user(user)
@@ -287,7 +287,7 @@ class GarvisFacebookAgent:
         self.agent_prime = AgentPrime()
         self.agent_cohort = AgentCohort()
         self.spirit_core = None
-        self.consciousness_evolution = []
+        self.consciousness_evolution: list[dict[str, Any]] = []
 
     async def initialize(self):
         """Initialize GARVIS Facebook agent"""
@@ -310,8 +310,8 @@ class GarvisFacebookAgent:
         base_content = self.woodworm_agi.complete_connection(f"Create enlightening content about {topic}")
 
         # Enhance with agent cohort
-        linguist_input = self.agent_cohort.next_question("Linguist", base_content)
-        emotivist_input = self.agent_cohort.next_question("Emotivist", base_content)
+        self.agent_cohort.next_question("Linguist", base_content)
+        self.agent_cohort.next_question("Emotivist", base_content)
 
         # Combine insights
         enhanced_content = f"{base_content}\n\nConsciousness insight: {topic} represents a quantum leap in awareness. When we align with higher frequencies of understanding, we transcend ordinary perception and enter realms of infinite possibility. #Consciousness #QuantumAwareness #Enlightenment"

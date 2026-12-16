@@ -9,7 +9,7 @@ import os
 import time
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, Optional, TypedDict
 
 from .article_xix_learning import freeze_math
 from .article_xix_math import Measurement, positive, rsi_transition
@@ -53,6 +53,12 @@ def alpha_omega_closure(next_phase: str | None) -> tuple[str, str]:
     if not observed:
         observed = PHASE_NAMES[oab_wrap_phase_index(PHASE_NAMES.index(omega))]
     return observed, f"{omega}->{observed}"
+
+
+class EpisodeSource(TypedDict):
+    producing_component: str
+    source: str
+    source_time: str
 
 
 class AutomaticHeartbeatService:
@@ -244,7 +250,7 @@ class AutomaticHeartbeatService:
         post = state.raw_post if state.raw_post is not None else {"error": state.error}
         diff = state.diff if state.diff is not None else {"unavailable": True}
         units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_residual" in diff else "unavailable"
-        common = {
+        common: EpisodeSource = {
             "producing_component": "garvis.heartbeat_service",
             "source": "heartbeat.learn",
             "source_time": source_time,
