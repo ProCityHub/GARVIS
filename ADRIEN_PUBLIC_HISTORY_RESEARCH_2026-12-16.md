@@ -73,7 +73,7 @@ Business evidence:
 
 **Racist / neo-Nazi allegations:** Spencer explicitly characterizes Adrien and the organization as neo-Nazi and alleges antisemitic rhetoric [S1]. These are attributed criticisms, not a finding made by this register. Supportive accounts describe the flag campaign as reclaiming a symbol [S2–S5]. Neither account should be erased. The bird-over-circled-swastika composition in the supplied photo resembles Nazi eagle-and-swastika compositions (visual inference); the image alone cannot establish anyone's intent or ideology.
 
-**“Indian Jesus”:** requester-supplied search phrase. Targeted searches did not establish a reliable source connecting the label to Adrien. Do not turn it into a verified alias, title, supernatural identity or quoted statement without an original dated source.
+**“Indian Jesus” — corrected finding:** Adoe-G has a catalogued album titled *Indian Jesus (The Fallen Angel Chronicles, Pt. 2)*, dated September 28, 2013 by Spotify [S25]. ProCityHub’s public GitHub biography explicitly links Adrien the Realist and Adoe G [S26], and a 2013 promotional biography identifies Adrien Thomas as Adoe-G [S23]. This establishes a public music connection. It does not establish a religious identity or prophecy fulfillment. The earlier unsuccessful name-only search is superseded by this alias-based finding.
 
 **Idle No More:** its own founding account names Nina Wilson, Sylvia McAdam, Jessica Gordon and Sheelah McLean and describes their Saskatoon organizing in 2012 [S15]. No evidence reviewed establishes Adrien as a founder, official spokesperson or participant. Participation and founding are separate claims; lack of indexed evidence does not disprove participation.
 
@@ -91,6 +91,45 @@ The circulated Dan Katchongva account links Moha, four natural forces/directions
 
 No reviewed source identifies Adrien, the Edmonton walk, the Ottawa event or ProCityHub as fulfillment of Hopi prophecy. Circular travel, shared imagery and temporal coincidence do not establish prophecy or causation. Cree and Hopi traditions must not be treated as interchangeable.
 
+## Expanded public biography and music evidence
+
+### Identity links
+
+The public ProCityHub profile names ADRIEN D THOMAS, explicitly associates Adrien the Realist with Adoe G, and links both the Adoe-G ReverbNation page and tnpcanada.ca [S26]. This is a direct self-published connection among the identities and projects, stronger than matching a name alone. It establishes how the account presents itself; it does not independently certify all biographical statements.
+
+### Music history and conflicting dates
+
+| Record | Evidence | Qualification |
+| --- | --- | --- |
+| Adoe-G / Adrien Thomas | ArtistPR promotional biography, last updated March 21, 2013 [S23]. | Indexed text retrieved; direct opening failed. Promotional material, not independent reporting. |
+| *Let It Be Told* | Apple Music lists August 25, 2007, 25 tracks, approximately 89 minutes, with a 2008 Hellbound Ink phonographic credit [S24]. | Catalogue metadata, not proof of the first-ever release. |
+| Claimed 2003 debut | ArtistPR describes this same album as a 2003 debut [S23]. | Conflicts with Apple’s date. An earlier edition or reissue is possible but not established. |
+| *Indian Jesus (The Fallen Angel Chronicles, Pt. 2)* | Spotify lists September 28, 2013, 15 tracks and 56 minutes 19 seconds [S25]. | Retrieved from indexed catalogue text; the directly opened page exposed no readable lines. |
+
+ArtistPR also describes poetry and design-school interests, recording activity by 2012, and a campus-chart claim for “never really mattered” [S23]. These remain promotional claims; no school record, original chart or complete discography was verified. Its unsupported sensitive personal assertions are not adopted as established biography.
+
+INFERENCE: the 2013 album title demonstrates that religious imagery in Adrien’s public creative work predates the documented 2023 flag controversies. It does not establish that his music, politics and software constitute one continuous organization or one unchanged ideology.
+
+### Public professional profile
+
+An indexed LinkedIn profile for Adrien Thomas lists Empire Envelope in Edmonton and displays shares concerning Thunderbird Nationalist Party branding and drywall work [S27]. This is a plausible matching professional profile, but identity continuity and employment dates are not independently verified. No current job title or employer endorsement of political activity is inferred. Direct page retrieval failed; the finding is limited to indexed text.
+
+The June 7, 2025 Strange Brew episode description additionally presents Adrien the Realist as a songwriter and photographer [S8]. These are the publisher’s descriptions, not professional certifications.
+
+### Software and research authorship
+
+ProCityHub’s public GitHub page credits Adrien D. Thomas as creator/conceptual architect of GARVIS / Genesis X and describes experimental Lattice and interference-discriminator work [S26]. The page explicitly marks AGI, consciousness and new physics as not established. This review confirms publication and attribution, not runtime capability or scientific validation. Forked repositories must retain their upstream authorship.
+
+### Keisha Adrianna Dawn Thomas: exact-name clarification
+
+The requester clarified that these four names refer to one person. An exact-name Echovita memorial identifies Keisha Adrianna Dawn Thomas (2000–2022), with death recorded April 28, 2022, associated with Spiritwood, Saskatchewan and Beau Lac Funeral Home [S28]. The memorial lists May 11 and May 13 services at Pelican Lake First Nation High School.
+
+The retrieved memorial does not identify Adrien as a relative, give a cause of death, or establish an MMIW/MMIWG classification. None of those connections is inferred. An apparent “56 years old” in search snippets belongs to an adjacent index entry, not to Keisha. No original funeral-home notice was recovered in this pass. No unrelated people with similar names are included.
+
+### Research limits
+
+This is an expanded public-source register, not an exhaustive background check. Searches covered the exact name, public aliases, music, work, activism, political website and software profile. Private family information, personal contact information and unrelated namesake records are excluded. No new verified connection to Kari Bailey, Dan Crawford, provincial-party leadership or Idle No More founding was found in this pass.
+
 ## Follow-up evidence needed
 
 1. Original dated posts and recordings for Kari Bailey, Dan Crawford and any alleged sharers.
@@ -98,7 +137,7 @@ No reviewed source identifies Adrien, the Edmonton walk, the Ottawa event or Pro
 3. July 2023 route/video/police documentation and the supplied photograph's date and rights.
 4. Official corporate extracts to reconcile business dates/status.
 5. Adrien's original MMIW and Idle No More materials, with dates and precise roles.
-6. Original source for “Indian Jesus,” including who used the phrase and in what context.
+6. Original release materials for the now-identified *Indian Jesus* album; any separate use of the phrase as a personal title still needs its own source.
 7. Dated original shares rather than follower lists; preserve whether each share supports, criticizes or merely reports.
 8. Nation-specific authorized cultural sources for any claimed Hopi connection.
 
@@ -128,6 +167,13 @@ Sources reviewed or retrieved during this conversation, 2026-12-16. URLs are liv
 - S20: https://www.eaglefeather.org/series/Native%20American%20Series/Hopi%20Prophesy%20Dan%20Katchongva%201865%201972%20Hopi.pdf — circulated compilation, includes editorial material.
 - S21: https://www.oocities.org/clouddrmr/Hopi.html — repost of talk attributed to Lee Brown.
 - S22: https://fight.fudgie.org/search/show/ab/episode/19980615_Mon — 1998 radio transcript; original recording not verified here.
+
+- S23: https://hugo.artistpr.com/press-release/native-american-hip-hop/ — promotional biography, last updated March 21, 2013; indexed text retrieved, direct open failed.
+- S24: https://music.apple.com/us/album/let-it-be-told/296327168 — Apple Music album metadata.
+- S25: https://open.spotify.com/intl-de/album/2zlYUya6EXnwxddHucOHmp — Spotify album metadata retrieved through search index.
+- S26: https://github.com/ProCityHub — public self-published identity links and project attribution; retrieved December 16, 2026.
+- S27: https://ca.linkedin.com/in/adrien-thomas-91a583214 — indexed professional profile; direct open failed; identity continuity provisional.
+- S28: https://www.echovita.com/ca/obituaries/sk/spiritwood/keisha-adrianna-dawn-thomas-14645042 — exact-name memorial; no kinship or cause-of-death finding.
 
 ## Validation boundaries
 
