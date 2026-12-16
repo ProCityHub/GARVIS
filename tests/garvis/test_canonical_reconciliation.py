@@ -32,3 +32,24 @@ def test_verified_equilibrium():
     result = rsi_transition(4, 4, "VERIFIED")
     assert math.isclose(result.next_state, 4)
     assert result.updated
+
+
+def test_unequal_paths_distinguish_actor_and_bridge():
+    phi = (1 + math.sqrt(5)) / 2
+    expected = 2 * 3 ** (1 / phi) * 5 ** (1 / phi**2)
+    assert math.isclose(lattice_c(2, 3, 5), expected, rel_tol=1e-14)
+    assert not math.isclose(lattice_c(2, 5, 3), expected)
+
+
+def test_unequal_rsi_candidate_and_acceptance():
+    phi = (1 + math.sqrt(5)) / 2
+    expected = 2 ** (1 / phi**2) * 8 ** (1 / phi)
+    for status in ("VERIFIED", "FAILED", "AMBIGUOUS"):
+        result = rsi_transition(2, 8, status)
+        assert result.candidate is not None
+        assert math.isclose(result.candidate, expected, rel_tol=1e-14)
+        assert result.updated is (status == "VERIFIED")
+        if result.updated:
+            assert result.next_state == result.candidate
+        else:
+            assert result.next_state == 2
