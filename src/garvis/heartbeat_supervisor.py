@@ -362,7 +362,7 @@ class AgentDescriptor:
 
 
 def discover_agents(root: Path):
-    records = []
+    records: list[AgentDescriptor] = []
     search_roots = [
         root / "src" / "agents",
         root / "src" / "garvis",

@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from dataclasses import asdict
 from pathlib import Path
 
+from .brain_binding import HeartbeatBrainBinding
 from .creator_authority import CREATOR
 from .heartbeat_service import AutomaticHeartbeatService
 from .meaning_memory import MeaningMemory
@@ -29,6 +30,9 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="garvis-heartbeat")
     parser.add_argument("--root", type=Path, default=None)
     sub = parser.add_subparsers(dest="command", required=True)
+    codegen = sub.add_parser("codegen-model", help="Run the pinned local Codegen cube model")
+    codegen.add_argument("--source", type=Path, required=True)
+    codegen.add_argument("--steps", type=int, default=1)
     sub.add_parser("run-once")
     daemon = sub.add_parser("daemon")
     daemon.add_argument("--speak", action="store_true")
@@ -51,6 +55,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         entry = diagnose(glossary, args.term, stop_code=args.stop, measured_role=args.role)
         print(json.dumps({"advisory": asdict(entry), "stop_code": args.stop}, sort_keys=True))
         return 3
+    if args.command == "codegen-model":
+        root = args.root or default_root()
+        root.mkdir(parents=True, exist_ok=True)
+        try:
+            report = HeartbeatBrainBinding().run_codegen_model(
+                args.source, root / "codegen-model.sqlite", steps=args.steps,
+            )
+        except (OSError, ValueError) as exc:
+            print(json.dumps({"error": str(exc), "status": "FAILED"}))
+            return 3
+        print(json.dumps(report, sort_keys=True))
+        return 0
     service = AutomaticHeartbeatService(
         args.root or default_root(),
         speak=bool(getattr(args, "speak", False)),

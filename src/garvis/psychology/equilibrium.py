@@ -30,7 +30,7 @@ def psychological_coherence(tensions: Mapping[str, float]) -> tuple[float, str |
         return 1.0, None
 
     checked = {name: unit(name, value) for name, value in tensions.items()}
-    limiting = max(checked, key=checked.get)
+    limiting = max(checked, key=checked.__getitem__)
     disequilibrium = sum(checked.values()) / len(checked)
     return 1.0 - disequilibrium, limiting
 

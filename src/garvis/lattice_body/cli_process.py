@@ -134,10 +134,10 @@ def _explicit_or_env(
     raw = os.environ.get(env_name)
     if raw is None:
         return None, "", False
-    argv = _split_command(raw)
-    if argv is None:
+    parsed_argv = _split_command(raw)
+    if parsed_argv is None:
         return None, "command is not valid", True
-    return argv, "", True
+    return parsed_argv, "", True
 
 
 def _finish(

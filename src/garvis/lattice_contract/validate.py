@@ -117,10 +117,10 @@ def _errors(schema: dict[str, object], instance: object, path: str, root: dict[s
             except KeyError:
                 return [f"{path} references an unknown local schema"]
             return _errors(target, instance, path, root)
-        target = _BY_ID.get(ref)
-        if target is None:
+        external_target = _BY_ID.get(ref)
+        if external_target is None:
             return [f"{path} references an unknown schema"]
-        return _errors(target, instance, path, target)
+        return _errors(external_target, instance, path, external_target)
 
     errors: list[str] = []
     if "type" in schema and not _type_ok(schema["type"], instance):
