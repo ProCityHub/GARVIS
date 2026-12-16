@@ -124,11 +124,19 @@ ProCityHub’s public GitHub page credits Adrien D. Thomas as creator/conceptual
 
 The requester clarified that these four names refer to one person. An exact-name Echovita memorial identifies Keisha Adrianna Dawn Thomas (2000–2022), with death recorded April 28, 2022, associated with Spiritwood, Saskatchewan and Beau Lac Funeral Home [S28]. The memorial lists May 11 and May 13 services at Pelican Lake First Nation High School.
 
-The retrieved memorial does not identify Adrien as a relative, give a cause of death, or establish an MMIW/MMIWG classification. None of those connections is inferred. An apparent “56 years old” in search snippets belongs to an adjacent index entry, not to Keisha. No original funeral-home notice was recovered in this pass. No unrelated people with similar names are included.
+FIRST-PERSON FAMILY ACCOUNT: On December 16, 2026, Adrien D. Thomas stated in this research conversation that Keisha Adrianna Dawn Thomas is his daughter [S29]. The relationship is now recorded on his testimony, rather than inferred from a shared surname. The retrieved memorial does not independently identify Adrien as a relative, give a cause of death, or establish an MMIW/MMIWG classification. No cause of death or case classification is inferred. An apparent “56 years old” in search snippets belongs to an adjacent index entry, not to Keisha. No original funeral-home notice was recovered in this pass. No unrelated people with similar names are included.
 
 ### Research limits
 
 This is an expanded public-source register, not an exhaustive background check. Searches covered the exact name, public aliases, music, work, activism, political website and software profile. Private family information, personal contact information and unrelated namesake records are excluded. No new verified connection to Kari Bailey, Dan Crawford, provincial-party leadership or Idle No More founding was found in this pass.
+
+### Facebook advocacy claim: 2008
+
+FIRST-PERSON ACCOUNT: On December 16, 2026, Adrien pointed to Facebook posts and asserted a 2008 MMIW creator claim [S29]. The original Facebook page, post URLs, creation records and dated posts have not yet been retrieved. Searches did not verify the asserted 2008 publication; Facebook access through the search tool was blocked.
+
+The indexed June 7, 2025 Strange Brew transcript records a similar retrospective claim near 02:06, referring to 2008/2009, and a later account near 01:06:36–01:07:06 about relinquishing a page around 2013 [S8]. Automated wording is imperfect and the original audio has not been checked. This supports that the claim was publicly expressed, not that the dates or authorship have been independently established.
+
+The exact scope needs the original Facebook evidence: creation of a particular page or campaign, early use of a name/acronym, and founding the broader movement are different claims. Earlier Sisters in Spirit advocacy [S16] prevents treating a 2008 page-creation claim alone as proof of originating all MMIW advocacy. Preserve Adrien’s account while seeking the original dated record.
 
 ## Follow-up evidence needed
 
@@ -174,6 +182,8 @@ Sources reviewed or retrieved during this conversation, 2026-12-16. URLs are liv
 - S26: https://github.com/ProCityHub — public self-published identity links and project attribution; retrieved December 16, 2026.
 - S27: https://ca.linkedin.com/in/adrien-thomas-91a583214 — indexed professional profile; direct open failed; identity continuity provisional.
 - S28: https://www.echovita.com/ca/obituaries/sk/spiritwood/keisha-adrianna-dawn-thomas-14645042 — exact-name memorial; no kinship or cause-of-death finding.
+
+- S29: Adrien D. Thomas, first-person statement in this research conversation, December 16, 2026: identifies Keisha as his daughter and points to a 2008 Facebook MMIW creator claim. No public post URL supplied; not independently authenticated archival evidence.
 
 ## Validation boundaries
 
