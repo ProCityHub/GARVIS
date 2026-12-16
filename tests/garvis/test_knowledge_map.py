@@ -5,7 +5,7 @@ from garvis.knowledge_map import investigate
 ROOT = Path(__file__).resolve().parents[2] / 'src' / 'garvis'
 PINNED = {
     'body_brain_evaluator': 'f7ba5e03d47208a263160038d81b7c944d6d3797',
-    'article_xix_math': 'f5a1889865fa4480aed748f77267e92fd7d2846f',
+    'article_xix_math': '098a9e7a0616a09920a800cb2d1f355400984ca2',
 }
 
 

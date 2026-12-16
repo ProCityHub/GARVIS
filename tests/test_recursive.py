@@ -63,7 +63,7 @@ def test_recovery(tmp_path):
 def test_real_source(tmp_path):
     names = ["article_xix_learning", "article_xix_math", "body_brain_evaluator"]
     pins = {n: blob_id((ROOT / (n + ".py")).read_bytes()) for n in names}
-    assert pins["article_xix_math"] == "f5a1889865fa4480aed748f77267e92fd7d2846f"
+    assert pins["article_xix_math"] == "098a9e7a0616a09920a800cb2d1f355400984ca2"
     assert pins["body_brain_evaluator"] == "f7ba5e03d47208a263160038d81b7c944d6d3797"
     path = tmp_path / "knowledge.sqlite"
     result = propagate(ROOT, "article_xix_learning", pins, path)
