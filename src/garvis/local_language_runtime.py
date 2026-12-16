@@ -209,7 +209,8 @@ def render_local_prompt(
         )
 
     parts.append(f"User request: {json.dumps(envelope.request, ensure_ascii=False)}")
-    return " ".join(parts)
+    # llama-simple-chat reads one turn per line. JSON strings already escape CR/LF.
+    return " ".join(" ".join(parts).splitlines())
 
 
 def clean_model_output(text: str) -> str:

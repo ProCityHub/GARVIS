@@ -75,3 +75,16 @@ def test_existing_rsi_implementation_accepts_only_verified_update() -> None:
     assert failed.updated is False and failed.next_state == 2.0
     assert ambiguous.updated is False and ambiguous.next_state == 2.0
     assert isclose(rsi_transition(3.0, 3.0, "VERIFIED").next_state, 3.0)
+
+
+def test_single_chat_turn_preserves_guidance_and_escaped_evidence() -> None:
+    prompt = render_local_prompt(
+        classify_request("Hello"),
+        repository_context="line one\r\nline two",
+        external_context="first\nsecond",
+    )
+    assert (prompt + "\n").splitlines() == [prompt]
+    assert " ".join(render_conversation_basis().splitlines()) in prompt
+    assert r"line one\r\nline two" in prompt
+    assert r"first\nsecond" in prompt
+    assert prompt.endswith('User request: "Hello"')
