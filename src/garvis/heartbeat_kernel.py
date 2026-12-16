@@ -279,8 +279,13 @@ def lambda_candidate(
     observer = positive(observer)
     actor = positive(actor)
     bridge = positive(bridge)
-    result = observer * (actor ** lam) * (bridge ** (1.0 - lam))
-    return positive(result)
+    o, oe = math.frexp(observer)
+    a, ae = math.frexp(actor ** lam)
+    b, be = math.frexp(bridge ** (1.0 - lam))
+    try:
+        return positive(math.ldexp(o * a * b, oe + ae + be))
+    except OverflowError as exc:
+        raise ValueError("comparison result exceeds the finite float range") from exc
 
 
 def benchmark_phi(
@@ -289,6 +294,8 @@ def benchmark_phi(
     bridge: float,
     target: float,
 ) -> Mapping[str, Any]:
+    if isinstance(target, bool) or not isinstance(target, (int, float)) or not math.isfinite(target):
+        raise ValueError("benchmark target must be finite")
     phi_value = phi_candidate(observer, actor, bridge)
     phi_error = None if phi_value is None else abs(phi_value - target)
     best = None
