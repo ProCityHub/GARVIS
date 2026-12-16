@@ -194,9 +194,33 @@ Reviewed December 16, 2026. These observations describe visible screenshot conte
 - This provides a candidate distribution chain: The Great Rebellion live post → Nicholasfreedom Ewanchuk supportive share → SpugMukkin critical repost. Original URLs, timestamps, authenticity and completeness remain unverified. A visible “12 shares” is a screenshot count, not a verified list of sharers or audience reach.
 - Eight overlapping map screenshots include convoy, Wexit, Coutts and other political labels. They explicitly include “Connections still need to be clarified.” No author, publication date, legend or complete source URL is visible. Lines and proximity do not establish a relationship, membership, endorsement or wrongdoing. The loaded fragment of an Amazon-hosted URL does not establish the publisher.
 - A separate rotated photograph shows a cropped signature/witness section with printed titles including Clan Mother Bright Star, Chief Crazy Bear, Chief Little Wolverine, Grand Chief Buffalo Eagle and Clan Mother White Bear. Signatures and red impressions are visible. The title, full operative text and date are absent; authenticity, signatories’ authority and any relationship to Adrien are not established.
-- None of these supplied images visibly contains a child-kidnapping accusation against Adrien or Pro City Drywall. They do not resolve that research lead.
+- None of that initial batch of supplied images visibly contains a child-kidnapping accusation against Adrien or Pro City Drywall. A later screenshot, described below, supplies the previously missing allegation.
 
 Source: images supplied by the requester in this conversation. The images themselves were not republished to GitHub; this register adds limited descriptive observations only.
+
+## Subsequent supplied evidence: memorial program and accusation screenshot
+
+Reviewed December 16, 2026. These are observations of requester-supplied images, not authentication of original documents or social-media accounts.
+
+### Memorial program
+
+The supplied Beau Lac-branded memorial program is headed “In loving memory of Keisha Adrianna Dawn Thomas” and explicitly lists “Her father: Adrien D. Thomas.” It records birth on June 23, 2000 in Saskatoon, Saskatchewan, death on April 28, 2022 in Edmonton, Alberta, and age 21. It lists a May 13, 2022 funeral at Pelican Lake First Nation High School Gym.
+
+This provides documentary support within the supplied material for Adrien’s family statement, beyond the earlier Echovita summary. The program’s original issuance has not been independently authenticated. No cause of death or MMIWG case classification appears in the supplied program. Other relatives’ names and the child’s photograph are not reproduced here.
+
+### Accusation screenshot: previously missing source now supplied
+
+The screenshot displays a Facebook post attributed to the account name “Desjarlais Alex” in the group “RANDALL’S REZ RIDER’S.” Its caption alleges that a man talks about kidnapping and selling Indigenous children and associates him with an Edmonton drywall business. Below it are an alleged Messenger conversation labelled “Adrien Thomas” and a photograph of a van bearing PRO-CITY DRYWALL branding.
+
+The embedded message purports to address “Tim” and claims income from travelling between reserves and picking up children. The outer poster’s kidnapping-and-selling characterization must be distinguished from the embedded wording. The screenshot alone does not authenticate the sender, message, account, conversation completeness, or alleged conduct. A profile label and photograph cannot establish message authorship. No face identification is performed.
+
+Only relative post age (“23m”) and a message time of day are visible, not a calendar date. No original post URL, full conversation export, corroborating witness evidence, police report or court finding accompanies this image. It is evidence of the accusation as represented in a supplied screenshot, not evidence that a kidnapping occurred. It also does not establish whether the message was genuine, altered or fabricated. Telephone and licence-plate details are omitted.
+
+CORRECTION: the previous search result was “no matching verifiable accusation located.” The supplied screenshot now provides a specific, attributable allegation lead; its authenticity and substance remain unverified. No conclusion of criminal conduct is adopted.
+
+### Rock images
+
+Two additional supplied photographs show similar rock markings: figures, branching lines, circles and a cross-like mark. Their precise provenance, date and authorized cultural interpretation have not been verified in this review. They do not establish a relationship to the accusation, the memorial, or any contemporary person’s prophetic identity. The attached video has not been reviewed in this update.
 
 ## Validation boundaries
 
