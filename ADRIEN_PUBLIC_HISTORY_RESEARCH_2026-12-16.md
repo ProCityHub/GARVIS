@@ -185,6 +185,19 @@ Sources reviewed or retrieved during this conversation, 2026-12-16. URLs are liv
 
 - S29: Adrien D. Thomas, first-person statement in this research conversation, December 16, 2026: identifies Keisha as his daughter and points to a 2008 Facebook MMIW creator claim. No public post URL supplied; not independently authenticated archival evidence.
 
+## User-supplied screenshots: distribution evidence and limits
+
+Reviewed December 16, 2026. These observations describe visible screenshot content; original posts and map provenance were not independently recovered.
+
+- The final screenshot shows an outer post attributed to SpugMukkin (@SpugMukkin), dated “Feb 23” without a visible year. Its caption alleges a swastika flag display at the Whistlestop Cafe. This establishes what the screenshot attributes to the account, not independent venue verification.
+- The embedded Facebook share is attributed to Nicholasfreedom Ewanchuk. Its visible caption expresses support for “Adriane” and says the poster will stand beside him in Winnipeg. The embedded source is labelled “The Great Rebellion was live” and “Adrian Thomas & TheGr8Rebellion.” Preserve these spelling variants. The image shows two people holding a red flag with a central design; neither person is identified through face recognition.
+- This provides a candidate distribution chain: The Great Rebellion live post → Nicholasfreedom Ewanchuk supportive share → SpugMukkin critical repost. Original URLs, timestamps, authenticity and completeness remain unverified. A visible “12 shares” is a screenshot count, not a verified list of sharers or audience reach.
+- Eight overlapping map screenshots include convoy, Wexit, Coutts and other political labels. They explicitly include “Connections still need to be clarified.” No author, publication date, legend or complete source URL is visible. Lines and proximity do not establish a relationship, membership, endorsement or wrongdoing. The loaded fragment of an Amazon-hosted URL does not establish the publisher.
+- A separate rotated photograph shows a cropped signature/witness section with printed titles including Clan Mother Bright Star, Chief Crazy Bear, Chief Little Wolverine, Grand Chief Buffalo Eagle and Clan Mother White Bear. Signatures and red impressions are visible. The title, full operative text and date are absent; authenticity, signatories’ authority and any relationship to Adrien are not established.
+- None of these supplied images visibly contains a child-kidnapping accusation against Adrien or Pro City Drywall. They do not resolve that research lead.
+
+Source: images supplied by the requester in this conversation. The images themselves were not republished to GitHub; this register adds limited descriptive observations only.
+
 ## Validation boundaries
 
 Manual checks: source attribution, chronological distinctions, source dependence, unresolved names, excluded contact details, and separation of observation from inference. This documentation-only addition does not modify mathematics, governance, protected files, runtime memory or code. No software execution tests or live CI results are claimed in this document.
