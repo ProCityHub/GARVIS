@@ -8,7 +8,7 @@ from collections import Counter, defaultdict, deque
 from dataclasses import asdict, dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable, cast
 
 
 def _canonical_math():
@@ -39,7 +39,7 @@ def _canonical_math():
 
 _math = _canonical_math()
 PHI = _math.PHI
-lattice_c = _math.lattice_c
+lattice_c = cast(Callable[[float, float, float], float], _math.lattice_c)
 
 
 def clamp01(value: float) -> float:
@@ -207,7 +207,7 @@ class HypercubeBrainEngine:
         self.cycle_id = 0
         self.truth = HypercubeTruthEngine()
 
-        self.working = deque(maxlen=working_capacity)
+        self.working: deque[CycleResult] = deque(maxlen=working_capacity)
         self.episodes: list[dict[str, Any]] = []
         self.semantic: dict[str, float] = {}
         self.events: list[dict[str, Any]] = []

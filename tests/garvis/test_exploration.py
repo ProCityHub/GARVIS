@@ -3,6 +3,7 @@
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from typing import Any
 
 from garvis.brain_binding import HeartbeatBrainBinding
 from garvis.exploration import explore
@@ -28,7 +29,7 @@ class ExplorationTests(unittest.TestCase):
         self.assertEqual(brain.checkpoint(), before)
 
     def test_propagation_before_language(self):
-        events = []
+        events: list[dict[str, Any]] = []
 
         def describe(state):
             self.assertEqual(events[-1]["stage"], "FINAL")
@@ -44,7 +45,7 @@ class ExplorationTests(unittest.TestCase):
         self.assertFalse(result["prediction_required"])
 
     def test_failed_transition_preserves_original(self):
-        events = []
+        events: list[dict[str, Any]] = []
 
         def transition(state):
             state["value"] = 99
@@ -56,7 +57,7 @@ class ExplorationTests(unittest.TestCase):
         self.assertEqual(events[1]["stage"], "INTERRUPTED")
 
     def test_nonfinite_candidate_is_not_silently_replaced(self):
-        events = []
+        events: list[dict[str, Any]] = []
         result = explore(1, lambda _: float("nan"), steps=1, record=events.append)
         self.assertEqual(result["error"], "ValueError")
         self.assertEqual(result["final_state"], 1)
