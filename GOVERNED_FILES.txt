@@ -1,24 +1,25 @@
 # GARVIS governed source.
-#
 # Owner and final authority: Adrien D. Thomas (ProCityHub/GARVIS).
 #
-# These files define how a change is authorized and validated. A THANOS
-# cycle may research, patch, test, and open a pull request against them --
-# nothing here is permanently frozen, and GARVIS can genuinely improve its
-# own governance. What it cannot do is certify that change itself, because
-# the validation profile for these files IS these files.
+# These files affect authorization, CI, evidence integrity and governance.
+# Proposed changes require human review and separate authorization.
 #
-# Enforcement order:
-#   1. .github/CODEOWNERS + branch protection  -- the wall (GitHub-side)
-#   2. this ledger + guard_check.py            -- the early signal (CI)
-#   3. thanos_mode.PROTECTED_PATHS             -- defense in depth (local)
+# Current reality (read-only GitHub inspection 2026-12-14):
+# BINARYBRAIN ruleset is active and requires Repository guard, but requires
+# zero approving reviews and does NOT enforce code-owner review.
+# The legacy pull_request guard can be replaced inside a PR workflow, so it
+# is a compatibility signal, NOT independent enforcement.
+# The pilot independent-authority workflow is NOT required until GitHub-side
+# event policy, check association and ruleset settings are verified.
 #
-# This ledger is read from the base branch. Editing it in a pull request
-# does not take effect for that pull request.
+# The ledger is read from the base branch. Editing it in a PR does not
+# change the base policy used to judge that PR.
 #
-# To change a file listed here, add a commit message line:
+# Existing legacy compatibility mechanism:
 #   AUDIT-EXCEPTION: <reason>
-# and obtain code-owner review.
+# This trailer is NOT authentication or evidence of Adrien's approval.
+# Independent authority must use authenticated, scoped, expiring grants
+# and fail closed until its actual enforcement is verified.
 
 # Authorization and gating
 src/garvis/creator_authority.py
@@ -40,5 +41,10 @@ PREREGISTRATION.md
 RETRACTIONS.md
 FROZEN_FILES.txt
 
-# The guard itself, and everything that runs it
+# Governance, workflows and executable CI configuration
+GOVERNED_FILES.txt
 .github/
+ci-fix-bot/
+pyproject.toml
+Makefile
+uv.lock

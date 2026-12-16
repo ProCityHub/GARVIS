@@ -11,9 +11,6 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from .lattice_cycle_cli import run_lattice_cycle_file
-from .resilient_runtime import ResilientGarvisRuntime
-
 if TYPE_CHECKING:
     from .assistant import GarvisAssistant
     from .capability_runtime import CapabilityAwareRuntime
@@ -86,6 +83,8 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def _run_local_lattice_cycle(args: argparse.Namespace) -> int:
+    from .lattice_cycle_cli import run_lattice_cycle_file
+
     if args.prompt or args.interactive:
         print(
             "GARVIS lattice-cycle error: --lattice-cycle cannot be "
@@ -300,6 +299,9 @@ async def _run(args: argparse.Namespace) -> int:
             session_db=args.db,
         )
     else:
+        # Remote runtime is optional: local Qwen must not need OpenAI installed.
+        from .resilient_runtime import ResilientGarvisRuntime
+
         # Integration point 1: construction automatically reloads the ledger.
         assistant = ResilientGarvisRuntime(
             model=args.model,
