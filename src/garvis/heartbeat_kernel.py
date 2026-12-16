@@ -296,8 +296,14 @@ def benchmark_phi(
 ) -> Mapping[str, Any]:
     if isinstance(target, bool) or not isinstance(target, (int, float)) or not math.isfinite(target):
         raise ValueError("benchmark target must be finite")
+    def residual(value: float) -> float:
+        difference = abs(value - target)
+        if not math.isfinite(difference):
+            raise ValueError("benchmark residual exceeds the finite float range")
+        return difference
+
     phi_value = phi_candidate(observer, actor, bridge)
-    phi_error = None if phi_value is None else abs(phi_value - target)
+    phi_error = None if phi_value is None else residual(phi_value)
     best = None
     if phi_value is not None and phi_error is not None:
         best = ("phi", ALPHA, phi_error, phi_value)
@@ -305,7 +311,7 @@ def benchmark_phi(
     for index in range(21):
         lam = index / 20.0
         value = lambda_candidate(observer, actor, bridge, lam)
-        error = abs(value - target)
+        error = residual(value)
         comparisons.append(
             {
                 "lambda": lam,
