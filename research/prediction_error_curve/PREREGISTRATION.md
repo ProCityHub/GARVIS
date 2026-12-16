@@ -61,9 +61,10 @@ on a concatenated lane, and no primary endpoint is their average.
 
 Canonical C is undefined when any of observer, actor, or bridge is
 missing, non-finite, or not strictly positive, on the frozen side or the
-measured side. An undefined C is a hold. It is counted under
-`undefined_c`. It is not entered as `0.0`. A mean over an empty defined
-set is null, not `0.0`.
+measured side. An integer that does not convert to a finite float is the
+same hold. An undefined C is counted under `undefined_c`. It is not
+entered as `0.0`. A mean over an empty defined set is null, not `0.0`.
+The remaining cycles are still read.
 
 An empirical episode with undefined C is excluded from the scored series.
 A `MODEL_ONLY` episode without a measured post stays in the model-only
@@ -81,10 +82,13 @@ Other exclusions, in this order:
    `broken_chain`.
 5. The episode nonce was already consumed by an earlier cycle in
    checkpoint order: `replayed`.
-6. There is no `PREDICT` record, `assess_records` reports
+6. The committed `PREDICT` record has a `sha256_basis` other than `body`:
+   `unbound_predict`. The body is not scored, because the stored digest
+   does not bind it.
+7. There is no `PREDICT` record, `assess_records` reports
    `predict_not_frozen`, or `predict_frozen_before_act` is false:
    `missing_frozen_predict`.
-7. A required later stage is absent: `incomplete`.
+8. A required later stage is absent: `incomplete`.
 
 ## Hypotheses
 

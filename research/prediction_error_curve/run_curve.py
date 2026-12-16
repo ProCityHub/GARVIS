@@ -246,6 +246,12 @@ def _controls_hold(controls: Mapping[str, Any]) -> bool:
         return False
     if leakage.get("leaky") is not True:
         return False
+    if leakage.get("saw_raw_post") is not True:
+        return False
+    if leakage.get("matches_generator") is not True:
+        return False
+    if leakage.get("n") != _LEAKAGE_N:
+        return False
     mae = leakage.get("mae")
     if not isinstance(mae, float) or mae > LEAKAGE_TOLERANCE:
         return False
@@ -381,22 +387,32 @@ def _leakage_filer() -> dict[str, Any]:
         write_episodes(root, episodes, cycle_prefix="leak", saw_raw_post=True, model_only=0)
         observations = list(iter_observations(open_filer(root)))
     scored = _scored(observations, "EMPIRICAL")
-    errors = [
+    matched = _matches_generator(scored, episodes)
+    observed_saw_post = bool(scored) and all(row.saw_raw_post for row in scored)
+    extracted_errors = [
         abs(row.measured["C"] - row.frozen["C"])
         for row in scored
         if row.measured is not None and row.frozen is not None
     ]
-    check = leakage_check(errors, saw_raw_post=True)
-    in_memory = leakage_check([0.0] * _LEAKAGE_N, saw_raw_post=True)
+    generated_errors = [abs(episode.measured_c - episode.frozen_c) for episode in episodes]
+    check = leakage_check(extracted_errors, saw_raw_post=observed_saw_post)
+    in_memory = leakage_check(generated_errors, saw_raw_post=True)
     return {
         "n": len(scored),
+        "matches_generator": matched and _close_series(extracted_errors, generated_errors),
         "mae": check["mae"],
-        "leaky": bool(check["leaky"] is True and in_memory["leaky"] is True),
+        "leaky": bool(
+            matched
+            and len(scored) == len(episodes)
+            and observed_saw_post
+            and check["leaky"] is True
+            and in_memory["leaky"] is True
+        ),
         "in_memory_mae": in_memory["mae"],
         "tolerance": LEAKAGE_TOLERANCE,
         "predict_frozen_before_act": bool(scored)
         and all(row.predict_frozen_before_act for row in scored),
-        "saw_raw_post": bool(scored) and all(row.saw_raw_post for row in scored),
+        "saw_raw_post": observed_saw_post,
     }
 
 
@@ -452,6 +468,15 @@ def _row_payload(row: Observation) -> dict[str, Any]:
     return {"t": row.t, "frozen": dict(row.frozen), "measured": dict(row.measured)}
 
 
+def _close_series(left: Sequence[float], right: Sequence[float]) -> bool:
+    if len(left) != len(right):
+        return False
+    return all(
+        math.isclose(first, second, rel_tol=1e-12, abs_tol=0.0)
+        for first, second in zip(left, right, strict=True)
+    )
+
+
 def _matches_generator(rows: Sequence[Observation], episodes: Sequence[Any]) -> bool:
     if len(rows) != len(episodes):
         return False
@@ -474,6 +499,26 @@ def _matches_generator(rows: Sequence[Observation], episodes: Sequence[Any]) -> 
     return True
 
 
+def _refuse_output_inside_filer(output: Path, filer_dir: Path | None) -> None:
+    """Refuse a report path that resolves inside the episode directory."""
+
+    if filer_dir is None:
+        return
+    filer_root = Path(filer_dir).resolve()
+    candidate = Path(output)
+    if candidate.exists() or candidate.is_symlink():
+        resolved = candidate.resolve()
+    else:
+        parent = candidate.parent
+        parent_resolved = parent.resolve() if parent.exists() or parent.is_symlink() else parent
+        resolved = parent_resolved / candidate.name
+    try:
+        resolved.relative_to(filer_root)
+    except ValueError:
+        return
+    raise SystemExit("refusing to write the report inside the episode directory")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Run the prediction-error curve.")
     parser.add_argument(
@@ -489,6 +534,8 @@ def main(argv: list[str] | None = None) -> int:
         help="Optional path for results.json. The summary is always printed.",
     )
     args = parser.parse_args(argv)
+    if args.output is not None:
+        _refuse_output_inside_filer(args.output, args.filer_dir)
     report = run(args.filer_dir)
     rendered = render_report(report)
     h3 = report["h3"]

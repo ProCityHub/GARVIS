@@ -12,16 +12,20 @@ from typing import Any, TypedDict
 import pytest
 
 from research.prediction_error_curve.analysis import (
+    _RESAMPLE_BUDGET_BYTES,
     BENCHMARK_N,
     N_PERMUTATIONS,
     OUTCOME_AFFIRMED,
     OUTCOME_INSUFFICIENT,
     OUTCOME_NEGATIVE,
+    _chunk_width,
     absolute_error,
     baseline_predictions,
     bootstrap_slope_ci,
     exclusion_counts,
     h1_outcome,
+    h2_outcome,
+    last_third_bounds,
     leakage_check,
     mae,
     negative_trend,
@@ -30,15 +34,20 @@ from research.prediction_error_curve.analysis import (
     spearman_rho,
     theil_sen_slope,
 )
-from research.prediction_error_curve.extract import iter_observations, open_filer
+from research.prediction_error_curve.extract import Observation, iter_observations, open_filer
 from research.prediction_error_curve.run_curve import (
+    _LEAKAGE_N,
     HASHED_FILES,
+    _controls_hold,
+    _matches_generator,
+    _refuse_output_inside_filer,
     render_report,
     run,
     verify_sha256sums,
 )
 from research.prediction_error_curve.simulate import (
     SIGMA0,
+    copied_stream,
     synthetic_stream,
     write_episodes,
 )
@@ -59,6 +68,12 @@ def test_undefined_residual_is_held_and_not_zero() -> None:
     assert rmse([None]) != 0.0
     # A null beside a real residual does not pull the mean toward zero.
     assert mae([None, 1.0]) == pytest.approx(1.0)
+    assert rmse([None]) is None
+    assert rmse([0.0, None, 0.0]) == 0.0
+    assert rmse([0.0, 0.0]) == 0.0
+    large = rmse([1e200, -1e200])
+    assert large is not None and math.isfinite(large)
+    assert large == pytest.approx(1e200)
     assert skill_score(None, 1.0) is None
     assert skill_score(0.2, 0.0) is None
     assert skill_score(0.2, None) is None
@@ -120,6 +135,18 @@ def test_h1_gate_and_leakage_flag() -> None:
     assert hidden["mae"] != 0.0
     assert hidden["leaky"] is False
     assert exclusion_counts([None, "undefined_c", "stale", "undefined_c"])["undefined_c"] == 2
+    unmarked = leakage_check([0.0, 0.0], saw_raw_post=False)
+    assert unmarked["mae"] == 0.0
+    assert unmarked["leaky"] is False
+    assert last_third_bounds(2) is None
+    assert last_third_bounds(5) is None
+    assert last_third_bounds(6) == (4, 6)
+    assert h2_outcome({}, n_scored=4, minimum_n=2) == OUTCOME_INSUFFICIENT
+    assert h2_outcome({}, n_scored=5, minimum_n=2) == OUTCOME_INSUFFICIENT
+    assert _chunk_width(3_160, 2_500) == 2_500
+    too_wide = _RESAMPLE_BUDGET_BYTES // 8 + 1
+    with pytest.raises(ValueError, match="budget"):
+        _chunk_width(too_wide, 10)
 
 
 def test_exclusions_are_counted_and_lanes_stay_separate(tmp_path: Path) -> None:
@@ -132,9 +159,9 @@ def test_exclusions_are_counted_and_lanes_stay_separate(tmp_path: Path) -> None:
     _file_undefined(tmp_path, "bad-c")
     _file_partial(tmp_path, "partial")
     _file_without_post(tmp_path, "mid")
-    before = _tree_digest(tmp_path)
+    before = _file_digests(tmp_path)
     observations = list(iter_observations(open_filer(tmp_path)))
-    after = _tree_digest(tmp_path)
+    after = _file_digests(tmp_path)
     assert before == after
     counts = exclusion_counts([row.exclusion_reason for row in observations])
     assert counts["broken_chain"] == 1
@@ -158,6 +185,67 @@ def test_exclusions_are_counted_and_lanes_stay_separate(tmp_path: Path) -> None:
     assert {row.t for row in empirical}.isdisjoint({row.t for row in model_only})
     assert SIGMA0 == pytest.approx(0.05)
     assert BENCHMARK_N == 80
+
+
+def test_overflow_and_unbound_predict_are_held_without_aborting(tmp_path: Path) -> None:
+    draws = synthetic_stream(2, learning=False, seed=41)
+    write_episodes(tmp_path, draws, cycle_prefix="ep", model_only=0)
+    _set_predict_observer(tmp_path, "ep-0001", 10**309)
+    _mark_predict_unbound(tmp_path, "ep-0002")
+    observations = list(iter_observations(open_filer(tmp_path)))
+    by_cycle = {row.cycle_id: row for row in observations}
+    assert by_cycle["ep-0001"].exclusion_reason == "undefined_c"
+    assert by_cycle["ep-0001"].measured is None
+    assert by_cycle["ep-0001"].frozen is None
+    assert by_cycle["ep-0002"].exclusion_reason == "unbound_predict"
+    assert by_cycle["ep-0002"].lane is None
+    assert exclusion_counts([row.exclusion_reason for row in observations])["undefined_c"] == 1
+    assert exclusion_counts([row.exclusion_reason for row in observations])["unbound_predict"] == 1
+
+
+def test_leakage_gate_requires_extracted_flag_and_every_row() -> None:
+    episodes = copied_stream(_LEAKAGE_N)
+    rows = [_copied_observation(episode.t, episode) for episode in episodes]
+    assert _matches_generator(rows, episodes) is True
+    assert _matches_generator(rows[:-1], episodes) is False
+    held = _controls_hold(_control_report())
+    assert held is True
+    missing_flag = _control_report()
+    missing_flag["leakage_control"]["saw_raw_post"] = False
+    assert _controls_hold(missing_flag) is False
+    short = _control_report()
+    short["leakage_control"]["n"] = _LEAKAGE_N - 1
+    short["leakage_control"]["matches_generator"] = False
+    assert _controls_hold(short) is False
+
+
+def test_output_path_inside_the_filer_is_refused(tmp_path: Path) -> None:
+    filer = tmp_path / "episodes"
+    filer.mkdir()
+    checkpoint = filer / "checkpoints.jsonl"
+    checkpoint.write_text("{}\n", encoding="utf-8")
+    outside = tmp_path / "reports" / "results.json"
+    _refuse_output_inside_filer(outside, filer)
+    with pytest.raises(SystemExit, match="episode directory"):
+        _refuse_output_inside_filer(checkpoint, filer)
+    alias = tmp_path / "alias.jsonl"
+    alias.symlink_to(checkpoint)
+    with pytest.raises(SystemExit, match="episode directory"):
+        _refuse_output_inside_filer(alias, filer)
+
+
+def test_file_digests_keep_names_and_contents_apart(tmp_path: Path) -> None:
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    first.mkdir()
+    second.mkdir()
+    (first / "a").write_bytes(b"bX")
+    (second / "ab").write_bytes(b"X")
+    assert _file_digests(first) != _file_digests(second)
+    renamed = tmp_path / "renamed"
+    renamed.mkdir()
+    (renamed / "b").write_bytes(b"bX")
+    assert _file_digests(first) != _file_digests(renamed)
 
 
 def test_preregistration_locks_rules_and_src_does_not_import_harness() -> None:
@@ -195,12 +283,12 @@ def test_seeded_run_is_byte_identical_and_read_only(tmp_path: Path) -> None:
     draws = synthetic_stream(1, learning=False, seed=23)
     write_episodes(tmp_path, draws, cycle_prefix="keep", model_only=0)
     _file_undefined(tmp_path, "held-c")
-    before = _tree_digest(tmp_path)
+    before = _file_digests(tmp_path)
     verify_sha256sums()
     first = run(tmp_path)
-    midway = _tree_digest(tmp_path)
+    midway = _file_digests(tmp_path)
     second = run(tmp_path)
-    after = _tree_digest(tmp_path)
+    after = _file_digests(tmp_path)
     assert before == midway == after
     rendered = render_report(first)
     assert render_report(second) == rendered
@@ -222,6 +310,9 @@ def test_seeded_run_is_byte_identical_and_read_only(tmp_path: Path) -> None:
     assert h3["positive_control"]["n_empirical"] == BENCHMARK_N
     assert h3["leakage_control"]["leaky"] is True
     assert h3["leakage_control"]["mae"] == 0.0
+    assert h3["leakage_control"]["n"] == _LEAKAGE_N == 6
+    assert h3["leakage_control"]["matches_generator"] is True
+    assert h3["leakage_control"]["saw_raw_post"] is True
     assert h3["leakage_control"]["predict_frozen_before_act"] is True
     minimum_n = h3["minimum_n"]
     assert isinstance(minimum_n, int)
@@ -249,13 +340,117 @@ def test_seeded_run_is_byte_identical_and_read_only(tmp_path: Path) -> None:
     }
 
 
-def _tree_digest(root: Path) -> str:
-    digest = hashlib.sha256()
+def _control_report() -> dict[str, Any]:
+    return {
+        "positive_control": {
+            "extract_matches_generator": True,
+            "h1": OUTCOME_AFFIRMED,
+            "predict_frozen_before_act": True,
+            "saw_raw_post": False,
+            "pooled": False,
+        },
+        "leakage_control": {
+            "leaky": True,
+            "saw_raw_post": True,
+            "matches_generator": True,
+            "n": _LEAKAGE_N,
+            "mae": 0.0,
+            "predict_frozen_before_act": True,
+        },
+        "minimum_n": 60,
+        "smaller_grid_point": {"n": 56, "power": 0.75},
+        "power_at_minimum_n": 0.9,
+        "power_at_benchmark_n": 1.0,
+        "false_positive_rate_at_minimum_n": 0.0,
+        "false_positive_rate_at_benchmark_n": 0.0,
+    }
+
+
+def _copied_observation(index: int, episode: Any) -> Observation:
+    values = {
+        "O": episode.measured_o,
+        "A": episode.measured_a,
+        "B": episode.measured_b,
+        "C": episode.measured_c,
+    }
+    return Observation(
+        t=index,
+        cycle_id=f"leak-{index:04d}",
+        frozen=dict(values),
+        measured=dict(values),
+        lane="EMPIRICAL",
+        exclusion_reason=None,
+        predict_frozen_before_act=True,
+        saw_raw_post=True,
+    )
+
+
+def _set_predict_observer(root: Path, cycle_id: str, value: int) -> None:
+    from hashlib import sha256
+
+    from garvis.episodes.filer import STAGES, canonical_bytes, chain_digest
+
+    records: list[dict[str, Any]] = []
+    for stage in STAGES:
+        path = root / cycle_id / f"{stage}.jsonl"
+        if not path.exists():
+            continue
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                records.append(json.loads(line))
+    predict = next(record for record in records if record["stage"] == "PREDICT")
+    old_sha = str(predict["sha256"])
+    learning = predict["body"]["article_xix_learning"]
+    learning["measurements"]["observer"]["value"] = value
+    predict["sha256"] = sha256(canonical_bytes(predict["body"])).hexdigest()
+    predict["sha256_basis"] = "body"
+    new_sha = str(predict["sha256"])
+    old_ref = f"predict_sha256:{old_sha}"
+    new_ref = f"predict_sha256:{new_sha}"
+    for record in records:
+        references = record.get("references")
+        if isinstance(references, list):
+            record["references"] = [new_ref if item == old_ref else item for item in references]
+    previous = ""
+    for record in records:
+        record["prev_sha256"] = previous
+        record["chain_sha256"] = chain_digest(
+            previous,
+            str(record["sha256"]),
+            str(record["episode_nonce"]),
+            str(record["stage"]),
+        )
+        previous = str(record["sha256"])
+    grouped: dict[str, list[dict[str, Any]]] = {stage: [] for stage in STAGES}
+    for record in records:
+        grouped[str(record["stage"])].append(record)
+    for stage, rows in grouped.items():
+        if not rows:
+            continue
+        text = "".join(
+            json.dumps(row, sort_keys=True, separators=(",", ":")) + "\n" for row in rows
+        )
+        (root / cycle_id / f"{stage}.jsonl").write_text(text, encoding="utf-8")
+
+
+def _mark_predict_unbound(root: Path, cycle_id: str) -> None:
+    path = root / cycle_id / "PREDICT.jsonl"
+    record = json.loads(path.read_text(encoding="utf-8").splitlines()[0])
+    record["sha256_basis"] = "raw_bytes"
+    path.write_text(
+        json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n",
+        encoding="utf-8",
+    )
+
+
+def _file_digests(root: Path) -> dict[str, str]:
+    """Map each relative path to its own digest. A rename is not a content match."""
+
+    digests: dict[str, str] = {}
     files = sorted(path for path in root.rglob("*") if path.is_file())
     for path in files:
-        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
-        digest.update(path.read_bytes())
-    return digest.hexdigest()
+        digests[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return digests
 
 
 class _Provenance(TypedDict):

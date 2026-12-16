@@ -31,6 +31,7 @@ EXCLUSION_REASONS: tuple[str, ...] = (
     "stale",
     "missing_frozen_predict",
     "incomplete",
+    "unbound_predict",
 )
 
 N_PERMUTATIONS = 10_000
@@ -58,6 +59,7 @@ OUTCOME_INSUFFICIENT = "INSUFFICIENT_N"
 
 _PERM_CHUNK = 2_500
 _BOOT_CHUNK = 2_000
+_RESAMPLE_BUDGET_BYTES = 64 * 1024 * 1024
 
 
 def stream_seed(base: int, n: int, replicate: int, *, learning: bool) -> int:
@@ -120,12 +122,21 @@ def mae(absolute_errors: Sequence[float | None]) -> float | None:
 
 
 def rmse(residuals: Sequence[float | None]) -> float | None:
-    """Root mean square of defined signed residuals. Null when undefined."""
+    """Root mean square of defined signed residuals. Null when undefined.
+
+    Residuals are scaled by the largest absolute value before squaring so a
+    representable root does not overflow the intermediate sum of squares.
+    An empty defined set stays null. An all-zero set returns ``0.0``.
+    """
 
     defined = defined_numbers(residuals)
     if not defined:
         return None
-    return math.sqrt(sum(value * value for value in defined) / len(defined))
+    scale = max(abs(value) for value in defined)
+    if scale == 0.0:
+        return 0.0
+    total = sum((value / scale) ** 2 for value in defined)
+    return scale * math.sqrt(total / len(defined))
 
 
 def skill_score(mae_model: float | None, mae_baseline: float | None) -> float | None:
@@ -202,6 +213,28 @@ def _percentile_type7(sorted_values: Sequence[float], quantile: float) -> float:
     return sorted_values[lower] * (1.0 - weight) + sorted_values[upper] * weight
 
 
+def _chunk_width(n_pairs: int, requested: int) -> int:
+    """Fit a resample chunk to the slope-array budget.
+
+    One row is ``n_pairs`` float64 slopes. If that row alone exceeds the
+    budget, raise before any array is allocated. The registered draw count
+    is unchanged; only the chunk width shrinks.
+    """
+
+    if isinstance(requested, bool) or not isinstance(requested, int) or requested <= 0:
+        raise ValueError("requested chunk width must be a positive integer")
+    if n_pairs < 1:
+        return requested
+    row_bytes = n_pairs * 8
+    if row_bytes > _RESAMPLE_BUDGET_BYTES:
+        raise ValueError(
+            f"one resample needs {row_bytes} bytes for {n_pairs} pair slopes; "
+            f"the budget is {_RESAMPLE_BUDGET_BYTES} bytes"
+        )
+    fitted = _RESAMPLE_BUDGET_BYTES // row_bytes
+    return min(requested, fitted)
+
+
 def _extreme_limit(n_perm: int) -> int:
     """Largest ``b`` that still satisfies ``(b + 1) / (n_perm + 1) < alpha``."""
 
@@ -253,8 +286,9 @@ def negative_trend(
     generator = np.random.default_rng(seed)
     extreme = 0
     drawn = 0
+    pair_count = int(dx_valid.size)
     while drawn < n_perm:
-        width = min(_PERM_CHUNK, n_perm - drawn)
+        width = min(_chunk_width(pair_count, _PERM_CHUNK), n_perm - drawn)
         keys = generator.random((width, y_values.size))
         order = np.argsort(keys, axis=1)
         shuffled = y_values[order]
@@ -304,8 +338,9 @@ def bootstrap_slope_ci(
     generator = np.random.default_rng(seed)
     medians: list[float] = []
     drawn = 0
+    pair_count = count * (count - 1) // 2
     while drawn < n_resamples:
-        width = min(_BOOT_CHUNK, n_resamples - drawn)
+        width = min(_chunk_width(pair_count, _BOOT_CHUNK), n_resamples - drawn)
         chosen = generator.integers(0, count, size=(width, count))
         xb = x_values[chosen]
         yb = y_values[chosen]
@@ -511,7 +546,7 @@ def h2_outcome(
 ) -> str:
     """Affirm H2 when persistence and the running mean lose on every axis."""
 
-    if minimum_n is None or n_scored < minimum_n:
+    if minimum_n is None or n_scored < minimum_n or last_third_bounds(n_scored) is None:
         return OUTCOME_INSUFFICIENT
     for baseline in ("persistence", "running_mean"):
         for axis in AXES:

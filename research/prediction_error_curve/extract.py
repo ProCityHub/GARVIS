@@ -99,12 +99,18 @@ def _observe(
         filer.validate_chain(cycle_id)
     except EpisodeOrderError as exc:
         return _excluded(position, cycle_id, _classify_chain(records, exc))
-    assessment = assess_records(records)
+    try:
+        assessment = assess_records(records)
+    except OverflowError:
+        return _excluded(position, cycle_id, "undefined_c")
     nonce = assessment.episode_nonce
     if isinstance(nonce, str) and nonce in seen_nonces:
         return _excluded(position, cycle_id, "replayed")
     if isinstance(nonce, str):
         seen_nonces.add(nonce)
+    predict = _first(records, "PREDICT")
+    if predict is not None and predict.get("sha256_basis") != "body":
+        return _excluded(position, cycle_id, "unbound_predict")
     if assessment.reason == "incomplete":
         if _first(records, "PREDICT") is None:
             return _excluded(position, cycle_id, "missing_frozen_predict")
@@ -272,7 +278,10 @@ def _first(records: list[dict[str, Any]], stage: str) -> dict[str, Any] | None:
 def _positive_number(value: object) -> float | None:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    number = float(value)
+    try:
+        number = float(value)
+    except (OverflowError, ValueError):
+        return None
     if number <= 0.0 or number != number or number in (float("inf"), float("-inf")):
         return None
     return number
