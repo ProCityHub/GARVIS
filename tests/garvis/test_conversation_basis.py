@@ -88,3 +88,13 @@ def test_single_chat_turn_preserves_guidance_and_escaped_evidence() -> None:
     assert r"line one\r\nline two" in prompt
     assert r"first\nsecond" in prompt
     assert prompt.endswith('User request: "Hello"')
+
+
+def test_prompt_preserves_unicode_evidence_as_json() -> None:
+    import json
+
+    evidence = "Cree ᓀᐦᐃᔭᐍᐏᐣ\u0085α\u2028β\u2029φ"
+    prompt = render_local_prompt(classify_request("Hello"), repository_context=evidence)
+    payload = prompt.split("evidence block verbatim: ", 1)[1]
+    assert json.JSONDecoder().raw_decode(payload)[0] == evidence
+    assert prompt.splitlines() == [prompt]

@@ -210,7 +210,9 @@ def render_local_prompt(
 
     parts.append(f"User request: {json.dumps(envelope.request, ensure_ascii=False)}")
     # llama-simple-chat reads one turn per line. JSON strings already escape CR/LF.
-    return " ".join(" ".join(parts).splitlines())
+    # Escape Unicode line separators before flattening guidance so JSON decodes losslessly.
+    prompt = " ".join(parts).translate({0x85: r"\u0085", 0x2028: r"\u2028", 0x2029: r"\u2029"})
+    return " ".join(prompt.splitlines())
 
 
 def clean_model_output(text: str) -> str:
