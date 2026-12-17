@@ -2,12 +2,15 @@ import math
 
 import pytest
 
+from garvis.article_xix_math import Measurement
 from garvis.creator_authority import CreatorAuthority
 from garvis.heartbeat_kernel import (
     ALPHA,
     BETA,
     ClaimStatus,
     benchmark_phi,
+    lambda_candidate,
+    phi_candidate,
 )
 from garvis.heartbeat_service import AutomaticHeartbeatService
 from garvis.self_authority import GarvisSelfAuthority, InternalAction
@@ -66,6 +69,42 @@ def test_phi_is_benchmarked_not_privileged() -> None:
     assert len(result["comparisons"]) == 21
 
 
+
+def test_heartbeat_does_not_fabricate_oab_measurements(tmp_path) -> None:
+    service = AutomaticHeartbeatService(tmp_path)
+    try:
+        state = service.run_once()
+        baseline = state.raw_post["phi_baseline"]
+        assert baseline["status"] == "NO_RESONANT_ESTIMATE"
+        assert baseline["coherence_candidate"] is None
+        assert baseline["frozen_measurements"] is None
+        assert baseline["empirical_verified"] is False
+        assert service.rsi is None
+    finally:
+        service.close()
+
+
+def test_heartbeat_propagates_only_sourced_oab_candidate(tmp_path) -> None:
+    measured = {
+        key: Measurement(value, key, "dimensionless", "synthetic test fixture",
+                         "2026-12-15T00:00:00Z")
+        for key, value in (("observer", 2.0), ("actor", 3.0), ("bridge", 4.0))
+    }
+    service = AutomaticHeartbeatService(tmp_path, initial_rsi=1.5)
+    try:
+        state = service.run_once(measured, mathematical_model_only=True)
+        baseline = state.raw_post["phi_baseline"]
+        expected = 2.0 * 3.0**ALPHA * 4.0**BETA
+        assert baseline["coherence_candidate"] == pytest.approx(expected)
+        assert baseline["status"] == "HYPOTHESIS_UNDER_TEST"
+        frozen = state.prediction["article_xix_learning"]["measurements"]
+        assert baseline["frozen_measurements"] == frozen
+        assert baseline["empirical_verified"] is False
+        assert service.rsi == 1.5
+    finally:
+        service.close()
+
+
 def test_real_heartbeat_runs_on_garvis_self_authority(tmp_path) -> None:
     service = AutomaticHeartbeatService(
         tmp_path,
@@ -95,3 +134,77 @@ def test_disabled_self_authority_blocks_internal_heartbeat(tmp_path) -> None:
             creator_authority=CreatorAuthority(),
             self_authority=GarvisSelfAuthority(enabled=False),
         )
+
+
+@pytest.mark.parametrize("invalid", [0.0, -1.0, math.inf, -math.inf, math.nan, True])
+@pytest.mark.parametrize("index", [0, 1, 2])
+def test_heartbeat_candidates_reject_invalid_domain(invalid, index) -> None:
+    values = [1.0, 1.0, 1.0]
+    values[index] = invalid
+    # Undefined canonical lattice inputs return no estimate, not a fake value.
+    assert phi_candidate(*values) is None
+    # Comparison functions reject the same invalid domain explicitly.
+    with pytest.raises(ValueError):
+        lambda_candidate(values[0], values[1], values[2], lam=ALPHA)
+
+
+
+def test_benchmark_candidate_rejects_overflow_result() -> None:
+    # Positive finite inputs may produce an unrepresentable result.
+    # No infinity may enter model comparison or verified learning.
+    with pytest.raises(ValueError):
+        lambda_candidate(1e308, 1e308, 1e308, lam=ALPHA)
+    assert phi_candidate(1e308, 1e308, 1e308) is None
+
+
+def test_heartbeat_candidates_preserve_canonical_formula() -> None:
+    expected = 2.0 * 3.0**ALPHA * 4.0**BETA
+    assert phi_candidate(2.0, 3.0, 4.0) == pytest.approx(expected)
+    assert lambda_candidate(2.0, 3.0, 4.0, ALPHA) == pytest.approx(expected)
+
+
+def test_internal_organ_roles_preserve_external_action_boundary(tmp_path) -> None:
+    service = AutomaticHeartbeatService(tmp_path)
+    try:
+        state = service.run_once()
+        assert state.status.value == "completed"
+        assert state.prediction["brain"]["external_action_allowed"] is False
+        assert state.plan["will"]["goal"] == "observe_internal_system"
+        assert state.plan["will"]["external_action_allowed"] is False
+        assert state.verification["judgment"]["verified"] is True
+        assert state.verification["judgment"]["external_action_allowed"] is False
+        assert service.side_effects.pending_count() == 0
+    finally:
+        service.close()
+
+
+@pytest.mark.parametrize("denied", [InternalAction.REASON, InternalAction.PREDICT,
+                                    InternalAction.PLAN])
+def test_internal_organ_respects_revoked_authority(tmp_path, denied) -> None:
+    authority = GarvisSelfAuthority(
+        allowed_actions=tuple(action.value for action in InternalAction if action is not denied)
+    )
+    service = AutomaticHeartbeatService(tmp_path, self_authority=authority)
+    try:
+        with pytest.raises(PermissionError):
+            service.run_once()
+        assert service.sequence == 0
+        assert service.side_effects.pending_count() == 0
+    finally:
+        service.close()
+
+
+def test_denied_judgment_cannot_train_verified_brain(tmp_path) -> None:
+    authority = GarvisSelfAuthority(
+        allowed_actions=tuple(action.value for action in InternalAction
+                              if action is not InternalAction.VERIFY)
+    )
+    service = AutomaticHeartbeatService(tmp_path, self_authority=authority)
+    try:
+        before = service.brain.checkpoint()["verified_cycles"]
+        state = service.run_once()
+        assert state.status.value == "failed"
+        assert service.brain.checkpoint()["verified_cycles"] == before
+        assert service.side_effects.pending_count() == 0
+    finally:
+        service.close()

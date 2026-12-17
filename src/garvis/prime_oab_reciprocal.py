@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import pi
-from typing import Iterable, Sequence, Tuple
+from typing import Sequence, Tuple
 
 
 CYCLE_SPAN = 1.8
@@ -208,7 +208,7 @@ def first_primes(count: int) -> Tuple[int, ...]:
     if isinstance(count, bool) or not isinstance(count, int) or count < 0:
         raise PrimeOABError("prime count must be a non-negative integer")
 
-    values = []
+    values: list[int] = []
     candidate = 2
     while len(values) < count:
         limit = int(candidate ** 0.5)

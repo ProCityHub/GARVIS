@@ -9,7 +9,7 @@ import os
 import time
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Mapping, Optional
+from typing import Any, Mapping, Optional, TypedDict
 
 from .article_xix_learning import freeze_math
 from .article_xix_math import Measurement, positive, rsi_transition
@@ -30,7 +30,6 @@ from .heartbeat_kernel import (
     OABState,
     PredictionWitnessLedger,
     SideEffectQueue,
-    benchmark_phi,
 )
 from .heartbeat_self_dialogue import (
     build_internal_dialogue,
@@ -54,6 +53,12 @@ def alpha_omega_closure(next_phase: str | None) -> tuple[str, str]:
     if not observed:
         observed = PHASE_NAMES[oab_wrap_phase_index(PHASE_NAMES.index(omega))]
     return observed, f"{omega}->{observed}"
+
+
+class EpisodeSource(TypedDict):
+    producing_component: str
+    source: str
+    source_time: str
 
 
 class AutomaticHeartbeatService:
@@ -244,8 +249,8 @@ class AutomaticHeartbeatService:
         source_time = HeartbeatKernel._source_time(state.raw_pre)
         post = state.raw_post if state.raw_post is not None else {"error": state.error}
         diff = state.diff if state.diff is not None else {"unavailable": True}
-        units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_delta" in diff else "unavailable"
-        common = {
+        units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_residual" in diff else "unavailable"
+        common: EpisodeSource = {
             "producing_component": "garvis.heartbeat_service",
             "source": "heartbeat.learn",
             "source_time": source_time,
@@ -488,6 +493,8 @@ class AutomaticHeartbeatService:
             math_witness = {"sequence_before": int(pre["sequence"]),
                             "sequence_delta": 1,
                             "sequence_expected": int(pre["sequence"]) + 1}
+            require_self_authority(self.self_authority, InternalAction.REASON)
+            require_self_authority(self.self_authority, InternalAction.PREDICT)
             brain = self.brain.assess(system)
             needs_attention = bool(
                 not system.get("repository_available", False)
@@ -537,8 +544,10 @@ class AutomaticHeartbeatService:
             proposal: Mapping[str, Any],
         ) -> Mapping[str, Any]:
             """Describe phase progression without authorizing a repair."""
+            require_self_authority(self.self_authority, InternalAction.PLAN)
             dialogue = dict(proposal["internal_dialogue"])
             return {
+                "will": {"goal": "observe_internal_system", "external_action_allowed": False},
                 "steps": PHASE_NAMES + ("RECEIVE",),
                 "proposal_kind": proposal["kind"],
                 "repair_candidate": dialogue.get(
@@ -564,32 +573,21 @@ class AutomaticHeartbeatService:
                     )
                 ]
             )
-            observer = 1.0
-            actor = 0.8
-            bridge = 0.6
-            target = 0.7
-            baseline = dict(
-                benchmark_phi(
-                    observer=observer,
-                    actor=actor,
-                    bridge=bridge,
-                    target=target,
-                )
-            )
-            baseline["raw_inputs"] = {
-                "observer": observer,
-                "actor": actor,
-                "bridge": bridge,
-                "target": target,
+            # Propagate only the sourced candidate frozen before ACT.
+            # No demonstration values or unsourced targets enter runtime evidence.
+            coherence_candidate = math_input.get("coherence")
+            baseline = {
+                "status": (
+                    "HYPOTHESIS_UNDER_TEST"
+                    if coherence_candidate is not None
+                    else "NO_RESONANT_ESTIMATE"
+                ),
+                "coherence_candidate": coherence_candidate,
+                "frozen_measurements": math_input.get("measurements"),
+                "provenance": "frozen_article_xix_learning",
+                "empirical_verified": False,
+                "operational_rsi_update": False,
             }
-            baseline["raw_observation"] = raw_observation(
-                observer,
-                actor,
-                bridge,
-                source="heartbeat_service.phi_baseline",
-                source_time="unavailable",
-                units="dimensionless",
-            )
             return {
                 "sequence": self.sequence,
                 "genesis_post_system": observe_system(self.repository_root, self.side_effects.pending_count()).to_payload(),
@@ -607,6 +605,7 @@ class AutomaticHeartbeatService:
             pred: Mapping[str, Any],
         ) -> Mapping[str, Any]:
             """Compare sequence and return phase with the frozen prediction."""
+            require_self_authority(self.self_authority, InternalAction.VERIFY)
             expected = int(pred["next_sequence"])
             observed = int(post["sequence"])
             witness = pred.get("article_xix_math", {})
@@ -650,6 +649,11 @@ class AutomaticHeartbeatService:
                       pre_value == post_value and pre_system.get("branch") == post_system.get("branch"))
             return {
                 "genesis_context_observation": {"key": context.get("key"), "value": int(post_value) if type(post_value) is bool else None, "verified": stable, "prediction": context.get("value"), "matched": context.get("value") == int(post_value) if type(post_value) is bool and context.get("value") is not None else None},
+                "judgment": {
+                    "scope": "internal_software_cycle",
+                    "verified": math_verified and not contradictions,
+                    "external_action_allowed": False,
+                },
                 "article_xix_math_verified": math_verified,
                 "article_xix_measurements_verified": False,
                 "article_xix_measurements_status": "AMBIGUOUS",
@@ -686,9 +690,9 @@ class AutomaticHeartbeatService:
                 is_protected=lambda _proposal: False,
                 execute_internal=execute_internal,
                 verify=verify,
-                diff=lambda pre, post: {
-                    "sequence_delta": (
-                        int(post["sequence"]) - int(pre["sequence"])
+                diff=lambda pred, post: {
+                    "sequence_residual": abs(
+                        int(post["sequence"]) - int(pred["next_sequence"])
                     ),
                     "returned_to_receive": (
                         post.get("next_phase") == "RECEIVE"

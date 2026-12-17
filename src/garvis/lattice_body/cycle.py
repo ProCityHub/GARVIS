@@ -45,11 +45,9 @@ from .memory_hints import (
 from .opening import OPENING_QUESTION, SHORTHAND, ask_opening
 from .registry import build_tool_registry
 from .report import (
-    Claim,
     CycleReport,
     Handoff,
     LatticeCycleInput,
-    Lesson,
 )
 from .scheduler import recommend
 from .scoring import axes_from_items, score_axes

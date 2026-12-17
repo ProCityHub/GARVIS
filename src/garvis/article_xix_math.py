@@ -15,9 +15,13 @@ BETA = 1 / PHI**2
 def positive(value: float) -> float:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError("a positive finite numeric value is required")
-    if not isfinite(value) or value <= 0:
+    try:
+        converted = float(value)
+    except OverflowError as exc:
+        raise ValueError("measurement exceeds the finite float range") from exc
+    if not isfinite(converted) or converted <= 0:
         raise ValueError("a positive finite numeric value is required")
-    return float(value)
+    return converted
 
 
 @dataclass(frozen=True)

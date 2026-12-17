@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import asdict, dataclass
-from typing import Mapping, Sequence
+from typing import Mapping, Sequence, TypedDict
 
 from garvis.episodes.filer import EpisodeFiler, EpisodeOrderError
 from garvis.raw_observation import positive_domain_c
@@ -23,6 +23,14 @@ REASON_PREDICT_NOT_FROZEN = "predict_not_frozen"
 REASON_MEASURED_DISAGREES = "measured_post_disagrees"
 REASON_CHAIN_BROKEN = "chain_broken"
 REASON_INCOMPLETE = "incomplete"
+
+
+class VerificationIdentity(TypedDict):
+    predict_sha256: str | None
+    predict_frozen_before_act: bool
+    episode_nonce: str | None
+    chain_intact: bool
+    caller_claimed_verified: bool
 
 
 @dataclass(frozen=True)
@@ -93,7 +101,7 @@ def assess_records(records: Sequence[Mapping[str, object]]) -> RSIVerification:
     scope = _text(predict_body.get("article_xix_scope")) if isinstance(predict_body, Mapping) else None
     measured = post_body.get("measured_observation") if isinstance(post_body, Mapping) else None
     caller_flag = _caller_flag(predict_body, post_body)
-    base = {
+    base: VerificationIdentity = {
         "predict_sha256": predict_sha,
         "predict_frozen_before_act": frozen,
         "episode_nonce": nonce,
@@ -122,7 +130,7 @@ def assess_records(records: Sequence[Mapping[str, object]]) -> RSIVerification:
 def _compare_measured(
     measured: Mapping[str, object],
     predict_body: Mapping[str, object],
-    base: dict[str, object],
+    base: VerificationIdentity,
 ) -> RSIVerification:
     raw_o = measured.get("raw_o")
     raw_a = measured.get("raw_a")

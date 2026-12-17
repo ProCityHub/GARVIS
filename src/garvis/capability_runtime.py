@@ -86,7 +86,7 @@ def _safe_exception_audit_detail(
     exc: BaseException,
     *,
     code: str,
-) -> dict[str, str]:
+) -> dict[str, object]:
     """Return bounded audit metadata without retaining exception text."""
     return {
         "error_code": code,
@@ -446,14 +446,14 @@ class CapabilityAwareRuntime:
                 )
             except LocalAccessError as exc:
                 return f"GARVIS local access request error: {exc}"
-            request = self.local_access_store.create(
+            local_request = self.local_access_store.create(
                 message,
                 target,
                 operation,
                 search_query,
                 session_id=self.session_id,
             )
-            return request.render()
+            return local_request.render()
 
         if not appears_to_require_research(message):
             return self.local_runtime.respond(message)

@@ -493,7 +493,9 @@ class MemoryStore:
                     _iso(now),
                 ),
             )
-            memory_id = int(cursor.lastrowid)
+            if cursor.lastrowid is None:
+                raise RuntimeError("memory insertion produced no row identity")
+            memory_id = cursor.lastrowid
         self.connection.commit()
         return self.get(memory_id)
 

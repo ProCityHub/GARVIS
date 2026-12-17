@@ -21,7 +21,7 @@ Authorship: Adrien D. Thomas / ProCityHub. Spec: GARVIS DIRECTIVE-011.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Dict, FrozenSet, Optional, Tuple
+from typing import FrozenSet, Tuple
 
 from .frame_parser import ParsedFrame
 
