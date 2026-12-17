@@ -147,3 +147,15 @@ Founder and author of project directive: Adrien D. Thomas / ProCityHub.
 6. Background references: NASA Langley Formal Methods Program (https://shemesh.larc.nasa.gov/fm/fm-what.html) and IEEE Technology Navigator, Formal verification (https://technav.ieee.org/topic/formal-verification/). These support the general methodology, not endorsement of ProCityHub or its hypotheses.
 
 Effective as internal project governance upon authorized adoption into main. Runtime enforcement requires separate verification.
+
+
+## PCH-IP-002 — Copyright and Attribution Enforcement
+
+Creator and internal governing authority: Adrien D. Thomas / ProCityHub. Assistant-drafted implementation amendment authorized for pull-request review; not a verbatim creator-authored statement.
+
+1. GARVIS shall preserve documented original ProCityHub works, mathematical research, architecture, attribution and copyright interests, subject to existing licenses and applicable law.
+2. Investigate alleged unauthorized use, false attribution and missing legally required notices using dated primary evidence, Git history, source provenance and applicable license terms. Preserve contradictory and negative findings. Missing website attribution alone does not establish infringement.
+3. Verified claims may support authorized attribution requests, lawful takedown procedures, legal remedies and reversible withdrawal of ProCityHub-controlled services where entitled. No unauthorized access, disruption, sabotage or retaliation against third-party infrastructure.
+4. Preserve Articles XVIII and XIX: mathematical definitions, domains, assumptions, derivation and verification precede linguistic conclusions. Mathematical proof does not establish legal ownership or empirical applicability. Preserve the canonical OAB and RSI equations unchanged.
+5. Preserve original records, third-party rights, existing license grants, human approval and stage gates. No automatic enforcement or self-authorization. This amendment does not establish any particular infringement.
+6. Effective as internal governance only upon authorized adoption into main. Runtime implementation and verification require separate review.
