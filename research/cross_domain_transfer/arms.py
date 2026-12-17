@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 import random
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
 from typing import NamedTuple
 
 from research.cross_domain_transfer.families import (
@@ -64,16 +64,20 @@ def _commit(fit: Fit, candidates: int, *, accepted: bool, stage: str) -> ArmResu
     )
 
 
-def iter_fits(order: Sequence[str], task: VisibleTask) -> list[Fit]:
-    """Materialize candidates in family order, then within-family grid order."""
+def iter_fits(order: Sequence[str], task: VisibleTask) -> Iterator[Fit]:
+    """Yield candidates in family order, then within-family grid order.
 
-    fits: list[Fit] = []
+    Every family name is checked before the first fit, so a name outside the
+    library fails before any scoring. Later families are fit only if the
+    caller keeps asking.
+    """
+
     allowed = set(LIBRARY_FAMILIES) | set(NEGATIVE_CONTROLS)
     for family in order:
         if family not in allowed:
             raise ValueError(f"family is outside the frozen library: {family}")
-        fits.extend(fit_family(family, task))
-    return fits
+    for family in order:
+        yield from fit_family(family, task)
 
 
 def search(

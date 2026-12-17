@@ -341,11 +341,13 @@ def outcome_h2(
 ) -> str:
     """Cost contrast is read only when recovery rates match within ±2 pp.
 
-    A cost interval that does not lie entirely above zero records the negative
-    label: the gain is compatible with ordering luck.
+    A missing recovery interval, or one outside the band, records the
+    missing-prerequisite label. Once both recovery intervals are inside the
+    band, a missing cost interval or one that does not lie entirely above
+    zero records the negative label.
     """
 
-    if not all(_interval_ready(block) for block in (recovery_s, recovery_r, cost_s, cost_r)):
+    if not _interval_ready(recovery_s) or not _interval_ready(recovery_r):
         return LABEL_NO_ESTIMATE
     equal_s = within_rate_margin(recovery_s, RATE_MARGIN)
     equal_r = within_rate_margin(recovery_r, RATE_MARGIN)
@@ -353,9 +355,14 @@ def outcome_h2(
         return LABEL_NO_ESTIMATE
     low_s = cost_s.get("ci_low")
     low_r = cost_r.get("ci_low")
-    if not isinstance(low_s, float) or not isinstance(low_r, float):
-        return LABEL_NO_ESTIMATE
-    if low_s > 0.0 and low_r > 0.0:
+    if (
+        _interval_ready(cost_s)
+        and _interval_ready(cost_r)
+        and isinstance(low_s, float)
+        and isinstance(low_r, float)
+        and low_s > 0.0
+        and low_r > 0.0
+    ):
         return LABEL_VERIFIED
     return LABEL_NOT_SUPPORTED
 

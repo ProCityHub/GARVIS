@@ -254,6 +254,7 @@ def test_solver_and_outcome_rules() -> None:
     assert outcome_h1(empty, 50, 100) == "NO_RESONANT_ESTIMATE"
     assert outcome_h2(inside, inside, above, above) == "VERIFIED"
     assert outcome_h2(inside, inside, inside, above) == "NOT_SUPPORTED"
+    assert outcome_h2(inside, inside, empty, empty) == "NOT_SUPPORTED"
     assert outcome_h2(outside, inside, above, above) == "NO_RESONANT_ESTIMATE"
     assert outcome_h2(empty, inside, above, above) == "NO_RESONANT_ESTIMATE"
     assert outcome_h3(above, inside, 0.80, 30, 30) == "VERIFIED"
