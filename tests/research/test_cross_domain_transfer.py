@@ -97,15 +97,16 @@ def test_preregistration_states_rules_without_outcome_labels() -> None:
     assert "SUPPORTED" not in text
     assert "HYPOTHESIS_UNDER_TEST" in text
     assert "RETRACTED" in text
-    assert "34034001" in text
-    assert "34034101" in text
-    assert "34034201" in text
+    assert "34034001" in text and "34034010" in text
+    assert "34034101" in text and "34034110" in text
+    assert "34034201" in text and "34034210" in text
     assert "0.08" in text
-    assert "0.60" in text
+    assert "60%" in text
     assert "0.80" in text
     assert "inverse_sqrt" in text
-    for seed in (*SOURCE_SEEDS, *TUNING_SEEDS, *HELD_OUT_SEEDS):
-        assert str(seed) in text
+    assert SOURCE_SEEDS == tuple(range(34034001, 34034011))
+    assert TUNING_SEEDS == tuple(range(34034101, 34034111))
+    assert HELD_OUT_SEEDS == tuple(range(34034201, 34034211))
     assert set(SOURCE_SEEDS).isdisjoint(TUNING_SEEDS)
     assert set(TUNING_SEEDS).isdisjoint(HELD_OUT_SEEDS)
     assert set(SOURCE_SEEDS).isdisjoint(HELD_OUT_SEEDS)
