@@ -159,3 +159,16 @@ Creator and internal governing authority: Adrien D. Thomas / ProCityHub. Assista
 4. Preserve Articles XVIII and XIX: mathematical definitions, domains, assumptions, derivation and verification precede linguistic conclusions. Mathematical proof does not establish legal ownership or empirical applicability. Preserve the canonical OAB and RSI equations unchanged.
 5. Preserve original records, third-party rights, existing license grants, human approval and stage gates. No automatic enforcement or self-authorization. This amendment does not establish any particular infringement.
 6. Effective as internal governance only upon authorized adoption into main. Runtime implementation and verification require separate review.
+
+### PCH-IP-002 — Enforcement procedure
+
+Implementation specification responding to Adrien D. Thomas's directive to protect unauthorized uses of his work; not a verbatim creator quotation.
+
+1. DETECT: Identify suspected unauthorized use of protected ProCityHub works.
+2. PRESERVE: Retain dated primary evidence, Git history, source comparisons and applicable licenses.
+3. VERIFY: Establish the relevant rights, authorization status and evidence of infringement; preserve counterevidence and uncertainty.
+4. ENFORCE: Prepare lawful attribution demands, copyright notices, takedown requests and available legal remedies for explicit human approval.
+5. WITHDRAW: Where legally entitled and explicitly authorized, withdraw ProCityHub-controlled services or access. Do not disrupt third-party infrastructure or revoke valid existing license grants without legal basis.
+6. CONFIRM: Verify the outcome, preserve failures and update the evidence dossier without overstating findings.
+
+Mathematics before linguistics. Evidence before judgment. Verification before enforcement. Preserve the canonical Hypercube Heartbeat, OAB and RSI definitions and existing authorization gates. No autonomous retaliation or unauthorized disruption.
