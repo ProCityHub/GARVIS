@@ -26,6 +26,8 @@ def encode_raw_scalar(value: object) -> object:
         return None
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return {"invalid_type": type(value).__name__}
+    if isinstance(value, int):
+        return value
     number = float(value)
     if math.isnan(number):
         return "nan"
@@ -33,15 +35,16 @@ def encode_raw_scalar(value: object) -> object:
         return "inf" if number > 0.0 else "-inf"
     if number == 0.0 and math.copysign(1.0, number) < 0.0:
         return "-0"
-    if isinstance(value, int):
-        return int(value)
     return number
 
 
 def _finite_float(value: object) -> float | None:
     if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    number = float(value)
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
     if not math.isfinite(number):
         return None
     return number

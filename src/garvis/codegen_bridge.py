@@ -11,8 +11,8 @@ from uuid import uuid4
 from .knowledge_persistence import KnowledgeLedger
 
 SOURCE_REPOSITORY = "ProCityHub/hypercubeheartbeat"
-SOURCE_COMMIT = "35524098c9c04dd3607441cd4cc9e822ccd49a88"
-SOURCE_BLOB = "4d43113c40d5a126e71ecbc8159e51c3785e9280"
+SOURCE_COMMIT = "0e00ea5f3831a9369229008833f822f8f417548c"
+SOURCE_BLOB = "5781fc83f9b7bb143d2c80d725820569793ae537"
 
 
 def run_codegen_model(source: Path, ledger_path: Path, *, steps: int = 1) -> dict[str, Any]:
