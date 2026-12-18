@@ -119,6 +119,13 @@ def test_operation_gates() -> None:
     assert dimension_of(decay, rc_env) == VOLTAGE
 
 
+def test_sqrt_of_square_keeps_the_absolute_value() -> None:
+    signed = binary("sub", var("x"), var("y"))
+    absolute = unary("sqrt", unary("square", signed))
+    assert canonical(signed) != canonical(absolute)
+    assert canonical(absolute).startswith("abs(")
+
+
 def test_reference_skeletons_match_algebraic_aliases() -> None:
     energy = TASKS[1].reference
     alias = binary("div", var("V"), unary("inv", binary("mul", var("C"), var("V"))))

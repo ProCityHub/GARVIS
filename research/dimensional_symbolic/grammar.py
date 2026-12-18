@@ -191,22 +191,21 @@ def _shape_harmonic(variables: Sequence[str]) -> list[Expr]:
 
 
 def _shape_rc(variables: Sequence[str]) -> list[Expr]:
-    """``v0 * f(-v1/(v2*v3))`` and nearby operator choices, including RC decay."""
+    """``v0 ⊗ f(−v1/(v2 ⊗ v3))``. The midpoint stays division, as frozen."""
 
     found: list[Expr] = []
     for outer in ("mul", "div"):
         for head in variables:
             for trans in ("exp", "log", "sin", "cos"):
-                for mid in ("div", "mul"):
-                    for left in variables:
-                        for inner in ("mul", "div"):
-                            for right_a in variables:
-                                for right_b in variables:
-                                    product = binary(inner, var(right_a), var(right_b))
-                                    ratio = binary(mid, var(left), product)
-                                    found.append(
-                                        binary(outer, var(head), unary(trans, unary("neg", ratio)))
-                                    )
+                for left in variables:
+                    for inner in ("mul", "div"):
+                        for right_a in variables:
+                            for right_b in variables:
+                                product = binary(inner, var(right_a), var(right_b))
+                                ratio = binary("div", var(left), product)
+                                found.append(
+                                    binary(outer, var(head), unary(trans, unary("neg", ratio)))
+                                )
     return found
 
 
@@ -255,6 +254,27 @@ def _ir(expr: Expr) -> tuple[object, ...]:
     return (expr.op, left, right)
 
 
+def _even_integer(exponent: Fraction) -> bool:
+    """True for a nonzero even integer. ``(u^{2k})^{1/2}`` is ``|u|^k``, not ``u^k``."""
+
+    return exponent.denominator == 1 and exponent.numerator != 0 and exponent.numerator % 2 == 0
+
+
+def _raise_factors(
+    factors: list[tuple[tuple[object, ...], Fraction]],
+    exponent: Fraction,
+) -> list[tuple[tuple[object, ...], Fraction]]:
+    """Raise each powered base. A fractional power of an even integer keeps ``abs``."""
+
+    raised: list[tuple[tuple[object, ...], Fraction]] = []
+    for base, inner in factors:
+        if exponent.denominator != 1 and _even_integer(inner):
+            raised.append((("abs", base), inner * exponent))
+        else:
+            raised.append((base, inner * exponent))
+    return raised
+
+
 def _scale_and_factors(
     node: tuple[object, ...],
 ) -> tuple[Fraction, list[tuple[tuple[object, ...], Fraction]]]:
@@ -282,9 +302,7 @@ def _scale_and_factors(
         if exponent is None or not isinstance(base, tuple):
             return Fraction(1), [(node, Fraction(1))]
         scale, factors = _scale_and_factors(base)
-        powered: list[tuple[tuple[object, ...], Fraction]] = [
-            (factor, power * exponent) for factor, power in factors
-        ]
+        powered = _raise_factors(factors, exponent)
         if not powered and scale > 0 and exponent.denominator == 1:
             return scale**exponent.numerator, []
         if scale < 0 and exponent.denominator == 1:

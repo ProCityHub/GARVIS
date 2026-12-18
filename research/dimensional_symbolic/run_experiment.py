@@ -541,9 +541,13 @@ def _sanity(
     shuffled_skeleton_rate = (
         shuffled_skeleton_hits / len(scored["shuffled"]) if scored["shuffled"] else None
     )
-    size_pass = len(scored["oracle"]) == len(HELD_OUT_SEEDS) * len(PHYSICAL_TASKS) and len(
-        scored["D"]
-    ) == len(HELD_OUT_SEEDS) * len(TASKS)
+    control_rows = len(HELD_OUT_SEEDS) * len(PHYSICAL_TASKS)
+    search_rows = len(HELD_OUT_SEEDS) * len(TASKS)
+    size_pass = (
+        len(scored["oracle"]) == control_rows
+        and len(scored["shuffled"]) == control_rows
+        and len(scored["D"]) == search_rows
+    )
     identities = identity_report()
     identity_pass = identities["all_exact"] is True
     instrument_pass = not problems
