@@ -130,7 +130,8 @@ defining expression is a task variable.
 | C5 | `V² / R` | misspecified negative control |
 | C6 | true `V0 · exp(−t/(R·C))`, decoy `V0 · (1 − t/(R·C))` | dimensionally legal decoy |
 
-C5 is outside the primitive library: P1–P5 do not compose `V² / R`.
+C5 is outside the primitive library: the task offers no Stage-1 macro,
+so P1–P5 cannot compose `V² / R`.
 C6 uses a small training time window so the true skeleton and the decoy
 have near-identical training fit, and a disjoint later window so they
 separate.
@@ -141,11 +142,13 @@ separate.
 | C2 | `V0, t, R, C, L` | `V0,t,R,C` `[1, 2)`, `L` `[1, 2)` | `V0,t,R,C` `[4, 6)`, `L` `[4, 6)` |
 | C3 | `I0, L, C` in range, `t` separate | `I0,L,C` `[1, 2)`, `t` `[0.5, 1)` | `I0,L,C` `[5, 7)`, `t` `[2, 3)` |
 | C4 | `R, C, L, t` | `[1, 2)` | `[5, 7)` |
-| C5 | `V, R, C, t, L` | `[1, 2)` | `[5, 7)` |
+| C5 | `V, R` | `[1, 2)` | `[5, 7)` |
 | C6 | `V0, R, C, L` and `t` | `V0,R,C,L` `[1, 2)`, `t` `[0.05, 0.15)` | `V0,R,C,L` `[4, 6)`, `t` `[1.5, 2.5)` |
 
-`L` on C2, C5, and C6, and `t` on C4, are unused distractors. They keep
-the shuffled recipes from reconstructing the true composite.
+`L` on C2 and C6, and `t` on C4, are unused distractors. They keep the
+shuffled recipes from reconstructing the true composite. C5 uses only
+`V` and `R`, so no Stage-1 macro is offered and P1–P5 cannot compose
+`V² / R`.
 
 Each Stage-2 trial draws 32 training rows and 32 test rows. Noise scale
 is `1e-4`. Streams match Stage 1, with Stage-2 task indices 10 through 15.

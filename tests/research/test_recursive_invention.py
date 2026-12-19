@@ -101,6 +101,16 @@ def test_stage1_verifies_on_a_tuning_seed() -> None:
     assert ledger[1].previous_hash == ledger[0].entry_hash
 
 
+def test_c5_offers_no_stage1_macro() -> None:
+    from research.recursive_invention.library import macros_for_task, primitive_macro
+
+    spec = next(item for item in STAGE2_TASKS if item.task_id == "C5")
+    primitives = tuple(primitive_macro(name) for name in ("P1", "P2", "P3", "P4", "P5"))
+    offered = macros_for_task(spec.variables, primitives)
+    assert spec.variables == ("V", "R")
+    assert offered == ()
+
+
 def test_bounds_and_seed_split() -> None:
     for spec in (*STAGE1_TASKS, *STAGE2_TASKS):
         assert bounds_are_disjoint(spec)

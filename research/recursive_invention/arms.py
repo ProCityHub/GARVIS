@@ -143,11 +143,11 @@ def _size_bucket(
                     root = dimension_of(expr, env)
                     if root is not None:
                         pools[size][root].append(expr)
-        for left_size in range(1, size - 1):
-            right_size = size - 1 - left_size
-            if right_size < 1:
-                continue
-            for op in BINARY:
+        for op in BINARY:
+            for left_size in range(1, size - 1):
+                right_size = size - 1 - left_size
+                if right_size < 1:
+                    continue
                 for left_dim, lefts in pools[left_size].items():
                     for right_dim, rights in pools[right_size].items():
                         if op in {"add", "sub"} and left_dim != right_dim:
@@ -413,6 +413,10 @@ def search(
             evaluated += 1
             spent += 1
             round_evals += 1
+            if item.uses_macro:
+                macro_evals += 1
+            else:
+                base_evals += 1
             contradicted = item.train_nrmse is None or item.train_nrmse > CONTRADICTION_NRMSE
             if contradicted:
                 round_contradictions += 1

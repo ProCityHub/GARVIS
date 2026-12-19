@@ -206,11 +206,7 @@ def score_arm(
         predicted = _predict_selected(selected, macros, hidden.test_rows)
         nrmse = None if predicted is None else _nrmse(predicted, hidden.y_test)
         recovered = _exact(selected, hidden, spec, macros, visible.train_rows)
-    evals_to = MISS_EVALS
-    for position, item in enumerate(raw.fitted, start=1):
-        if _exact(item, hidden, spec, macros, visible.train_rows):
-            evals_to = position
-            break
+    evals_to = raw.n_evaluated if raw.verified_fit and recovered else MISS_EVALS
     false_verification = False
     if raw.verified_fit and selected is not None:
         if spec.role == "negative" and selected.canonical != hidden.canonical:
