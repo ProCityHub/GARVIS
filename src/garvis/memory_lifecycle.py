@@ -452,6 +452,16 @@ class MemoryStore:
         if not isinstance(head, str) or not head:
             raise ValueError("episode chain identity required")
 
+        verdicts = [
+            record for record in records
+            if record.get("stage") == "VERIFY" and not record.get("corrects")
+        ]
+        if len(verdicts) != 1:
+            raise ValueError("unique original VERIFY required")
+        filed_outcome = verdicts[0].get("status")
+        if filed_outcome not in ("VERIFIED", "FAILED", "AMBIGUOUS"):
+            raise ValueError("invalid filed VERIFY outcome")
+
         content = json.dumps(
             {
                 "cycle_id": cycle_id,
@@ -459,7 +469,8 @@ class MemoryStore:
                 "episode_nonce": assessment.episode_nonce,
                 "predict_sha256": assessment.predict_sha256,
                 "classification": assessment.kind,
-                "outcome": assessment.outcome,
+                "outcome": filed_outcome,
+                "assessment_outcome": assessment.outcome,
                 "scope": "episode_receipt_not_independent_evidence",
             },
             sort_keys=True,
@@ -471,6 +482,34 @@ class MemoryStore:
 
         self.connection.execute("BEGIN IMMEDIATE")
         try:
+            legacy = json.loads(content)
+            legacy.pop("assessment_outcome")
+            legacy["outcome"] = assessment.outcome
+            legacy_content = json.dumps(
+                legacy, sort_keys=True, separators=(",", ":")
+            )
+            existing = self.connection.execute(
+                """
+                SELECT id FROM memories
+                WHERE session_id = ?
+                  AND source = ?
+                  AND content_hash IN (?, ?)
+                ORDER BY id
+                """,
+                (
+                    "garvis-native-episodes",
+                    "native_episode_filer",
+                    _digest(content),
+                    _digest(legacy_content),
+                ),
+            ).fetchall()
+            if len(existing) > 1:
+                raise ValueError("duplicate episode receipt identities")
+            if existing:
+                record = self.get(int(existing[0]["id"]))
+                self.connection.commit()
+                return record
+
             record = self.remember(
                 content,
                 session_id="garvis-native-episodes",
