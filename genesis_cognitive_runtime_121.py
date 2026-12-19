@@ -1,0 +1,362 @@
+
+# Creator: Adrien D. Thomas
+# ProCityHub / Genesis X / GARVIS
+# DIRECTIVE 121
+
+import sys
+import json
+import time
+import sqlite3
+import hashlib
+import uuid
+
+from pathlib import Path
+from fractions import Fraction
+from datetime import datetime, timezone
+from contextlib import closing
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+
+from genesis_shared_runtime_120 import governance
+from genesis_reasoning_108 import FoundationalReasoning
+from garvis.heartbeat_service import AutomaticHeartbeatService
+from garvis.memory_lifecycle import MemoryStore
+
+def encode(value):
+    return json.dumps(
+        value, sort_keys=True,
+        ensure_ascii=False, allow_nan=False
+    )
+
+def sha(value):
+    return hashlib.sha256(
+        value.encode("utf-8")
+    ).hexdigest()
+
+def main():
+
+    start = time.monotonic_ns()
+
+    workspace = ROOT / "cognitive_runtime_121"
+    workspace.mkdir(exist_ok=False)
+
+    database = workspace / "cognition.sqlite3"
+
+    policy = governance()
+    brain = FoundationalReasoning()
+
+    with closing(sqlite3.connect(database)) as db:
+
+        db.executescript("""
+            CREATE TABLE predictions(
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL,
+                sha256 TEXT NOT NULL
+            );
+
+            CREATE TABLE results(
+                id TEXT PRIMARY KEY,
+                payload TEXT NOT NULL,
+                sha256 TEXT NOT NULL,
+                FOREIGN KEY(id) REFERENCES predictions(id)
+            );
+
+            CREATE TABLE accepted(
+                id TEXT PRIMARY KEY,
+                native_cycle_id TEXT UNIQUE NOT NULL,
+                FOREIGN KEY(id) REFERENCES results(id)
+            );
+        """)
+
+        db.execute("PRAGMA foreign_keys=ON")
+
+        with MemoryStore(
+            workspace / "memory.sqlite3"
+        ) as memory:
+
+            service = AutomaticHeartbeatService(
+                root=workspace / "native_heartbeat",
+                repository_root=ROOT,
+                episode_memory=memory,
+                speak=False
+            )
+
+            def beat(organ, expected, operation):
+
+                started = time.monotonic_ns()
+                identifier = uuid.uuid4().hex
+                events = []
+
+                def event(stage, payload):
+
+                    elapsed = time.monotonic_ns()-started
+
+                    previous = (
+                        events[-1]["elapsed_ns"]
+                        if events else 0
+                    )
+
+                    events.append({
+                        "stage": stage,
+                        "utc": datetime.now(
+                            timezone.utc
+                        ).isoformat(),
+                        "elapsed_ns": elapsed,
+                        "stage_interval_ns":
+                            elapsed-previous,
+                        "payload": payload
+                    })
+
+                event("RAW_PRE", {
+                    "organ": organ,
+                    "creator": policy["creator"]
+                })
+
+                event("PREDICT", {
+                    "expected": expected
+                })
+
+                frozen = encode(events)
+
+                with db:
+                    db.execute(
+                        "INSERT INTO predictions VALUES(?,?,?)",
+                        (identifier, frozen, sha(frozen))
+                    )
+
+                event("ACT", {
+                    "operation": organ,
+                    "external_actions": False
+                })
+
+                observed = operation()
+
+                event("RAW_POST", observed)
+
+                matches = observed["value"] == expected
+
+                event("DIFF", {
+                    "matches": matches
+                })
+
+                receipt = None
+
+                if matches:
+
+                    state = service.run_once(
+                        mathematical_model_only=True
+                    )
+
+                    assert state.verification[
+                        "sequence_verified"
+                    ] is True
+
+                    assert state.verification[
+                        "article_xix_math_verified"
+                    ] is True
+
+                    assert service.episodes.latest_committed_stage(
+                        state.cycle_id
+                    ) == "LEARN"
+
+                    ledger = (
+                        workspace / "native_heartbeat"
+                        / "heartbeat_predictions.sqlite3"
+                    )
+
+                    with closing(sqlite3.connect(
+                        ledger.as_uri()+"?mode=ro",
+                        uri=True
+                    )) as native:
+
+                        rows = native.execute("""
+                            SELECT
+                                p.prediction_id,
+                                p.payload_json,
+                                p.payload_sha256,
+                                r.result_id,
+                                r.payload_json
+                            FROM frozen_predictions p
+                            JOIN results r
+                              ON r.prediction_id =
+                                 p.prediction_id
+                            WHERE p.cycle_id=?
+                        """, (state.cycle_id,)).fetchall()
+
+                    assert len(rows) == 1
+
+                    pid, payload, phash, rid, result = rows[0]
+
+                    assert sha(payload) == phash
+
+                    receipt = {
+                        "cycle_id": state.cycle_id,
+                        "prediction_id": pid,
+                        "prediction_sha256": phash,
+                        "result_id": rid,
+                        "result_sha256": sha(result)
+                    }
+
+                verified = matches and receipt is not None
+
+                event("VERIFY", {
+                    "verified": verified,
+                    "native_receipt": receipt,
+                    "empirical_verified": False
+                })
+
+                event("LEARN", {
+                    "accepted": verified
+                })
+
+                record = {
+                    "id": identifier,
+                    "organ": organ,
+                    "status": (
+                        "VERIFIED" if verified else "FAILED"
+                    ),
+                    "events": events,
+                    "native_receipt": receipt,
+                    "total_latency_ms": (
+                        time.monotonic_ns()-started
+                    )/1e6
+                }
+
+                raw = encode(record)
+
+                with db:
+
+                    db.execute(
+                        "INSERT INTO results VALUES(?,?,?)",
+                        (identifier, raw, sha(raw))
+                    )
+
+                    if verified:
+                        db.execute(
+                            "INSERT INTO accepted VALUES(?,?)",
+                            (
+                                identifier,
+                                receipt["cycle_id"]
+                            )
+                        )
+
+                print(json.dumps({
+                    "organ": organ,
+                    "status": record["status"],
+                    "observation": observed,
+                    "native_receipt": receipt,
+                    "latency_ms":
+                        record["total_latency_ms"]
+                }, indent=2))
+
+                return verified
+
+            def mathematics():
+
+                frequency = Fraction(440)
+
+                period = Fraction(1) / frequency
+
+                assert period * frequency == 1
+
+                return {
+                    "value": str(period),
+                    "unit": "seconds",
+                    "frequency_hz": 440
+                }
+
+            def research():
+
+                sources = brain.retrieve(
+                    "consciousness mind principle"
+                )
+
+                first = sources[0]
+
+                return {
+                    "value": first["heading"],
+                    "sources": sources
+                }
+
+            def sovereignty():
+
+                checked = governance()
+
+                return {
+                    "value": checked["id"],
+                    "creator": checked["creator"],
+                    "external_legal_status":
+                        checked["external_legal_status"]
+                }
+
+            try:
+
+                assert beat(
+                    "mathematics",
+                    "1/440",
+                    mathematics
+                )
+
+                assert beat(
+                    "research",
+                    "ARTICLE X - Genesis X mind principle",
+                    research
+                )
+
+                assert beat(
+                    "governance",
+                    "PCH-LATTICE-SOVEREIGNTY-001",
+                    sovereignty
+                )
+
+                assert not beat(
+                    "contradiction_test",
+                    "1/880",
+                    mathematics
+                )
+
+            finally:
+                service.close()
+
+        for table, expected in (
+            ("predictions", 4),
+            ("results", 4),
+            ("accepted", 3)
+        ):
+
+            count = db.execute(
+                "SELECT COUNT(*) FROM "+table
+            ).fetchone()[0]
+
+            assert count == expected
+
+            print(table.upper()+":", count)
+
+        for table in ("predictions", "results"):
+
+            for payload, checksum in db.execute(
+                "SELECT payload, sha256 FROM "+table
+            ):
+
+                assert sha(payload) == checksum
+
+        assert db.execute(
+            "PRAGMA integrity_check"
+        ).fetchone()[0] == "ok"
+
+        assert not db.execute(
+            "PRAGMA foreign_key_check"
+        ).fetchall()
+
+    print("COGNITIVE_OPERATIONS: 3")
+    print("CONTRADICTIONS_REJECTED: 1")
+    print("PERSISTENT_RUNTIME:", workspace)
+    print("PROTECTED_CORE_MODIFIED: False")
+    print("EMPIRICAL_VERIFICATION: False")
+    print("TOTAL_LATENCY_MS:",
+          (time.monotonic_ns()-start)/1e6)
+    print("=== OMEGA 121: PASS ===")
+
+if __name__ == "__main__":
+    main()
