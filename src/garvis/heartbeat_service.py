@@ -717,11 +717,11 @@ class AutomaticHeartbeatService:
             )
             self._recover_brain_results(persist=False)
             self._file_episode_tail(state)
+            self.episode_restart = self.episodes.restart_view()
+            self._persist_state(state)
             if self.episode_memory is not None:
                 if self.episodes.latest_committed_stage(state.cycle_id) == "LEARN":
                     self.episode_memory.remember_episode(self.episodes, state.cycle_id)
-            self.episode_restart = self.episodes.restart_view()
-            self._persist_state(state)
             if isinstance(state.raw_post, Mapping):
                 dialogue = state.raw_post.get("internal_dialogue", {})
                 if isinstance(dialogue, Mapping):
