@@ -3,17 +3,15 @@
 # ProCityHub / GARVIS / Genesis X
 # DIRECTIVE 096
 
-import re
 import json
+import re
 import sqlite3
 import tempfile
 import time
-from pathlib import Path
 from contextlib import closing
+from pathlib import Path
 
-from genesis_conversation_095 import (
-    ConversationBridge, digest, predict
-)
+from genesis_conversation_095 import ConversationBridge, digest, predict
 
 NUMBER = r"([0-9]+(?:\.[0-9]+)?(?:/[0-9]+)?)"
 
@@ -85,7 +83,7 @@ class PersistentConversation:
         operation = None
         value = None
 
-        for op, unit, pattern in RULES:
+        for op, _unit, pattern in RULES:
             match = re.fullmatch(pattern, text)
 
             if match:

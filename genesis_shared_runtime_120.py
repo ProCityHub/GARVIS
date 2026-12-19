@@ -3,21 +3,20 @@
 # ProCityHub / Genesis X / GARVIS
 # DIRECTIVE 120
 
-import sys
-import json
-import time
 import hashlib
+import json
 import sqlite3
+import sys
 import tempfile
-
-from pathlib import Path
+import time
 from contextlib import closing
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from garvis.heartbeat_service import AutomaticHeartbeatService
-from garvis.memory_lifecycle import MemoryStore
+from garvis.heartbeat_service import AutomaticHeartbeatService  # noqa: E402
+from garvis.memory_lifecycle import MemoryStore  # noqa: E402
 
 GOVERNANCE_HASH = (
     "adf30ff87e7cbef11312cb6efe8e9ecc"

@@ -9,16 +9,16 @@ import sqlite3
 import sys
 import time
 import uuid
-from pathlib import Path
-from fractions import Fraction
-from datetime import datetime, timezone
 from contextlib import closing
+from datetime import datetime, timezone
+from fractions import Fraction
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from garvis.heartbeat_service import AutomaticHeartbeatService
-from garvis.memory_lifecycle import MemoryStore
+from garvis.heartbeat_service import AutomaticHeartbeatService  # noqa: E402
+from garvis.memory_lifecycle import MemoryStore  # noqa: E402
 
 C = 299792458
 H = Fraction("6.62607015e-34")

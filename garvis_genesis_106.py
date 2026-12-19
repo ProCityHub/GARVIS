@@ -5,11 +5,11 @@
 
 import json
 import sqlite3
-from pathlib import Path
 from contextlib import closing
+from pathlib import Path
 
-from genesis_research_105 import ResearchBrain
 from genesis_context_096 import PersistentConversation
+from genesis_research_105 import ResearchBrain
 
 ROOT = Path(__file__).resolve().parent
 
@@ -50,7 +50,7 @@ class GenesisInterface:
         )
 
     def status(self):
-        report = {}
+        report: dict[str, object] = {}
 
         stores = (
             ("mathematical", self.math.database),

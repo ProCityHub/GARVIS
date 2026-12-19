@@ -3,12 +3,12 @@
 # ProCityHub / Genesis X
 # DIRECTIVE 108
 
+import hashlib
 import json
 import re
 import sqlite3
-import hashlib
-from fractions import Fraction
 from contextlib import closing
+from fractions import Fraction
 
 from garvis_genesis_106 import GenesisInterface
 

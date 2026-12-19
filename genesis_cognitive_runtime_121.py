@@ -3,25 +3,26 @@
 # ProCityHub / Genesis X / GARVIS
 # DIRECTIVE 121
 
-import sys
-import json
-import time
-import sqlite3
 import hashlib
+import json
+import sqlite3
+import sys
+import time
 import uuid
-
-from pathlib import Path
-from fractions import Fraction
-from datetime import datetime, timezone
 from contextlib import closing
+from datetime import datetime, timezone
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
 
-from genesis_shared_runtime_120 import governance
-from genesis_reasoning_108 import FoundationalReasoning
-from garvis.heartbeat_service import AutomaticHeartbeatService
-from garvis.memory_lifecycle import MemoryStore
+from garvis.heartbeat_service import AutomaticHeartbeatService  # noqa: E402
+from garvis.memory_lifecycle import MemoryStore  # noqa: E402
+from genesis_reasoning_108 import FoundationalReasoning  # noqa: E402
+from genesis_shared_runtime_120 import governance  # noqa: E402
+
 
 def encode(value):
     return json.dumps(
@@ -86,7 +87,7 @@ def main():
 
                 started = time.monotonic_ns()
                 identifier = uuid.uuid4().hex
-                events = []
+                events: list[dict[str, Any]] = []
 
                 def event(stage, payload):
 
@@ -233,6 +234,8 @@ def main():
                     )
 
                     if verified:
+                        if receipt is None:
+                            raise RuntimeError('Missing native receipt')
                         db.execute(
                             "INSERT INTO accepted VALUES(?,?)",
                             (

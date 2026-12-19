@@ -4,18 +4,15 @@
 
 import json
 import re
+import sqlite3
 import sys
 import time
-import sqlite3
-
 from contextlib import closing
 from fractions import Fraction
 
-from genesis_mathematical_runtime_136 import (
-    PersistentCognition, DATABASE, sha
-)
-
+from genesis_cognitive_runtime_121 import sha
 from genesis_conversation_095 import predict
+from genesis_mathematical_runtime_136 import DATABASE, PersistentCognition
 
 NUMBER = r"([0-9]+(?:\.[0-9]+)?)"
 
@@ -202,7 +199,7 @@ class UnifiedMathematicalGARVIS:
                 prior["operation"], match.group(1)
             )
 
-        for operation, unit, pattern in RULES:
+        for operation, _unit, pattern in RULES:
 
             match = re.fullmatch(pattern, query)
 

@@ -3,21 +3,21 @@
 # ProCityHub / Genesis X / GARVIS
 # DIRECTIVE 122
 
+import hashlib
 import json
 import sqlite3
-import hashlib
-import time
 import sys
-
-from pathlib import Path
+import time
 from contextlib import closing
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(ROOT / "src"))
 
-from genesis_reasoning_108 import FoundationalReasoning
-from genesis_shared_runtime_120 import governance
+from genesis_reasoning_108 import FoundationalReasoning  # noqa: E402
+from genesis_shared_runtime_120 import governance  # noqa: E402
+
 
 class UnifiedGARVIS:
 

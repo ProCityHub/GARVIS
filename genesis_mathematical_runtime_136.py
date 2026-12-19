@@ -2,31 +2,28 @@
 # Architect: Adrien D. Thomas
 # GARVIS / Genesis X / ProCityHub
 
-import sys
 import json
+import sqlite3
+import sys
 import time
 import uuid
-import sqlite3
-import hashlib
-
-from pathlib import Path
-from datetime import datetime, timezone
 from contextlib import closing
+from datetime import datetime, timezone
 from fractions import Fraction
+from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parent
 
 sys.path.insert(0, str(ROOT / "src"))
 
-from genesis_cognitive_runtime_121 import encode, sha
-from garvis_constitution_129 import ConstitutionalGARVIS
-from garvis.heartbeat_service import AutomaticHeartbeatService
-from garvis.memory_lifecycle import MemoryStore
-
-
-from genesis_conversation_095 import (
+from garvis.heartbeat_service import AutomaticHeartbeatService  # noqa: E402
+from garvis.memory_lifecycle import MemoryStore  # noqa: E402
+from garvis_constitution_129 import ConstitutionalGARVIS  # noqa: E402
+from genesis_cognitive_runtime_121 import encode, sha  # noqa: E402
+from genesis_conversation_095 import (  # noqa: E402
+    observe as mathematical_observe,
     predict as mathematical_predict,
-    observe as mathematical_observe
 )
 
 WORKSPACE = ROOT / "cognitive_runtime_121"
@@ -160,7 +157,7 @@ class PersistentCognition:
 
         started = time.monotonic_ns()
         identifier = uuid.uuid4().hex
-        events = []
+        events: list[dict[str, Any]] = []
 
         def event(stage, payload):
 
@@ -358,7 +355,8 @@ class PersistentCognition:
                 )
 
                 if verified:
-
+                    if receipt is None:
+                        raise RuntimeError('Missing native receipt')
                     db.execute(
                         "INSERT INTO accepted VALUES(?,?)",
                         (identifier, receipt["cycle_id"])

@@ -9,9 +9,9 @@ import re
 import sqlite3
 import tempfile
 import time
+from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
-from contextlib import closing
 
 ROOT = Path(__file__).resolve().parent
 
@@ -332,17 +332,17 @@ def main():
 
     # Test fixture only. Not the complete thesis.
     fixture = (
-        "PROCITYHUB GENESIS X\n"
-        "Creator: Adrien D. Thomas\n"
-        "ARTICLE I - Geometry\n"
-        "H36 contains six independently "
-        "addressed 6 x 6 faces.\n"
-        "ARTICLE II - Temporal inference\n"
-        "Reflection increases optical path length.\n"
-        "ARTICLE III - Epistemic policy\n"
-        "Mathematical consistency does not "
-        "establish physical truth.\n"
-    ).encode("utf-8")
+        b"PROCITYHUB GENESIS X\n"
+        b"Creator: Adrien D. Thomas\n"
+        b"ARTICLE I - Geometry\n"
+        b"H36 contains six independently "
+        b"addressed 6 x 6 faces.\n"
+        b"ARTICLE II - Temporal inference\n"
+        b"Reflection increases optical path length.\n"
+        b"ARTICLE III - Epistemic policy\n"
+        b"Mathematical consistency does not "
+        b"establish physical truth.\n"
+    )
 
     receipt = brain.ingest(
         fixture,
