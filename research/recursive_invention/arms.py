@@ -32,6 +32,7 @@ from research.recursive_invention.schedules import (
     N_ROUNDS,
     adaptive_next_chunk,
     laplace_rate,
+    largest_remainder,
     split_pools,
     static_schedule,
 )
@@ -309,14 +310,9 @@ def _complete_schedule(name: str, cap: int, allocations: Sequence[int]) -> tuple
         return tuple(values)
     if remaining < leftover:
         raise RuntimeError("adaptive remainder cannot fill later rounds")
-    values.extend(static_schedule("Fixed", remaining) if remaining >= leftover else ())
-    if len(values) < N_ROUNDS:
-        pad = [0] * (N_ROUNDS - len(values))
-        for index in range(remaining):
-            pad[index] += 1
-        values.extend(pad)
-    if sum(values) != cap:
-        values[-1] += cap - sum(values)
+    values.extend(largest_remainder(tuple(1 for _ in range(leftover)), remaining))
+    if len(values) != N_ROUNDS or sum(values) != cap:
+        raise RuntimeError("adaptive schedule lost the cap")
     return tuple(values)
 
 
