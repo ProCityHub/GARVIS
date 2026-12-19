@@ -150,19 +150,20 @@ class AutomaticHeartbeatService:
 
         episode_root = self.root / "episodes"
 
-        for directory in sorted(episode_root.iterdir()):
-            if not directory.is_dir() or directory.is_symlink():
-                continue
+        with self.episodes.recovery_checkpoint_index():
+            for directory in sorted(episode_root.iterdir()):
+                if not directory.is_dir() or directory.is_symlink():
+                    continue
 
-            cycle_id = directory.name
+                cycle_id = directory.name
 
-            if not cycle_id.startswith("hb_"):
-                continue
+                if not cycle_id.startswith("hb_"):
+                    continue
 
-            if self.episodes.latest_committed_stage(cycle_id) != "LEARN":
-                continue
+                if self.episodes.latest_committed_stage(cycle_id) != "LEARN":
+                    continue
 
-            self.episode_memory.remember_episode(self.episodes, cycle_id)
+                self.episode_memory.remember_episode(self.episodes, cycle_id)
 
     @property
     def state_path(self) -> Path:
