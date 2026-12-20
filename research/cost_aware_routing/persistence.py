@@ -38,7 +38,11 @@ class InMemoryStore:
     def append_step(self, payload: dict[str, Any]) -> None:
         self._rows.append(dict(payload))
 
+    def flush(self) -> None:
+        return None
+
     def close(self) -> None:
+        self.flush()
         self._rows.clear()
 
     @property
@@ -82,13 +86,15 @@ class IncrementalStore:
         self._pending += 1
         self._count += 1
         if self._pending >= self._batch_size:
+            self.flush()
+
+    def flush(self) -> None:
+        if self._pending:
             self._conn.commit()
             self._pending = 0
 
     def close(self) -> None:
-        if self._pending:
-            self._conn.commit()
-            self._pending = 0
+        self.flush()
         self._conn.close()
         if self._path.exists():
             self._path.unlink()
@@ -144,7 +150,11 @@ class FullReplayStore:
         self._conn.commit()
         self._count += 1
 
+    def flush(self) -> None:
+        self._conn.commit()
+
     def close(self) -> None:
+        self.flush()
         self._conn.close()
         if self._path.exists():
             self._path.unlink()

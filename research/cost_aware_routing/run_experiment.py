@@ -202,14 +202,17 @@ def run_arm_on_batch(
 ) -> dict[str, Any]:
     """Time one arm on one seed. Persistence mode is fixed by the arm name."""
 
-    store = open_store(PERSISTENCE_MODE[arm])
     records: list[TrialRecord] = []
     compute_ns = 0
     routing_ns = 0
     persistence_ns = 0
+    store: Any = None
     tracemalloc.start()
     started = time.perf_counter_ns()
     try:
+        persist_started = time.perf_counter_ns()
+        store = open_store(PERSISTENCE_MODE[arm])
+        persistence_ns += time.perf_counter_ns() - persist_started
         for index, signal in indexed_signals:
             persist_started = time.perf_counter_ns()
             store.replay_before_step()
@@ -247,11 +250,15 @@ def run_arm_on_batch(
                         prediction.cheap_path,
                     )
                 )
+        persist_started = time.perf_counter_ns()
+        store.flush()
+        persistence_ns += time.perf_counter_ns() - persist_started
         total_ns = time.perf_counter_ns() - started
         _current, peak = tracemalloc.get_traced_memory()
     finally:
         tracemalloc.stop()
-        store.close()
+        if store is not None:
+            store.close()
     total_ms = _ns_to_ms(total_ns)
     persist_ms = _ns_to_ms(persistence_ns)
     routing_ms = _ns_to_ms(routing_ns)

@@ -259,7 +259,7 @@ def run_adaptive(samples: Sequence[float], routing_ns: int, compute_started: int
     peaks, max_power, median_power = peak_facts(power)
     crest = crest_ratio(max_power, median_power)
     compute_ns = perf_counter_ns() - compute_started
-    return _finish(
+    prediction = _finish(
         power=power,
         peaks=peaks,
         crest=crest,
@@ -267,11 +267,29 @@ def run_adaptive(samples: Sequence[float], routing_ns: int, compute_started: int
         margin=raw.margin,
         snr=raw.snr,
         candidate_evals=raw.evaluations,
-        fft_passes=raw.fourier_passes,
+        fft_passes=raw.fourier_passes + 1,
         escalated=raw.escalated,
         cheap_path=False,
         routing_ns=routing_ns,
         compute_ns=compute_ns,
+    )
+    if raw.abstained or raw.frequency_hz is None:
+        return prediction
+    spectral_abstain = (
+        missing_fundamental(power, raw.frequency_hz)
+        or len(peaks) >= ABSTAIN_MIN_PEAKS
+        or crest < ABSTAIN_CREST_MIN
+    )
+    if spectral_abstain:
+        return prediction._replace(
+            abstained=True,
+            frequency_hz=None,
+            tentative_hz=raw.frequency_hz,
+        )
+    return prediction._replace(
+        abstained=False,
+        frequency_hz=raw.frequency_hz,
+        tentative_hz=raw.frequency_hz,
     )
 
 

@@ -19,9 +19,11 @@ from research.cost_aware_routing.analysis import (
     wilcoxon_signed_rank,
 )
 from research.cost_aware_routing.arms import (
+    ARM_ADAPTIVE_REPLAY,
     ARM_COST_AWARE,
     ARM_FIXED_INMEM,
     ARM_NAIVE,
+    ARM_NAMES,
     is_cheap_clear,
     peak_facts,
     run_arm,
@@ -193,6 +195,8 @@ def test_prediction_hash_opens_the_seal_after_the_arm_returns() -> None:
     assert cost.candidate_evals == 1
     naive = run_arm(ARM_NAIVE, signal.samples, 0)
     assert naive.candidate_evals > len(GRID_HZ)
+    adaptive = run_arm(ARM_ADAPTIVE_REPLAY, signal.samples, 0)
+    assert adaptive.fft_passes >= 2
 
 
 def test_persistence_modes_append_and_replay() -> None:
@@ -204,7 +208,9 @@ def test_persistence_modes_append_and_replay() -> None:
     incremental = IncrementalStore(batch_size=2)
     incremental.append_step({"i": 1})
     incremental.append_step({"i": 2})
-    assert incremental.step_count == 2
+    incremental.append_step({"i": 3})
+    incremental.flush()
+    assert incremental.step_count == 3
     incremental.close()
 
     replay = FullReplayStore()
@@ -300,7 +306,20 @@ def test_committed_results_keep_protocol_invariants(committed: dict[str, Any]) -
     assert committed["h1"]["outcome"] == outcome_h1(committed["h1"]["metrics"])
     assert committed["h2"]["outcome"] == outcome_h2(committed["h2"]["metrics"])
     assert committed["h3"]["outcome"] == outcome_h3(committed["h3"]["metrics"])
-    for payload in committed["primary_arms"]:
+    primary_arms = {payload["arm"]: payload for payload in committed["primary_arms"]}
+    hard_arms = {payload["arm"]: payload for payload in committed["all_hard_arms"]}
+    assert set(primary_arms) == set(ARM_NAMES)
+    assert set(hard_arms) == set(ARM_NAMES)
+    primary_trials = {
+        arm: rows for arm, rows in committed["primary_trials"].items() if arm != "measured_joules"
+    }
+    hard_trials = {
+        arm: rows for arm, rows in committed["all_hard_trials"].items() if arm != "measured_joules"
+    }
+    assert set(primary_trials) == set(ARM_NAMES)
+    assert set(hard_trials) == set(ARM_NAMES)
+    for arm in ARM_NAMES:
+        payload = primary_arms[arm]
         assert payload["n_signals"] == 2000
         assert payload["determinate_n"] == 1300
         assert payload["ambiguous_n"] == 700
@@ -308,15 +327,20 @@ def test_committed_results_keep_protocol_invariants(committed: dict[str, Any]) -
         assert "determinate_accuracy" in payload
         assert "candidate_evals" in payload
         assert "wall_clock_ms" in payload
-    for payload in committed["all_hard_arms"]:
-        assert payload["n_signals"] == 1000
-        assert payload["measured_joules"] is None
-    for arm, rows in committed["primary_trials"].items():
-        if arm == "measured_joules":
-            continue
+        rows = primary_trials[arm]
         assert len(rows) == 2000
+        assert sum(1 for row in rows if row["determinate"]) == 1300
+        assert sum(1 for row in rows if row["ambiguous"]) == 700
         assert all(row["measured_joules"] is None for row in rows)
         assert all(row["correct"] is None for row in rows if row["ambiguous"])
+        hard_payload = hard_arms[arm]
+        assert hard_payload["n_signals"] == 1000
+        assert hard_payload["measured_joules"] is None
+        hard_rows = hard_trials[arm]
+        assert len(hard_rows) == 1000
+        assert all(row["kind"] != KIND_CLEAR for row in hard_rows)
+        assert all(row["measured_joules"] is None for row in hard_rows)
+        assert all(row["correct"] is None for row in hard_rows if row["ambiguous"])
     summary = _SUMMARY.read_text(encoding="utf-8")
     assert "measured_joules: null" in summary
     assert "energy_conversion: not_performed" in summary
