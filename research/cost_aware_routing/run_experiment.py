@@ -623,15 +623,15 @@ def build_report() -> dict[str, Any]:
             ),
             "primary_arms": [primary_arms[name] for name in ARM_NAMES],
             "all_hard_arms": [hard_arms[name] for name in ARM_NAMES],
-            "primary_trials": {
-                name: [_trial_payload(record) for record in primary[name]] for name in ARM_NAMES
-            },
-            "all_hard_trials": {
-                name: [_trial_payload(record) for record in all_hard[name]] for name in ARM_NAMES
-            },
+            "primary_trials": with_null_joules(
+                {name: [_trial_payload(record) for record in primary[name]] for name in ARM_NAMES}
+            ),
+            "all_hard_trials": with_null_joules(
+                {name: [_trial_payload(record) for record in all_hard[name]] for name in ARM_NAMES}
+            ),
             "costs_are_not_energy": True,
             "energy_conversion": "NOT_PERFORMED",
-            "code_sha256": code_digests(),
+            "code_sha256": with_null_joules(code_digests()),
         }
     )
     try:
