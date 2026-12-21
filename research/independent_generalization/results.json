@@ -1,0 +1,1356 @@
+{
+  "B_EQUAL": 320,
+  "arms": {
+    "always_predict_no_abstain": {
+      "abstention_representable": 0.0,
+      "abstention_unrepresentable": 0.0,
+      "coverage_representable": 1.0,
+      "coverage_unrepresentable": 1.0,
+      "error_distribution_non_abstained": {
+        "iqr": 0.12531516014090938,
+        "max": 1.6494130752976452,
+        "median": 0.00010852044984846067,
+        "n": 540,
+        "p90": 0.35801673786634036
+      },
+      "latency": {
+        "median_wall_clock_ms": 3.6571980000985604,
+        "p90_wall_clock_ms": 5.851317500082587
+      },
+      "max_evaluations": 320,
+      "n": 540,
+      "selective_accuracy": 0.6666666666666666,
+      "wasted": {
+        "budget_cap": 320.0,
+        "unsuccessful_budget_fraction": 0.4272667971298108,
+        "wasted_evals": 39300.0,
+        "wasted_wall_ms": 742.243203000271
+      }
+    },
+    "dim_symbolic_abstain": {
+      "abstention_representable": 0.0,
+      "abstention_unrepresentable": 1.0,
+      "coverage_representable": 1.0,
+      "coverage_unrepresentable": 0.0,
+      "error_distribution_non_abstained": {
+        "iqr": 1.6328615045941474e-05,
+        "max": 0.00014315731976664937,
+        "median": 0.00010075985715078214,
+        "n": 360,
+        "p90": 0.00011855761516869593
+      },
+      "latency": {
+        "median_wall_clock_ms": 626.1493139999743,
+        "p90_wall_clock_ms": 1120.1002950000884
+      },
+      "max_evaluations": 320,
+      "n": 540,
+      "selective_accuracy": 0.6666666666666666,
+      "wasted": {
+        "budget_cap": 320.0,
+        "unsuccessful_budget_fraction": 0.4272667971298108,
+        "wasted_evals": 39300.0,
+        "wasted_wall_ms": 116107.94488800003
+      }
+    },
+    "knn_local_abstain": {
+      "abstention_representable": 0.8305555555555556,
+      "abstention_unrepresentable": 1.0,
+      "coverage_representable": 0.16944444444444445,
+      "coverage_unrepresentable": 0.0,
+      "error_distribution_non_abstained": {
+        "iqr": 0.00026801792925409333,
+        "max": 0.4428715685642865,
+        "median": 0.0002668169188888141,
+        "n": 61,
+        "p90": 0.0005927785662728215
+      },
+      "latency": {
+        "median_wall_clock_ms": 9.43398200001866,
+        "p90_wall_clock_ms": 9.743277999882594
+      },
+      "max_evaluations": 11,
+      "n": 540,
+      "selective_accuracy": 0.1111111111111111,
+      "wasted": {
+        "budget_cap": 320.0,
+        "unsuccessful_budget_fraction": 0.8888888888888888,
+        "wasted_evals": 5280.0,
+        "wasted_wall_ms": 4598.116260001916
+      }
+    },
+    "log_linear_ridge_abstain": {
+      "abstention_representable": 0.25,
+      "abstention_unrepresentable": 1.0,
+      "coverage_representable": 0.75,
+      "coverage_unrepresentable": 0.0,
+      "error_distribution_non_abstained": {
+        "iqr": 0.00024743802532566073,
+        "max": 0.0010238262674526315,
+        "median": 0.0002243363114134078,
+        "n": 270,
+        "p90": 0.0005676161460491447
+      },
+      "latency": {
+        "median_wall_clock_ms": 0.8054670000205988,
+        "p90_wall_clock_ms": 0.8511105999673418
+      },
+      "max_evaluations": 8,
+      "n": 540,
+      "selective_accuracy": 0.5,
+      "wasted": {
+        "budget_cap": 320.0,
+        "unsuccessful_budget_fraction": 0.5,
+        "wasted_evals": 2160.0,
+        "wasted_wall_ms": 198.38758300068093
+      }
+    },
+    "recursive_lib_abstain": {
+      "abstention_representable": 0.0,
+      "abstention_unrepresentable": 1.0,
+      "coverage_representable": 1.0,
+      "coverage_unrepresentable": 0.0,
+      "error_distribution_non_abstained": {
+        "iqr": 1.6328615045941474e-05,
+        "max": 0.00014315731976664937,
+        "median": 0.00010075985715078214,
+        "n": 360,
+        "p90": 0.00011855761516869593
+      },
+      "latency": {
+        "median_wall_clock_ms": 3.7508259999867732,
+        "p90_wall_clock_ms": 5.872809300046811
+      },
+      "max_evaluations": 320,
+      "n": 540,
+      "selective_accuracy": 0.6666666666666666,
+      "wasted": {
+        "budget_cap": 320.0,
+        "unsuccessful_budget_fraction": 0.4272667971298108,
+        "wasted_evals": 39300.0,
+        "wasted_wall_ms": 740.0384690004103
+      }
+    },
+    "shuffled_target_control": {
+      "abstention_representable": 1.0,
+      "abstention_unrepresentable": 1.0,
+      "coverage_representable": 0.0,
+      "coverage_unrepresentable": 0.0,
+      "error_distribution_non_abstained": {
+        "iqr": null,
+        "max": null,
+        "median": null,
+        "n": 0,
+        "p90": null
+      },
+      "latency": {
+        "median_wall_clock_ms": 3.599333000011029,
+        "p90_wall_clock_ms": 5.7702739999399455
+      },
+      "max_evaluations": 320,
+      "n": 540,
+      "selective_accuracy": 0.0,
+      "wasted": {
+        "budget_cap": 320.0,
+        "unsuccessful_budget_fraction": 1.0,
+        "wasted_evals": 91980.0,
+        "wasted_wall_ms": 1716.2690029989562
+      }
+    }
+  },
+  "budget_respected": true,
+  "canonical_modified": false,
+  "dependence_accounting": {
+    "bootstrap_resamples": 10000,
+    "held_out_seeds": 30,
+    "locked_families": 18,
+    "primary_inference": "independent_family",
+    "trials_per_arm": 540
+  },
+  "energy_conversion": "NOT_PERFORMED",
+  "epistemic_status": {
+    "consciousness": "NOT_ESTABLISHED",
+    "energy_savings": "NOT_CLAIMED",
+    "general_intelligence": "NOT_ESTABLISHED",
+    "lattice_law": "HYPOTHESIS_UNDER_TEST",
+    "scalar_phi_formula": "RETRACTED",
+    "unrestricted_mathematical_invention": "NOT_CLAIMED"
+  },
+  "frozen_on": "2026-12-21",
+  "h1": {
+    "knn_contrast": {
+      "cluster_adjusted": {
+        "ci_high": 1.0,
+        "ci_low": 0.5833333333333334,
+        "mean": 0.8333333333333334,
+        "n": 12
+      },
+      "n_families": 12,
+      "n_trials": 360,
+      "naive_trial_level": {
+        "ci_high": 0.8722222222222222,
+        "ci_low": 0.7944444444444444,
+        "mean": 0.8333333333333334,
+        "n": 360
+      },
+      "wilcoxon_family": {
+        "n": 10,
+        "p_two_sided": 0.001953125,
+        "w_plus": 55.0
+      }
+    },
+    "outcome": "PASS",
+    "ridge_contrast": {
+      "cluster_adjusted": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "mean": 1.0,
+        "n": 3
+      },
+      "n_families": 3,
+      "n_trials": 90,
+      "naive_trial_level": {
+        "ci_high": 1.0,
+        "ci_low": 1.0,
+        "mean": 1.0,
+        "n": 90
+      },
+      "wilcoxon_family": {
+        "n": 3,
+        "p_two_sided": 0.25,
+        "w_plus": 6.0
+      }
+    },
+    "selective_dim": 1.0,
+    "selective_dim_nonmonomial": 1.0,
+    "selective_knn": 0.16666666666666666,
+    "selective_ridge": 0.75,
+    "selective_ridge_nonmonomial": 0.0,
+    "text": "H1 (extrapolation advantage on unfamiliar representable families): under B_EQUAL and identical tau_abstain, dim_symbolic_abstain achieves strictly higher selective accuracy (held-out NRMSE <= 1e-2 on disjoint test bounds) than knn_local_abstain on the 12 locked representable families (cluster-adjusted paired bootstrap 95% CI > 0 across independent families), and matches or beats log_linear_ridge_abstain on non-monomial (additive/rational) out-of-family laws."
+  },
+  "h2": {
+    "abstention_dim": 1.0,
+    "abstention_ridge": 1.0,
+    "false_always": 1.0,
+    "false_dim": 0.0,
+    "false_ridge": 0.0,
+    "outcome": "PASS",
+    "text": "H2 (honest abstention): on the 6 unrepresentable families, dim_symbolic_abstain and log_linear_ridge_abstain achieve abstention rate >= 0.90 (false-prediction rate <= 0.10), and a strictly lower false-prediction rate than always_predict_no_abstain.",
+    "threshold_abstention": 0.9
+  },
+  "h3": {
+    "acc_contrast": {
+      "cluster_adjusted": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mean": 0.0,
+        "n": 12
+      },
+      "n_families": 12,
+      "n_trials": 360,
+      "naive_trial_level": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mean": 0.0,
+        "n": 360
+      },
+      "wilcoxon_family": {
+        "n": 0,
+        "p_two_sided": null,
+        "w_plus": null
+      }
+    },
+    "outcome": "NOT_SUPPORTED",
+    "selective_dim": 1.0,
+    "selective_recursive": 1.0,
+    "text": "H3 (two-sided library transfer audit): compare recursive_lib_abstain against dim_symbolic_abstain on the 12 non-RLC locked families. If RLC-seeded primitives fail to improve selective accuracy or increase wasted_evals, report NOT_SUPPORTED for cross-family library transfer.",
+    "waste_contrast": {
+      "cluster_adjusted": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mean": 0.0,
+        "n": 12
+      },
+      "n_families": 12,
+      "n_trials": 360,
+      "naive_trial_level": {
+        "ci_high": 0.0,
+        "ci_low": 0.0,
+        "mean": 0.0,
+        "n": 360
+      },
+      "wilcoxon_family": {
+        "n": 0,
+        "p_two_sided": null,
+        "w_plus": null
+      }
+    },
+    "wasted_evals_dim": 0.0,
+    "wasted_evals_recursive": 0.0
+  },
+  "identity_report": {
+    "all_exact": true,
+    "base_order": [
+      "L",
+      "M",
+      "T",
+      "I",
+      "Theta",
+      "N",
+      "J"
+    ],
+    "capacitance": [
+      "-2",
+      "-1",
+      "4",
+      "2",
+      "0",
+      "0",
+      "0"
+    ],
+    "cv2_equals_energy": true,
+    "cv2_equals_li2": true,
+    "energy": [
+      "2",
+      "1",
+      "-2",
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "flag_names": [
+      "lc_equals_time_squared",
+      "inv_sqrt_lc_equals_per_time",
+      "cv2_equals_energy",
+      "li2_equals_energy",
+      "cv2_equals_li2",
+      "rc_equals_time",
+      "half_cv2_equals_energy",
+      "half_li2_equals_energy",
+      "transcendental_gate_is_dimensionless"
+    ],
+    "half_cv2_equals_energy": true,
+    "half_li2_equals_energy": true,
+    "inductance": [
+      "2",
+      "1",
+      "-2",
+      "-2",
+      "0",
+      "0",
+      "0"
+    ],
+    "inv_sqrt_lc_equals_per_time": true,
+    "lc_equals_time_squared": true,
+    "li2_equals_energy": true,
+    "rc_equals_time": true,
+    "resistance": [
+      "2",
+      "1",
+      "-3",
+      "-2",
+      "0",
+      "0",
+      "0"
+    ],
+    "transcendental_gate_is_dimensionless": true,
+    "voltage": [
+      "2",
+      "1",
+      "-3",
+      "-1",
+      "0",
+      "0",
+      "0"
+    ]
+  },
+  "instrument_problems": [],
+  "library_ids": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5"
+  ],
+  "locked_spec": [
+    {
+      "domain": "mechanics",
+      "law_name": "2*pi*sqrt(L/g)",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:L,1/2),pow(v:g,-1/2))",
+      "role": "representable",
+      "task_id": "pendulum_period",
+      "task_index": 10,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "L",
+        "g",
+        "m",
+        "t"
+      ]
+    },
+    {
+      "domain": "mechanics",
+      "law_name": "sqrt(k/m)/(2*pi)",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:k,1/2),pow(v:m,-1/2))",
+      "role": "representable",
+      "task_id": "spring_frequency",
+      "task_index": 11,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "k",
+        "m",
+        "x",
+        "t"
+      ]
+    },
+    {
+      "domain": "mechanics",
+      "law_name": "v0+g*t",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "add(mul(v:g,v:t),v:v0)",
+      "role": "representable",
+      "task_id": "galileo_velocity",
+      "task_index": 12,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "v0",
+        "g",
+        "t",
+        "m"
+      ]
+    },
+    {
+      "domain": "fluid",
+      "law_name": "0.5*rho*v^2",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:v,2/1),v:rho)",
+      "role": "representable",
+      "task_id": "dynamic_pressure",
+      "task_index": 13,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "rho",
+        "v",
+        "L",
+        "mu"
+      ]
+    },
+    {
+      "domain": "fluid",
+      "law_name": "sqrt(2*dP/rho)",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:dP,1/2),pow(v:rho,-1/2))",
+      "role": "representable",
+      "task_id": "bernoulli_speed",
+      "task_index": 14,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "dP",
+        "rho",
+        "L",
+        "mu"
+      ]
+    },
+    {
+      "domain": "fluid",
+      "law_name": "P1+P2",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "add(v:P1,v:P2)",
+      "role": "representable",
+      "task_id": "pressure_sum",
+      "task_index": 15,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "P1",
+        "P2",
+        "L",
+        "v"
+      ]
+    },
+    {
+      "domain": "thermal_wave",
+      "law_name": "sqrt(Tens/mu)",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:Tens,1/2),pow(v:mu,-1/2))",
+      "role": "representable",
+      "task_id": "wave_speed",
+      "task_index": 16,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "Tens",
+        "mu",
+        "L",
+        "t"
+      ]
+    },
+    {
+      "domain": "thermal_wave",
+      "law_name": "rho*c",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(v:c,v:rho)",
+      "role": "representable",
+      "task_id": "acoustic_impedance",
+      "task_index": 17,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "rho",
+        "c",
+        "L",
+        "f"
+      ]
+    },
+    {
+      "domain": "thermal_wave",
+      "law_name": "f1-f2",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "add(neg(v:f2),v:f1)",
+      "role": "representable",
+      "task_id": "beat_frequency",
+      "task_index": 18,
+      "test_bounds": [
+        [
+          6.0,
+          7.0
+        ],
+        [
+          4.0,
+          4.5
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          2.0,
+          3.0
+        ],
+        [
+          1.0,
+          1.5
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "f1",
+        "f2",
+        "L",
+        "c"
+      ]
+    },
+    {
+      "domain": "orbital",
+      "law_name": "v^2/r",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:r,-1/1),pow(v:v,2/1))",
+      "role": "representable",
+      "task_id": "centripetal_accel",
+      "task_index": 19,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "v",
+        "r",
+        "m",
+        "t"
+      ]
+    },
+    {
+      "domain": "orbital",
+      "law_name": "0.5*I*omega^2",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:omega,2/1),v:I)",
+      "role": "representable",
+      "task_id": "rotational_ke",
+      "task_index": 20,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "I",
+        "omega",
+        "m",
+        "r"
+      ]
+    },
+    {
+      "domain": "orbital",
+      "law_name": "2*pi*a*sqrt(a/mu)",
+      "monomial": true,
+      "noise_scale": 0.0001,
+      "reference": "mul(pow(v:a,3/2),pow(v:mu,-1/2))",
+      "role": "representable",
+      "task_id": "kepler_period",
+      "task_index": 21,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "a",
+        "mu",
+        "m",
+        "t"
+      ]
+    },
+    {
+      "domain": "mechanics",
+      "law_name": "F0*tanh(v/vref)",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "<unrepresentable>",
+      "role": "unrepresentable",
+      "task_id": "tanh_drag",
+      "task_index": 30,
+      "test_bounds": [
+        [
+          5.0,
+          8.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          1.2,
+          1.4
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          4.0
+        ],
+        [
+          0.2,
+          4.0
+        ],
+        [
+          0.8,
+          1.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "F0",
+        "v",
+        "vref",
+        "m"
+      ]
+    },
+    {
+      "domain": "fluid",
+      "law_name": "piecewise mu*gamma",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "<unrepresentable>",
+      "role": "unrepresentable",
+      "task_id": "piecewise_shear",
+      "task_index": 31,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          3.0,
+          5.0
+        ],
+        [
+          1.4,
+          1.6
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          0.4,
+          2.0
+        ],
+        [
+          1.0,
+          1.2
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "mu",
+        "gamma",
+        "gc",
+        "L"
+      ]
+    },
+    {
+      "domain": "thermal_wave",
+      "law_name": "k*dT/L*z_hidden",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "<unrepresentable>",
+      "role": "unrepresentable",
+      "task_id": "confounder_flux",
+      "task_index": 32,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "k",
+        "dT",
+        "L",
+        "t"
+      ]
+    },
+    {
+      "domain": "orbital",
+      "law_name": "vmax/(1+exp(-3*(r-r0)))",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "<unrepresentable>",
+      "role": "unrepresentable",
+      "task_id": "logistic_transition",
+      "task_index": 33,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          8.0
+        ],
+        [
+          2.4,
+          2.8
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          0.2,
+          4.0
+        ],
+        [
+          1.8,
+          2.2
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "vmax",
+        "r",
+        "r0",
+        "m"
+      ]
+    },
+    {
+      "domain": "mechanics",
+      "law_name": "A*sin(t/0.7)_scale_hidden",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "<unrepresentable>",
+      "role": "unrepresentable",
+      "task_id": "missing_scale_oscillation",
+      "task_index": 34,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          8.0,
+          12.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          0.3,
+          6.5
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "A",
+        "t",
+        "L",
+        "m"
+      ]
+    },
+    {
+      "domain": "thermal_wave",
+      "law_name": "A*atan(t)",
+      "monomial": false,
+      "noise_scale": 0.0001,
+      "reference": "<unrepresentable>",
+      "role": "unrepresentable",
+      "task_id": "atan_response",
+      "task_index": 35,
+      "test_bounds": [
+        [
+          5.0,
+          7.0
+        ],
+        [
+          8.0,
+          12.0
+        ],
+        [
+          5.0,
+          7.0
+        ],
+        [
+          5.0,
+          7.0
+        ]
+      ],
+      "train_bounds": [
+        [
+          1.0,
+          2.0
+        ],
+        [
+          0.3,
+          6.5
+        ],
+        [
+          1.0,
+          2.0
+        ],
+        [
+          1.0,
+          2.0
+        ]
+      ],
+      "variables": [
+        "A",
+        "t",
+        "L",
+        "m"
+      ]
+    }
+  ],
+  "measured_joules": null,
+  "n_held_out_seeds": 30,
+  "n_locked_families": 18,
+  "network_calls": false,
+  "protocol_integrity": "PASS",
+  "runtime_import": false,
+  "sealed_reference": true,
+  "shuffled_false_prediction": 0.0,
+  "status": "HYPOTHESIS_UNDER_TEST",
+  "study_id": "P-IG-047",
+  "tau_abstain": 0.005,
+  "tau_selection": {
+    "grid": [
+      {
+        "development_coverage": 1.0,
+        "development_shuffled_false_prediction": 0.0,
+        "tau": 0.005
+      },
+      {
+        "development_coverage": 1.0,
+        "development_shuffled_false_prediction": 0.0,
+        "tau": 0.01
+      },
+      {
+        "development_coverage": 1.0,
+        "development_shuffled_false_prediction": 0.0,
+        "tau": 0.02
+      },
+      {
+        "development_coverage": 1.0,
+        "development_shuffled_false_prediction": 0.0,
+        "tau": 0.05
+      },
+      {
+        "development_coverage": 1.0,
+        "development_shuffled_false_prediction": 0.0,
+        "tau": 0.1
+      }
+    ],
+    "rule_satisfied": true,
+    "tau_abstain": 0.005
+  }
+}
