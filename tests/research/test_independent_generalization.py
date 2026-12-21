@@ -266,6 +266,12 @@ def test_committed_results_if_present() -> None:
             assert report[key]["text"] in summary
     assert "cluster_adjusted" in report["h1"]["knn_contrast"]
     assert "naive_trial_level" in report["h1"]["knn_contrast"]
+    assert "h1_ridge_cluster_ci_low:" in summary
+    assert "h1_ridge_naive_ci_low:" in summary
+    assert "h3_naive_ci_low:" in summary
+    assert "h3_waste_cluster_ci_low:" in summary
+    assert "h3_waste_naive_ci_low:" in summary
+    assert "h3_locked_representable_families_with_offered_primitive:" in summary
     for arm in ARM_NAMES:
         block = report["arms"][arm]
         assert "error_distribution_non_abstained" in block

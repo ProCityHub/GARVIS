@@ -427,7 +427,7 @@ def _ridge_predict(
 
 
 def _ridge_model(visible: VisibleTask) -> FittedModel:
-    best_score: float | None = None
+    best_mse: float | None = None
     best_coef: list[float] | None = None
     best_lam = RIDGE_LAMBDAS[0]
     evaluated = 0
@@ -438,19 +438,24 @@ def _ridge_model(visible: VisibleTask) -> FittedModel:
         evaluated += 1
         if coef is None:
             continue
-        pred = _ridge_predict(coef, visible.val_rows, visible.variables)
-        if pred is None:
+        train_pred = _ridge_predict(coef, visible.train_rows, visible.variables)
+        if train_pred is None:
             continue
-        score = nrmse(pred, visible.y_val)
-        if score is None:
-            continue
-        if best_score is None or score < best_score:
-            best_score = score
+        mse = sum(
+            (pred - target) ** 2 for pred, target in zip(train_pred, visible.y_train, strict=True)
+        ) / len(visible.y_train)
+        if best_mse is None or mse < best_mse:
+            best_mse = mse
             best_coef = coef
             best_lam = lam
+    val_score = None
+    if best_coef is not None:
+        val_pred = _ridge_predict(best_coef, visible.val_rows, visible.variables)
+        if val_pred is not None:
+            val_score = nrmse(val_pred, visible.y_val)
     canon = f"ridge_lambda_{best_lam:.0e}"
     intercept = None if best_coef is None else best_coef[0]
-    return FittedModel(canon, intercept, best_score, evaluated, best_coef)
+    return FittedModel(canon, intercept, val_score, evaluated, best_coef)
 
 
 def search_ridge(visible: VisibleTask, tau: float) -> Prediction:
@@ -517,7 +522,7 @@ def _local_linear_predict(
 def _knn_model(visible: VisibleTask) -> FittedModel:
     means, stds = _standardize(visible.train_rows, visible.variables)
     train_x = [_vec(row, visible.variables, means, stds) for row in visible.train_rows]
-    best_score: float | None = None
+    best_mse: float | None = None
     best_k = KNN_KS[0]
     evaluated = 0
     for k in KNN_KS:
@@ -527,7 +532,7 @@ def _knn_model(visible: VisibleTask) -> FittedModel:
             continue
         preds: list[float] = []
         failed = False
-        for row in visible.val_rows:
+        for row in visible.train_rows:
             value = _local_linear_predict(
                 _vec(row, visible.variables, means, stds),
                 train_x,
@@ -541,13 +546,29 @@ def _knn_model(visible: VisibleTask) -> FittedModel:
         evaluated += 1
         if failed:
             continue
-        score = nrmse(preds, visible.y_val)
-        if score is None:
-            continue
-        if best_score is None or score < best_score:
-            best_score = score
+        mse = sum(
+            (pred - target) ** 2 for pred, target in zip(preds, visible.y_train, strict=True)
+        ) / len(visible.y_train)
+        if best_mse is None or mse < best_mse:
+            best_mse = mse
             best_k = k
-    return FittedModel(f"knn_k_{best_k}", float(best_k), best_score, evaluated, best_k)
+    val_score = None
+    val_preds: list[float] = []
+    failed_val = False
+    for row in visible.val_rows:
+        value = _local_linear_predict(
+            _vec(row, visible.variables, means, stds),
+            train_x,
+            visible.y_train,
+            best_k,
+        )
+        if value is None or not math.isfinite(value):
+            failed_val = True
+            break
+        val_preds.append(value)
+    if not failed_val:
+        val_score = nrmse(val_preds, visible.y_val)
+    return FittedModel(f"knn_k_{best_k}", float(best_k), val_score, evaluated, best_k)
 
 
 def search_knn(visible: VisibleTask, tau: float) -> Prediction:

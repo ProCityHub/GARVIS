@@ -21,7 +21,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Any
 
-from research.dimensional_symbolic.grammar import task_admissible
+from research.dimensional_symbolic.grammar import canonicals_for, codes_for, task_admissible
 from research.dimensional_symbolic.si_dimensions import identities_exact, identity_report
 from research.independent_generalization.analysis import (
     LABEL_FAIL,
@@ -43,6 +43,7 @@ from research.independent_generalization.arms import (
     ARM_NAMES,
     nrmse,
     predict_on_rows,
+    rebind_library,
     run_arm,
     verified_development_library,
 )
@@ -144,6 +145,10 @@ def _score_trial(
     shuffle: bool = False,
 ) -> TrialRecord:
     visible, hidden = make_trial(spec, seed, shuffle_targets=shuffle)
+    # Warm this task's grammar before timing so cache construction is not
+    # charged to whichever arm happens to run first.
+    codes_for(visible.variables)
+    canonicals_for(visible.variables)
     started = time.perf_counter()
     prediction = run_arm(arm, visible, tau, library)
     elapsed_ms = (time.perf_counter() - started) * 1000.0
@@ -343,6 +348,10 @@ def render_summary(report: dict[str, Any]) -> str:
             f"h1_naive_ci_low: {h1['knn_contrast']['naive_trial_level']['ci_low']}",
             f"h1_naive_ci_high: {h1['knn_contrast']['naive_trial_level']['ci_high']}",
             f"h1_wilcoxon_p: {h1['knn_contrast']['wilcoxon_family']['p_two_sided']}",
+            f"h1_ridge_cluster_ci_low: {h1['ridge_contrast']['cluster_adjusted']['ci_low']}",
+            f"h1_ridge_cluster_ci_high: {h1['ridge_contrast']['cluster_adjusted']['ci_high']}",
+            f"h1_ridge_naive_ci_low: {h1['ridge_contrast']['naive_trial_level']['ci_low']}",
+            f"h1_ridge_naive_ci_high: {h1['ridge_contrast']['naive_trial_level']['ci_high']}",
             f"h2_abstention_dim: {h2['abstention_dim']}",
             f"h2_abstention_ridge: {h2['abstention_ridge']}",
             f"h2_false_dim: {h2['false_dim']}",
@@ -354,7 +363,16 @@ def render_summary(report: dict[str, Any]) -> str:
             f"h3_wasted_evals_dim: {h3['wasted_evals_dim']}",
             f"h3_cluster_ci_low: {h3['acc_contrast']['cluster_adjusted']['ci_low']}",
             f"h3_cluster_ci_high: {h3['acc_contrast']['cluster_adjusted']['ci_high']}",
+            f"h3_naive_ci_low: {h3['acc_contrast']['naive_trial_level']['ci_low']}",
+            f"h3_naive_ci_high: {h3['acc_contrast']['naive_trial_level']['ci_high']}",
+            f"h3_waste_cluster_ci_low: {h3['waste_contrast']['cluster_adjusted']['ci_low']}",
+            f"h3_waste_cluster_ci_high: {h3['waste_contrast']['cluster_adjusted']['ci_high']}",
+            f"h3_waste_naive_ci_low: {h3['waste_contrast']['naive_trial_level']['ci_low']}",
+            f"h3_waste_naive_ci_high: {h3['waste_contrast']['naive_trial_level']['ci_high']}",
+            "h3_locked_representable_families_with_offered_primitive: "
+            f"{h3['families_with_offered_primitive']}",
             f"shuffled_false_prediction: {report['shuffled_false_prediction']}",
+            "latency_note: grammar construction is warmed before each timed arm call",
         ]
     )
     for arm, block in report["arms"].items():
@@ -399,6 +417,11 @@ def build_report() -> dict[str, Any]:
         raise TypeError("tau_abstain must be a float")
     tau = tau_raw
     library = verified_development_library()
+    offered_families = 0
+    for spec in LOCKED_REPRESENTABLE:
+        visible, _hidden = make_trial(spec, HELD_OUT_SEEDS[0])
+        if rebind_library(visible, library):
+            offered_families += 1
     records: list[TrialRecord] = []
     hash_ok = True
     budget_ok = True
@@ -531,6 +554,7 @@ def build_report() -> dict[str, Any]:
             "selective_dim": selective_accuracy(dim_rep),
             "wasted_evals_recursive": wasted_summary(rec_rep, B_EQUAL)["wasted_evals"],
             "wasted_evals_dim": wasted_summary(dim_rep, B_EQUAL)["wasted_evals"],
+            "families_with_offered_primitive": offered_families,
             "acc_contrast": acc_contrast,
             "waste_contrast": waste_contrast,
         },
