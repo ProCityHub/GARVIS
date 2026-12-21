@@ -41,6 +41,7 @@ from research.independent_generalization.analysis import (
 )
 from research.independent_generalization.arms import (
     ARM_NAMES,
+    admissible_indices,
     nrmse,
     predict_on_rows,
     rebind_library,
@@ -145,10 +146,12 @@ def _score_trial(
     shuffle: bool = False,
 ) -> TrialRecord:
     visible, hidden = make_trial(spec, seed, shuffle_targets=shuffle)
-    # Warm this task's grammar before timing so cache construction is not
-    # charged to whichever arm happens to run first.
+    # Warm this task's grammar and admissibility mask before timing so cache
+    # construction is not charged to whichever arm happens to run first.
     codes_for(visible.variables)
     canonicals_for(visible.variables)
+    dims = tuple(dim for _, dim in visible.environment)
+    admissible_indices(visible.variables, dims, visible.target)
     started = time.perf_counter()
     prediction = run_arm(arm, visible, tau, library)
     elapsed_ms = (time.perf_counter() - started) * 1000.0
@@ -372,7 +375,7 @@ def render_summary(report: dict[str, Any]) -> str:
             "h3_locked_representable_families_with_offered_primitive: "
             f"{h3['families_with_offered_primitive']}",
             f"shuffled_false_prediction: {report['shuffled_false_prediction']}",
-            "latency_note: grammar construction is warmed before each timed arm call",
+            "latency_note: grammar and admissibility caches are warmed before each timed arm call",
         ]
     )
     for arm, block in report["arms"].items():
