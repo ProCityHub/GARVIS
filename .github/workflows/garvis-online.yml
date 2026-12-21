@@ -1,0 +1,79 @@
+name: GARVIS Online
+on:
+  push:
+    branches: [runtime/garvis-online-20261221, main]
+    paths: ['.github/workflows/garvis-online.yml', 'src/garvis/**', 'src/hypercube_brain/**']
+  workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: garvis-online-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  heartbeat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - name: Restore last successful state on this branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          prior=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/garvis-online.yml/runs" -f branch="$GITHUB_REF_NAME" -f status=success -f per_page=1 --jq '.workflow_runs[0].id // empty')
+          if [ -n "$prior" ]; then
+            gh run download "$prior" -n garvis-state -D "$RUNNER_TEMP/garvis"
+            (cd "$RUNNER_TEMP/garvis" && sha256sum -c manifest.sha256 --quiet)
+            echo "Restored run $prior"
+          else
+            echo "First run on this branch"
+          fi
+      - name: Run GARVIS with Hypercube Brain and check continuity
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: |
+          python -u - <<'PY'
+          import os, json, time
+          from pathlib import Path
+          from garvis.heartbeat_service import AutomaticHeartbeatService
+
+          root = Path(os.environ['RUNNER_TEMP']) / 'garvis'
+          service = AutomaticHeartbeatService(root, repository_root=Path.cwd(), speak=False)
+          try:
+              start = service.sequence
+              for i in range(1, 11):
+                  state = service.run_once()
+                  v = state.verification
+                  ok = (service.sequence == start + i and not state.contradictions
+                        and service.health().get('heartbeat_healthy') is True
+                        and all(v.get(k) is True for k in (
+                            'sequence_verified', 'article_xix_math_verified',
+                            'omega_to_alpha_verified')))
+                  print(json.dumps(dict(sequence=service.sequence, cycle=state.cycle_id,
+                      verified=ok, prediction=state.prediction_sha256,
+                      latency_ns=state.latency_ns, rsi=service.rsi)))
+                  if not ok:
+                      raise RuntimeError('Heartbeat verification failed')
+                  time.sleep(1)
+              print(f'GARVIS completed sequences {start+1} through {service.sequence}')
+          finally:
+              service.close()
+          PY
+          cd "$RUNNER_TEMP/garvis"
+          find . -type f ! -name manifest.sha256 -print0 | sort -z | xargs -0 sha256sum > manifest.sha256
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: garvis-state
+          path: ${{ runner.temp }}/garvis
+          if-no-files-found: error
+          retention-days: 30
