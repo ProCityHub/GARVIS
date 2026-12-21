@@ -32,6 +32,7 @@ jobs:
           if [ -n "$prior" ]; then
             gh run download "$prior" -n garvis-state -D "$RUNNER_TEMP/garvis"
             (cd "$RUNNER_TEMP/garvis" && sha256sum -c manifest.sha256 --quiet)
+            test -s "$RUNNER_TEMP/garvis/heartbeat_state.json"
             echo "Restored run $prior"
           else
             echo "First run on this branch"
@@ -47,9 +48,16 @@ jobs:
           from garvis.heartbeat_service import AutomaticHeartbeatService
 
           root = Path(os.environ['RUNNER_TEMP']) / 'garvis'
+          checkpoint = root / 'heartbeat_state.json'
+          expected = json.loads(checkpoint.read_text()) if checkpoint.exists() else None
           service = AutomaticHeartbeatService(root, repository_root=Path.cwd(), speak=False)
           try:
               start = service.sequence
+              if expected is not None:
+                  if (start != expected['sequence'] or service.rsi != expected['article_xix_rsi']
+                          or service.context_memory.checkpoint() != expected['genesis_context']):
+                      raise RuntimeError('Restored checkpoint mismatch')
+                  print(f'Restored sequence {start} and context memory')
               for i in range(1, 11):
                   state = service.run_once()
                   v = state.verification
