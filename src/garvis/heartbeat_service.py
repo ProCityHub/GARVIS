@@ -1014,11 +1014,15 @@ class AutomaticHeartbeatService:
             data = path.read_bytes()
             if data and (not data.endswith(b"\n") or len(data.splitlines()) != len(rows)):
                 raise ValueError("Damaged RSI journal requires review")
-        for row in rows:
-            key = row["episode_nonce"], row["predict_sha256"]
-            if key in self._applied_keys or not all(isinstance(x,str) and x for x in key):
-                raise ValueError("Invalid RSI receipt history")
-            self._applied_keys.add(key)
+        with self.episodes.recovery_checkpoint_index():
+            prior = None
+            for index, row in enumerate(rows, 1):
+                key = row["episode_nonce"], row["predict_sha256"]
+                if key in self._applied_keys or not all(isinstance(x, str) and x for x in key):
+                    raise ValueError("Invalid RSI receipt history")
+                self._verify_receipt(row, prior, index)
+                prior = row["next_state"]
+                self._applied_keys.add(key)
         receipt = self._receipt
         if receipt is None:
             if rows and not _same_number(rows[-1]["next_state"], self._read_state().get("article_xix_rsi")):
@@ -1033,17 +1037,40 @@ class AutomaticHeartbeatService:
             if rows[-1] != receipt:
                 raise ValueError("Divergent RSI history")
             return
-        cycle = receipt["cycle_id"]
+        self._verify_receipt(receipt, prior, len(rows) + 1)
+        self._append_jsonl(path, receipt)
+        self._applied_keys.add(key)
+
+    def _verify_receipt(
+        self, row: Mapping[str, Any], prior: float | None, index: int
+    ) -> None:
+        """Reconcile a historical or pending receipt without advancing RSI."""
+        cycle = row["cycle_id"]
         self.episodes.validate_chain(cycle)
         learned = _latest_learn(self.episodes.replay(cycle))
         assessment = assess_episode(self.episodes, cycle)
-        if (not learned or learned["chain_sha256"] != receipt["chain_sha256"]
-                or not committed_advance_allowed(assessment)
-                or key != (assessment.episode_nonce, assessment.predict_sha256)
-                or not _same_number(learned["body"]["state_transition"]["next_state"], self.rsi)):
-            raise ValueError("Cannot reconcile RSI export")
-        self._append_jsonl(path, receipt)
-        self._applied_keys.add(key)
+        if (
+            not learned
+            or learned["chain_sha256"] != row["chain_sha256"]
+            or not committed_advance_allowed(assessment)
+            or row["episode_nonce"] != assessment.episode_nonce
+            or row["predict_sha256"] != assessment.predict_sha256
+            or row.get("receipt_number", index) != index
+            or row.get("feeds_shadow") is not False
+            or assessment.coherence is None
+        ):
+            raise ValueError("Cannot reconcile RSI evidence")
+        transition = learned["body"]["state_transition"]
+        previous = transition["previous"]
+        if prior is not None and not _same_number(previous, prior):
+            raise ValueError("Discontinuous RSI history")
+        expected = rsi_transition(previous, assessment.coherence, "VERIFIED")
+        if (
+            transition["updated"] is not True
+            or not _same_number(transition["next_state"], expected.next_state)
+            or not _same_number(row["next_state"], expected.next_state)
+        ):
+            raise ValueError("Inconsistent RSI transition")
 
     @staticmethod
     def _append_jsonl(path: Path, payload: Mapping[str, Any]) -> None:

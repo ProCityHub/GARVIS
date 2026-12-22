@@ -1,5 +1,6 @@
 """Two sequential synthetic cycles, export interruptions and damaged history."""
 
+import json
 import math
 import sys
 import tempfile
@@ -53,7 +54,10 @@ with tempfile.TemporaryDirectory() as tmp:
     lines = journal.read_bytes().splitlines(True)
     if len(lines) != 2:
         raise RuntimeError("wrong count")
-    for bad in (lines[1], lines[0] + lines[1][:8], lines[0] * 2):
+    changed = json.loads(lines[0])
+    changed["next_state"] += 1
+    altered = json.dumps(changed).encode() + b"\n" + lines[1]
+    for bad in (lines[1], lines[0] + lines[1][:8], lines[0] * 2, altered):
         journal.write_bytes(bad)
         try:
             S(root)
