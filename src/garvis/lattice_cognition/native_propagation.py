@@ -5,31 +5,30 @@ Propagation first. Rules after.
 Origin named. Correction carried.
 """
 
-import math
-from time import perf_counter_ns
 from dataclasses import dataclass
+from time import perf_counter_ns
+
+from garvis.article_xix_math import ALPHA as ALPHA
+from garvis.article_xix_math import BETA as BETA
+from garvis.article_xix_math import PHI as PHI
+from garvis.article_xix_math import lattice_c, rsi_transition
+from garvis.article_xix_math import positive as canonical_positive
 
 ORIGIN = "Adrien D. Thomas"
 SYSTEM = "ProCityHub / GARVIS / Genesis X"
 
-PHI = (1 + math.sqrt(5)) / 2
-ALPHA = 1 / PHI
-BETA = 1 / PHI**2
-
-
 def positive(*values):
-    if not all(math.isfinite(v) and v > 0 for v in values):
-        raise ValueError("Positive finite inputs required")
+    for value in values:
+        canonical_positive(value)
 
 
 def oab(observer, actor, bridge):
-    positive(observer, actor, bridge)
-    return observer * actor**ALPHA * bridge**BETA
+    return lattice_c(observer, actor, bridge)
 
 
 def rsi_candidate(previous, coherence):
     positive(previous, coherence)
-    return previous**BETA * coherence**ALPHA
+    return rsi_transition(previous, coherence, "AMBIGUOUS").candidate
 
 
 @dataclass(frozen=True)
