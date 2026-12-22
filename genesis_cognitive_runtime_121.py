@@ -40,7 +40,12 @@ def main():
     start = time.monotonic_ns()
 
     workspace = ROOT / "cognitive_runtime_121"
-    workspace.mkdir(exist_ok=False)
+    # A failed attempt remains private and intact for reconciliation.
+    import tempfile
+    target = workspace
+    if target.exists():
+        raise FileExistsError("Review existing workspace before replacing it")
+    workspace = Path(tempfile.mkdtemp(prefix=".bootstrap-121-", dir=ROOT))
 
     database = workspace / "cognition.sqlite3"
 
@@ -148,18 +153,28 @@ def main():
                     state = service.run_once(
                         mathematical_model_only=True
                     )
+                    if (state.status.value != "completed"
+                            or state.contradictions != []
+                            or state.verification.get("contradictions") != []
+                            or state.verification.get("omega_to_alpha_verified") is not True
+                            or state.verification.get("judgment", {}).get("scope") != "internal_software_cycle"
+                            or state.verification.get("judgment", {}).get("verified") is not True):
+                        raise RuntimeError("Native cycle incomplete or contradicted")
 
-                    assert state.verification[
+                    if not (state.verification[
                         "sequence_verified"
-                    ] is True
+                    ] is True):
+                        raise RuntimeError("Invariant failed: state.verification['sequence_verified'] is True")
 
-                    assert state.verification[
+                    if not (state.verification[
                         "article_xix_math_verified"
-                    ] is True
+                    ] is True):
+                        raise RuntimeError("Invariant failed: state.verification['article_xix_math_verified'] is True")
 
-                    assert service.episodes.latest_committed_stage(
+                    if not (service.episodes.latest_committed_stage(
                         state.cycle_id
-                    ) == "LEARN"
+                    ) == "LEARN"):
+                        raise RuntimeError("Invariant failed: service.episodes.latest_committed_stage(state.cycle_id) == 'LEARN'")
 
                     ledger = (
                         workspace / "native_heartbeat"
@@ -185,11 +200,13 @@ def main():
                             WHERE p.cycle_id=?
                         """, (state.cycle_id,)).fetchall()
 
-                    assert len(rows) == 1
+                    if not (len(rows) == 1):
+                        raise RuntimeError("Invariant failed: len(rows) == 1")
 
                     pid, payload, phash, rid, result = rows[0]
 
-                    assert sha(payload) == phash
+                    if not (sha(payload) == phash):
+                        raise RuntimeError("Invariant failed: sha(payload) == phash")
 
                     receipt = {
                         "cycle_id": state.cycle_id,
@@ -261,7 +278,8 @@ def main():
 
                 period = Fraction(1) / frequency
 
-                assert period * frequency == 1
+                if not (period * frequency == 1):
+                    raise RuntimeError("Invariant failed: period * frequency == 1")
 
                 return {
                     "value": str(period),
@@ -275,6 +293,8 @@ def main():
                     "consciousness mind principle"
                 )
 
+                if not sources:
+                    raise RuntimeError("Missing indexed Article X research source")
                 first = sources[0]
 
                 return {
@@ -295,29 +315,33 @@ def main():
 
             try:
 
-                assert beat(
+                if not (beat(
                     "mathematics",
                     "1/440",
                     mathematics
-                )
+                )):
+                    raise RuntimeError("Invariant failed: beat('mathematics', '1/440', mathematics)")
 
-                assert beat(
+                if not (beat(
                     "research",
                     "ARTICLE X - Genesis X mind principle",
                     research
-                )
+                )):
+                    raise RuntimeError("Invariant failed: beat('research', 'ARTICLE X - Genesis X mind principle', research)")
 
-                assert beat(
+                if not (beat(
                     "governance",
                     "PCH-LATTICE-SOVEREIGNTY-001",
                     sovereignty
-                )
+                )):
+                    raise RuntimeError("Invariant failed: beat('governance', 'PCH-LATTICE-SOVEREIGNTY-001', sovereignty)")
 
-                assert not beat(
+                if not (not beat(
                     "contradiction_test",
                     "1/880",
                     mathematics
-                )
+                )):
+                    raise RuntimeError("Invariant failed: not beat('contradiction_test', '1/880', mathematics)")
 
             finally:
                 service.close()
@@ -332,7 +356,8 @@ def main():
                 "SELECT COUNT(*) FROM "+table
             ).fetchone()[0]
 
-            assert count == expected
+            if not (count == expected):
+                raise RuntimeError("Invariant failed: count == expected")
 
             print(table.upper()+":", count)
 
@@ -342,16 +367,22 @@ def main():
                 "SELECT payload, sha256 FROM "+table
             ):
 
-                assert sha(payload) == checksum
+                if not (sha(payload) == checksum):
+                    raise RuntimeError("Invariant failed: sha(payload) == checksum")
 
-        assert db.execute(
+        if not (db.execute(
             "PRAGMA integrity_check"
-        ).fetchone()[0] == "ok"
+        ).fetchone()[0] == "ok"):
+            raise RuntimeError("Invariant failed: db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'")
 
-        assert not db.execute(
+        if not (not db.execute(
             "PRAGMA foreign_key_check"
-        ).fetchall()
+        ).fetchall()):
+            raise RuntimeError("Invariant failed: not db.execute('PRAGMA foreign_key_check').fetchall()")
 
+    # Publish only the closed, reconciled workspace on the same filesystem.
+    workspace.rename(target)
+    workspace = target
     print("COGNITIVE_OPERATIONS: 3")
     print("CONTRADICTIONS_REJECTED: 1")
     print("PERSISTENT_RUNTIME:", workspace)

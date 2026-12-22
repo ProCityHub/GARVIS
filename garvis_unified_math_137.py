@@ -12,6 +12,7 @@ from fractions import Fraction
 
 from genesis_cognitive_runtime_121 import sha
 from genesis_conversation_095 import predict
+from genesis_context_096 import RULES as CONTEXT_RULES, NUMBER as CONTEXT_NUMBER
 from genesis_mathematical_runtime_136 import DATABASE, PersistentCognition
 
 NUMBER = r"([0-9]+(?:\.[0-9]+)?)"
@@ -116,7 +117,11 @@ class UnifiedMathematicalGARVIS:
                 "reason": "Input exceeds numerical limit"
             }
 
-        if Fraction(value) <= 0:
+        try:
+            valid = Fraction(value) > 0
+        except (ValueError, ZeroDivisionError):
+            valid = False
+        if not valid:
             return {
                 "status": "CLARIFY",
                 "reason": "Positive input required"
@@ -181,7 +186,7 @@ class UnifiedMathematicalGARVIS:
             return self.runtime.beat("constitution")
 
         match = re.fullmatch(
-            rf"now {NUMBER} (hz|m)", query
+            rf"now {CONTEXT_NUMBER} (hz|m)", query
         )
 
         if match:
@@ -199,7 +204,7 @@ class UnifiedMathematicalGARVIS:
                 prior["operation"], match.group(1)
             )
 
-        for operation, _unit, pattern in RULES:
+        for operation, _unit, pattern in (*RULES, *CONTEXT_RULES):
 
             match = re.fullmatch(pattern, query)
 
@@ -266,29 +271,36 @@ if __name__ == "__main__":
 
         result = brain.respond("cube with side 2 m")
 
-        assert result["status"] == "VERIFIED"
-        assert result["answer"] == {
+        if not (result["status"] == "VERIFIED"):
+            raise RuntimeError("Invariant failed: result['status'] == 'VERIFIED'")
+        if not (result["answer"] == {
             "volume_m3": "8",
             "surface_m2": "24"
-        }
+        }):
+            raise RuntimeError("Invariant failed: result['answer'] == {'volume_m3': '8', 'surface_m2': '24'}")
 
         result = brain.respond("now 3 m")
 
-        assert result["status"] == "VERIFIED"
-        assert result["answer"] == {
+        if not (result["status"] == "VERIFIED"):
+            raise RuntimeError("Invariant failed: result['status'] == 'VERIFIED'")
+        if not (result["answer"] == {
             "volume_m3": "27",
             "surface_m2": "54"
-        }
+        }):
+            raise RuntimeError("Invariant failed: result['answer'] == {'volume_m3': '27', 'surface_m2': '54'}")
 
         reopened = UnifiedMathematicalGARVIS()
         prior = reopened.previous()
 
-        assert prior["operation"] == "cube"
-        assert prior["answer"]["volume_m3"] == "27"
+        if not (prior["operation"] == "cube"):
+            raise RuntimeError("Invariant failed: prior['operation'] == 'cube'")
+        if not (prior["answer"]["volume_m3"] == "27"):
+            raise RuntimeError("Invariant failed: prior['answer']['volume_m3'] == '27'")
 
-        assert reopened.respond(
+        if not (reopened.respond(
             "now 440 Hz"
-        )["status"] == "CLARIFY"
+        )["status"] == "CLARIFY"):
+            raise RuntimeError("Invariant failed: reopened.respond('now 440 Hz')['status'] == 'CLARIFY'")
 
         after = reopened.runtime.inspect()
 
@@ -296,11 +308,13 @@ if __name__ == "__main__":
             "predictions", "results", "accepted"
         ):
 
-            assert after["counts"][table] == (
+            if not (after["counts"][table] == (
                 before["counts"][table] + 2
-            )
+            )):
+                raise RuntimeError("Invariant failed: after['counts'][table] == before['counts'][table] + 2")
 
-        assert not after["pending"]
+        if not (not after["pending"]):
+            raise RuntimeError("Invariant failed: not after['pending']")
 
         print("CUBE_REASONING: PASS")
         print("CONTEXTUAL_TRANSFORMATION: PASS")

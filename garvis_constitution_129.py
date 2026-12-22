@@ -130,25 +130,29 @@ if __name__ == "__main__":
 
         brain = ConstitutionalGARVIS()
 
-        assert brain.respond(
+        if not (brain.respond(
             "explain governance"
-        )["status"] == "CONSTITUTION_RETRIEVAL"
+        )["status"] == "CONSTITUTION_RETRIEVAL"):
+            raise RuntimeError("Invariant failed: brain.respond('explain governance')['status'] == 'CONSTITUTION_RETRIEVAL'")
 
         for law, meaning in (
             brain.constitution["laws"].items()
         ):
 
-            assert brain.respond(
+            if not (brain.respond(
                 "explain " + law
-            )["meaning"] == meaning
+            )["meaning"] == meaning):
+                raise RuntimeError("Invariant failed: brain.respond('explain ' + law)['meaning'] == meaning")
 
-        assert brain.respond(
+        if not (brain.respond(
             "who created you?"
-        )["creator"] == "Adrien D. Thomas"
+        )["creator"] == "Adrien D. Thomas"):
+            raise RuntimeError("Invariant failed: brain.respond('who created you?')['creator'] == 'Adrien D. Thomas'")
 
-        assert brain.status()[
+        if not (brain.status()[
             "cognitive_integrity"
-        ] == "ok"
+        ] == "ok"):
+            raise RuntimeError("Invariant failed: brain.status()['cognitive_integrity'] == 'ok'")
 
         print("CONSTITUTION_INTEGRITY: PASS")
         print("LAW_RETRIEVAL_TESTS: 11/11")
