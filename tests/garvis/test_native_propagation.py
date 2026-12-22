@@ -1,10 +1,15 @@
 import math
+
 import pytest
 
 from garvis.lattice_cognition.native_propagation import (
-    PHI, ALPHA, BETA,
-    oab, rsi_candidate,
-    predict, observe, propagate,
+    ALPHA,
+    BETA,
+    oab,
+    observe,
+    predict,
+    propagate,
+    rsi_candidate,
 )
 
 
