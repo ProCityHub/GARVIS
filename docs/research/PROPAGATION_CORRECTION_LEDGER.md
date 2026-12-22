@@ -67,3 +67,8 @@ empirical intelligence and consciousness research.
 - PROP-053: PR #194 source contains checkpoint indexing, persistence before receipt export, cycle-ID normalization, receipt index and legacy receipt migration. Integrated verification remains pending.
 - PROP-054: Historical episode isolation and fallback mathematical context require further review.
 - New hosted results pending; no review threads resolved, merge, deployment or protection change.
+
+## Ecosystem evidence filing
+- PROP-055: ND-001 through ND-007 filed in [ecosystem audit](ECOSYSTEM_PROPAGATION_AUDIT_20261222.md), commit c28f2de140e4342748e5aa031ce33bbb023efbf8.
+- PROP-056: Proposed shared canonical contract and migration map recorded; implementation pending dependency and regression review.
+- Coverage: 35 repositories inventoried, 14 trees, seven source files; full content audit pending.
