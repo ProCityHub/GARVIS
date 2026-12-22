@@ -58,3 +58,24 @@ def test_prediction_preserved():
 def test_invalid_domain(value):
     with pytest.raises(ValueError):
         oab(value, 1, 1)
+
+
+@pytest.mark.parametrize("value", [True, False])
+def test_boolean_measurements_rejected(value):
+    seed = predict(1, 1, 1, 1, 1)
+    for inputs in [(value, 1, 1), (1, value, 1), (1, 1, value)]:
+        with pytest.raises(ValueError):
+            oab(*inputs)
+    with pytest.raises(ValueError):
+        rsi_candidate(value, 1)
+    with pytest.raises(ValueError):
+        rsi_candidate(1, value)
+    with pytest.raises(ValueError):
+        observe(seed, value)
+
+
+@pytest.mark.parametrize("sign", [1, -1])
+def test_scaled_product(sign):
+    expected = 10.0 ** (sign * (300 + 100 * ALPHA - 300 * BETA))
+    actual = oab(10.0 ** (sign * 300), 10.0 ** (sign * 100), 10.0 ** (-sign * 300))
+    assert math.isclose(actual, expected, rel_tol=1e-12)
