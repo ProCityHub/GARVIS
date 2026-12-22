@@ -72,3 +72,14 @@ empirical intelligence and consciousness research.
 - PROP-055: ND-001 through ND-007 filed in [ecosystem audit](ECOSYSTEM_PROPAGATION_AUDIT_20261222.md), commit c28f2de140e4342748e5aa031ce33bbb023efbf8.
 - PROP-056: Proposed shared canonical contract and migration map recorded; implementation pending dependency and regression review.
 - Coverage: 35 repositories inventoried, 14 trees, seven source files; full content audit pending.
+
+## Phase II discoveries — Adrien D. Thomas
+- ND-008–011: Memori heartbeat ledger, failure memory, prime retrieval comparison, and truthiness defect in verification metadata. Sources: ProCityHub/Memori main, docs/integrations/hypercube-heartbeat-ledger.md, memori/playbook/heartbeat_ledger.py, tests/lattice/test_hints.py, memori/lattice/hints.py. Reference only; no SDK dependency introduced. Strict boolean correction pending.
+- ND-012: reciprocal phase Q(i)=-i mod 9 is involutive, with fixed phase 0 and four pairs.
+- ND-013: 96-address epoch has 48 antipodal pairs; double reflection restores ordinal.
+- ND-014: tests/test_genesis_sustained_propagation.py specifies 1200 synthetic cycles and restart every 100; not rerun here.
+- ND-015: research/independent_generalization/SUMMARY.txt records H1/H2 PASS and H3 NOT_SUPPORTED; no new experiment executed.
+- Source baseline for ND-012–015: ca4925671015be47d6d9246f4567e084dac0833e.
+- PROP-057: native invariant diagnostics published 314cd07b8a0750fad96b51208b1065458e7c09fe.
+- PROP-058: eight regression cases published ab03244304aed4527c867c9b48d6f2eee63f28ab; execution pending.
+- Constant-C RSI log deviation contracts by beta per verified update; alpha+beta=1 exactly. No new empirical claims or active runtime integration.
