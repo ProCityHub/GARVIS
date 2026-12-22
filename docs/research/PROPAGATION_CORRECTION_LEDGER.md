@@ -56,3 +56,14 @@ empirical intelligence and consciousness research.
 - Original failed job: https://github.com/ProCityHub/GARVIS/actions/runs/51181216581/job/158075925254
 - Correction commit: 4632b68d6fff08d2c1e4aa42733e6d8d9ecef7d5
 - Post-correction CI results pending at time of writing.
+
+## Consolidated review repair — 2026-12-22
+
+- Origin and authorization: Adrien D. Thomas.
+- PROP-050: Previous correction workflows passed (Guard, Tests, Core Quality Baseline).
+- PROP-051: Canonical validation rejects boolean measurements; scaled lattice product reused.
+- PROP-052: Four regression cases added for boolean inputs and reciprocal extreme scales.
+- Source commit b024aa8934d75e290d696218844ce37586d25f6b; test commit 4e85b9ab766ad831e139a8b425c077c4fffc0b09.
+- PROP-053: PR #194 source contains checkpoint indexing, persistence before receipt export, cycle-ID normalization, receipt index and legacy receipt migration. Integrated verification remains pending.
+- PROP-054: Historical episode isolation and fallback mathematical context require further review.
+- New hosted results pending; no review threads resolved, merge, deployment or protection change.
