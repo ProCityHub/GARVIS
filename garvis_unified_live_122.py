@@ -63,12 +63,19 @@ class UnifiedGARVIS:
                 if not (hashlib.sha256(
                     result.encode()
                 ).hexdigest() == rhash):
-                    raise RuntimeError("Invariant failed: hashlib.sha256(result.encode()).hexdigest() == rhash")
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        'hashlib.sha256(result.encode()).hexdigest() == '
+                        'rhash'
+                    )
 
                 if not (hashlib.sha256(
                     plan.encode()
                 ).hexdigest() == phash):
-                    raise RuntimeError("Invariant failed: hashlib.sha256(plan.encode()).hexdigest() == phash")
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        'hashlib.sha256(plan.encode()).hexdigest() == phash'
+                    )
 
                 record = json.loads(result)
 
@@ -78,7 +85,10 @@ class UnifiedGARVIS:
                 if not (record["native_receipt"][
                     "cycle_id"
                 ] == cycle):
-                    raise RuntimeError("Invariant failed: record['native_receipt']['cycle_id'] == cycle")
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        "record['native_receipt']['cycle_id'] == cycle"
+                    )
 
                 if record["events"][:2] != json.loads(plan):
                     raise RuntimeError("Frozen prediction mismatch")
@@ -257,17 +267,26 @@ if __name__ == "__main__":
         if not (brain.respond(
             "who created you?"
         )["creator"] == "Adrien D. Thomas"):
-            raise RuntimeError("Invariant failed: brain.respond('who created you?')['creator'] == 'Adrien D. Thomas'")
+            raise RuntimeError(
+                "Invariant failed: brain.respond('who created "
+                "you?')['creator'] == 'Adrien D. Thomas'"
+            )
 
         if not (brain.respond(
             "explain sovereignty"
         )["status"] == "GOVERNANCE_RETRIEVAL"):
-            raise RuntimeError("Invariant failed: brain.respond('explain sovereignty')['status'] == 'GOVERNANCE_RETRIEVAL'")
+            raise RuntimeError(
+                "Invariant failed: brain.respond('explain "
+                "sovereignty')['status'] == 'GOVERNANCE_RETRIEVAL'"
+            )
 
         if not (brain.respond(
             "show evidence"
         )["status"] == "EVIDENCE_RETRIEVAL"):
-            raise RuntimeError("Invariant failed: brain.respond('show evidence')['status'] == 'EVIDENCE_RETRIEVAL'")
+            raise RuntimeError(
+                "Invariant failed: brain.respond('show "
+                "evidence')['status'] == 'EVIDENCE_RETRIEVAL'"
+            )
 
         print("INTERFACE_TESTS: 5/5")
         print("=== OMEGA 122: PASS ===")

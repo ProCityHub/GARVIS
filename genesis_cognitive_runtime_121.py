@@ -157,24 +157,36 @@ def main():
                             or state.contradictions != []
                             or state.verification.get("contradictions") != []
                             or state.verification.get("omega_to_alpha_verified") is not True
-                            or state.verification.get("judgment", {}).get("scope") != "internal_software_cycle"
-                            or state.verification.get("judgment", {}).get("verified") is not True):
+                            or state.verification.get("judgment", {}).get("scope")
+                            != "internal_software_cycle"
+                            or state.verification.get("judgment", {}).get("verified")
+                            is not True):
                         raise RuntimeError("Native cycle incomplete or contradicted")
 
-                    if not (state.verification[
+                    if state.verification[
                         "sequence_verified"
-                    ] is True):
-                        raise RuntimeError("Invariant failed: state.verification['sequence_verified'] is True")
+                    ] is not True:
+                        raise RuntimeError(
+                            'Invariant failed: '
+                            "state.verification['sequence_verified'] is True"
+                        )
 
-                    if not (state.verification[
+                    if state.verification[
                         "article_xix_math_verified"
-                    ] is True):
-                        raise RuntimeError("Invariant failed: state.verification['article_xix_math_verified'] is True")
+                    ] is not True:
+                        raise RuntimeError(
+                            'Invariant failed: '
+                            "state.verification['article_xix_math_verified'] is"
+                            ' True'
+                        )
 
                     if not (service.episodes.latest_committed_stage(
                         state.cycle_id
                     ) == "LEARN"):
-                        raise RuntimeError("Invariant failed: service.episodes.latest_committed_stage(state.cycle_id) == 'LEARN'")
+                        raise RuntimeError(
+                            'Invariant failed: service.episodes.latest_committe'
+                            "d_stage(state.cycle_id) == 'LEARN'"
+                        )
 
                     ledger = (
                         workspace / "native_heartbeat"
@@ -320,28 +332,40 @@ def main():
                     "1/440",
                     mathematics
                 )):
-                    raise RuntimeError("Invariant failed: beat('mathematics', '1/440', mathematics)")
+                    raise RuntimeError(
+                        "Invariant failed: beat('mathematics', '1/440', "
+                        'mathematics)'
+                    )
 
                 if not (beat(
                     "research",
                     "ARTICLE X - Genesis X mind principle",
                     research
                 )):
-                    raise RuntimeError("Invariant failed: beat('research', 'ARTICLE X - Genesis X mind principle', research)")
+                    raise RuntimeError(
+                        "Invariant failed: beat('research', 'ARTICLE X - "
+                        "Genesis X mind principle', research)"
+                    )
 
                 if not (beat(
                     "governance",
                     "PCH-LATTICE-SOVEREIGNTY-001",
                     sovereignty
                 )):
-                    raise RuntimeError("Invariant failed: beat('governance', 'PCH-LATTICE-SOVEREIGNTY-001', sovereignty)")
+                    raise RuntimeError(
+                        "Invariant failed: beat('governance', 'PCH-LATTICE-"
+                        "SOVEREIGNTY-001', sovereignty)"
+                    )
 
                 if not (not beat(
                     "contradiction_test",
                     "1/880",
                     mathematics
                 )):
-                    raise RuntimeError("Invariant failed: not beat('contradiction_test', '1/880', mathematics)")
+                    raise RuntimeError(
+                        "Invariant failed: not beat('contradiction_test', "
+                        "'1/880', mathematics)"
+                    )
 
             finally:
                 service.close()
@@ -373,12 +397,18 @@ def main():
         if not (db.execute(
             "PRAGMA integrity_check"
         ).fetchone()[0] == "ok"):
-            raise RuntimeError("Invariant failed: db.execute('PRAGMA integrity_check').fetchone()[0] == 'ok'")
+            raise RuntimeError(
+                "Invariant failed: db.execute('PRAGMA "
+                "integrity_check').fetchone()[0] == 'ok'"
+            )
 
         if not (not db.execute(
             "PRAGMA foreign_key_check"
         ).fetchall()):
-            raise RuntimeError("Invariant failed: not db.execute('PRAGMA foreign_key_check').fetchall()")
+            raise RuntimeError(
+                "Invariant failed: not db.execute('PRAGMA "
+                "foreign_key_check').fetchall()"
+            )
 
     # Publish only the closed, reconciled workspace on the same filesystem.
     workspace.rename(target)

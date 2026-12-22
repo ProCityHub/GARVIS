@@ -295,8 +295,10 @@ class PersistentCognition:
                                     or state.contradictions != []
                                     or state.verification.get("contradictions") != []
                                     or state.verification.get("omega_to_alpha_verified") is not True
-                                    or state.verification.get("judgment", {}).get("scope") != "internal_software_cycle"
-                                    or state.verification.get("judgment", {}).get("verified") is not True):
+                                    or state.verification.get("judgment", {}).get("scope")
+                                    != "internal_software_cycle"
+                                    or state.verification.get("judgment", {}).get("verified")
+                                    is not True):
                                 raise RuntimeError("Native cycle incomplete or contradicted")
 
                             if not (
@@ -455,7 +457,10 @@ if __name__ == "__main__":
             event["stage"]
             for event in record["events"]
         ] == STAGES):
-            raise RuntimeError("Invariant failed: [event['stage'] for event in record['events']] == STAGES")
+            raise RuntimeError(
+                "Invariant failed: [event['stage'] for event in "
+                "record['events']] == STAGES"
+            )
 
         print(json.dumps({
             "organ": operation,
@@ -476,7 +481,10 @@ if __name__ == "__main__":
         if not (after["counts"][table] == (
             before["counts"][table] + len(cases)
         )):
-            raise RuntimeError("Invariant failed: after['counts'][table] == before['counts'][table] + len(cases)")
+            raise RuntimeError(
+                "Invariant failed: after['counts'][table] == "
+                "before['counts'][table] + len(cases)"
+            )
 
     if not (not after["pending"]):
         raise RuntimeError("Invariant failed: not after['pending']")

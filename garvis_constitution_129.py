@@ -133,7 +133,10 @@ if __name__ == "__main__":
         if not (brain.respond(
             "explain governance"
         )["status"] == "CONSTITUTION_RETRIEVAL"):
-            raise RuntimeError("Invariant failed: brain.respond('explain governance')['status'] == 'CONSTITUTION_RETRIEVAL'")
+            raise RuntimeError(
+                "Invariant failed: brain.respond('explain "
+                "governance')['status'] == 'CONSTITUTION_RETRIEVAL'"
+            )
 
         for law, meaning in (
             brain.constitution["laws"].items()
@@ -142,12 +145,18 @@ if __name__ == "__main__":
             if not (brain.respond(
                 "explain " + law
             )["meaning"] == meaning):
-                raise RuntimeError("Invariant failed: brain.respond('explain ' + law)['meaning'] == meaning")
+                raise RuntimeError(
+                    "Invariant failed: brain.respond('explain ' + "
+                    "law)['meaning'] == meaning"
+                )
 
         if not (brain.respond(
             "who created you?"
         )["creator"] == "Adrien D. Thomas"):
-            raise RuntimeError("Invariant failed: brain.respond('who created you?')['creator'] == 'Adrien D. Thomas'")
+            raise RuntimeError(
+                "Invariant failed: brain.respond('who created "
+                "you?')['creator'] == 'Adrien D. Thomas'"
+            )
 
         if not (brain.status()[
             "cognitive_integrity"

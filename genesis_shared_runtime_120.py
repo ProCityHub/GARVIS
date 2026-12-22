@@ -41,13 +41,13 @@ def governance():
 
     principles = record["principles"]
 
-    if not (principles["agent_self_authorization"] is False):
+    if principles["agent_self_authorization"] is not False:
         raise ValueError("Invalid Lattice Sovereignty resource")
-    if not (principles["external_authority_inheritance"] is False):
+    if principles["external_authority_inheritance"] is not False:
         raise ValueError("Invalid Lattice Sovereignty resource")
-    if not (principles["respect_applicable_law"] is True):
+    if principles["respect_applicable_law"] is not True:
         raise ValueError("Invalid Lattice Sovereignty resource")
-    if not (principles["respect_third_party_rights"] is True):
+    if principles["respect_third_party_rights"] is not True:
         raise ValueError("Invalid Lattice Sovereignty resource")
 
     return record
@@ -96,20 +96,30 @@ def main():
 
                 verification = state.verification
 
-                if not (verification[
+                if verification[
                     "sequence_verified"
-                ] is True):
-                    raise RuntimeError("Invariant failed: verification['sequence_verified'] is True")
+                ] is not True:
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        "verification['sequence_verified'] is True"
+                    )
 
-                if not (verification[
+                if verification[
                     "article_xix_math_verified"
-                ] is True):
-                    raise RuntimeError("Invariant failed: verification['article_xix_math_verified'] is True")
+                ] is not True:
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        "verification['article_xix_math_verified'] is True"
+                    )
 
                 if not (service.episodes.latest_committed_stage(
                     cycle_id
                 ) == "LEARN"):
-                    raise RuntimeError("Invariant failed: service.episodes.latest_committed_stage(cycle_id) == 'LEARN'")
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        'service.episodes.latest_committed_stage(cycle_id) '
+                        "== 'LEARN'"
+                    )
 
                 database = (
                     workspace / "native_heartbeat"
@@ -144,7 +154,10 @@ def main():
                     if not (sha(
                         prediction.encode()
                     ) == frozen_hash):
-                        raise RuntimeError("Invariant failed: sha(prediction.encode()) == frozen_hash")
+                        raise RuntimeError(
+                            'Invariant failed: sha(prediction.encode()) == '
+                            'frozen_hash'
+                        )
 
                 receipt = {
                     "organ_label": organ,
@@ -177,7 +190,10 @@ def main():
     if not (len({
         item["prediction_id"] for item in receipts
     }) == 3):
-        raise RuntimeError("Invariant failed: len({item['prediction_id'] for item in receipts}) == 3")
+        raise RuntimeError(
+            "Invariant failed: len({item['prediction_id'] for "
+            'item in receipts}) == 3'
+        )
 
     output = workspace / "integration_receipts.json"
 

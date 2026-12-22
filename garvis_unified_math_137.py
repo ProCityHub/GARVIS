@@ -11,8 +11,8 @@ from contextlib import closing
 from fractions import Fraction
 
 from genesis_cognitive_runtime_121 import sha
+from genesis_context_096 import NUMBER as CONTEXT_NUMBER, RULES as CONTEXT_RULES
 from genesis_conversation_095 import predict
-from genesis_context_096 import RULES as CONTEXT_RULES, NUMBER as CONTEXT_NUMBER
 from genesis_mathematical_runtime_136 import DATABASE, PersistentCognition
 
 NUMBER = r"([0-9]+(?:\.[0-9]+)?)"
@@ -277,7 +277,10 @@ if __name__ == "__main__":
             "volume_m3": "8",
             "surface_m2": "24"
         }):
-            raise RuntimeError("Invariant failed: result['answer'] == {'volume_m3': '8', 'surface_m2': '24'}")
+            raise RuntimeError(
+                "Invariant failed: result['answer'] == "
+                "{'volume_m3': '8', 'surface_m2': '24'}"
+            )
 
         result = brain.respond("now 3 m")
 
@@ -287,7 +290,10 @@ if __name__ == "__main__":
             "volume_m3": "27",
             "surface_m2": "54"
         }):
-            raise RuntimeError("Invariant failed: result['answer'] == {'volume_m3': '27', 'surface_m2': '54'}")
+            raise RuntimeError(
+                "Invariant failed: result['answer'] == "
+                "{'volume_m3': '27', 'surface_m2': '54'}"
+            )
 
         reopened = UnifiedMathematicalGARVIS()
         prior = reopened.previous()
@@ -300,7 +306,10 @@ if __name__ == "__main__":
         if not (reopened.respond(
             "now 440 Hz"
         )["status"] == "CLARIFY"):
-            raise RuntimeError("Invariant failed: reopened.respond('now 440 Hz')['status'] == 'CLARIFY'")
+            raise RuntimeError(
+                "Invariant failed: reopened.respond('now 440 "
+                "Hz')['status'] == 'CLARIFY'"
+            )
 
         after = reopened.runtime.inspect()
 
@@ -311,7 +320,10 @@ if __name__ == "__main__":
             if not (after["counts"][table] == (
                 before["counts"][table] + 2
             )):
-                raise RuntimeError("Invariant failed: after['counts'][table] == before['counts'][table] + 2")
+                raise RuntimeError(
+                    "Invariant failed: after['counts'][table] == "
+                    "before['counts'][table] + 2"
+                )
 
         if not (not after["pending"]):
             raise RuntimeError("Invariant failed: not after['pending']")
