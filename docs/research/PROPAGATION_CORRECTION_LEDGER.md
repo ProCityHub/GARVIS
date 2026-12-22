@@ -44,3 +44,15 @@ empirical intelligence and consciousness research.
 - Two pytest configuration warnings.
 - Changing-input numerical adaptation passed.
 - Empirical AGI validation not tested.
+
+## Hosted CI correction — 2026-12-22
+
+- Authorization: Adrien D. Thomas; PR #195 only; no merge or deployment.
+- PROP-042: Organized test imports (Ruff I001).
+- PROP-043: Removed unused PHI import (Ruff F401); equations unchanged.
+- PROP-044: CI prediction failure is not empirical falsification of the Lattice Law; review pending.
+- PROP-045–047: GARVIS tests, package and docs passed on run 51181216581 before correction.
+- PROP-048: Node.js action deprecation warning; review pending.
+- Original failed job: https://github.com/ProCityHub/GARVIS/actions/runs/51181216581/job/158075925254
+- Correction commit: 4632b68d6fff08d2c1e4aa42733e6d8d9ecef7d5
+- Post-correction CI results pending at time of writing.
