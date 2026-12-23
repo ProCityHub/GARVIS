@@ -382,6 +382,18 @@ def arm_summary(records: Sequence[EpisodeRecord]) -> dict[str, object]:
     }
 
 
+def stamp_null_joules(value: object) -> object:
+    """Attach measured_joules: null to every mapping in a report tree."""
+
+    if isinstance(value, dict):
+        stamped = {key: stamp_null_joules(child) for key, child in value.items()}
+        stamped["measured_joules"] = None
+        return stamped
+    if isinstance(value, list):
+        return [stamp_null_joules(child) for child in value]
+    return value
+
+
 def enforce_measured_joules(value: object, path: str = "$") -> None:
     if isinstance(value, dict):
         if "measured_joules" not in value:

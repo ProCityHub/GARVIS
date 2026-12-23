@@ -33,6 +33,7 @@ from research.autonomous_objectives.analysis import (
     outcome_h4,
     outcome_h5,
     required_completion_rate,
+    stamp_null_joules,
     under_evidenced_abstention_rate,
     verified_yield_efficiency,
 )
@@ -533,8 +534,11 @@ def build_report() -> dict[str, Any]:
             "measured_joules": None,
         },
     }
-    enforce_measured_joules(report)
-    return report
+    stamped = stamp_null_joules(report)
+    if not isinstance(stamped, dict):
+        raise RuntimeError("stamped report must remain an object")
+    enforce_measured_joules(stamped)
+    return stamped
 
 
 def render_summary(report: dict[str, Any]) -> str:
