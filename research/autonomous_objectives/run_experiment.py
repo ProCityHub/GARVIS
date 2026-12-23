@@ -620,6 +620,8 @@ def render_summary(report: dict[str, Any]) -> str:
         ]
     )
     for arm, payload in report["arms"].items():
+        if arm == "measured_joules" or not isinstance(payload, dict):
+            continue
         lines.append(f"arm_{arm}_verified_yield_efficiency: {payload['verified_yield_efficiency']}")
         lines.append(f"arm_{arm}_verified_required_mean: {payload['verified_required_mean']}")
         lines.append(f"arm_{arm}_verified_needed_mean: {payload['verified_needed_mean']}")
