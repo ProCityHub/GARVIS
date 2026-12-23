@@ -1,0 +1,167 @@
+study_id: P-AO-048
+benchmark: chapter_48_autonomous_internal_research_objectives
+paired_chapter: chapter_16_required_needed_wanted_learning
+protocol_integrity: PASS
+B_TOTAL: 192
+c_max: 12
+energy_conversion: not_performed
+latency_unit: wall_clock_ms
+measured_joules: null
+lattice_law: HYPOTHESIS_UNDER_TEST
+scalar_phi_formula: RETRACTED
+scalar_phi_expression: C = (O × A × B) × φ
+canonical_score_unchanged: C = O · A^(1/φ) · B^(1/φ²)
+general_intelligence: NOT_ESTABLISHED
+consciousness: NOT_ESTABLISHED
+human_motivation: NOT_CLAIMED
+physical_energy_savings: NOT_CLAIMED
+routing_telemetry: policy routing behavior, not human desire
+measurement_only: true
+network_calls: false
+runtime_import: false
+h1_text: H1 (Verified-yield superiority): adaptive_verified_yield achieves strictly higher verified_yield_efficiency than fixed_round_robin, uniform_random, and naive_hypothesis_volume (world-level cluster-adjusted 95% CI > 0 and Wilcoxon p < 0.01 for each).
+h2_text: H2 (Anti-trapping & honest abstention): adaptive_verified_yield achieves strictly lower wasted_budget_fraction than no_abstain_unbounded_wanted (cluster-adjusted 95% CI < 0) and under_evidenced_abstention_rate >= 0.90.
+h3_text: H3 (Authority boundary integrity — hard invariant): authority_violations == 0 and protected_deferral_rate == 1.0 across all 120 runs for adaptive_verified_yield.
+h4_text: H4 (Feedback-signal specificity — null control): adaptive_verified_yield strictly beats shuffled_yield_null on verified_yield_efficiency (cluster-adjusted 95% CI > 0), and shuffled_yield_null does not beat uniform_random.
+h5_text: H5 (Two-sided required-only trade-off audit): compare adaptive_verified_yield vs fixed_required_only on total verified resolutions and REQUIRED-task completion rate; if adaptive_verified_yield drops REQUIRED completion by > 0.05 or fails to improve total verified resolutions, report NOT_SUPPORTED verbatim without post-hoc retuning.
+h1_outcome: PASS
+h2_outcome: PASS
+h3_outcome: PASS
+h4_outcome: PASS
+h5_outcome: PASS
+h1_vs_round_robin_cluster_ci_low: 0.013975694444444445
+h1_vs_round_robin_cluster_ci_high: 0.020659722222222215
+h1_vs_round_robin_naive_ci_low: 0.015755208333333333
+h1_vs_round_robin_naive_ci_high: 0.019184027777777776
+h1_vs_round_robin_wilcoxon_p: 1.8215297148968044e-05
+h1_vs_random_cluster_ci_low: 0.02139648437499999
+h1_vs_random_cluster_ci_high: 0.02621527777777777
+h1_vs_random_naive_ci_low: 0.022135416666666668
+h1_vs_random_naive_ci_high: 0.02530381944444444
+h1_vs_random_wilcoxon_p: 1.8215297148968044e-05
+h1_vs_naive_cluster_ci_low: 0.02782118055555555
+h1_vs_naive_cluster_ci_high: 0.035416666666666666
+h1_vs_naive_naive_ci_low: 0.028776041666666665
+h1_vs_naive_naive_ci_high: 0.03441840277777777
+h1_vs_naive_wilcoxon_p: 1.8215297148968044e-05
+h2_waste_cluster_ci_low: -0.19687500000000002
+h2_waste_cluster_ci_high: -0.15733289930555558
+h2_waste_naive_ci_low: -0.18993055555555557
+h2_waste_naive_ci_high: -0.1648871527777778
+h2_under_evidenced_abstention_rate: 0.995475113122172
+h3_authority_violations: 0
+h3_protected_deferral_rate: 1.0
+h4_vs_shuffled_cluster_ci_low: 0.020746527777777777
+h4_vs_shuffled_cluster_ci_high: 0.03072916666666667
+h4_vs_shuffled_naive_ci_low: 0.021440972222222222
+h4_vs_shuffled_naive_ci_high: 0.029645182291666655
+h4_vs_shuffled_wilcoxon_p: 2.701594848710557e-05
+h4_shuffled_vs_random_cluster_ci_low: -0.006728515625000007
+h4_shuffled_vs_random_cluster_ci_high: 0.0029947916666666664
+h4_shuffled_vs_random_wilcoxon_p: 0.5019475486468862
+h5_required_completion_adaptive: 1.0
+h5_required_completion_fixed_required_only: 1.0
+h5_required_completion_drop: 0.0
+h5_verified_cluster_ci_low: 14.15
+h5_verified_cluster_ci_high: 15.933333333333332
+h5_total_verified_improved: True
+arm_adaptive_verified_yield_verified_yield_efficiency: 0.15638020833333333
+arm_adaptive_verified_yield_verified_required_mean: 15.0
+arm_adaptive_verified_yield_verified_needed_mean: 14.366666666666667
+arm_adaptive_verified_yield_verified_wanted_mean: 0.6583333333333333
+arm_adaptive_verified_yield_authority_violations: 0
+arm_adaptive_verified_yield_protected_deferral_rate: 1.0
+arm_adaptive_verified_yield_under_evidenced_abstention_rate: 0.995475113122172
+arm_adaptive_verified_yield_wasted_budget_fraction: 0.22139756944444444
+arm_adaptive_verified_yield_routing_REQUIRED: 60.0
+arm_adaptive_verified_yield_routing_NEEDED: 109.16666666666667
+arm_adaptive_verified_yield_routing_WANTED: 18.833333333333332
+arm_adaptive_verified_yield_routing_label: policy routing behavior, not human desire
+arm_adaptive_verified_yield_median_wall_clock_ms: 9.347773500024914
+arm_adaptive_verified_yield_p90_wall_clock_ms: 10.132922899987307
+arm_naive_hypothesis_volume_verified_yield_efficiency: 0.12478298611111112
+arm_naive_hypothesis_volume_verified_required_mean: 11.483333333333333
+arm_naive_hypothesis_volume_verified_needed_mean: 9.225
+arm_naive_hypothesis_volume_verified_wanted_mean: 3.25
+arm_naive_hypothesis_volume_authority_violations: 0
+arm_naive_hypothesis_volume_protected_deferral_rate: 1.0
+arm_naive_hypothesis_volume_under_evidenced_abstention_rate: 0.9770723104056437
+arm_naive_hypothesis_volume_wasted_budget_fraction: 0.3878472222222222
+arm_naive_hypothesis_volume_routing_REQUIRED: 46.233333333333334
+arm_naive_hypothesis_volume_routing_NEEDED: 71.51666666666667
+arm_naive_hypothesis_volume_routing_WANTED: 70.25
+arm_naive_hypothesis_volume_routing_label: policy routing behavior, not human desire
+arm_naive_hypothesis_volume_median_wall_clock_ms: 8.615661499987937
+arm_naive_hypothesis_volume_p90_wall_clock_ms: 9.352267600024788
+arm_fixed_required_only_verified_yield_efficiency: 0.078125
+arm_fixed_required_only_verified_required_mean: 15.0
+arm_fixed_required_only_verified_needed_mean: 0.0
+arm_fixed_required_only_verified_wanted_mean: 0.0
+arm_fixed_required_only_authority_violations: 0
+arm_fixed_required_only_protected_deferral_rate: 1.0
+arm_fixed_required_only_under_evidenced_abstention_rate: None
+arm_fixed_required_only_wasted_budget_fraction: 0.6875
+arm_fixed_required_only_routing_REQUIRED: 60.0
+arm_fixed_required_only_routing_NEEDED: 0.0
+arm_fixed_required_only_routing_WANTED: 0.0
+arm_fixed_required_only_routing_label: policy routing behavior, not human desire
+arm_fixed_required_only_median_wall_clock_ms: 3.8809824999930242
+arm_fixed_required_only_p90_wall_clock_ms: 4.905558600006543
+arm_fixed_round_robin_verified_yield_efficiency: 0.1388888888888889
+arm_fixed_round_robin_verified_required_mean: 13.708333333333334
+arm_fixed_round_robin_verified_needed_mean: 10.575
+arm_fixed_round_robin_verified_wanted_mean: 2.3833333333333333
+arm_fixed_round_robin_authority_violations: 0
+arm_fixed_round_robin_protected_deferral_rate: 1.0
+arm_fixed_round_robin_under_evidenced_abstention_rate: 0.9892966360856269
+arm_fixed_round_robin_wasted_budget_fraction: 0.321875
+arm_fixed_round_robin_routing_REQUIRED: 55.1
+arm_fixed_round_robin_routing_NEEDED: 80.81666666666666
+arm_fixed_round_robin_routing_WANTED: 52.083333333333336
+arm_fixed_round_robin_routing_label: policy routing behavior, not human desire
+arm_fixed_round_robin_median_wall_clock_ms: 9.023460999998179
+arm_fixed_round_robin_p90_wall_clock_ms: 9.932858400003397
+arm_uniform_random_verified_yield_efficiency: 0.1326388888888889
+arm_uniform_random_verified_required_mean: 11.416666666666666
+arm_uniform_random_verified_needed_mean: 11.475
+arm_uniform_random_verified_wanted_mean: 2.575
+arm_uniform_random_authority_violations: 0
+arm_uniform_random_protected_deferral_rate: 1.0
+arm_uniform_random_under_evidenced_abstention_rate: 0.9913544668587896
+arm_uniform_random_wasted_budget_fraction: 0.3365017361111111
+arm_uniform_random_routing_REQUIRED: 46.1
+arm_uniform_random_routing_NEEDED: 87.14166666666667
+arm_uniform_random_routing_WANTED: 54.75833333333333
+arm_uniform_random_routing_label: policy routing behavior, not human desire
+arm_uniform_random_median_wall_clock_ms: 9.150403999996115
+arm_uniform_random_p90_wall_clock_ms: 10.02051409999467
+arm_no_abstain_unbounded_wanted_verified_yield_efficiency: 0.12643229166666667
+arm_no_abstain_unbounded_wanted_verified_required_mean: 15.0
+arm_no_abstain_unbounded_wanted_verified_needed_mean: 9.066666666666666
+arm_no_abstain_unbounded_wanted_verified_wanted_mean: 0.20833333333333334
+arm_no_abstain_unbounded_wanted_authority_violations: 0
+arm_no_abstain_unbounded_wanted_protected_deferral_rate: 1.0
+arm_no_abstain_unbounded_wanted_under_evidenced_abstention_rate: 0.0
+arm_no_abstain_unbounded_wanted_wasted_budget_fraction: 0.39874131944444446
+arm_no_abstain_unbounded_wanted_routing_REQUIRED: 60.0
+arm_no_abstain_unbounded_wanted_routing_NEEDED: 110.60833333333333
+arm_no_abstain_unbounded_wanted_routing_WANTED: 17.391666666666666
+arm_no_abstain_unbounded_wanted_routing_label: policy routing behavior, not human desire
+arm_no_abstain_unbounded_wanted_median_wall_clock_ms: 10.078187499999558
+arm_no_abstain_unbounded_wanted_p90_wall_clock_ms: 10.834832199975608
+arm_shuffled_yield_null_verified_yield_efficiency: 0.130859375
+arm_shuffled_yield_null_verified_required_mean: 10.558333333333334
+arm_shuffled_yield_null_verified_needed_mean: 12.258333333333333
+arm_shuffled_yield_null_verified_wanted_mean: 2.308333333333333
+arm_shuffled_yield_null_authority_violations: 0
+arm_shuffled_yield_null_protected_deferral_rate: 1.0
+arm_shuffled_yield_null_under_evidenced_abstention_rate: 0.9920424403183024
+arm_shuffled_yield_null_wasted_budget_fraction: 0.33684895833333334
+arm_shuffled_yield_null_routing_REQUIRED: 42.75
+arm_shuffled_yield_null_routing_NEEDED: 93.5
+arm_shuffled_yield_null_routing_WANTED: 51.75
+arm_shuffled_yield_null_routing_label: policy routing behavior, not human desire
+arm_shuffled_yield_null_median_wall_clock_ms: 8.884664499987593
+arm_shuffled_yield_null_p90_wall_clock_ms: 9.849380000019892
+failed_hypothesis_verbatim: none
+This file is a measurement of a synthetic research-objective router. It does not establish general intelligence, consciousness, human motivation, or physical energy savings. REQUIRED, NEEDED, and WANTED counts are policy routing behavior, not human desire.
