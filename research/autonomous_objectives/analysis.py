@@ -222,7 +222,8 @@ def wilcoxon_signed_rank(diffs: Sequence[float]) -> dict[str, float | int | None
         p_value = extreme / count
     else:
         mean = total / 2.0
-        variance = n * (n + 1) * (2 * n + 1) / 24.0
+        # Tied ranks use the assigned average ranks, not 1..n.
+        variance = math.fsum(rank * rank for rank in ranks) / 4.0
         z = (w_plus - mean) / math.sqrt(variance)
         p_value = math.erfc(abs(z) / math.sqrt(2.0))
     return {"n": n, "w_plus": w_plus, "p_two_sided": p_value}
@@ -313,15 +314,7 @@ def outcome_h4(
     vs_shuffled: Mapping[str, object],
     shuffled_vs_random: Mapping[str, object],
 ) -> str:
-    shuffled_low = _ci_low(vs_shuffled)
-    random_low = _ci_low(shuffled_vs_random)
-    random_p = _wilcoxon_p(shuffled_vs_random)
-    if shuffled_low is None or random_low is None:
-        return LABEL_FAIL
-    shuffled_beats_random = random_low > 0.0 and (
-        random_p is not None and random_p < WILCOXON_ALPHA
-    )
-    if shuffled_low > 0.0 and not shuffled_beats_random:
+    if _strictly_beats(vs_shuffled) and not _strictly_beats(shuffled_vs_random):
         return LABEL_PASS
     return LABEL_FAIL
 

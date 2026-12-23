@@ -24625,7 +24625,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 24,
-        "p_two_sided": 1.8215297148968044e-05,
+        "p_two_sided": 1.8054603545387476e-05,
         "w_plus": 300.0
       }
     },
@@ -24650,7 +24650,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 24,
-        "p_two_sided": 1.8215297148968044e-05,
+        "p_two_sided": 1.8090215188745357e-05,
         "w_plus": 300.0
       }
     },
@@ -24675,7 +24675,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 24,
-        "p_two_sided": 1.8215297148968044e-05,
+        "p_two_sided": 1.8143737624850894e-05,
         "w_plus": 300.0
       }
     }
@@ -24706,7 +24706,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 24,
-        "p_two_sided": 1.8215297148968044e-05,
+        "p_two_sided": 1.817948932128228e-05,
         "w_plus": 0.0
       }
     }
@@ -24743,7 +24743,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 24,
-        "p_two_sided": 0.5019475486468862,
+        "p_two_sided": 0.5017292390544468,
         "w_plus": 126.5
       }
     },
@@ -24769,7 +24769,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 23,
-        "p_two_sided": 2.701594848710557e-05,
+        "p_two_sided": 2.6929243565254136e-05,
         "w_plus": 276.0
       }
     }
@@ -24828,7 +24828,7 @@
       "wilcoxon_world": {
         "measured_joules": null,
         "n": 24,
-        "p_two_sided": 1.8215297148968044e-05,
+        "p_two_sided": 1.800129089441922e-05,
         "w_plus": 300.0
       }
     }

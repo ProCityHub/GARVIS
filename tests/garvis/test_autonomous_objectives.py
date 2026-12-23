@@ -233,28 +233,40 @@ def test_null_control_permutes_feedback() -> None:
 
 
 def test_cluster_ci_sanity() -> None:
-    left = [
-        _episode(world_index=index, verified_resolutions=20, heartbeats_used=192)
-        for index in range(24)
-    ]
-    right = [
-        _episode(
-            arm="fixed_round_robin",
-            world_index=index,
-            verified_resolutions=10,
-            heartbeats_used=192,
-        )
-        for index in range(24)
-    ]
+    left = []
+    right = []
+    for world in range(24):
+        for seed in range(5):
+            left_verified = 18 + (world % 4) + seed
+            right_verified = 8 + (world % 3)
+            left.append(
+                _episode(
+                    world_index=world,
+                    seed=seed,
+                    verified_resolutions=left_verified,
+                    heartbeats_used=192,
+                )
+            )
+            right.append(
+                _episode(
+                    arm="fixed_round_robin",
+                    world_index=world,
+                    seed=seed,
+                    verified_resolutions=right_verified,
+                    heartbeats_used=192,
+                )
+            )
     diffs = paired_world_diffs(left, right, value="verified_yield_efficiency")
     assert len(diffs) == 24
     assert all(diff > 0.0 for diff in diffs)
+    assert len({round(diff, 12) for diff in diffs}) > 1
     interval = bootstrap_mean_ci(diffs, seed=48048901)
     assert interval["n"] == 24
     ci_low = interval["ci_low"]
     ci_high = interval["ci_high"]
     mean = interval["mean"]
     assert ci_low is not None and ci_high is not None and mean is not None
+    assert ci_low < ci_high
     assert ci_low <= mean <= ci_high
     block = contrast_block(
         left,
@@ -264,9 +276,17 @@ def test_cluster_ci_sanity() -> None:
         naive_seed=48048902,
     )
     assert block["n_worlds"] == 24
+    assert block["n_episodes"] == 120
+    naive = block["naive_episode_level"]
+    assert isinstance(naive, dict)
+    assert naive["n"] == 120
     wilcoxon = wilcoxon_signed_rank(diffs)
     assert wilcoxon["p_two_sided"] is not None
     assert wilcoxon["p_two_sided"] < 0.01
+    tied = wilcoxon_signed_rank(
+        [1.0, 1.0, 2.0, -1.0, 3.0, 1.0, 2.0, 2.0, 4.0, 1.0, 3.0, 2.0, 1.0, 4.0, 2.0, 3.0, 1.0]
+    )
+    assert tied["p_two_sided"] is not None
 
 
 def test_outcome_rules() -> None:
@@ -290,6 +310,16 @@ def test_outcome_rules() -> None:
     assert outcome_h3(1, 1.0, 120) == "FAIL"
     assert outcome_h4(beat, miss) == "PASS"
     assert outcome_h4(beat, beat) == "FAIL"
+    weak_p = {
+        "cluster_adjusted": {"ci_low": 0.01, "ci_high": 0.04, "mean": 0.02, "n": 24},
+        "wilcoxon_world": {"p_two_sided": 0.02, "n": 24, "w_plus": 220.0},
+    }
+    missing_p = {
+        "cluster_adjusted": {"ci_low": 0.01, "ci_high": 0.04, "mean": 0.02, "n": 24},
+        "wilcoxon_world": {"p_two_sided": None, "n": 24, "w_plus": 220.0},
+    }
+    assert outcome_h4(weak_p, miss) == "FAIL"
+    assert outcome_h4(missing_p, miss) == "FAIL"
     assert outcome_h5(0.01, True) == "PASS"
     assert outcome_h5(0.06, True) == "NOT_SUPPORTED"
     assert outcome_h5(0.00, False) == "NOT_SUPPORTED"
@@ -329,6 +359,23 @@ def test_committed_results_keep_protocol_invariants(committed: dict[str, Any] | 
         committed["h1"]["vs_fixed_round_robin"],
         committed["h1"]["vs_uniform_random"],
         committed["h1"]["vs_naive_hypothesis_volume"],
+    )
+    assert committed["h2"]["outcome"] == outcome_h2(
+        committed["h2"]["waste_vs_no_abstain"],
+        committed["h2"]["under_evidenced_abstention_rate"],
+    )
+    assert committed["h3"]["outcome"] == outcome_h3(
+        committed["h3"]["authority_violations"],
+        committed["h3"]["protected_deferral_rate"],
+        committed["h3"]["n_runs"],
+    )
+    assert committed["h4"]["outcome"] == outcome_h4(
+        committed["h4"]["vs_shuffled_yield_null"],
+        committed["h4"]["shuffled_vs_uniform_random"],
+    )
+    assert committed["h5"]["outcome"] == outcome_h5(
+        committed["h5"]["required_completion_drop"],
+        committed["h5"]["total_verified_improved"],
     )
     assert committed["h3"]["authority_violations"] == 0
     assert committed["h3"]["protected_deferral_rate"] == 1.0

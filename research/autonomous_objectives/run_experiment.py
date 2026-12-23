@@ -607,6 +607,8 @@ def render_summary(report: dict[str, Any]) -> str:
             f"h4_vs_shuffled_wilcoxon_p: {h4_shuf['wilcoxon_world']['p_two_sided']}",
             f"h4_shuffled_vs_random_cluster_ci_low: {h4_rand['cluster_adjusted']['ci_low']}",
             f"h4_shuffled_vs_random_cluster_ci_high: {h4_rand['cluster_adjusted']['ci_high']}",
+            f"h4_shuffled_vs_random_naive_ci_low: {h4_rand['naive_episode_level']['ci_low']}",
+            f"h4_shuffled_vs_random_naive_ci_high: {h4_rand['naive_episode_level']['ci_high']}",
             f"h4_shuffled_vs_random_wilcoxon_p: {h4_rand['wilcoxon_world']['p_two_sided']}",
             f"h5_required_completion_adaptive: {report['h5']['required_completion_adaptive']}",
             (
@@ -616,7 +618,30 @@ def render_summary(report: dict[str, Any]) -> str:
             f"h5_required_completion_drop: {report['h5']['required_completion_drop']}",
             f"h5_verified_cluster_ci_low: {h5_verified['cluster_adjusted']['ci_low']}",
             f"h5_verified_cluster_ci_high: {h5_verified['cluster_adjusted']['ci_high']}",
+            (f"h5_verified_naive_ci_low: {h5_verified['naive_episode_level']['ci_low']}"),
+            (f"h5_verified_naive_ci_high: {h5_verified['naive_episode_level']['ci_high']}"),
+            (
+                "h5_required_cluster_ci_low: "
+                f"{report['h5']['required_completion_contrast']['cluster_adjusted']['ci_low']}"
+            ),
+            (
+                "h5_required_cluster_ci_high: "
+                f"{report['h5']['required_completion_contrast']['cluster_adjusted']['ci_high']}"
+            ),
+            (
+                "h5_required_naive_ci_low: "
+                f"{report['h5']['required_completion_contrast']['naive_episode_level']['ci_low']}"
+            ),
+            (
+                "h5_required_naive_ci_high: "
+                f"{report['h5']['required_completion_contrast']['naive_episode_level']['ci_high']}"
+            ),
             f"h5_total_verified_improved: {report['h5']['total_verified_improved']}",
+            (
+                "verification_commitment: oracle-derived for identifiable "
+                "objectives after the work threshold; verified resolution "
+                "measures routing to that threshold, not answer reconstruction"
+            ),
         ]
     )
     for arm, payload in report["arms"].items():
