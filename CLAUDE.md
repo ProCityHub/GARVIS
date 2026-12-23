@@ -1,1 +1,1 @@
-Read the AGENTS.md file for instructions.
+Read [GOVERNANCE.md](GOVERNANCE.md) and [Prime Directory research doctrine](prime-directory/DOCTRINE.md) for current governing rules. AGENTS.md is historical reference, not active instructions. Origin: Adrien D. Thomas.
