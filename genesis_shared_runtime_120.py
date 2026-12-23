@@ -31,18 +31,24 @@ def governance():
     path = ROOT / "PCH-LATTICE-SOVEREIGNTY-001.json"
     raw = path.read_bytes()
 
-    assert sha(raw) == GOVERNANCE_HASH
+    if not (sha(raw) == GOVERNANCE_HASH):
+        raise ValueError("Invalid Lattice Sovereignty resource")
 
     record = json.loads(raw)
 
-    assert record["creator"] == "Adrien D. Thomas"
+    if not (record["creator"] == "Adrien D. Thomas"):
+        raise ValueError("Invalid Lattice Sovereignty resource")
 
     principles = record["principles"]
 
-    assert principles["agent_self_authorization"] is False
-    assert principles["external_authority_inheritance"] is False
-    assert principles["respect_applicable_law"] is True
-    assert principles["respect_third_party_rights"] is True
+    if principles["agent_self_authorization"] is not False:
+        raise ValueError("Invalid Lattice Sovereignty resource")
+    if principles["external_authority_inheritance"] is not False:
+        raise ValueError("Invalid Lattice Sovereignty resource")
+    if principles["respect_applicable_law"] is not True:
+        raise ValueError("Invalid Lattice Sovereignty resource")
+    if principles["respect_third_party_rights"] is not True:
+        raise ValueError("Invalid Lattice Sovereignty resource")
 
     return record
 
@@ -85,21 +91,35 @@ def main():
 
                 cycle_id = state.cycle_id
 
-                assert cycle_id
+                if not (cycle_id):
+                    raise RuntimeError("Invariant failed: cycle_id")
 
                 verification = state.verification
 
-                assert verification[
+                if verification[
                     "sequence_verified"
-                ] is True
+                ] is not True:
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        "verification['sequence_verified'] is True"
+                    )
 
-                assert verification[
+                if verification[
                     "article_xix_math_verified"
-                ] is True
+                ] is not True:
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        "verification['article_xix_math_verified'] is True"
+                    )
 
-                assert service.episodes.latest_committed_stage(
+                if not (service.episodes.latest_committed_stage(
                     cycle_id
-                ) == "LEARN"
+                ) == "LEARN"):
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        'service.episodes.latest_committed_stage(cycle_id) '
+                        "== 'LEARN'"
+                    )
 
                 database = (
                     workspace / "native_heartbeat"
@@ -125,14 +145,19 @@ def main():
                         WHERE p.cycle_id = ?
                     """, (cycle_id,)).fetchall()
 
-                    assert len(rows) == 1
+                    if not (len(rows) == 1):
+                        raise RuntimeError("Invariant failed: len(rows) == 1")
 
                     prediction_id, prediction, frozen_hash, \
                         result_id, result = rows[0]
 
-                    assert sha(
+                    if not (sha(
                         prediction.encode()
-                    ) == frozen_hash
+                    ) == frozen_hash):
+                        raise RuntimeError(
+                            'Invariant failed: sha(prediction.encode()) == '
+                            'frozen_hash'
+                        )
 
                 receipt = {
                     "organ_label": organ,
@@ -157,13 +182,18 @@ def main():
         finally:
             service.close()
 
-    assert len({
+    if not (len({
         item["cycle_id"] for item in receipts
-    }) == 3
+    }) == 3):
+        raise RuntimeError("Invariant failed: len({item['cycle_id'] for item in receipts}) == 3")
 
-    assert len({
+    if not (len({
         item["prediction_id"] for item in receipts
-    }) == 3
+    }) == 3):
+        raise RuntimeError(
+            "Invariant failed: len({item['prediction_id'] for "
+            'item in receipts}) == 3'
+        )
 
     output = workspace / "integration_receipts.json"
 
@@ -176,7 +206,8 @@ def main():
     with output.open("xb") as file:
         file.write(raw)
 
-    assert output.read_bytes() == raw
+    if not (output.read_bytes() == raw):
+        raise RuntimeError("Invariant failed: output.read_bytes() == raw")
 
     print("GOVERNANCE_INTEGRITY: PASS")
     print("SHARED_NATIVE_SERVICE: PASS")

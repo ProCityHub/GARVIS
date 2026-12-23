@@ -90,6 +90,46 @@ class PersistentCognition:
                 "pending": pending
             }
 
+    def retire_interrupted(self, identifier: str, expected_sha: str) -> None:
+        """Operator only, after stopping writers and reconciling native receipts."""
+        self.inspect()
+        with closing(sqlite3.connect(DATABASE.as_uri() + "?mode=rw", uri=True)) as db:
+            db.execute("PRAGMA foreign_keys=ON")
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                # Recheck the entire ledger while holding the SQLite writer lock.
+                self.inspect()
+                row = db.execute(
+                    "SELECT payload,sha256 FROM predictions WHERE id=? AND "
+                    "NOT EXISTS (SELECT 1 FROM results WHERE id=predictions.id)",
+                    (identifier,),
+                ).fetchone()
+                if not row or row[1] != expected_sha or sha(row[0]) != expected_sha:
+                    raise ValueError("Pending identity or digest mismatch")
+                events = json.loads(row[0])
+                if [e["stage"] for e in events] != ["RAW_PRE", "PREDICT"]:
+                    raise ValueError("Unexpected frozen stages")
+                pre = events[0]["payload"]
+                if pre.get("constitutional_check") is not True:
+                    raise ValueError("Bootstrap or unknown request requires separate review")
+                if pre.get("creator") != "Adrien D. Thomas" or pre.get("organ") not in (
+                    "period", "wavelength", "cube", "photon", "reflection", "constitution"
+                ):
+                    raise ValueError("Unknown request metadata requires separate review")
+                prediction = events[1].get("payload")
+                if not isinstance(prediction, dict) or prediction.get("expected") is None:
+                    raise ValueError("Missing frozen expectation")
+                # Never invent ACT, an observation, or a successful heartbeat.
+                raw = encode({
+                    "id": identifier, "organ": pre["organ"], "status": "AMBIGUOUS",
+                    "events": events, "native_receipt": None, "total_latency_ms": None,
+                    "recovery": {"action": "operator_retired_interruption",
+                                 "prediction_sha256": expected_sha,
+                                 "utc": datetime.now(timezone.utc).isoformat(),
+                                 "execution_unknown": True, "accepted": False},
+                })
+                db.execute("INSERT INTO results VALUES(?,?,?)", (identifier, raw, sha(raw)))
+
     def constitution_check(self):
 
         permissions = self.brain.constitution["permissions"]
@@ -194,7 +234,12 @@ class PersistentCognition:
             db.execute("PRAGMA foreign_keys=ON")
 
             with db:
-
+                db.execute("BEGIN IMMEDIATE")
+                if db.execute(
+                    "SELECT 1 FROM predictions p LEFT JOIN results r ON p.id=r.id "
+                    "WHERE r.id IS NULL LIMIT 1"
+                ).fetchone():
+                    raise RuntimeError("Unresolved prediction")
                 db.execute(
                     "INSERT INTO predictions VALUES(?,?,?)",
                     (identifier, frozen, sha(frozen))
@@ -246,6 +291,15 @@ class PersistentCognition:
                             state = service.run_once(
                                 mathematical_model_only=True
                             )
+                            if (state.status.value != "completed"
+                                    or state.contradictions != []
+                                    or state.verification.get("contradictions") != []
+                                    or state.verification.get("omega_to_alpha_verified") is not True
+                                    or state.verification.get("judgment", {}).get("scope")
+                                    != "internal_software_cycle"
+                                    or state.verification.get("judgment", {}).get("verified")
+                                    is not True):
+                                raise RuntimeError("Native cycle incomplete or contradicted")
 
                             if not (
                                 state.verification[
@@ -391,16 +445,22 @@ if __name__ == "__main__":
 
         record = runtime.beat(operation, value)
 
-        assert record["status"] == "VERIFIED", record
+        if not (record["status"] == "VERIFIED"):
+            raise RuntimeError("Invariant failed: record['status'] == 'VERIFIED'")
 
         actual = record["events"][3]["payload"]["value"]
 
-        assert actual == expected, (actual, expected)
+        if not (actual == expected):
+            raise RuntimeError("Invariant failed: actual == expected")
 
-        assert [
+        if not ([
             event["stage"]
             for event in record["events"]
-        ] == STAGES
+        ] == STAGES):
+            raise RuntimeError(
+                "Invariant failed: [event['stage'] for event in "
+                "record['events']] == STAGES"
+            )
 
         print(json.dumps({
             "organ": operation,
@@ -418,11 +478,16 @@ if __name__ == "__main__":
         "predictions", "results", "accepted"
     ):
 
-        assert after["counts"][table] == (
+        if not (after["counts"][table] == (
             before["counts"][table] + len(cases)
-        )
+        )):
+            raise RuntimeError(
+                "Invariant failed: after['counts'][table] == "
+                "before['counts'][table] + len(cases)"
+            )
 
-    assert not after["pending"]
+    if not (not after["pending"]):
+        raise RuntimeError("Invariant failed: not after['pending']")
 
     print("MATHEMATICAL_ORGANS: 5/5")
     print("PERSISTENT_REOPEN: PASS")

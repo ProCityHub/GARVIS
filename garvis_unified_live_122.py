@@ -31,7 +31,8 @@ class UnifiedGARVIS:
             / "cognition.sqlite3"
         )
 
-        assert self.database.is_file()
+        if not (self.database.is_file()):
+            raise RuntimeError("Invariant failed: self.database.is_file()")
 
         self.status()
 
@@ -59,22 +60,38 @@ class UnifiedGARVIS:
 
             for result, rhash, plan, phash, cycle in rows:
 
-                assert hashlib.sha256(
+                if not (hashlib.sha256(
                     result.encode()
-                ).hexdigest() == rhash
+                ).hexdigest() == rhash):
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        'hashlib.sha256(result.encode()).hexdigest() == '
+                        'rhash'
+                    )
 
-                assert hashlib.sha256(
+                if not (hashlib.sha256(
                     plan.encode()
-                ).hexdigest() == phash
+                ).hexdigest() == phash):
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        'hashlib.sha256(plan.encode()).hexdigest() == phash'
+                    )
 
                 record = json.loads(result)
 
-                assert record["status"] == "VERIFIED"
+                if not (record["status"] == "VERIFIED"):
+                    raise RuntimeError("Invariant failed: record['status'] == 'VERIFIED'")
 
-                assert record["native_receipt"][
+                if not (record["native_receipt"][
                     "cycle_id"
-                ] == cycle
+                ] == cycle):
+                    raise RuntimeError(
+                        'Invariant failed: '
+                        "record['native_receipt']['cycle_id'] == cycle"
+                    )
 
+                if record["events"][:2] != json.loads(plan):
+                    raise RuntimeError("Frozen prediction mismatch")
                 records.append(record)
 
         return records
@@ -90,7 +107,32 @@ class UnifiedGARVIS:
                 "PRAGMA integrity_check"
             ).fetchone()[0]
 
-            assert integrity == "ok"
+            if not (integrity == "ok"):
+                raise RuntimeError("Invariant failed: integrity == 'ok'")
+
+            if db.execute("PRAGMA foreign_key_check").fetchone():
+                raise RuntimeError("Broken cognition reference")
+            # Validate the original bootstrap even for legacy databases.
+            bootstrap = db.execute("""
+                SELECT r.id,r.payload,r.sha256,p.payload,p.sha256,a.native_cycle_id
+                FROM results r JOIN predictions p ON p.id=r.id
+                LEFT JOIN accepted a ON a.id=r.id ORDER BY r.rowid LIMIT 4
+            """).fetchall()
+            required = ("mathematics", "research", "governance", "contradiction_test")
+            if len(bootstrap) != len(required):
+                raise RuntimeError("Incomplete bootstrap")
+            for organ, row in zip(required, bootstrap):
+                ident, raw, digest, plan, frozen, cycle = row
+                record = json.loads(raw)
+                ok = organ != "contradiction_test"
+                if (hashlib.sha256(raw.encode()).hexdigest() != digest
+                        or hashlib.sha256(plan.encode()).hexdigest() != frozen
+                        or record["id"] != ident or record["organ"] != organ
+                        or record["events"][:2] != json.loads(plan)
+                        or record["events"][0]["payload"]["organ"] != organ
+                        or record["status"] != ("VERIFIED" if ok else "FAILED")
+                        or (cycle is not None) != ok):
+                    raise RuntimeError("Invalid bootstrap evidence")
 
             counts = {}
 
@@ -102,7 +144,8 @@ class UnifiedGARVIS:
                     "SELECT COUNT(*) FROM "+table
                 ).fetchone()[0]
 
-        assert len(self.evidence()) == counts["accepted"]
+        if not (len(self.evidence()) == counts["accepted"]):
+            raise RuntimeError("Invariant failed: len(self.evidence()) == counts['accepted']")
 
         return {
             "system": "GARVIS / Genesis X",
@@ -213,23 +256,37 @@ if __name__ == "__main__":
 
         brain = UnifiedGARVIS()
 
-        assert brain.status()[
+        if not (brain.status()[
             "cognitive_integrity"
-        ] == "ok"
+        ] == "ok"):
+            raise RuntimeError("Invariant failed: brain.status()['cognitive_integrity'] == 'ok'")
 
-        assert len(brain.evidence()) == 3
+        if not (len(brain.evidence()) == 3):
+            raise RuntimeError("Invariant failed: len(brain.evidence()) == 3")
 
-        assert brain.respond(
+        if not (brain.respond(
             "who created you?"
-        )["creator"] == "Adrien D. Thomas"
+        )["creator"] == "Adrien D. Thomas"):
+            raise RuntimeError(
+                "Invariant failed: brain.respond('who created "
+                "you?')['creator'] == 'Adrien D. Thomas'"
+            )
 
-        assert brain.respond(
+        if not (brain.respond(
             "explain sovereignty"
-        )["status"] == "GOVERNANCE_RETRIEVAL"
+        )["status"] == "GOVERNANCE_RETRIEVAL"):
+            raise RuntimeError(
+                "Invariant failed: brain.respond('explain "
+                "sovereignty')['status'] == 'GOVERNANCE_RETRIEVAL'"
+            )
 
-        assert brain.respond(
+        if not (brain.respond(
             "show evidence"
-        )["status"] == "EVIDENCE_RETRIEVAL"
+        )["status"] == "EVIDENCE_RETRIEVAL"):
+            raise RuntimeError(
+                "Invariant failed: brain.respond('show "
+                "evidence')['status'] == 'EVIDENCE_RETRIEVAL'"
+            )
 
         print("INTERFACE_TESTS: 5/5")
         print("=== OMEGA 122: PASS ===")

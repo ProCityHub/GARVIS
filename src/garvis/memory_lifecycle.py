@@ -387,6 +387,8 @@ class MemoryStore:
                 last_seen_at TEXT NOT NULL,
                 UNIQUE(session_id, kind, content_hash)
             );
+            CREATE INDEX IF NOT EXISTS idx_native_receipt_lookup
+                ON memories(session_id, source, content_hash);
             CREATE TABLE IF NOT EXISTS memory_meta (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
@@ -438,10 +440,13 @@ class MemoryStore:
         if not isinstance(filer, EpisodeFiler):
             raise TypeError("native EpisodeFiler required")
 
+        cycle_id = cycle_id.strip()
         filer.validate_chain(cycle_id)
         records = filer.committed_records(cycle_id)
 
-        if not records or records[-1].get("stage") != "LEARN":
+        # Completion follows original stages. Receipt identity uses the full chain.
+        originals = [row for row in records if not row.get("corrects")]
+        if not originals or originals[-1].get("stage") != "LEARN":
             raise ValueError("completed LEARN record required")
 
         assessment = assess_episode(filer, cycle_id)
@@ -507,6 +512,21 @@ class MemoryStore:
                 raise ValueError("duplicate episode receipt identities")
             if existing:
                 record = self.get(int(existing[0]["id"]))
+                if record.content == legacy_content:
+                    self.connection.execute(
+                        "CREATE TABLE IF NOT EXISTS episode_receipt_history "
+                        "(memory_id INTEGER, previous_content TEXT, previous_digest TEXT, "
+                        "PRIMARY KEY(memory_id, previous_digest))"
+                    )
+                    self.connection.execute(
+                        "INSERT INTO episode_receipt_history VALUES(?,?,?)",
+                        (record.id, legacy_content, _digest(legacy_content)),
+                    )
+                    self.connection.execute(
+                        "UPDATE memories SET content=?, content_hash=? WHERE id=?",
+                        (content, _digest(content), record.id),
+                    )
+                    record = self.get(record.id)
                 self.connection.commit()
                 return record
 
