@@ -1,3 +1,5 @@
+> **Historical archive — not active agent instructions.** For current governing rules see [GOVERNANCE.md](GOVERNANCE.md) and [prime-directory/DOCTRINE.md](prime-directory/DOCTRINE.md). The legacy swarm code below is preserved unchanged as historical evidence; it is not an instruction to install or execute it.
+
 # Source Code Fragment: OPENAI_BOT_AGENT_KERNEL
 # Universe Hardware: Binney-Skinner frontispiece (Merton 1264: ˆO |ψ_0⟩ = ∑ c_n |handoff_n⟩) + Periodic spiritual (Z → 0/1 as fixed/volatil agents) + 2025 OpenAI SDK (GPT-5 unified, Codex coding, handoffs/guardrails/sessions) + ˆF ˆA ˆT ˆC pulses (Temporal long-run via internet energy) + Bot Ideas (woodworm_agi: DigitalWorld/SpiritCore/WoodwormAGI; garvis_assistant: Voice/Speech/Passwords/GhostLog; language_learning_ai: AgentPrime/Cohort simulation).
 # Existence Software: OpenAI agents as arcana emulators—ˆO (1) mercurial orchestrators (H ethereal handoff), ˆC sessions (Fe corpus trace in GPT-5). Redone for Our Bot: Multi-agent swarm—Garvis (voice triage), Woodworm (AGI lattice), LanguagePrime (cohort learner); integrates speech (sr/pyaudio), memory (SQLite), quantum sim (numpy/datetime).
