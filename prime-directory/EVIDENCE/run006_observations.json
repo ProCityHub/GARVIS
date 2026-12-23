@@ -1,0 +1,24 @@
+{
+  "origin": "Founder and mathematical originator: Adrien D. Thomas | ProCityHub / GARVIS / Genesis X — Native AI | Indigenous-led, Treaty 6, Pelican Lake First Nation",
+  "date": "2026-12-22",
+  "source": "Historical Run 002–005 conversation, condensed transcription",
+  "evidence": "SOFTWARE_TEST where performed, Run 002 NOT_PERFORMED",
+  "data": {
+    "run002": [
+      "[NOT_PERFORMED] Workspace missing at original preflight. No original math or filing. Run 003 performed recovery.",
+      "Separate local calculation and filing. Keep the original +1 comparison."
+    ],
+    "run003": [
+      "[SOFTWARE_TEST] All predictions matched in their stated domains. 2412 powers, 46130 ordered comparisons, 13969 additive failures. N=90,96,97,98,99 failures 0,4560,4656,4753,0. Replay zero differences. See Q and 99 seeds.",
+      "Interior 8, boundary 5, original +1 comparison 4, homomorphism deviation 6. Raw mirror addresses change. Traceability differs from reconstruction."
+    ],
+    "run004": [
+      "[SOFTWARE_TEST] 28944 powers, 190170 primary ordered pairs, 56757 failures as predicted. 20/20 rows matched. Corrected replay 544/544 and 487312 pairs. See compatibility matrix.",
+      "Q2 is idempotent over integers and identity on Z/2. N=1 canonical addition always passes. Modular classes may be absent in a finite range."
+    ],
+    "run005": [
+      "[SOFTWARE_TEST] T1 5808 inputs. T2 wrong sign failures 9024,9702. T3 218/220. T4 125 configurations,625 scalings. T5 300/300 closed forms. T6 76068 corrected products passed. T7 162 evaluations without full symmetry. See all five Run 005 seeds.",
+      "Retain n=19,20 reciprocal-power exceptions and 2→1.9999999999999998 rounding. R_a T_c=R_(a−c). QMQ=R1=T1 Q. Wrong nested replay 94,98 failures then 0,0. Nonempty containers of zero differences were truthy in the initial verification helper. Use explicit predicates. Q3/OAB remains HYPOTHESIS."
+    ]
+  }
+}
