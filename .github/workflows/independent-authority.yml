@@ -1,7 +1,13 @@
+# ADVISORY ONLY: This workflow runs on pull_request, so its definition is
+# PR-controlled (taken from the PR head). A passing run is therefore NOT
+# independent approval, is NOT a trusted or required merge gate, and must
+# not be relied on as one until a trusted producer binding exists. Do not
+# make this check required in branch protection in its current form.
 # Pilot only until event policy and required-check binding are verified.
 # Uses pull_request so this public repository can start the workflow under
 # GitHub's default event policy. Policy evaluation still checks out the base SHA.
-name: GARVIS Independent Authority Pilot
+name: GARVIS Independent Authority Pilot (advisory only)
+
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled, ready_for_review]
@@ -12,7 +18,7 @@ permissions:
 
 jobs:
   independent-authority:
-    name: GARVIS independent authority (pilot)
+    name: GARVIS independent authority (pilot, advisory only)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
