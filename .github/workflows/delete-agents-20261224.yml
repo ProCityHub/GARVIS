@@ -1,23 +1,20 @@
 name: delete-agents-20261224
 on:
-  workflow_dispatch:
-    inputs:
-      mode:
-        type: choice
-        options: [inventory, apply]
-        default: inventory
+  push:
+    branches: [delete-agents-20261224]
+    paths: ['.github/workflows/delete-agents-20261224.yml']
 permissions:
   contents: write
 jobs:
   run:
     runs-on: ubuntu-latest
+    env:
+      MODE: inventory
     steps:
       - uses: actions/checkout@v4
         with:
           ref: delete-agents-20261224
       - name: Inventory or apply
-        env:
-          MODE: ${{ inputs.mode }}
         run: |
           python3 - <<'PY'
           import os, re, subprocess, collections, pathlib, shutil
@@ -38,10 +35,9 @@ jobs:
           print('ROOT_AGENTS_DIR',under('agents/')[:20],len(under('agents/')))
           print('REFS_OUTSIDE_DELETED')
           r=subprocess.run(['git','grep','-n','-E',r'src/agents|from agents|import agents|litellm|generate_ref_files|translate_docs|docs/ref|ref/agents|ref/index','--',':!src/agents',':!docs/ref',':!examples',':!tests',':!uv.lock',':!.github/workflows/delete-agents-20261224.yml'],capture_output=True,text=True)
-          print(r.stdout[:12000])
+          print(r.stdout[:14000])
           if os.environ.get('MODE')!='apply':
               raise SystemExit(0)
-          # Apply deletions
           assert len(under('src/agents/'))==107, len(under('src/agents/'))
           assert len(under('docs/ref/'))==83
           assert len([f for f in under('examples/') if f not in keep_ex])==122
@@ -53,7 +49,6 @@ jobs:
           for f in imp: os.remove(f)
           for f in ['docs/scripts/generate_ref_files.py','docs/scripts/translate_docs.py']:
               if os.path.exists(f): os.remove(f)
-          # prune empty dirs under examples/tests
           for base in ['examples','tests']:
               for root,dirs,_ in os.walk(base,topdown=False):
                   for d in dirs:
@@ -76,15 +71,12 @@ jobs:
               lines=[l for l in t.splitlines(True) if 'ref/' not in l and 'src/agents' not in l and 'generate_ref_files' not in l]
               return ''.join(lines)
           edit('mkdocs.yml',fix_mk)
-          def fix_make(t):
-              t=re.sub(r'(?m)^.*translate_docs.*\n','',t)
-              return t
-          edit('Makefile',fix_make)
+          edit('Makefile',lambda t: re.sub(r'(?m)^.*translate_docs.*\n','',t))
           os.remove('.github/workflows/delete-agents-20261224.yml')
           print('APPLY_DONE')
           PY
       - name: Regenerate uv.lock and commit
-        if: inputs.mode == 'apply'
+        if: env.MODE == 'apply'
         run: |
           pip install -q uv || pipx install uv || true
           uv lock || echo "UV_LOCK_FAILED"
