@@ -1,6 +1,15 @@
-"""Tests for the Anthropic backend (Claude via OpenAI-compatible endpoint)."""
+"""Tests for the Anthropic backend (native cutover).
 
-from typing import Any
+Configuration registers a garvis_native-backed NativeChatProvider as
+the module default against the configured endpoint; no vendor SDK
+client is built or patched here. The key is read from the
+environment at call time, so the provider carries only the env-var
+name, never the key value.
+"""
+
+from __future__ import annotations
+
+import inspect
 
 import pytest
 
@@ -9,11 +18,18 @@ from garvis.anthropic_backend import (
     ANTHROPIC_BASE_URL,
     AnthropicConfigurationError,
     configure_anthropic,
+    get_default_provider,
     is_anthropic_model,
 )
+from garvis.native_chat import NativeChatProvider
 
 
-def test_model_detection():
+@pytest.fixture(autouse=True)
+def _reset_default_provider(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(ab, "_default_provider", None)
+
+
+def test_model_detection() -> None:
     assert is_anthropic_model("anthropic/claude-sonnet-4-6") is True
     assert is_anthropic_model("claude-sonnet-4-6") is True
     assert is_anthropic_model("Claude-Opus-4-8") is True
@@ -22,60 +38,65 @@ def test_model_detection():
     assert is_anthropic_model(None) is False
 
 
-def test_configure_requires_key(monkeypatch):
+def test_configure_requires_key(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     with pytest.raises(AnthropicConfigurationError, match="ANTHROPIC_API_KEY"):
         configure_anthropic("anthropic/claude-sonnet-4-6")
+    assert get_default_provider() is None
 
 
-def test_configure_points_client_at_anthropic(monkeypatch):
-    calls: dict[str, Any] = {}
+def test_configure_registers_native_provider(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
-    monkeypatch.setattr(
-        ab, "set_default_openai_client",
-        lambda client, use_for_tracing=True: calls.update(
-            base_url=str(client.base_url), tracing=use_for_tracing))
-    monkeypatch.setattr(
-        ab, "set_default_openai_api", lambda api: calls.update(api=api))
-    monkeypatch.setattr(
-        ab, "set_tracing_disabled", lambda flag: calls.update(traceoff=flag))
 
     bare = configure_anthropic("anthropic/claude-sonnet-4-6")
     assert bare == "claude-sonnet-4-6"
-    assert calls["base_url"].startswith(ANTHROPIC_BASE_URL.rstrip("/"))
-    assert calls["tracing"] is False
-    assert calls["api"] == "chat_completions"
-    assert calls["traceoff"] is True
+
+    provider = get_default_provider()
+    assert isinstance(provider, NativeChatProvider)
+    assert provider.config.base_url == ANTHROPIC_BASE_URL
+    assert provider.config.base_url.startswith("https://api.anthropic.com/v1")
+    assert provider.config.model == "claude-sonnet-4-6"
+    assert provider.model == "claude-sonnet-4-6"
+    assert provider.config.api_key_env == "ANTHROPIC_API_KEY"
 
 
-def test_configure_keeps_bare_claude_name(monkeypatch):
+def test_configure_keeps_bare_claude_name(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
-    monkeypatch.setattr(ab, "set_default_openai_client", lambda *a, **k: None)
-    monkeypatch.setattr(ab, "set_default_openai_api", lambda *a, **k: None)
-    monkeypatch.setattr(ab, "set_tracing_disabled", lambda *a, **k: None)
     assert configure_anthropic("claude-sonnet-4-6") == "claude-sonnet-4-6"
+    provider = get_default_provider()
+    assert isinstance(provider, NativeChatProvider)
+    assert provider.config.model == "claude-sonnet-4-6"
 
 
-def test_assistant_routes_anthropic_model(monkeypatch):
+def test_no_vendor_sdk_hooks_remain() -> None:
+    """The cutover backend registers a native provider, not a vendor client."""
+
+    assert not hasattr(ab, "AsyncOpenAI")
+    assert not hasattr(ab, "set_default_openai_client")
+    assert not hasattr(ab, "set_default_openai_api")
+    assert not hasattr(ab, "set_tracing_disabled")
+
+
+def test_assistant_routes_anthropic_model(monkeypatch: pytest.MonkeyPatch) -> None:
     import garvis.assistant as assistant_mod
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
-    seen = {}
 
-    def fake_configure(model):
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "test-key-not-real")
+    seen: dict[str, str] = {}
+
+    def fake_configure(model: str) -> str:
         seen["model"] = model
         return "claude-sonnet-4-6"
 
     monkeypatch.setattr(assistant_mod, "configure_anthropic", fake_configure)
-    a = assistant_mod.GarvisAssistant(
-        model="anthropic/claude-sonnet-4-6", persist_memory=False)
+    a = assistant_mod.GarvisAssistant(model="anthropic/claude-sonnet-4-6", persist_memory=False)
     assert a.model == "claude-sonnet-4-6"
     assert seen["model"] == "anthropic/claude-sonnet-4-6"
 
 
-def test_assistant_openai_models_untouched(monkeypatch):
+def test_assistant_openai_models_untouched(monkeypatch: pytest.MonkeyPatch) -> None:
     import garvis.assistant as assistant_mod
 
-    def boom(model):
+    def boom(model: str) -> str:
         raise AssertionError("must not configure anthropic for openai models")
 
     monkeypatch.setattr(assistant_mod, "configure_anthropic", boom)
@@ -83,8 +104,9 @@ def test_assistant_openai_models_untouched(monkeypatch):
     assert a.model == "gpt-5.1"
 
 
-def test_cli_check_configuration_anthropic(monkeypatch):
+def test_cli_check_configuration_anthropic(monkeypatch: pytest.MonkeyPatch) -> None:
     from garvis.cli import _check_configuration
+
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     err = _check_configuration("anthropic/claude-sonnet-4-6")
     assert err is not None and "ANTHROPIC_API_KEY" in err
@@ -92,8 +114,9 @@ def test_cli_check_configuration_anthropic(monkeypatch):
     assert _check_configuration("anthropic/claude-sonnet-4-6") is None
 
 
-def test_cli_check_configuration_openai_unchanged(monkeypatch):
+def test_cli_check_configuration_openai_unchanged(monkeypatch: pytest.MonkeyPatch) -> None:
     from garvis.cli import _check_configuration
+
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     monkeypatch.delenv("GARVIS_MODEL", raising=False)
     err = _check_configuration(None)
@@ -102,13 +125,13 @@ def test_cli_check_configuration_openai_unchanged(monkeypatch):
     assert _check_configuration(None) is None
 
 
-def test_cli_check_configuration_litellm_passthrough(monkeypatch):
+def test_cli_check_configuration_litellm_passthrough(monkeypatch: pytest.MonkeyPatch) -> None:
     from garvis.cli import _check_configuration
+
     monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     assert _check_configuration("litellm/anthropic/claude-sonnet-4-6") is None
 
 
-def test_no_key_material_in_module_source():
-    import inspect
+def test_no_key_material_in_module_source() -> None:
     src = inspect.getsource(ab)
     assert "sk-ant" not in src and "sk-proj" not in src
