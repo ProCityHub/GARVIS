@@ -153,3 +153,4 @@ models/*.gguf
 /cognitive_runtime_121/
 /garvis_live_runtime/
 /genesis_research_runtime/
+/.bootstrap-121-*/
