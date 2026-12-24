@@ -1,4 +1,4 @@
-site_name: OpenAI Agents SDK
+site_name: GARVIS by ProCityHub
 theme:
   name: material
   features:
@@ -19,8 +19,8 @@ theme:
   logo: assets/logo.svg
   favicon: images/favicon-platform.svg
 
-repo_name: openai-agents-python
-repo_url: https://github.com/openai/openai-agents-python
+repo_name: ProCityHub/GARVIS
+repo_url: https://github.com/ProCityHub/GARVIS
 
 plugins:
   - search
