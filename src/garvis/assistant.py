@@ -9,19 +9,32 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Awaitable
 from dataclasses import dataclass
 from enum import Enum
 from pathlib import Path
-from typing import Any, Awaitable, Callable, Dict, Optional
+from typing import Any, Callable
 
-from agents import Agent, Runner, SQLiteSession
+from garvis_native.runner import (
+    Agent as _NativeKernelAgent,
+    BodyRequest,
+    BodyResponse,
+    NativeRunner,
+)
 
-from .anthropic_backend import configure_anthropic, is_anthropic_model
+from .anthropic_backend import (
+    configure_anthropic,
+    get_default_provider as _anthropic_provider,
+    is_anthropic_model,
+)
 from .bounded_session import BoundedSession
 from .core_memory import core_identity_prompt, ensure_core_memories
 from .memory_lifecycle import MemoryStore, research_memory_required
+from .native_chat import NativeChatConfig, NativeChatProvider
+from .native_session import NativeSQLiteSession
 from .provider_bridge import (
     configure_openai_compatible,
+    get_default_provider as _bridge_provider,
     is_openai_compatible_model,
 )
 from .repository_context import ground_message, should_ground_repository
@@ -64,7 +77,7 @@ class RequestAssessment:
     """Non-blocking assessment used to keep action approval at the tool boundary."""
 
     approval_requirement: ApprovalRequirement
-    reason: Optional[str] = None
+    reason: str | None = None
 
     @property
     def requires_approval(self) -> bool:
@@ -77,11 +90,170 @@ class GarvisReply:
 
     text: str
     requires_approval: bool
-    approval_reason: Optional[str] = None
+    approval_reason: str | None = None
 
 
 class GarvisResponseError(RuntimeError):
     """Raised when the model run finishes without a usable text response."""
+
+
+@dataclass
+class NativeAgent:
+    """GARVIS agent descriptor on the native kernel (no vendor types).
+
+    Keeps the shape existing GARVIS code/tests read: name,
+    instructions, model, tools (empty: no outside-world tools).
+    """
+
+    name: str
+    instructions: str
+    model: str
+    tools: list = None  # type: ignore[assignment]
+
+    def __post_init__(self) -> None:
+        if self.tools is None:
+            self.tools = []
+
+
+# Back-compat name inside GARVIS only.
+Agent = NativeAgent
+
+
+class _ProviderBody:
+    """Adapt a NativeChatProvider to garvis_native's ModelBody.
+
+    History items ({"role", "content"} dicts from the native session)
+    are replayed ahead of the current input so multi-turn context
+    survives the cutover.
+    """
+
+    name = "garvis-native-body"
+
+    def __init__(self, provider: Any, model: str) -> None:
+        self._provider = provider
+        self.model = model
+
+    def respond(self, request: BodyRequest) -> BodyResponse:
+        messages = []
+        if request.instructions.strip():
+            messages.append(
+                {"role": "system", "content": request.instructions}
+            )
+        for item in request.history:
+            role = str(item.get("role", "user")).lower()
+            if role not in ("system", "user", "assistant"):
+                continue
+            content = item.get("content", "")
+            if isinstance(content, str) and content.strip():
+                messages.append({"role": role, "content": content})
+        # NativeRunner seeds history with the current user input;
+        # avoid sending it twice.
+        if not (
+            messages
+            and messages[-1]["role"] == "user"
+            and messages[-1]["content"] == request.input_text
+        ):
+            messages.append(
+                {"role": "user", "content": request.input_text}
+            )
+        text = self._provider.chat_text(self.model, messages)
+        return BodyResponse(output_text=text or "")
+
+
+def _resolve_provider(model: str) -> Any:
+    """Configured native provider, else env-configured default body.
+
+    configure_anthropic / configure_openai_compatible register a
+    provider; a bare model id (the historical default) builds one
+    from GARVIS_BASE_URL / GARVIS_API_KEY, falling back to the
+    OPENAI_API_KEY name existing deployments already set. The key is
+    read at call time by the provider, never stored here.
+    """
+    provider = _bridge_provider() or _anthropic_provider()
+    if provider is not None:
+        return provider
+    base_url = os.getenv("GARVIS_BASE_URL", "").strip() or os.getenv(
+        "GARVIS_COMPAT_BASE_URL", "https://api.openai.com/v1"
+    )
+    api_key_env = (
+        "GARVIS_API_KEY"
+        if os.getenv("GARVIS_API_KEY", "").strip()
+        else "OPENAI_API_KEY"
+    )
+    return NativeChatProvider(
+        NativeChatConfig(
+            base_url=base_url, model=model, api_key_env=api_key_env
+        )
+    )
+
+
+async def _native_run(
+    agent: NativeAgent,
+    input_text: str,
+    *,
+    session: Any = None,
+    max_turns: int = DEFAULT_MAX_TURNS,
+    provider: Any = None,
+) -> Any:
+    """Default runner: garvis_native NativeRunner, heartbeat per turn.
+
+    Same call shape the old Runner.run exposed to GARVIS
+    (agent, input, session=, max_turns=) and a result with
+    .final_output, so injected fake runners in tests keep working.
+    Session history is read (bounded by BoundedSession upstream)
+    before the run and the new user/assistant pair is appended after.
+    """
+    import asyncio
+
+    history: list = []
+    if session is not None:
+        try:
+            history = await session.get_items()
+        except Exception:
+            history = []
+    body = _ProviderBody(provider or _resolve_provider(agent.model), agent.model)
+    # Replay bounded history through the body by folding it into the
+    # first request: NativeRunner owns turn history from input onward.
+    kernel_agent = _NativeKernelAgent(
+        name=agent.name, instructions=agent.instructions, body=body
+    )
+    runner = NativeRunner([kernel_agent], max_turns=max_turns)
+
+    def _run_with_history() -> Any:
+        # Seed body history via a wrapper request is not exposed by
+        # NativeRunner; instead prepend replayed turns to instructions
+        # is wrong (they are conversation, not instructions), so run
+        # normally and let _ProviderBody receive runner history, then
+        # merge: simplest correct path is a one-turn body call chain
+        # through NativeRunner with history injected by subclassing
+        # respond on the fly.
+        original = body.respond
+
+        def respond(request: BodyRequest) -> BodyResponse:
+            merged = BodyRequest(
+                agent_name=request.agent_name,
+                instructions=request.instructions,
+                input_text=request.input_text,
+                history=tuple(
+                    [h for h in history if isinstance(h, dict)]
+                    + list(request.history)
+                ),
+                tool_names=request.tool_names,
+            )
+            return original(merged)
+
+        body.respond = respond  # type: ignore[method-assign]
+        return runner.run(agent.name, input_text)
+
+    result = await asyncio.to_thread(_run_with_history)
+    if session is not None and result.final_output.strip():
+        await session.add_items(
+            [
+                {"role": "user", "content": input_text},
+                {"role": "assistant", "content": result.final_output},
+            ]
+        )
+    return result
 
 
 RunCallable = Callable[..., Awaitable[Any]]
@@ -220,11 +392,11 @@ def assess_request(message: str) -> RequestAssessment:
 
 def _default_session_factory(session_id: str, db_path: Path) -> BoundedSession:
     """Full history persists in SQLite; the model reads a bounded window."""
-    return BoundedSession(SQLiteSession(session_id, db_path))
+    return BoundedSession(NativeSQLiteSession(session_id, db_path))
 
 
 class GarvisAssistant:
-    """Conversational GARVIS runtime backed by the OpenAI Agents SDK.
+    """Conversational GARVIS runtime backed by the native kernel.
 
     No outside-world tools are attached by default. This means ordinary questions receive direct
     model answers, while actions with side effects cannot occur accidentally.
@@ -233,17 +405,16 @@ class GarvisAssistant:
     def __init__(
         self,
         *,
-        model: Optional[str] = None,
+        model: str | None = None,
         instructions: str = GARVIS_INSTRUCTIONS,
         max_turns: int = DEFAULT_MAX_TURNS,
         persist_memory: bool = True,
-        session_db: Optional[Path] = None,
-        runner: Optional[RunCallable] = None,
-        session_factory: Optional[SessionFactory] = None,
-        repository_root: Optional[Path] = None,
-        research_memory_provider: Optional[
-            ResearchMemoryProvider
-        ] = None,
+        session_db: Path | None = None,
+        runner: RunCallable | None = None,
+        provider: Any | None = None,
+        session_factory: SessionFactory | None = None,
+        repository_root: Path | None = None,
+        research_memory_provider: ResearchMemoryProvider | None = None,
     ) -> None:
         if max_turns < 1:
             raise ValueError("max_turns must be at least 1")
@@ -259,14 +430,24 @@ class GarvisAssistant:
         self.persist_memory = persist_memory
         self.instructions = instructions
         self.session_db = session_db or self._default_session_db()
-        self._runner: RunCallable = runner or Runner.run
+        self._provider = provider
+        if runner is not None:
+            self._runner: RunCallable = runner
+        elif provider is not None:
+            async def _run_with_provider(agent, input_text, **kwargs):
+                return await _native_run(
+                    agent, input_text, provider=provider, **kwargs
+                )
+            self._runner = _run_with_provider
+        else:
+            self._runner = _native_run
         self._session_factory = session_factory or _default_session_factory
         self.repository_root = repository_root or Path.cwd()
         self._research_memory_provider = (
             research_memory_provider
             or _mandatory_remote_research_memory_context
         )
-        self._sessions: Dict[str, Any] = {}
+        self._sessions: dict[str, Any] = {}
         self.agent = Agent(
             name="GARVIS",
             instructions=self.instructions,
@@ -278,7 +459,7 @@ class GarvisAssistant:
         home = Path(os.getenv("GARVIS_HOME", str(Path.home() / ".garvis")))
         return home / "sessions.db"
 
-    def _get_session(self, session_id: str) -> Optional[Any]:
+    def _get_session(self, session_id: str) -> Any | None:
         if not self.persist_memory:
             return None
 
