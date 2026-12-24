@@ -8,7 +8,6 @@ license = "MIT"
 authors = [{ name = "Adrien D. Thomas", email = "procitydrywall@gmail.com" }]
 maintainers = [{ name = "Adrien D. Thomas / ProCityHub" }]
 dependencies = [
-    "openai>=2.20.0,<3",
     "pydantic>=2.10, <3",
     "griffe>=1.5.6, <2",
     "typing-extensions>=4.12.2, <5",
@@ -44,7 +43,6 @@ garvis-heartbeat = "garvis.heartbeat_cli:main"
 [project.optional-dependencies]
 voice = ["numpy>=2.2.0, <3; python_version>='3.10'", "websockets>=15.0, <16"]
 viz = ["graphviz>=0.17"]
-litellm = ["litellm>=1.112.2, <2"]
 realtime = ["websockets>=15.0, <16"]
 sqlalchemy = ["SQLAlchemy>=2.0", "asyncpg>=0.29.0"]
 encrypt = ["cryptography>=50.0.2, <51"]
@@ -82,14 +80,13 @@ dev = [
 members = ["agents"]
 
 [tool.uv.sources]
-agents = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agents", "src/garvis", "src/hypercube_brain"]
+packages = ["src/garvis", "src/garvis_native", "src/hypercube_brain"]
 
 
 [tool.hatch.build.targets.wheel.force-include]
@@ -123,7 +120,7 @@ select = [
     "C4", # flake8-comprehensions
     "UP", # pyupgrade
 ]
-isort = { combine-as-imports = true, known-first-party = ["agents"] }
+isort = { combine-as-imports = true, known-first-party = ["garvis", "garvis_native", "hypercube_brain"] }
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -169,7 +166,7 @@ module = [
 ignore_errors = true
 
 [tool.coverage.run]
-source = ["tests", "src/agents"]
+source = ["src/garvis", "src/garvis_native"]
 
 [tool.coverage.report]
 show_missing = true

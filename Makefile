@@ -48,12 +48,10 @@ test-old-versions: old_version_tests
 
 .PHONY: build-docs
 build-docs:
-	uv run docs/scripts/generate_ref_files.py
 	uv run mkdocs build
 
 .PHONY: build-full-docs
 build-full-docs:
-	uv run docs/scripts/translate_docs.py
 	uv run mkdocs build
 
 .PHONY: serve-docs
