@@ -8,7 +8,6 @@ license = "MIT"
 authors = [{ name = "Adrien D. Thomas", email = "procitydrywall@gmail.com" }]
 maintainers = [{ name = "Adrien D. Thomas / ProCityHub" }]
 dependencies = [
-    "typing-extensions>=4.12.2, <5",
     "mcp>=1.11.0, <2; python_version >= '3.10'",
 ]
 classifiers = [

@@ -51,7 +51,7 @@ We use Python's `inspect` module to extract the function signature, along with [
 ```python
 import json
 
-from typing_extensions import TypedDict, Any
+from typing import TypedDict, Any
 
 from agents import Agent, FunctionTool, RunContextWrapper, function_tool
 
