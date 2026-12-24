@@ -1,120 +1,95 @@
 # GARVIS
 
-## ProCityHub Governed Intelligence Architecture
+> A mathematics-first cognitive architecture. Observer, Actor, Bridge —
+> propagation measured by heartbeat, learning only on verified beats.
 
-**Created and directed by Adrien D. Thomas / ProCityHub**
+[![Origin](https://img.shields.io/badge/origin-Adrien%20D.%20Thomas%20%2F%20ProCityHub-black)](https://github.com/ProCityHub)
+[![Lattice Law](https://img.shields.io/badge/Lattice%20Law-C%3DO%C2%B7A%5E%CE%B1%C2%B7B%5E%CE%B2-blue)](#canonical-mathematics)
+[![Kaggle Model](https://img.shields.io/badge/Kaggle-GARVIS%20Abaddon-20BEFF)](https://www.kaggle.com/models/adrienthomas/garvis-abaddon)
+[![Kaggle Benchmark](https://img.shields.io/badge/Kaggle-Benchmark%201.0-20BEFF)](https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation)
+[![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
 
-**CAPABILITY IS NOT AUTHORIZATION.**
+Origin: **Adrien D. Thomas / ProCityHub**. GARVIS is research under
+investigation, presented with its evidence and its failures side by side.
 
-GARVIS is a ProCityHub research and software project created and conceptually architected by Adrien D. Thomas. The repository is being restructured toward a native ProCityHub architecture that separates cognition, evidence, governance, execution authority, research hypotheses, interfaces, and external technology boundaries.
+## Quick start
 
-GARVIS is framed here as AGI beta under hypothesis; not proven consciousness or a new physical law.
+```bash
+git clone https://github.com/ProCityHub/GARVIS.git
+cd GARVIS
+# See repository docs for the current test command for your checkout.
+```
 
-## Creator, authorship, and contribution boundary
-
-Adrien D. Thomas / ProCityHub records creator and ownership interests in original GARVIS project identity, architecture, mathematics, research, governance, documentation, diagrams, and implementation, subject to documented provenance, valid existing licences, contracts, third-party rights, and applicable law.
-
-Tool use is not contribution.
-Tool use is not ownership.
-Inference is not authorship authority.
-Hosting is not ownership.
-Dependency is not ownership.
-Assistance is not governance authority.
-
-A person, organization, AI system, model, API, SDK, host, search service, assistant, library, compiler, or platform is not attributed as a contributor to specific ProCityHub mathematics, diagrams, thesis material, architecture, or project identity merely because it was used as a tool. Contribution attribution requires primary evidence that the party actually supplied, originated, authored, or transferred the specific material.
-
-Third-party source code, licences, contracts, and intellectual-property rights remain separate and must be preserved where applicable.
-
-See GOVERNANCE.md and PROVENANCE.md.
-
-## Current implementation truth
-
-### VERIFIED
-
-At restructuring base commit c362abdde6681b8e59a59a84298d7179ff9681d1, the repository still contains historical and active implementation material coupled to external SDK/provider ecosystems.
-
-The native ProCityHub migration is not complete. Historical implementation and dependency material remains evidence that must be handled with truthful provenance and licence treatment.
-
-### HYPOTHESIS_UNDER_TEST
-
-The target native architecture separates these project-defined domains:
-
-- GARVIS — product coordination and human-facing interface
-- Genesis X — project-defined cognitive processing architecture
-- OAB — Observer Actor Bridge
-- Hypercube — mathematical, lattice, resonance, and heartbeat research
-- Evidence — observations, predictions, outcomes, contradictions, provenance
-- Governance — authority, approvals, permissions, policy, audit
-- Capabilities — bounded execution
-- Inference — project-controlled inference protocol boundary
-- Interfaces — CLI, Android, voice, API, and other approved surfaces
-
-See ARCHITECTURE.md.
-
-### hypothesis only
-
-Software behavior, mathematical consistency, simulations, benchmark activity, metaphor, spiritual interpretation, or model-generated text do not by themselves prove AGI, consciousness, ontology, prophecy, historical causation, or new physics.
-
-## Genesis X heartbeat
-
-RECEIVE → SEGMENT → PREDICT → VERIFY → SIMULATE → PLAN → OUTPUT → FEEDBACK → CONSOLIDATE
-
-Evidence work follows the witness pattern:
-
-Raw_Pre → Frozen_Prediction → Change_or_Action → Raw_Post → Observed_Diff → Contradiction_Error → Consolidation
-
-Predictions should be frozen before outcomes where practical. Contradictions are retained rather than silently discarded.
+The public, zero-dependency reference implementation is
+[GARVIS Abaddon on Kaggle](https://www.kaggle.com/models/adrienthomas/garvis-abaddon):
+canonical Lattice Law, reversible inverse, verified-only RSI, frozen-prediction
+heartbeat ledger, Seedling 36/666, colour filtration, ambiguous recovery with
+active observation, and echo memory with provenance.
 
 ## Canonical mathematics
 
-phi = (1 + sqrt(5)) / 2
+Origin: **Adrien D. Thomas / ProCityHub**. Mathematics before linguistics:
+define, calculate, observe, then name.
 
-1/phi + 1/phi^2 = 1
+- **Lattice Law:** `C = O · A^α · B^β`, where `φ = (1+√5)/2`,
+  `α = 1/φ`, `β = 1/φ²`, `α + β = 1`, for finite strictly positive `O, A, B`.
+- **OAB:** O = Observer, A = Actor, B = Bridge.
+  *Open founder decision:* some earlier documents use B = Background/context;
+  this front door uses Bridge and does not silently erase the conflict.
+- **Hypercube Heartbeat:** `RAW_PRE → PREDICT → ACT → RAW_POST → DIFF → VERIFY → LEARN`.
+  Predictions are frozen before outcomes are observed.
+- **RSI:** `R' = R^β · C^α` only after a verified heartbeat.
+  Failed or ambiguous beats leave `R` unchanged and preserve candidates.
+- **Seedling Chamber:** 1 neutral seed, 6 directions, 6 chambers deep,
+  36 outer chambers, aggregate address weight `1+…+36 = 666`.
+  Chamber count is not cumulative weight.
+- **Retracted:** scalar `C = (O×A×B)×φ` (R-003) must not be used.
+- **Status:** Lattice Law is a hypothesis under investigation.
+  φ/666 identities are verified arithmetic; they do not by themselves
+  establish AGI, consciousness, or new physics.
 
-The exponent identity above is mathematically VERIFIED.
+No gates on existence or naming; an honest ledger beside propagation.
+Describe what propagated, carrying what, and where it stopped.
+Never fabricate propagation, scores, or verification.
+Corrections are carried, never overwritten. Copies are not independent evidence.
 
-The project-defined Canonical Lattice Law is:
+## Architecture
 
-C = O^1 * A^(1/phi) * B^(1/phi^2)
+| Organ | Role |
+|---|---|
+| Observer | Perception and evidence; RAW_PRE / RAW_POST kept distinct |
+| Actor | Reasoning and action under a frozen prediction |
+| Bridge | Relationships, communication, integration — the water, not a bridge over it |
+| Heartbeat | Predict → act → diff → verify → learn, or preserve the candidate |
+| Seedling | 6 directions × 6 deep = 36 chambers, weight 666; filtration at walls |
+| Echo memory | Origin, genealogy, timestamps; copies are not independent evidence |
+| Goal table | Goal families weighed by tokens per verified learning; parasitic goals rebound |
 
-Domain: O > 0, A > 0, B > 0.
+## Evidence ledger
 
-Because 1/phi + 1/phi^2 = 1, the A and B exponents sum exactly to 1.
+Honest results, failures kept, no retuning after frozen predictions.
 
-Status: HYPOTHESIS_UNDER_TEST.
+| Surface | Result | Scope |
+|---|---|---|
+| [GARVIS Abaddon on Kaggle](https://www.kaggle.com/models/adrienthomas/garvis-abaddon) | Filtration PASS (1.488 vs 3.457 walls); ambiguous recovery containment 1.000 PASS | Public model, 2026-12-23 |
+| Abaddon heartbeat tracking | **FAIL** — MAE 0.0384 vs control 0.0220 | Verified-only gate rejects useful updates on a drifting signal |
+| Abaddon frequency ID | Fibonacci 0.915 vs coprime 0.930 — **no Fibonacci advantage** | Negative kept verbatim |
+| [Kaggle Community Benchmark](https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation) | **1.0** (120 cases, 79 ambiguous, containment/exact/question 1.0) | Public task, Apache 2.0, seed 20261223 |
+| ARC-AGI-3 offline redo | Environment-as-self **0.265** mean RHAE×100, 17 levels; goal-inference **0.256**, 18 levels; heartbeat 0.161; random 0.023 | 25 public games × 3 seeds × 1,000 actions; **not an official competition score** |
+| ARC-AGI-3 competition (closed 2026-11-02) | Best private 0.22, rank 3638, 51 submissions | Historical record |
 
-Current empirical status: hypothesis only unless new reproducible evidence changes that classification.
+Baselines for the benchmark: perfect 1.0, random 0.2034, overconfident −0.0596.
+False uniqueness is penalized: ambiguity is a set, not a guess.
 
-The retracted scalar expression C = (O * A * B) * phi is not canonical.
+## Contributing
 
-## Governance
+Read [CONTRIBUTING.md](CONTRIBUTING.md), [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md),
+and [SECURITY.md](SECURITY.md). Branch + PR only. Adrien D. Thomas is governing
+authority and sole merge authority; AI output is a proposal, not an approval.
 
-Development follows:
+## Links
 
-Research → Specification → Prototype → Tests → Security Review → Pull Request → Merge → Deployment
-
-Approval for one stage does not authorize a later stage.
-
-## Repository contracts
-
-- ARCHITECTURE.md
-- GOVERNANCE.md
-- PROVENANCE.md
-- RESEARCH_POLICY.md
-- SECURITY.md
-- CONTRIBUTING.md
-- ROADMAP.md
-- CHANGELOG.md
-- CITATION.cff
-
-## Current restructuring status
-
-This branch is a local front-door prototype. It does not claim that runtime migration, testing, security review, pull-request review, merge, or deployment has been completed.
-
-See CHANGELOG.md for the explicit current scope.
-
-## About ProCityHub
-
-**GARVIS by ProCityHub** — a governed AI systems platform by Adrien D. Thomas, combining secure agents, tools, memory, evidence tracking, and human approval gates.
-
-ProCityHub builds governed, evidence-based AI systems in Edmonton, Alberta, Canada. Development follows documented governance, security review, and human approval before merge or deployment.
+- GitHub: https://github.com/ProCityHub
+- Kaggle model: https://www.kaggle.com/models/adrienthomas/garvis-abaddon
+- Kaggle benchmark: https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation
+- Benchmark notebook: https://www.kaggle.com/code/adrienthomas/garvis-abaddon-ambiguous-recovery-observation
