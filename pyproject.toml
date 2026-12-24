@@ -176,7 +176,7 @@ exclude_also = [
 
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
-pythonpath = ["."
+pythonpath = ["."]
 asyncio_default_fixture_loop_scope = "session"
 filterwarnings = [
     # This is a warning that is expected to happen: we have an async filter that raises an exception
