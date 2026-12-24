@@ -856,7 +856,12 @@ class AutomaticHeartbeatService:
 
         state["heartbeat_running"] = running
         state["episode_receipt_pending"] = self._receipt_pending.exists()
-        state["heartbeat_healthy"] = healthy and not state["episode_receipt_pending"]
+        state["export_blocked"] = self._export_blocked
+        state["heartbeat_healthy"] = (
+            healthy
+            and not state["episode_receipt_pending"]
+            and not self._export_blocked
+        )
         state["age_seconds"] = age_seconds
         state["freshness_window_seconds"] = freshness_window
         state["phi_status"] = "HYPOTHESIS_UNDER_TEST"
