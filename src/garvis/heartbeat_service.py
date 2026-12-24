@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 import sqlite3
 import math
 import os
@@ -164,10 +165,16 @@ class AutomaticHeartbeatService:
                 if not cycle_id.startswith("hb_"):
                     continue
 
-                if self.episodes.latest_committed_stage(cycle_id) != "LEARN":
-                    continue
-
-                self.episode_memory.remember_episode(self.episodes, cycle_id)
+                try:
+                    if self.episodes.latest_committed_stage(cycle_id) != "LEARN":
+                        continue
+                    self.episode_memory.remember_episode(self.episodes, cycle_id)
+                except (EpisodeOrderError, ValueError, KeyError, TypeError) as exc:
+                    logging.getLogger(__name__).warning(
+                        "Historical episode %s rejected during recovery (%s)",
+                        cycle_id,
+                        type(exc).__name__,
+                    )
 
     @property
     def _receipt_pending(self) -> Path:
