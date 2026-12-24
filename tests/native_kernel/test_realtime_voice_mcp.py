@@ -77,9 +77,11 @@ class LoopbackSessionTests(unittest.TestCase):
         with LoopbackSession() as session:
             self.assertIsInstance(session, RealtimeSession)
             created = session.receive()
+            assert created is not None
             self.assertEqual(created.type, "session.created")
             accepted = session.send(input_text("ping"))
             reply = session.receive()
+            assert reply is not None
             self.assertEqual(reply.type, "response.text")
             self.assertEqual(reply.data["text"], "ping")
             self.assertLess(created.sequence, accepted.sequence)
@@ -92,6 +94,7 @@ class LoopbackSessionTests(unittest.TestCase):
             session.drain()
             session.send(session_update("be brief", ("text", "audio")))
             reply = session.receive()
+            assert reply is not None
             self.assertEqual(reply.type, "session.updated")
             self.assertEqual(reply.data["instructions"], "be brief")
 
@@ -114,6 +117,7 @@ class LoopbackSessionTests(unittest.TestCase):
             session.drain()
             session.send(input_text("go"))
             reply = session.receive()
+            assert reply is not None
             self.assertEqual(reply.type, "error")
             self.assertEqual(reply.data["code"], "handler_error")
             self.assertIn("body unavailable", reply.data["message"])
@@ -176,6 +180,7 @@ class VoiceTests(unittest.TestCase):
         turn = pipeline.process_audio(pcm16([2000, -2000]))
         self.assertEqual(turn.transcript.text, "what is phi")
         self.assertEqual(turn.reply_text, "heard: what is phi")
+        assert turn.reply_audio is not None
         self.assertEqual(turn.reply_audio.audio.data, b"heard: what is phi")
         self.assertEqual(len(pipeline.turns), 1)
 
@@ -209,7 +214,12 @@ class VoiceTests(unittest.TestCase):
 def make_server():
     server = InMemoryToolServer()
 
-    @server.tool("add", "Add two numbers", {"type": "object", "properties": {"a": {"type": "number"}, "b": {"type": "number"}}})
+    add_schema = {
+        "type": "object",
+        "properties": {"a": {"type": "number"}, "b": {"type": "number"}},
+    }
+
+    @server.tool("add", "Add two numbers", add_schema)
     def add(arguments):
         return {"sum": arguments["a"] + arguments["b"]}
 

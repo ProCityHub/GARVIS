@@ -9,6 +9,7 @@ import json
 import pathlib
 import unittest
 from types import SimpleNamespace
+from typing import Any, cast
 
 from garvis_native import (
     DeterministicLocalProvider,
@@ -28,6 +29,7 @@ from garvis_native import (
     ResponseStarted,
     Role,
     StreamErrorEvent,
+    StreamEvent,
     TextDelta,
     TextPart,
     ToolCall,
@@ -52,21 +54,21 @@ from garvis_native.types import (
 )
 
 
-def sample_request(**overrides) -> ModelRequest:
-    kwargs = dict(
-        model="garvis-echo-1",
-        messages=(
+def sample_request(**overrides: Any) -> ModelRequest:
+    kwargs: dict[str, Any] = {
+        "model": "garvis-echo-1",
+        "messages": (
             Message.system("be exact"),
             Message.user("hello garvis"),
         ),
-        tools=(
+        "tools": (
             ToolDefinition(
                 name="lookup",
                 description="look something up",
                 parameters={"type": "object", "properties": {}},
             ),
         ),
-    )
+    }
     kwargs.update(overrides)
     return ModelRequest(**kwargs)
 
@@ -86,7 +88,7 @@ class TestIdsAndMessages(unittest.TestCase):
         self.assertEqual(Message.system("s").role, Role.SYSTEM)
         self.assertEqual(Message.user("u").text, "u")
         msg = Message(
-            role="user",
+            role=cast(Role, "user"),  # str coerced to Role
             content=(TextPart("a"), ImagePart(url="https://x.test/i.png"),
                      TextPart("b")),
         )
@@ -108,7 +110,7 @@ class TestIdsAndMessages(unittest.TestCase):
             Message(role=Role.USER, content=(TextPart("r"),),
                     tool_call_id="call_1")
         with self.assertRaises(InvalidRequestError):  # unknown role
-            Message(role="narrator", content=(TextPart("r"),))
+            Message(role=cast(Role, "narrator"), content=(TextPart("r"),))
 
     def test_image_part_exactly_one_source(self):
         with self.assertRaises(InvalidRequestError):
@@ -243,7 +245,7 @@ class TestStreamEventsAndErrors(unittest.TestCase):
             model="m", message=Message.assistant("hi"),
             usage=Usage(1, 1), created_at=5,
         )
-        events = [
+        events: list[StreamEvent] = [
             ResponseStarted(response_id=response.id, model="m"),
             TextDelta(delta="h", response_id=response.id),
             ToolCallDelta(tool_call_id="call_1", name="lookup",
@@ -330,11 +332,16 @@ class TestDeterministicLocalProvider(unittest.TestCase):
         ))
         self.assertEqual(compat.output_text, "ping")
         self.assertEqual(compat.tool_calls, ())
-        # ...so it drops into HeartbeatRunner unchanged (run from the
-        # garvis_native_kernel directory, where native_kernel.py lives).
-        import native_kernel
+        # ...so it drops into HeartbeatRunner unchanged where the
+        # native_kernel slice module is present (local kernel directory;
+        # absent in the repo, where only the compat shape is checked).
+        import importlib
+        import importlib.util
 
-        runner = native_kernel.HeartbeatRunner(model=provider)
+        if importlib.util.find_spec("native_kernel") is None:
+            return
+        native_kernel = importlib.import_module("native_kernel")
+        runner = native_kernel.HeartbeatRunner(model=cast(Any, provider))
         beat = runner.run_beat(
             raw_pre="ping",
             prediction_statement="echo returns ping",
@@ -345,6 +352,7 @@ class TestDeterministicLocalProvider(unittest.TestCase):
             ),
         )
         self.assertEqual(beat.verdict, "VERIFIED")
+        assert beat.c_value is not None
         self.assertAlmostEqual(beat.c_value, 4.0)  # diagonal C = k^2
         self.assertNotEqual(beat.r_after, beat.r_before)
 
@@ -378,13 +386,13 @@ def ok_response(text="hosted hello") -> HttpResponse:
     )
 
 
-def http_provider(transport, **config_overrides) -> HttpProvider:
-    config_kwargs = dict(
-        base_url="https://body.example.test/root/",
-        model="hosted-1",
-        api_key_env="GARVIS_TEST_KEY",
-        timeout_seconds=5,
-    )
+def http_provider(transport, **config_overrides: Any) -> HttpProvider:
+    config_kwargs: dict[str, Any] = {
+        "base_url": "https://body.example.test/root/",
+        "model": "hosted-1",
+        "api_key_env": "GARVIS_TEST_KEY",
+        "timeout_seconds": 5,
+    }
     config_kwargs.update(config_overrides)
     return HttpProvider(
         HttpProviderConfig(**config_kwargs),
@@ -404,20 +412,20 @@ class TestHttpProviderConfig(unittest.TestCase):
         self.assertNotIn("test-key", repr(config))  # env name only
 
     def test_config_validation(self):
-        bad = [
-            dict(base_url="not-a-url", model="m"),
-            dict(base_url="ftp://x.test", model="m"),
-            dict(base_url="https://user:pass@x.test", model="m"),
-            dict(base_url="https://x.test/?q=1", model="m"),
-            dict(base_url="https://x.test", model=""),
-            dict(base_url="https://x.test", model="m", api_key_env="1BAD"),
-            dict(base_url="https://x.test", model="m",
-                 api_key_env="has space"),
-            dict(base_url="https://x.test", model="m", timeout_seconds=0),
-            dict(base_url="https://x.test", model="m", timeout_seconds=9999),
-            dict(base_url="https://x.test", model="m", path="generate"),
-            dict(base_url="https://x.test", model="m",
-                 extra_headers={"Authorization": "Bearer x"}),
+        bad: list[dict[str, Any]] = [
+            {"base_url": "not-a-url", "model": "m"},
+            {"base_url": "ftp://x.test", "model": "m"},
+            {"base_url": "https://user:pass@x.test", "model": "m"},
+            {"base_url": "https://x.test/?q=1", "model": "m"},
+            {"base_url": "https://x.test", "model": ""},
+            {"base_url": "https://x.test", "model": "m", "api_key_env": "1BAD"},
+            {"base_url": "https://x.test", "model": "m",
+                 "api_key_env": "has space"},
+            {"base_url": "https://x.test", "model": "m", "timeout_seconds": 0},
+            {"base_url": "https://x.test", "model": "m", "timeout_seconds": 9999},
+            {"base_url": "https://x.test", "model": "m", "path": "generate"},
+            {"base_url": "https://x.test", "model": "m",
+                 "extra_headers": {"Authorization": "Bearer x"}},
         ]
         for kwargs in bad:
             with self.assertRaises(InvalidRequestError, msg=str(kwargs)):

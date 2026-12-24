@@ -9,6 +9,7 @@ import hashlib
 import json
 import math
 import unittest
+from dataclasses import FrozenInstanceError
 from pathlib import Path
 
 from garvis_native.runner import (
@@ -63,7 +64,7 @@ class CanonicalMathTest(unittest.TestCase):
     def test_lattice_rejects_bad_inputs(self):
         for bad in (0, -1, float("inf"), float("nan"), True, "2"):
             with self.assertRaises(ValueError):
-                lattice_c(bad, 1.0, 1.0)
+                lattice_c(bad, 1.0, 1.0)  # type: ignore[arg-type]
 
 
 class RunnerLoopTest(unittest.TestCase):
@@ -76,6 +77,7 @@ class RunnerLoopTest(unittest.TestCase):
         self.assertEqual(len(result.beats), 1)
         beat = result.beats[0]
         self.assertEqual(beat.verdict, "VERIFIED")
+        assert beat.c_value is not None
         self.assertAlmostEqual(beat.c_value, 4.0)
         # RSI: R' = R^beta * C^alpha, R=1 -> 4^alpha
         self.assertAlmostEqual(result.r_value, 4.0**ALPHA)
@@ -140,7 +142,7 @@ class RunnerLoopTest(unittest.TestCase):
         result = runner.run("main", "go")
         first = result.beats[0]
         self.assertFalse(first.tool_results[0].ok)
-        self.assertIn("RuntimeError: kaput", first.tool_results[0].error)
+        self.assertIn("RuntimeError: kaput", first.tool_results[0].error or "")
         self.assertEqual(first.verdict, "FAILED")
         self.assertEqual(first.r_before, first.r_after)  # R untouched
         self.assertIn(first, result.candidate_shelf)     # preserved
@@ -167,7 +169,7 @@ class RunnerLoopTest(unittest.TestCase):
         registry = ToolRegistry()
         unknown = registry.dispatch(ToolCall("nope"))
         self.assertFalse(unknown.ok)
-        self.assertIn("unknown tool", unknown.error)
+        self.assertIn("unknown tool", unknown.error or "")
         with self.assertRaises(ValueError):
             tools.register("allowed", lambda: "dup")
 
@@ -479,8 +481,9 @@ class LedgerTest(unittest.TestCase):
 
     def test_entries_are_immutable_and_append_only(self):
         ledger = self.make_ledger()
-        with self.assertRaises(Exception):
-            ledger.entries[0].origin = "rewritten"  # frozen dataclass
+        field = "origin"
+        with self.assertRaises(FrozenInstanceError):
+            setattr(ledger.entries[0], field, "rewritten")  # frozen dataclass
         self.assertIsInstance(ledger.entries, tuple)
         self.assertFalse(hasattr(ledger, "delete"))
         self.assertFalse(hasattr(ledger, "update"))
@@ -488,7 +491,10 @@ class LedgerTest(unittest.TestCase):
 
 class NoVendorTest(unittest.TestCase):
     def test_no_vendor_imports_or_naming_in_ring_files(self):
-        root = Path(__file__).resolve().parent.parent
+        here = Path(__file__).resolve()
+        root = next(
+            p for p in here.parents if (p / "garvis_native" / "runner.py").exists()
+        )
         files = [
             root / "garvis_native" / "runner.py",
             root / "garvis_native" / "tracing.py",
