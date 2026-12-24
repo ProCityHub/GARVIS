@@ -14,8 +14,9 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, field
-from typing import Any, Callable, Mapping, Protocol, runtime_checkable
+from typing import Any, Callable, Protocol, runtime_checkable
 
 PROTOCOL_VERSION = "garvis-tool-protocol-1"
 SERVER_NAME = "garvis-native-tools"
@@ -66,7 +67,7 @@ class ToolDefinition:
         }
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, Any]) -> "ToolDefinition":
+    def from_dict(cls, payload: Mapping[str, Any]) -> ToolDefinition:
         return cls(
             name=str(payload["name"]),
             description=str(payload.get("description", "")),
@@ -87,8 +88,12 @@ class JsonRpcError:
         return payload
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, Any]) -> "JsonRpcError":
-        return cls(code=int(payload["code"]), message=str(payload["message"]), data=payload.get("data"))
+    def from_dict(cls, payload: Mapping[str, Any]) -> JsonRpcError:
+        return cls(
+            code=int(payload["code"]),
+            message=str(payload["message"]),
+            data=payload.get("data"),
+        )
 
 
 @dataclass(frozen=True)
@@ -124,7 +129,7 @@ class JsonRpcRequest:
         return payload
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, Any]) -> "JsonRpcRequest":
+    def from_dict(cls, payload: Mapping[str, Any]) -> JsonRpcRequest:
         if not isinstance(payload, Mapping):
             raise ValueError("request must be a mapping")
         return cls(
@@ -157,7 +162,7 @@ class JsonRpcResponse:
         return payload
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, Any]) -> "JsonRpcResponse":
+    def from_dict(cls, payload: Mapping[str, Any]) -> JsonRpcResponse:
         error = payload.get("error")
         return cls(
             id=payload.get("id"),
@@ -308,17 +313,31 @@ class InMemoryToolClient:
         response = JsonRpcResponse.from_dict(payload)
         if response.id != request.id:
             raise ToolCallError(
-                JsonRpcError(INTERNAL_ERROR, f"response id {response.id!r} != request id {request.id!r}")
+                JsonRpcError(
+                    INTERNAL_ERROR,
+                    f"response id {response.id!r} "
+                    f"!= request id {request.id!r}",
+                )
             )
         if response.error is not None:
             raise ToolCallError(response.error)
         return response.result
 
+    def _request_dict(
+        self, method: str, params: Mapping[str, Any] | None = None
+    ) -> dict[str, Any]:
+        result = self._request(method, params)
+        if not isinstance(result, dict):
+            raise ToolCallError(
+                JsonRpcError(INTERNAL_ERROR, f"{method} result not an object")
+            )
+        return result
+
     def initialize(self) -> dict[str, Any]:
-        return self._request("initialize")
+        return self._request_dict("initialize")
 
     def ping(self) -> dict[str, Any]:
-        return self._request("ping")
+        return self._request_dict("ping")
 
     def list_tools(self) -> list[ToolDefinition]:
         result = self._request("tools/list")
@@ -327,7 +346,10 @@ class InMemoryToolClient:
     def call_tool(self, name: str, arguments: Mapping[str, Any] | None = None) -> dict[str, Any]:
         """Returns the result mapping; check ``isError`` for tool failure.
         Protocol failures raise ``ToolCallError``."""
-        return self._request("tools/call", {"name": name, "arguments": dict(arguments or {})})
+        return self._request_dict(
+            "tools/call",
+            {"name": name, "arguments": dict(arguments or {})},
+        )
 
 
 class NetworkToolTransport:

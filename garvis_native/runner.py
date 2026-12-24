@@ -46,12 +46,12 @@ def _positive(value: float) -> float:
 def lattice_c(observer: float, actor: float, bridge: float) -> float:
     """C = O * A^alpha * B^beta. No epsilon floor; bad inputs raise."""
     o, a, b = _positive(observer), _positive(actor), _positive(bridge)
-    return o * a**ALPHA * b**BETA
+    return float(o * a**ALPHA * b**BETA)
 
 
 def rsi_next(r_value: float, c_value: float) -> float:
     """R' = R^beta * C^alpha. Caller applies this on VERIFIED only."""
-    return _positive(r_value) ** BETA * _positive(c_value) ** ALPHA
+    return float(_positive(r_value) ** BETA * _positive(c_value) ** ALPHA)
 
 
 # --------------------------------------------------------------------------
@@ -209,7 +209,7 @@ class FrozenPrediction:
     digest: str
 
     @classmethod
-    def freeze(cls, statement: str) -> "FrozenPrediction":
+    def freeze(cls, statement: str) -> FrozenPrediction:
         if not statement.strip():
             raise ValueError("prediction statement required")
         digest = hashlib.sha256(statement.encode()).hexdigest()

@@ -12,8 +12,9 @@ from __future__ import annotations
 
 import struct
 from collections import deque
+from collections.abc import Iterable
 from dataclasses import dataclass, field
-from typing import Callable, Iterable, Protocol, runtime_checkable
+from typing import Callable, Protocol, runtime_checkable
 
 
 @dataclass(frozen=True)
@@ -61,7 +62,7 @@ class AudioChunk:
         if self.encoding != "pcm16" or not self.data:
             return 0.0
         samples = struct.unpack(f"<{len(self.data) // 2}h", self.data)
-        return max(abs(s) for s in samples) / 32768.0
+        return float(max(abs(s) for s in samples) / 32768.0)
 
     def is_silence(self, threshold: float = 0.01) -> bool:
         """Simple energy gate. Fake audio is never 'silence' unless empty."""

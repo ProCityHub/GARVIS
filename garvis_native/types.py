@@ -24,7 +24,7 @@ import time
 import uuid
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Union
+from typing import Any, TypeVar, Union, cast
 
 __all__ = [
     "make_id",
@@ -120,7 +120,7 @@ class GarvisError(Exception):
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "GarvisError":
+    def from_dict(cls, data: dict[str, Any]) -> GarvisError:
         if not isinstance(data, dict):
             raise InvalidRequestError("error payload must be an object")
         _check_keys(
@@ -252,7 +252,14 @@ def _json_dict(value: Any, what: str) -> dict[str, Any]:
     return copy.deepcopy(value)
 
 
-def _tuple_of(value: Any, item_type: type, what: str) -> tuple:
+_T = TypeVar("_T")
+
+
+def _tuple_of(
+    value: Any,
+    item_type: type[_T] | tuple[type[_T], ...],
+    what: str,
+) -> tuple[_T, ...]:
     if value is None:
         return ()
     if isinstance(value, (str, bytes)) or not hasattr(value, "__iter__"):
@@ -260,11 +267,15 @@ def _tuple_of(value: Any, item_type: type, what: str) -> tuple:
     items = tuple(value)
     for item in items:
         if not isinstance(item, item_type):
+            if isinstance(item_type, tuple):
+                expected = " or ".join(t.__name__ for t in item_type)
+            else:
+                expected = item_type.__name__
             raise InvalidRequestError(
-                f"{what} items must be {item_type.__name__}, "
+                f"{what} items must be {expected}, "
                 f"got {type(item).__name__}"
             )
-    return items
+    return cast(tuple[_T, ...], items)
 
 
 # --------------------------------------------------------------------------
@@ -278,7 +289,7 @@ class Role(str, Enum):
     TOOL = "tool"
 
     @classmethod
-    def from_value(cls, value: Any) -> "Role":
+    def from_value(cls, value: Any) -> Role:
         try:
             return cls(value)
         except ValueError:
@@ -294,7 +305,7 @@ class FinishReason(str, Enum):
     ERROR = "error"
 
     @classmethod
-    def from_value(cls, value: Any) -> "FinishReason":
+    def from_value(cls, value: Any) -> FinishReason:
         try:
             return cls(value)
         except ValueError:
@@ -329,9 +340,9 @@ class TextPart:
         return {"type": "text", "text": self.text}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "TextPart":
+    def from_dict(cls, data: dict[str, Any]) -> TextPart:
         _check_keys(data, {"type", "text"}, "text part")
-        return cls(text=data.get("text"))
+        return cls(text=_require_str(data.get("text"), "text", allow_empty=True))
 
 
 @dataclass(frozen=True)
@@ -363,7 +374,7 @@ class ImagePart:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ImagePart":
+    def from_dict(cls, data: dict[str, Any]) -> ImagePart:
         _check_keys(
             data, {"type", "url", "data_base64", "media_type"}, "image part"
         )
@@ -375,7 +386,7 @@ class ImagePart:
 
 
 ContentPart = Union[TextPart, ImagePart]
-_PART_TYPES = {"text": TextPart, "image": ImagePart}
+_PART_TYPES: dict[str, Any] = {"text": TextPart, "image": ImagePart}
 
 
 def _part_from_dict(data: Any) -> ContentPart:
@@ -386,7 +397,7 @@ def _part_from_dict(data: Any) -> ContentPart:
         raise InvalidRequestError(
             f"unknown content part type: {data.get('type')!r}"
         )
-    return cls.from_dict(data)
+    return cast(ContentPart, cls.from_dict(data))
 
 
 # --------------------------------------------------------------------------
@@ -430,7 +441,7 @@ class ToolDefinition:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ToolDefinition":
+    def from_dict(cls, data: dict[str, Any]) -> ToolDefinition:
         if not isinstance(data, dict):
             raise InvalidRequestError("tool definition must be an object")
         _check_keys(
@@ -438,7 +449,7 @@ class ToolDefinition:
             "tool definition",
         )
         return cls(
-            name=data.get("name"),
+            name=_require_str(data.get("name"), "tool name"),
             description=data.get("description") or "",
             parameters=data.get("parameters") or {},
             strict=bool(data.get("strict", False)),
@@ -467,7 +478,7 @@ class ToolCall:
     @classmethod
     def from_arguments_json(
         cls, name: str, arguments_json: str, id: str | None = None
-    ) -> "ToolCall":
+    ) -> ToolCall:
         try:
             parsed = json.loads(arguments_json) if arguments_json else {}
         except (TypeError, ValueError) as exc:
@@ -486,12 +497,12 @@ class ToolCall:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ToolCall":
+    def from_dict(cls, data: dict[str, Any]) -> ToolCall:
         if not isinstance(data, dict):
             raise InvalidRequestError("tool call must be an object")
         _check_keys(data, {"id", "name", "arguments"}, "tool call")
         return cls(
-            name=data.get("name"),
+            name=_require_str(data.get("name"), "tool call name"),
             arguments=data.get("arguments") or {},
             id=data.get("id") or make_id("call"),
         )
@@ -510,7 +521,9 @@ class ToolResult:
         _require_str(self.tool_call_id, "tool result tool_call_id")
         if self.name is not None:
             _validate_tool_name(self.name)
-        parts = _tuple_of(self.content, (TextPart, ImagePart), "tool result content")  # type: ignore[arg-type]
+        parts = _tuple_of(
+            self.content, (TextPart, ImagePart), "tool result content"
+        )
         object.__setattr__(self, "content", parts)
         if not isinstance(self.is_error, bool):
             raise InvalidRequestError("tool result is_error must be a bool")
@@ -523,7 +536,7 @@ class ToolResult:
         *,
         name: str | None = None,
         is_error: bool = False,
-    ) -> "ToolResult":
+    ) -> ToolResult:
         return cls(
             tool_call_id=tool_call_id,
             content=(TextPart(text),),
@@ -544,7 +557,7 @@ class ToolResult:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ToolResult":
+    def from_dict(cls, data: dict[str, Any]) -> ToolResult:
         if not isinstance(data, dict):
             raise InvalidRequestError("tool result must be an object")
         _check_keys(
@@ -552,7 +565,9 @@ class ToolResult:
             "tool result",
         )
         return cls(
-            tool_call_id=data.get("tool_call_id"),
+            tool_call_id=_require_str(
+                data.get("tool_call_id"), "tool result tool_call_id"
+            ),
             name=data.get("name"),
             content=tuple(
                 _part_from_dict(p) for p in data.get("content") or []
@@ -586,7 +601,9 @@ class Message:
         object.__setattr__(
             self,
             "content",
-            _tuple_of(self.content, (TextPart, ImagePart), "message content"),  # type: ignore[arg-type]
+            _tuple_of(
+                self.content, (TextPart, ImagePart), "message content"
+            ),
         )
         object.__setattr__(
             self,
@@ -612,11 +629,11 @@ class Message:
 
     # -- constructors ------------------------------------------------------
     @classmethod
-    def system(cls, text: str) -> "Message":
+    def system(cls, text: str) -> Message:
         return cls(role=Role.SYSTEM, content=(TextPart(text),))
 
     @classmethod
-    def user(cls, text: str) -> "Message":
+    def user(cls, text: str) -> Message:
         return cls(role=Role.USER, content=(TextPart(text),))
 
     @classmethod
@@ -625,12 +642,12 @@ class Message:
         text: str = "",
         *,
         tool_calls: tuple[ToolCall, ...] = (),
-    ) -> "Message":
+    ) -> Message:
         content = (TextPart(text),) if text else ()
         return cls(role=Role.ASSISTANT, content=content, tool_calls=tool_calls)
 
     @classmethod
-    def tool(cls, result: ToolResult) -> "Message":
+    def tool(cls, result: ToolResult) -> Message:
         content = result.content or (TextPart(""),)
         return cls(
             role=Role.TOOL,
@@ -654,7 +671,7 @@ class Message:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Message":
+    def from_dict(cls, data: dict[str, Any]) -> Message:
         if not isinstance(data, dict):
             raise InvalidRequestError("message must be an object")
         _check_keys(
@@ -708,7 +725,7 @@ class Usage:
                 "total_tokens must equal input_tokens + output_tokens"
             )
 
-    def __add__(self, other: "Usage") -> "Usage":
+    def __add__(self, other: Usage) -> Usage:
         if not isinstance(other, Usage):
             return NotImplemented
         return Usage(
@@ -730,7 +747,7 @@ class Usage:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "Usage":
+    def from_dict(cls, data: dict[str, Any]) -> Usage:
         if not isinstance(data, dict):
             raise InvalidRequestError("usage must be an object")
         _check_keys(
@@ -842,7 +859,7 @@ class ModelRequest:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ModelRequest":
+    def from_dict(cls, data: dict[str, Any]) -> ModelRequest:
         if not isinstance(data, dict):
             raise InvalidRequestError("request must be an object")
         _check_keys(
@@ -854,7 +871,7 @@ class ModelRequest:
             "request",
         )
         return cls(
-            model=data.get("model"),
+            model=_require_str(data.get("model"), "request model"),
             messages=tuple(
                 Message.from_dict(m) for m in data.get("messages") or []
             ),
@@ -925,7 +942,7 @@ class ModelResponse:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ModelResponse":
+    def from_dict(cls, data: dict[str, Any]) -> ModelResponse:
         if not isinstance(data, dict):
             raise InvalidRequestError("response must be an object")
         _check_keys(
@@ -939,7 +956,7 @@ class ModelResponse:
         if not isinstance(data.get("message"), dict):
             raise InvalidRequestError("response requires a message object")
         return cls(
-            model=data.get("model"),
+            model=_require_str(data.get("model"), "response model"),
             message=Message.from_dict(data["message"]),
             finish_reason=FinishReason.from_value(
                 data.get("finish_reason") or FinishReason.STOP.value
@@ -973,9 +990,12 @@ class ResponseStarted:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ResponseStarted":
+    def from_dict(cls, data: dict[str, Any]) -> ResponseStarted:
         _check_keys(data, {"type", "response_id", "model"}, "stream event")
-        return cls(response_id=data.get("response_id"), model=data.get("model"))
+        return cls(
+            response_id=_require_str(data.get("response_id"), "response_id"),
+            model=_require_str(data.get("model"), "model"),
+        )
 
 
 @dataclass(frozen=True)
@@ -996,10 +1016,10 @@ class TextDelta:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "TextDelta":
+    def from_dict(cls, data: dict[str, Any]) -> TextDelta:
         _check_keys(data, {"type", "response_id", "delta"}, "stream event")
         return cls(
-            delta=data.get("delta"),
+            delta=_require_str(data.get("delta"), "delta", allow_empty=True),
             response_id=data.get("response_id") or "",
         )
 
@@ -1031,14 +1051,16 @@ class ToolCallDelta:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ToolCallDelta":
+    def from_dict(cls, data: dict[str, Any]) -> ToolCallDelta:
         _check_keys(
             data,
             {"type", "response_id", "tool_call_id", "name", "arguments_delta"},
             "stream event",
         )
         return cls(
-            tool_call_id=data.get("tool_call_id"),
+            tool_call_id=_require_str(
+                data.get("tool_call_id"), "tool_call_id"
+            ),
             arguments_delta=data.get("arguments_delta") or "",
             name=data.get("name"),
             response_id=data.get("response_id") or "",
@@ -1063,7 +1085,7 @@ class ToolCallCompleted:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ToolCallCompleted":
+    def from_dict(cls, data: dict[str, Any]) -> ToolCallCompleted:
         _check_keys(
             data, {"type", "response_id", "tool_call"}, "stream event"
         )
@@ -1091,7 +1113,7 @@ class UsageEvent:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "UsageEvent":
+    def from_dict(cls, data: dict[str, Any]) -> UsageEvent:
         _check_keys(data, {"type", "response_id", "usage"}, "stream event")
         return cls(
             usage=Usage.from_dict(data.get("usage") or {}),
@@ -1112,7 +1134,7 @@ class ResponseCompleted:
         return {"type": self.type, "response": self.response.to_dict()}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "ResponseCompleted":
+    def from_dict(cls, data: dict[str, Any]) -> ResponseCompleted:
         _check_keys(data, {"type", "response"}, "stream event")
         return cls(response=ModelResponse.from_dict(data.get("response") or {}))
 
@@ -1135,7 +1157,7 @@ class StreamErrorEvent:
         }
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "StreamErrorEvent":
+    def from_dict(cls, data: dict[str, Any]) -> StreamErrorEvent:
         _check_keys(data, {"type", "response_id", "error"}, "stream event")
         return cls(
             error=GarvisError.from_dict(data.get("error") or {}),
@@ -1153,7 +1175,7 @@ StreamEvent = Union[
     StreamErrorEvent,
 ]
 
-_EVENT_TYPES: dict[str, type] = {
+_EVENT_TYPES: dict[str, Any] = {
     "response_started": ResponseStarted,
     "text_delta": TextDelta,
     "tool_call_delta": ToolCallDelta,
@@ -1180,4 +1202,4 @@ def stream_event_from_dict(data: dict[str, Any]) -> StreamEvent:
         raise InvalidRequestError(
             f"unknown stream event type: {data.get('type')!r}"
         )
-    return cls.from_dict(data)
+    return cast(StreamEvent, cls.from_dict(data))

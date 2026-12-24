@@ -31,8 +31,9 @@ import socket
 import urllib.error
 import urllib.parse
 import urllib.request
+from collections.abc import Iterator
 from dataclasses import dataclass, field, replace
-from typing import Any, Callable, Iterator, Protocol, runtime_checkable
+from typing import Any, Callable, Protocol, runtime_checkable
 
 from .types import (
     AuthenticationError,
@@ -467,9 +468,9 @@ class HttpProvider(NativeCompatMixin):
             if isinstance(error, dict) and isinstance(
                 error.get("message"), str
             ):
-                return error["message"][:500]
+                return str(error["message"])[:500]
             if isinstance(payload.get("message"), str):
-                return payload["message"][:500]
+                return str(payload["message"])[:500]
         return f"provider returned HTTP {response.status}"
 
     def _raise_for_status(self, response: HttpResponse) -> None:

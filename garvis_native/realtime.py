@@ -16,9 +16,10 @@ from __future__ import annotations
 
 import json
 from collections import deque
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Any, Callable, Iterable, Mapping, Protocol, runtime_checkable
+from typing import Any, Callable, Protocol, runtime_checkable
 
 
 class SessionState(Enum):
@@ -56,14 +57,14 @@ class RealtimeEvent:
             raise ValueError(f"event data must be JSON-serializable: {exc}") from exc
         object.__setattr__(self, "data", copied)
 
-    def with_sequence(self, sequence: int) -> "RealtimeEvent":
+    def with_sequence(self, sequence: int) -> RealtimeEvent:
         return RealtimeEvent(type=self.type, data=dict(self.data), sequence=sequence)
 
     def to_dict(self) -> dict[str, Any]:
         return {"type": self.type, "data": dict(self.data), "sequence": self.sequence}
 
     @classmethod
-    def from_dict(cls, payload: Mapping[str, Any]) -> "RealtimeEvent":
+    def from_dict(cls, payload: Mapping[str, Any]) -> RealtimeEvent:
         if not isinstance(payload, Mapping) or "type" not in payload:
             raise ValueError("event payload must be a mapping with a 'type' key")
         return cls(
@@ -170,7 +171,10 @@ class LoopbackSession:
         if self._state is SessionState.OPEN:
             return
         self._state = SessionState.OPEN
-        self._enqueue(RealtimeEvent("session.created", {"modalities": list(self.config.modalities)}))
+        modalities = list(self.config.modalities)
+        self._enqueue(
+            RealtimeEvent("session.created", {"modalities": modalities})
+        )
 
     def send(self, event: RealtimeEvent) -> RealtimeEvent:
         """Accept a client event, run the handler, queue its replies.
@@ -219,7 +223,7 @@ class LoopbackSession:
         self._state = SessionState.CLOSED
         self._inbox.clear()
 
-    def __enter__(self) -> "LoopbackSession":
+    def __enter__(self) -> LoopbackSession:
         self.open()
         return self
 

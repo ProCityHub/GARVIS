@@ -18,9 +18,10 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timezone
-from typing import Any, Callable, Iterable
+from typing import Any, Callable
 
 GENESIS_HASH = "0" * 64
 LEDGER_VERSION = 1
@@ -123,6 +124,9 @@ class Ledger:
         except (TypeError, ValueError) as exc:
             raise ValueError(f"payload must be JSON-serializable: {exc}") from exc
 
+        entry_timestamp = (
+            timestamp if timestamp is not None else self._clock()
+        )
         seq = len(self._entries)
         prev_hash = self._entries[-1].entry_hash if self._entries else GENESIS_HASH
         fields = {
@@ -132,7 +136,7 @@ class Ledger:
             "parent_ids": list(parents),
             "derived_from": derived_from,
             "independent_evidence": independent_evidence,
-            "timestamp": timestamp if timestamp is not None else self._clock(),
+            "timestamp": entry_timestamp,
             "payload": clean_payload,
             "prev_hash": prev_hash,
         }
@@ -145,7 +149,7 @@ class Ledger:
             parent_ids=parents,
             derived_from=derived_from,
             independent_evidence=independent_evidence,
-            timestamp=fields["timestamp"],
+            timestamp=entry_timestamp,
             payload=clean_payload,
             prev_hash=prev_hash,
             entry_hash=entry_hash,
@@ -285,7 +289,7 @@ class Ledger:
         )
 
     @classmethod
-    def import_json(cls, text: str, clock: Clock | None = None) -> "Ledger":
+    def import_json(cls, text: str, clock: Clock | None = None) -> Ledger:
         """Rebuild a ledger from export; tampered chains are rejected."""
         data = json.loads(text)
         if not isinstance(data, dict) or data.get("version") != LEDGER_VERSION:
