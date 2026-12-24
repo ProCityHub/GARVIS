@@ -179,3 +179,5 @@ extra_css:
   - stylesheets/extra.css
 
 watch:
+  - src/garvis
+  - src/garvis_native
