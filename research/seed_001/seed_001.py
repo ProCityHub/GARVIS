@@ -67,10 +67,29 @@ IDENTITY_ACTION = "identity"
 ARTICLE_XIX_SCOPE = "MEASUREMENT"
 
 
+def _decode_recorded_scalar(value: object) -> object:
+    """Restore EpisodeFiler tokens for signed zero and non-finite values."""
+
+    if value == "-0":
+        return -0.0
+    if value == "nan":
+        return math.nan
+    if value == "inf":
+        return math.inf
+    if value == "-inf":
+        return -math.inf
+    return value
+
+
+def _decode_recorded_mapping(raw: Mapping[str, object]) -> dict[str, object]:
+    return {str(key): _decode_recorded_scalar(item) for key, item in raw.items()}
+
+
 def _finite_number(value: object) -> float | None:
-    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
+    decoded = _decode_recorded_scalar(value)
+    if decoded is None or isinstance(decoded, bool) or not isinstance(decoded, (int, float)):
         return None
-    number = float(value)
+    number = float(decoded)
     if not math.isfinite(number):
         return None
     return number
@@ -304,10 +323,16 @@ def _measurements(
     return {"observer": observer, "actor": actor, "bridge": bridge}
 
 
-def _cycle_id(attempt: int, cycle_id: str | None) -> str:
+def _cycle_id(filer: EpisodeFiler, cycle_id: str | None) -> str:
     if cycle_id is not None:
         return cycle_id
-    return f"seed001-a{attempt}"
+    used = {path.name for path in filer.root.iterdir() if path.is_dir()}
+    attempt = 1
+    while True:
+        candidate = f"seed001-a{attempt}"
+        if candidate not in used:
+            return candidate
+        attempt += 1
 
 
 def _combine_outcome(seed_outcome: str, gate_allows: bool, gate_outcome: str) -> str:
@@ -323,26 +348,53 @@ def _combine_outcome(seed_outcome: str, gate_allows: bool, gate_outcome: str) ->
 
 
 def _as_float(value: object) -> float:
-    if isinstance(value, bool) or not isinstance(value, (int, float)):
+    decoded = _decode_recorded_scalar(value)
+    if isinstance(decoded, bool) or not isinstance(decoded, (int, float)):
         raise TypeError("expected a finite number")
-    return float(value)
+    number = float(decoded)
+    if not math.isfinite(number):
+        raise TypeError("expected a finite number")
+    return number
 
 
 def _as_int(value: object) -> int:
-    if isinstance(value, bool) or not isinstance(value, int):
+    decoded = _decode_recorded_scalar(value)
+    if isinstance(decoded, bool) or not isinstance(decoded, int):
         raise TypeError("expected an integer")
-    return value
+    return decoded
 
 
 def _seed_state_from_mapping(raw: Mapping[str, object]) -> SeedState:
+    decoded = _decode_recorded_mapping(raw)
     return SeedState(
-        x=_as_float(raw["x"]),
-        f=_as_float(raw["f"]),
-        theta=_as_float(raw["theta"]),
-        E=_as_float(raw["E"]),
-        t=_as_float(raw["t"]),
-        n=_as_int(raw["n"]),
+        x=_as_float(decoded["x"]),
+        f=_as_float(decoded["f"]),
+        theta=_as_float(decoded["theta"]),
+        E=_as_float(decoded["E"]),
+        t=_as_float(decoded["t"]),
+        n=_as_int(decoded["n"]),
     )
+
+
+def _recorded_bands(records: list[dict[str, object]]) -> tuple[float, float] | None:
+    diff = next(
+        (
+            record
+            for record in records
+            if record.get("stage") == "DIFF" and not record.get("corrects")
+        ),
+        None,
+    )
+    if diff is None:
+        return EPS_VER, EPS_AMB
+    body = diff.get("body")
+    if not isinstance(body, Mapping):
+        return None
+    eps_ver = _finite_number(body.get("eps_ver"))
+    eps_amb = _finite_number(body.get("eps_amb"))
+    if eps_ver is None or eps_amb is None or eps_ver <= 0.0 or eps_amb < eps_ver:
+        return None
+    return eps_ver, eps_amb
 
 
 class Seed001:
@@ -362,7 +414,6 @@ class Seed001:
         self.seed = initialize_seed(r0=r0, chamber_address=chamber_address)
         self.source_time = source_time
         self.clock = clock
-        self._attempt = 0
 
     def run_heartbeat(
         self,
@@ -396,8 +447,7 @@ class Seed001:
         if not isinstance(coherence, float):
             raise ValueError("frozen coherence must be a finite scalar")
 
-        self._attempt += 1
-        identity = _cycle_id(self._attempt, cycle_id)
+        identity = _cycle_id(self.filer, cycle_id)
         common = _provenance(self.source_time)
         self.filer.append_raw_pre(
             identity,
@@ -524,15 +574,21 @@ class Seed001:
         next_rsi = previous
         next_state = self.seed.state
         echo_entry: LedgerEntry | None = None
-        if outcome == "VERIFIED" and transition.updated and gate_allows:
+        accepted = outcome == "VERIFIED" and transition.updated and gate_allows
+        if accepted:
             next_rsi = transition.next_state
             next_state = predicted
-            echo_entry = self.echo.append_verified_learn(learn_record)
         self.seed = Seed(
             state=next_state,
             rsi=next_rsi,
             chamber_address=self.seed.chamber_address,
         )
+        if accepted:
+            try:
+                echo_entry = self.echo.append_verified_learn(learn_record)
+            except Exception:
+                # EchoMemory is a derived view. The accepted LEARN is already filed.
+                echo_entry = None
         return HeartbeatResult(
             cycle_id=identity,
             outcome=outcome,
@@ -688,13 +744,20 @@ def replay_recorded_heartbeat(
 
     post_body = raw_post.get("body")
     observed_raw = post_body.get("observed_state") if isinstance(post_body, Mapping) else None
-    if not isinstance(observed_raw, Mapping):
+    bands = _recorded_bands(records)
+    if not isinstance(observed_raw, Mapping) or bands is None:
         hold["witness_hashes"] = hashes
         hold["chain_intact"] = True
         hold["coherence"] = witness.get("coherence")
         hold["predicted_state"] = predicted_state
         return hold
-    seed_outcome, _max_diff, _diffs = classify_seed_observation(recomputed, observed_raw)
+    observed = _decode_recorded_mapping(observed_raw)
+    seed_outcome, _max_diff, _diffs = classify_seed_observation(
+        recomputed,
+        observed,
+        eps_ver=bands[0],
+        eps_amb=bands[1],
+    )
     gate = assess_episode(filer, cycle_id)
     gate_allows = committed_advance_allowed(gate)
     outcome = _combine_outcome(seed_outcome, gate_allows, gate.outcome)

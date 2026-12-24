@@ -116,8 +116,11 @@ A recorded episode can be replayed from the frozen `PREDICT` body and the
 hash chain. Replay recomputes `S_{n+1}`, `C_t`, the seed observation outcome,
 and `R_{t+1}`, and checks witness integrity. Missing seed fields, a recorded
 `VERIFY` status that disagrees with the recomputed outcome, or a tampered
-witness holds `R`. Default cycle ids advance per attempt, independently of
-accepted `n`. Injectable clock hooks keep echo timestamps reproducible.
+witness holds `R`. Replay uses the verification bands recorded in `DIFF` and
+decodes EpisodeFiler signed-zero tokens before classification. Default cycle
+ids are chosen from persisted episode directories, independently of accepted
+`n` and of any process-local counter. Injectable clock hooks keep echo
+timestamps reproducible.
 `EpisodeFiler` record ids remain those of the recorded episode; replay reads
 them rather than inventing a second chain.
 
