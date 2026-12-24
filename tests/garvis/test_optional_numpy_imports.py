@@ -99,8 +99,8 @@ print("OPTIONAL_NUMPY_IMPORTERROR_OK")
 def test_existing_numpy_behavior_remains_intact() -> None:
     np = pytest.importorskip("numpy")
 
-    from golden_ratio_optimization import GoldenOptimizer, PhiResonanceAI
     from garvis.facebook_integration import QuantumSocialAnalyzer
+    from golden_ratio_optimization import GoldenOptimizer, PhiResonanceAI
 
     phi_ai = PhiResonanceAI()
     params = phi_ai.get_golden_parameters()
