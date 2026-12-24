@@ -1,8 +1,9 @@
 # Pilot only until event policy and required-check binding are verified.
-# Trust boundary: workflow definition and checked-out policy come from base.
+# Uses pull_request so this public repository can start the workflow under
+# GitHub's default event policy. Policy evaluation still checks out the base SHA.
 name: GARVIS Independent Authority Pilot
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, synchronize, edited, labeled, unlabeled, ready_for_review]
 
 permissions:
