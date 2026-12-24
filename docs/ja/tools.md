@@ -55,7 +55,7 @@ Python の `inspect` モジュールで関数シグネチャを抽出し、[`gri
 ```python
 import json
 
-from typing_extensions import TypedDict, Any
+from typing import TypedDict, Any
 
 from agents import Agent, FunctionTool, RunContextWrapper, function_tool
 
