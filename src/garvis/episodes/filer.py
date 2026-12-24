@@ -21,11 +21,12 @@ import os
 import re
 import time
 import uuid
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from hashlib import sha256
 from pathlib import Path
-from typing import Mapping
 
 from garvis.article_xix_math import positive, rsi_transition
 from garvis.raw_observation import encode_raw_scalar
@@ -142,6 +143,22 @@ class EpisodeFiler:
         self.clock_epoch = "epoch_" + uuid.uuid4().hex
         self._origin_ns = time.perf_counter_ns()
         self._epoch_written = False
+        self._recovery_index: dict[str, list[dict[str, object]]] | None = None
+
+    @contextmanager
+    def recovery_checkpoint_index(self) -> Iterator[None]:
+        """Temporary read-only recovery snapshot."""
+        if self._recovery_index is not None:
+            raise RuntimeError("checkpoint recovery already active")
+        index: dict[str, list[dict[str, object]]] = {}
+        for row in self._checkpoints():
+            identity = str(row.get("cycle_id"))
+            index.setdefault(identity, []).append(row)
+        self._recovery_index = index
+        try:
+            yield
+        finally:
+            self._recovery_index = None
 
     def append_raw_pre(
         self,
@@ -442,11 +459,14 @@ class EpisodeFiler:
 
     def committed_records(self, cycle_id: str) -> list[dict[str, object]]:
         identity = self._cycle_id(cycle_id)
-        committed = {
-            row["record_id"]
-            for row in self._checkpoints()
-            if row.get("cycle_id") == identity
-        }
+        if self._recovery_index is None:
+            checkpoints = [
+                row for row in self._checkpoints()
+                if row.get("cycle_id") == identity
+            ]
+        else:
+            checkpoints = self._recovery_index.get(identity, [])
+        committed = {row["record_id"] for row in checkpoints}
         records: list[dict[str, object]] = []
         for stage in STAGES:
             for record in self._stage_lines(identity, stage):
@@ -454,8 +474,7 @@ class EpisodeFiler:
                     records.append(record)
         order = {
             row["record_id"]: index
-            for index, row in enumerate(self._checkpoints())
-            if row.get("cycle_id") == identity
+            for index, row in enumerate(checkpoints)
         }
         records.sort(key=lambda record: order.get(str(record.get("record_id")), 0))
         return records
@@ -559,6 +578,8 @@ class EpisodeFiler:
         source_ref: str | None = None,
         corrects: str | None = None,
     ) -> dict[str, object]:
+        if self._recovery_index is not None:
+            raise RuntimeError("append forbidden during indexed recovery")
         identity = self._cycle_id(cycle_id)
         if stage not in STAGES:
             raise EpisodeOrderError(f"unknown stage {stage}")

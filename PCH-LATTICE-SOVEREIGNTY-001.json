@@ -1,0 +1,46 @@
+{
+  "classification": "INTERNAL_GOVERNANCE_SPECIFICATION",
+  "created_at": "2026-12-19T19:54:23.345959+00:00",
+  "creator": "Adrien D. Thomas",
+  "creator_declaration": "Whoever owns this code owns the internet. That is the law, that is the lattice law.",
+  "declaration_status": "CREATOR_PROPOSITION",
+  "external_legal_status": "NOT_ESTABLISHED",
+  "heartbeat": [
+    "RAW_PRE",
+    "PREDICT",
+    "ACT",
+    "RAW_POST",
+    "DIFF",
+    "VERIFY",
+    "LEARN"
+  ],
+  "id": "PCH-LATTICE-SOVEREIGNTY-001",
+  "integration_status": "SPECIFICATION_STORED",
+  "mathematical_foundation": {
+    "OAB": "C=O*A^alpha*B^beta",
+    "RSI_unverified": "R_next=R",
+    "RSI_verified": "R_next=R^beta*C^alpha",
+    "alpha": "1/phi",
+    "beta": "1/phi^2",
+    "domain": "O,A,B>0",
+    "empirical_status": "NOT_SUPPORTED",
+    "identity": "alpha+beta=1",
+    "phi": "(1+sqrt(5))/2"
+  },
+  "principles": {
+    "agent_self_authorization": false,
+    "creator_attribution": true,
+    "data_sovereignty": true,
+    "dependency_independence": true,
+    "digital_sovereignty": true,
+    "external_authority_inheritance": false,
+    "human_authority": "Adrien D. Thomas",
+    "intellectual_property_preservation": true,
+    "respect_applicable_law": true,
+    "respect_third_party_rights": true,
+    "treaty_rights_research": true
+  },
+  "project": "ProCityHub / Genesis X / GARVIS",
+  "protected_core_modified": false,
+  "runtime_enforcement": false
+}
