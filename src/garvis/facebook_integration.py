@@ -11,7 +11,7 @@ from enum import Enum
 from typing import Any, Dict, List, Optional
 
 import numpy as np
-import requests
+from garvis._http import post as _http_post
 
 from .core import (
     AgentCohort,
@@ -177,7 +177,7 @@ class FacebookQuantumAPI:
             'access_token': self.access_token
         }
 
-        response = requests.post(endpoint, data=data)
+        response = _http_post(endpoint, data=data)
         result = response.json()
 
         if 'error' in result:
