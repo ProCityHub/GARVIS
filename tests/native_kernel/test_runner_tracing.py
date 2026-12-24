@@ -29,6 +29,34 @@ from garvis_native.runner import (
 from garvis_native.tracing import GENESIS_HASH, Ledger
 
 
+def _find_package_dir() -> Path:
+    """Locate the garvis_native package in either repo layout.
+
+    Local slice:  <root>/garvis_native/        with tests/ beside it.
+    CI (PR #202): <root>/src/garvis_native/    with tests/native_kernel/.
+    The repo root is the first parent holding src/garvis, src/garvis_native,
+    or a bare garvis_native package.
+    """
+    here = Path(__file__).resolve()
+    for parent in here.parents:
+        if not (
+            (parent / "src" / "garvis").is_dir()
+            or (parent / "garvis_native").is_dir()
+            or (parent / "src" / "garvis_native").is_dir()
+        ):
+            continue
+        for candidate in (
+            parent / "src" / "garvis_native",
+            parent / "garvis_native",
+        ):
+            if (candidate / "runner.py").is_file():
+                return candidate
+    raise AssertionError(
+        f"garvis_native package not found above {here}; "
+        f"searched parents: {[str(p) for p in here.parents]}"
+    )
+
+
 class ScriptedBody:
     """Deterministic body: replays queued responses, records requests."""
 
@@ -491,15 +519,14 @@ class LedgerTest(unittest.TestCase):
 
 class NoVendorTest(unittest.TestCase):
     def test_no_vendor_imports_or_naming_in_ring_files(self):
-        here = Path(__file__).resolve()
-        root = next(
-            p for p in here.parents if (p / "garvis_native" / "runner.py").exists()
-        )
+        package_dir = _find_package_dir()
         files = [
-            root / "garvis_native" / "runner.py",
-            root / "garvis_native" / "tracing.py",
+            package_dir / "runner.py",
+            package_dir / "tracing.py",
             Path(__file__).resolve(),
         ]
+        for path in files:
+            self.assertTrue(path.is_file(), f"missing ring file: {path}")
         banned = ["open" + "ai", "clau" + "de", "anthro" + "pic"]
         for path in files:
             text = path.read_text().lower()
