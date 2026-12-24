@@ -45,6 +45,7 @@ from garvis_native import (
     stream_event_to_dict,
 )
 from garvis_native.providers import events_to_ndjson
+from garvis_native.runner import Agent, BodyRequest, BodyResponse, NativeRunner
 from garvis_native.types import (
     AuthenticationError,
     PermissionDeniedError,
@@ -332,25 +333,36 @@ class TestDeterministicLocalProvider(unittest.TestCase):
         ))
         self.assertEqual(compat.output_text, "ping")
         self.assertEqual(compat.tool_calls, ())
-        # ...so it drops into HeartbeatRunner unchanged where the
-        # native_kernel slice module is present (local kernel directory;
-        # absent in the repo, where only the compat shape is checked).
-        import importlib
-        import importlib.util
+        # ...so it drops into the heartbeat runner unchanged. Use the
+        # shipped garvis_native.runner.NativeRunner (self-contained:
+        # PR #201 uploads only the garvis_native package + these tests,
+        # not the local native_kernel slice module, and an unrelated
+        # native_kernel module may exist in the repo without
+        # HeartbeatRunner). The adapter only translates the runner's
+        # BodyRequest/BodyResponse to the provider's compat shape.
+        class ProviderBody:
+            name = provider.name
 
-        if importlib.util.find_spec("native_kernel") is None:
-            return
-        native_kernel = importlib.import_module("native_kernel")
-        runner = native_kernel.HeartbeatRunner(model=cast(Any, provider))
-        beat = runner.run_beat(
-            raw_pre="ping",
-            prediction_statement="echo returns ping",
-            instructions="be exact",
-            observer=2.0, actor=2.0, bridge=2.0,
-            verify=lambda predicted, observed: (
-                "VERIFIED" if observed == "ping" else "FAILED"
+            def respond(self, request: BodyRequest) -> BodyResponse:
+                compat_response = provider.respond(SimpleNamespace(
+                    instructions=request.instructions,
+                    input_text=request.input_text,
+                    tools=request.tool_names,
+                ))
+                return BodyResponse(output_text=compat_response.output_text)
+
+        runner = NativeRunner(
+            [Agent(name="main", instructions="be exact", body=ProviderBody())],
+            oab=(2.0, 2.0, 2.0),
+            predictor=lambda turn, agent, text: "echo returns ping",
+            verifier=lambda statement, output, tools: (
+                "VERIFIED" if output == "ping" else "FAILED"
             ),
         )
+        result = runner.run("main", "ping")
+        self.assertEqual(result.status, "completed")
+        self.assertEqual(result.final_output, "ping")
+        beat = result.beats[0]
         self.assertEqual(beat.verdict, "VERIFIED")
         assert beat.c_value is not None
         self.assertAlmostEqual(beat.c_value, 4.0)  # diagonal C = k^2
