@@ -1,0 +1,97 @@
+name: delete-agents-20261224
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [inventory, apply]
+        default: inventory
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: delete-agents-20261224
+      - name: Inventory or apply
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, collections, pathlib, shutil
+          files=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          def under(p): return [f for f in files if f.startswith(p)]
+          keep_ex={'examples/__init__.py','examples/lattice_cycle/evidence.example.json'}
+          tests=under('tests/')
+          def read(f):
+              try: return pathlib.Path(f).read_text(errors='ignore')
+              except Exception: return ''
+          imp=[f for f in tests if re.search(r'(?m)^\s*(from|import)\s+agents(\.|\s|$)',read(f))]
+          mention=[f for f in tests if 'agents' in read(f)]
+          print('COUNTS src/agents',len(under('src/agents/')),'docs/ref',len(under('docs/ref/')),'examples_del',len([f for f in under('examples/') if f not in keep_ex]),'tests_total',len(tests),'tests_import_agents',len(imp),'tests_mention_agents',len(mention))
+          print('SRC_TOP',collections.Counter(f.split('/')[1] for f in under('src/')))
+          print('TESTS_BY_DIR',collections.Counter(f.split('/')[1] if len(f.split('/'))>2 else '(top)' for f in tests))
+          print('TESTS_TOP_FILES',[f for f in tests if len(f.split('/'))==2])
+          print('TESTS_NOT_GARVIS_HYPER_NATIVE',len([f for f in tests if not f.startswith(('tests/garvis/','tests/hypercube_brain/','tests/native_kernel/'))]))
+          print('ROOT_AGENTS_DIR',under('agents/')[:20],len(under('agents/')))
+          print('REFS_OUTSIDE_DELETED')
+          r=subprocess.run(['git','grep','-n','-E',r'src/agents|from agents|import agents|litellm|generate_ref_files|translate_docs|docs/ref|ref/agents|ref/index','--',':!src/agents',':!docs/ref',':!examples',':!tests',':!uv.lock',':!.github/workflows/delete-agents-20261224.yml'],capture_output=True,text=True)
+          print(r.stdout[:12000])
+          if os.environ.get('MODE')!='apply':
+              raise SystemExit(0)
+          # Apply deletions
+          assert len(under('src/agents/'))==107, len(under('src/agents/'))
+          assert len(under('docs/ref/'))==83
+          assert len([f for f in under('examples/') if f not in keep_ex])==122
+          assert len(imp)==120, ('vendor tests importing agents',len(imp))
+          for d in ['src/agents','docs/ref']:
+              shutil.rmtree(d,ignore_errors=True)
+          for f in under('examples/'):
+              if f not in keep_ex: os.remove(f)
+          for f in imp: os.remove(f)
+          for f in ['docs/scripts/generate_ref_files.py','docs/scripts/translate_docs.py']:
+              if os.path.exists(f): os.remove(f)
+          # prune empty dirs under examples/tests
+          for base in ['examples','tests']:
+              for root,dirs,_ in os.walk(base,topdown=False):
+                  for d in dirs:
+                      p=os.path.join(root,d)
+                      if not os.listdir(p): os.rmdir(p)
+          def edit(path,fn):
+              p=pathlib.Path(path); t=p.read_text(); t2=fn(t); p.write_text(t2); print('EDITED',path,t!=t2)
+          def fix_py(t):
+              t=re.sub(r'(?m)^\s*"openai==[^"]*",\n','',t)
+              t=re.sub(r'(?ms)^litellm = \[.*?^\]\n','',t)
+              t=re.sub(r'(?m)^litellm = \{.*\}\n','',t)
+              t=re.sub(r'(?m)^\s*"litellm[^"]*",\n','',t)
+              t=re.sub(r'(?ms)^\[tool\.uv\.workspace\]\n(?:[^\[]*?)members = \["agents"\]\n','',t)
+              t=t.replace('packages = ["src/agents", "src/garvis", "src/hypercube_brain"]','packages = ["src/garvis", "src/garvis_native", "src/hypercube_brain"]')
+              t=re.sub(r'(?m)^source = \[.*\]$','source = ["src/garvis", "src/garvis_native"]',t)
+              t=t.replace('known-first-party = ["agents"]','known-first-party = ["garvis", "garvis_native", "hypercube_brain"]')
+              return t
+          edit('pyproject.toml',fix_py)
+          def fix_mk(t):
+              lines=[l for l in t.splitlines(True) if 'ref/' not in l and 'src/agents' not in l and 'generate_ref_files' not in l]
+              return ''.join(lines)
+          edit('mkdocs.yml',fix_mk)
+          def fix_make(t):
+              t=re.sub(r'(?m)^.*translate_docs.*\n','',t)
+              return t
+          edit('Makefile',fix_make)
+          os.remove('.github/workflows/delete-agents-20261224.yml')
+          print('APPLY_DONE')
+          PY
+      - name: Regenerate uv.lock and commit
+        if: inputs.mode == 'apply'
+        run: |
+          pip install -q uv || pipx install uv || true
+          uv lock || echo "UV_LOCK_FAILED"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git status --short | head -n 50
+          git diff --cached --stat | tail -n 5
+          git commit -m "Delete derived agents kernel, start native" -m "Delete src/agents (107 files), vendor tests importing agents (120), examples except kept lattice evidence (122), and docs/ref (83). Drop openai pin and litellm extra, remove uv workspace agents, retarget wheel/coverage/ruff to garvis/garvis_native/hypercube_brain, remove docs/ref nav/watch and generate_ref_files/translate_docs. LICENSE/NOTICE attribution kept."
+          git push origin HEAD:delete-agents-20261224
