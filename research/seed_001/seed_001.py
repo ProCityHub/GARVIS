@@ -304,10 +304,10 @@ def _measurements(
     return {"observer": observer, "actor": actor, "bridge": bridge}
 
 
-def _cycle_id(seed: Seed, cycle_id: str | None) -> str:
+def _cycle_id(attempt: int, cycle_id: str | None) -> str:
     if cycle_id is not None:
         return cycle_id
-    return f"seed001-n{seed.state.n}"
+    return f"seed001-a{attempt}"
 
 
 def _combine_outcome(seed_outcome: str, gate_allows: bool, gate_outcome: str) -> str:
@@ -362,6 +362,7 @@ class Seed001:
         self.seed = initialize_seed(r0=r0, chamber_address=chamber_address)
         self.source_time = source_time
         self.clock = clock
+        self._attempt = 0
 
     def run_heartbeat(
         self,
@@ -395,7 +396,8 @@ class Seed001:
         if not isinstance(coherence, float):
             raise ValueError("frozen coherence must be a finite scalar")
 
-        identity = _cycle_id(self.seed, cycle_id)
+        self._attempt += 1
+        identity = _cycle_id(self._attempt, cycle_id)
         common = _provenance(self.source_time)
         self.filer.append_raw_pre(
             identity,
@@ -436,14 +438,15 @@ class Seed001:
 
         observed_fields: dict[str, object]
         if observation is None:
-            observed_fields = dict(predicted.as_dict())
+            # Absent post-action state stays missing. Predictions are not observations.
+            observed_fields = {field: None for field in SEED_FIELDS}
         else:
             observed_fields = _state_from_mapping(observation)
 
         if observed_oab is None:
-            raw_o: object = observer.value
-            raw_a: object = actor.value
-            raw_b: object = bridge.value
+            raw_o: object = None
+            raw_a: object = None
+            raw_b: object = None
         else:
             raw_o, raw_a, raw_b = observed_oab
         measured = raw_observation(
@@ -621,7 +624,15 @@ def replay_recorded_heartbeat(
         ),
         None,
     )
-    if predict is None or verify is None:
+    raw_post = next(
+        (
+            record
+            for record in records
+            if record.get("stage") == "RAW_POST" and not record.get("corrects")
+        ),
+        None,
+    )
+    if predict is None or verify is None or raw_post is None:
         hold["witness_hashes"] = hashes
         hold["chain_intact"] = True
         return hold
@@ -637,47 +648,72 @@ def replay_recorded_heartbeat(
         hold["chain_intact"] = True
         return hold
 
-    outcome = str(verify.get("status"))
+    predicted_state: dict[str, float | int] | None = None
+    predicted_raw = body.get("predicted_state")
+    seed_raw = body.get("seed_state")
+    dt = body.get("dt")
+    dtheta = body.get("dtheta", 0.0)
+    recomputed: SeedState | None = None
+    if not (
+        isinstance(predicted_raw, Mapping)
+        and isinstance(seed_raw, Mapping)
+        and isinstance(dt, (int, float))
+        and not isinstance(dt, bool)
+    ):
+        hold["witness_hashes"] = hashes
+        hold["chain_intact"] = True
+        hold["coherence"] = witness.get("coherence")
+        return hold
+    try:
+        recorded = _seed_state_from_mapping(predicted_raw)
+        recomputed = predict_next(
+            _seed_state_from_mapping(seed_raw),
+            IDENTITY_ACTION,
+            float(dt),
+            (
+                float(dtheta)
+                if isinstance(dtheta, (int, float)) and not isinstance(dtheta, bool)
+                else 0.0
+            ),
+        )
+    except (KeyError, TypeError, ValueError):
+        recorded = None
+        recomputed = None
+    if recorded is None or recomputed is None or recorded != recomputed:
+        hold["witness_hashes"] = hashes
+        hold["chain_intact"] = True
+        hold["coherence"] = witness.get("coherence")
+        return hold
+    predicted_state = recorded.as_dict()
+
+    post_body = raw_post.get("body")
+    observed_raw = post_body.get("observed_state") if isinstance(post_body, Mapping) else None
+    if not isinstance(observed_raw, Mapping):
+        hold["witness_hashes"] = hashes
+        hold["chain_intact"] = True
+        hold["coherence"] = witness.get("coherence")
+        hold["predicted_state"] = predicted_state
+        return hold
+    seed_outcome, _max_diff, _diffs = classify_seed_observation(recomputed, observed_raw)
+    gate = assess_episode(filer, cycle_id)
+    gate_allows = committed_advance_allowed(gate)
+    outcome = _combine_outcome(seed_outcome, gate_allows, gate.outcome)
+    recorded_status = str(verify.get("status"))
+    if recorded_status != outcome:
+        hold["witness_hashes"] = hashes
+        hold["chain_intact"] = True
+        hold["coherence"] = witness.get("coherence")
+        hold["predicted_state"] = predicted_state
+        hold["gate"] = gate.as_dict()
+        return hold
+
     replayed = replay_math(
         previous_rsi,
         witness,
         outcome == "VERIFIED",
         outcome=outcome if outcome in ("VERIFIED", "FAILED", "AMBIGUOUS") else None,
     )
-    predicted_state: dict[str, float | int] | None = None
-    predicted_raw = body.get("predicted_state")
-    seed_raw = body.get("seed_state")
-    dt = body.get("dt")
-    dtheta = body.get("dtheta", 0.0)
-    if (
-        isinstance(predicted_raw, Mapping)
-        and isinstance(seed_raw, Mapping)
-        and isinstance(dt, (int, float))
-    ):
-        try:
-            recorded = _seed_state_from_mapping(predicted_raw)
-            recomputed = predict_next(
-                _seed_state_from_mapping(seed_raw),
-                IDENTITY_ACTION,
-                float(dt),
-                float(dtheta) if isinstance(dtheta, (int, float)) else 0.0,
-            )
-        except (KeyError, TypeError, ValueError):
-            recorded = None
-            recomputed = None
-        if recorded is None or recomputed is None or recorded != recomputed:
-            replayed = {
-                "previous": previous_rsi,
-                "candidate": None,
-                "next_state": previous_rsi,
-                "verification": "AMBIGUOUS",
-                "updated": False,
-            }
-        else:
-            predicted_state = recorded.as_dict()
-
-    gate = assess_episode(filer, cycle_id)
-    if outcome == "VERIFIED" and not committed_advance_allowed(gate):
+    if outcome == "VERIFIED" and not gate_allows:
         replayed = {
             "previous": previous_rsi,
             "candidate": replayed.get("candidate"),

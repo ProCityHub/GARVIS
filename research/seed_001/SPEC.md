@@ -87,7 +87,9 @@ absolute diffs. Phase uses the circular difference
 Defaults: `eps_ver = 1e-6`, `eps_amb = 1e-3`.
 
 - `AMBIGUOUS` if any observed field is missing or non-finite (`None`, `NaN`,
-  `Inf`), or if `eps_ver < max_diff <= eps_amb`.
+  `Inf`), if the post-action observation or observed OAB is omitted, or if
+  `eps_ver < max_diff <= eps_amb`. Predictions are not copied in as
+  observations.
 - `VERIFIED` iff all fields are finite, `max_diff <= eps_ver`, and
   `EpisodeFiler` / `committed_advance_allowed()` passes.
 - `FAILED` iff all fields are finite and `max_diff > eps_amb`.
@@ -111,10 +113,13 @@ off this view. Echoed entries carry `independent_evidence=False`.
 ## Replay
 
 A recorded episode can be replayed from the frozen `PREDICT` body and the
-hash chain. Replay recomputes `S_{n+1}`, `C_t`, and `R_{t+1}` and checks
-witness integrity. A tampered witness holds `R`. Injectable clock hooks keep
-echo timestamps reproducible. `EpisodeFiler` record ids remain those of the
-recorded episode; replay reads them rather than inventing a second chain.
+hash chain. Replay recomputes `S_{n+1}`, `C_t`, the seed observation outcome,
+and `R_{t+1}`, and checks witness integrity. Missing seed fields, a recorded
+`VERIFY` status that disagrees with the recomputed outcome, or a tampered
+witness holds `R`. Default cycle ids advance per attempt, independently of
+accepted `n`. Injectable clock hooks keep echo timestamps reproducible.
+`EpisodeFiler` record ids remain those of the recorded episode; replay reads
+them rather than inventing a second chain.
 
 ## Software completion gate
 

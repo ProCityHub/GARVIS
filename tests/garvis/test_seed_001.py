@@ -59,16 +59,17 @@ def _runner(tmp_path: Path, *, r0: float = 1.0) -> Seed001:
     return Seed001(tmp_path / "episodes", r0=r0, clock=lambda: next(ticks))
 
 
-def _run_verified(runner: Seed001, *, cycle_id: str, dtheta: float = 0.0) -> object:
-    observer, actor, bridge = _oab()
-    return runner.run_heartbeat(
-        observer=observer,
-        actor=actor,
-        bridge=bridge,
-        dt=1.0,
-        dtheta=dtheta,
-        cycle_id=cycle_id,
-    )
+def _matching_post(
+    runner: Seed001,
+    observer: Measurement,
+    actor: Measurement,
+    bridge: Measurement,
+    *,
+    dt: float = 1.0,
+    dtheta: float = 0.0,
+) -> tuple[SeedState, tuple[float, float, float]]:
+    predicted = predict_next(runner.seed.state, "identity", dt, dtheta)
+    return predicted, (observer.value, actor.value, bridge.value)
 
 
 def test_01_canonical_constants_and_exponent_identity() -> None:
@@ -170,11 +171,14 @@ def test_05_frozen_prediction_integrity(tmp_path: Path) -> None:
             source_time="fixture",
             units="dimensionless",
         )
+    predicted, observed_oab = _matching_post(runner, observer, actor, bridge)
     result = runner.run_heartbeat(
         observer=observer,
         actor=actor,
         bridge=bridge,
         dt=1.0,
+        observation=predicted,
+        observed_oab=observed_oab,
         cycle_id="freeze-1",
     )
     records = runner.filer.replay("freeze-1")
@@ -212,11 +216,14 @@ def test_06_successful_heartbeat_verification(tmp_path: Path) -> None:
     observer, actor, bridge = _oab()
     coherence = lattice_law(observer, actor, bridge)
     expected = rsi_transition(1.0, coherence, "VERIFIED")
+    predicted, observed_oab = _matching_post(runner, observer, actor, bridge)
     result = runner.run_heartbeat(
         observer=observer,
         actor=actor,
         bridge=bridge,
         dt=1.0,
+        observation=predicted,
+        observed_oab=observed_oab,
         cycle_id="ok-1",
     )
     assert result.outcome == "VERIFIED"
@@ -259,6 +266,7 @@ def test_07_failed_prediction_preserves_rsi(tmp_path: Path) -> None:
         bridge=bridge,
         dt=1.0,
         observation=failed_obs,
+        observed_oab=(observer.value, actor.value, bridge.value),
         cycle_id="fail-1",
     )
     assert result.outcome == "FAILED"
@@ -287,6 +295,7 @@ def test_08_ambiguous_observation_preserves_rsi(tmp_path: Path) -> None:
         bridge=bridge,
         dt=1.0,
         observation=missing,
+        observed_oab=(observer.value, actor.value, bridge.value),
         cycle_id="amb-missing",
     )
     assert first.outcome == "AMBIGUOUS"
@@ -301,6 +310,7 @@ def test_08_ambiguous_observation_preserves_rsi(tmp_path: Path) -> None:
         bridge=bridge,
         dt=1.0,
         observation=nonfinite,
+        observed_oab=(observer.value, actor.value, bridge.value),
         cycle_id="amb-nan",
     )
     assert second.outcome == "AMBIGUOUS"
@@ -318,6 +328,7 @@ def test_08_ambiguous_observation_preserves_rsi(tmp_path: Path) -> None:
         bridge=bridge,
         dt=1.0,
         observation=band,
+        observed_oab=(observer.value, actor.value, bridge.value),
         cycle_id="amb-band",
     )
     assert third.outcome == "AMBIGUOUS"
@@ -334,11 +345,14 @@ def test_08_ambiguous_observation_preserves_rsi(tmp_path: Path) -> None:
 def test_09_evidence_and_echo_memory_separation(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
     observer, actor, bridge = _oab()
+    predicted_ok, observed_oab = _matching_post(runner, observer, actor, bridge)
     verified = runner.run_heartbeat(
         observer=observer,
         actor=actor,
         bridge=bridge,
         dt=1.0,
+        observation=predicted_ok,
+        observed_oab=observed_oab,
         cycle_id="mix-ok",
     )
     assert verified.outcome == "VERIFIED"
@@ -351,6 +365,7 @@ def test_09_evidence_and_echo_memory_separation(tmp_path: Path) -> None:
         bridge=bridge,
         dt=1.0,
         observation=failed_obs,
+        observed_oab=(observer.value, actor.value, bridge.value),
         cycle_id="mix-fail",
     )
     missing: dict[str, object] = dict(predicted.as_dict())
@@ -361,6 +376,7 @@ def test_09_evidence_and_echo_memory_separation(tmp_path: Path) -> None:
         bridge=bridge,
         dt=1.0,
         observation=missing,
+        observed_oab=(observer.value, actor.value, bridge.value),
         cycle_id="mix-amb",
     )
     assert failed.outcome == "FAILED"
@@ -394,12 +410,17 @@ def test_09_evidence_and_echo_memory_separation(tmp_path: Path) -> None:
 def test_10_deterministic_replay_of_recorded_heartbeat(tmp_path: Path) -> None:
     runner = _runner(tmp_path)
     observer, actor, bridge = _oab()
+    predicted, observed_oab = _matching_post(
+        runner, observer, actor, bridge, dtheta=0.3
+    )
     result = runner.run_heartbeat(
         observer=observer,
         actor=actor,
         bridge=bridge,
         dt=1.0,
         dtheta=0.3,
+        observation=predicted,
+        observed_oab=observed_oab,
         cycle_id="replay-1",
     )
     assert result.outcome == "VERIFIED"
