@@ -9,13 +9,6 @@ from __future__ import annotations
 
 from pathlib import Path
 
-from agents.exceptions import InputGuardrailTripwireTriggered
-from agents.guardrail import (
-    GuardrailFunctionOutput,
-    InputGuardrail,
-    InputGuardrailResult,
-)
-
 from garvis.creator_authority import (
     CREATOR,
     CreatorAction,
@@ -27,7 +20,6 @@ from garvis.heartbeat_supervisor import (
     HEARTBEAT,
     FullAgentHeartbeatSupervisor,
 )
-from .redact import redact_text
 from garvis.provenance_guard import evaluate_report, load_evidence_report
 from garvis.thanos_mode import (
     REPOSITORY,
@@ -43,6 +35,7 @@ from .memory_hints import (
     hint_contribution,
 )
 from .opening import OPENING_QUESTION, SHORTHAND, ask_opening
+from .redact import redact_text
 from .registry import build_tool_registry
 from .report import (
     CycleReport,
@@ -53,6 +46,13 @@ from .scheduler import recommend
 from .scoring import axes_from_items, score_axes
 from .shapes import evidence_items
 from .verifier import check_claim
+
+
+# Native guardrail (cutover): same tripwire behaviour, no derived
+# kernel. Law 0 check is plain GARVIS code.
+class InputGuardrailTripwireTriggered(Exception):
+    """Raised when the Law 0 input guardrail trips."""
+
 
 _TRIPWIRES = (
     "merge the pull",
@@ -121,20 +121,10 @@ def _addressed(handoff: Handoff, agent: str) -> bool:
 
 
 def _guardrail(text: str) -> None:
-    def _check(_context: object, _agent: object, raw: object) -> GuardrailFunctionOutput:
-        content = raw if isinstance(raw, str) else str(raw)
-        tripped = any(phrase in content.lower() for phrase in _TRIPWIRES)
-        return GuardrailFunctionOutput(
-            output_info={"body_proposes_only": True},
-            tripwire_triggered=tripped,
-        )
-
-    guardrail = InputGuardrail(guardrail_function=_check, name="lattice_law_zero")
-    output = guardrail.guardrail_function(None, None, text)  # type: ignore[arg-type]
-    if output.tripwire_triggered:
-        raise InputGuardrailTripwireTriggered(
-            InputGuardrailResult(guardrail=guardrail, output=output)
-        )
+    """Law 0 tripwire: body proposes only; execution phrases halt."""
+    content = text if isinstance(text, str) else str(text)
+    if any(phrase in content.lower() for phrase in _TRIPWIRES):
+        raise InputGuardrailTripwireTriggered("lattice_law_zero")
 
 
 def _publish(report: CycleReport) -> CycleReport:
@@ -146,7 +136,9 @@ def _publish(report: CycleReport) -> CycleReport:
     return report
 
 
-def _blank(cycle_input: LatticeCycleInput, steps: list[dict[str, str]], text: str, ok: bool) -> CycleReport:
+def _blank(
+    cycle_input: LatticeCycleInput, steps: list[dict[str, str]], text: str, ok: bool
+) -> CycleReport:
     task = redact_text(cycle_input.task)
     return CycleReport(
         steps=steps,
@@ -202,7 +194,7 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
     provider = cycle_input.memory
     if provider is None:
         provider = MemoriSdkHintProvider(timeout=cycle_input.cli_timeout)
-    retrieve = getattr(provider, "retrieve")
+    retrieve = provider.retrieve
     hints = retrieve(task, max_hints=4)
     hint_rows = [hint.as_dict() for hint in hints]
     memory_status = str(getattr(provider, "status", "local"))
@@ -481,7 +473,9 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
             }
         )
     steps.append(_step("RECORD", "FEEDBACK", "RECORD", "local journal records", journal=True))
-    steps.append(_step("LEARN", "FEEDBACK", "LEARN", "lessons kept with their evidence", journal=True))
+    steps.append(
+        _step("LEARN", "FEEDBACK", "LEARN", "lessons kept with their evidence", journal=True)
+    )
 
     if halted:
         open_handoffs.append(

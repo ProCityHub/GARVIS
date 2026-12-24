@@ -3,11 +3,11 @@
 from __future__ import annotations
 
 import asyncio
+import os
 from pathlib import Path
-from typing import Any, Callable, Dict, List, Optional, Tuple
+from typing import Any, Callable
 
-from openai import OpenAI
-from tools.garvis_resilience import SessionLedger, build_context, call_with_retry
+from tools.garvis_resilience import SessionLedger, build_context
 
 from .assistant import (
     GARVIS_INSTRUCTIONS,
@@ -18,16 +18,18 @@ from .assistant import (
     _render_remote_research_memory_instructions,
     assess_request,
 )
+from .native_chat import NativeChatConfig, NativeChatProvider, call_native_with_retry
+from .provider_bridge import get_default_provider
 from .repository_context import ground_message, should_ground_repository
 
-Message = Dict[str, str]
-BuildContextCallable = Callable[[str, Any], List[Message]]
-CallModelCallable = Callable[[Any, str, List[Message]], str]
+Message = dict[str, str]
+BuildContextCallable = Callable[[str, Any], list[Message]]
+CallModelCallable = Callable[[Any, str, list[Message]], str]
 
 _CURRENT_MESSAGE_MARKER = "ADRIEN'S CURRENT MESSAGE:"
 
 
-def split_wrapped_prompt(prompt: str) -> Tuple[str, str]:
+def split_wrapped_prompt(prompt: str) -> tuple[str, str]:
     """Separate local constitutional context from Adrien's current message.
 
     The historical Termux wrapper prepended its entire constitutional context
@@ -46,7 +48,7 @@ def split_wrapped_prompt(prompt: str) -> Tuple[str, str]:
     return context.strip(), current_message.strip()
 
 
-def _replace_latest_user_message(messages: List[Message], content: str) -> None:
+def _replace_latest_user_message(messages: list[Message], content: str) -> None:
     """Replace only the current model-facing user turn."""
 
     for index in range(len(messages) - 1, -1, -1):
@@ -65,14 +67,12 @@ class ResilientGarvisRuntime:
         *,
         model: str,
         session_name: str,
-        repository_root: Optional[Path] = None,
-        client: Optional[Any] = None,
-        ledger: Optional[Any] = None,
+        repository_root: Path | None = None,
+        client: Any | None = None,
+        ledger: Any | None = None,
         build_messages: BuildContextCallable = build_context,
-        call_model: CallModelCallable = call_with_retry,
-        research_memory_provider: Optional[
-            ResearchMemoryProvider
-        ] = None,
+        call_model: CallModelCallable = call_native_with_retry,
+        research_memory_provider: ResearchMemoryProvider | None = None,
     ) -> None:
         clean_session = session_name.strip()
         if not clean_session:
@@ -82,8 +82,17 @@ class ResilientGarvisRuntime:
         self.session_name = clean_session
         self.repository_root = repository_root or Path.cwd()
 
-        # The resilience module owns retry policy. Disable nested SDK retries.
-        self.client = client or OpenAI(max_retries=0)
+        # Native body only; retry policy in call_native_with_retry.
+        # Configured provider wins; GARVIS_COMPAT_* is standalone fallback.
+        self.client = client or get_default_provider() or NativeChatProvider(
+            NativeChatConfig(
+                base_url=os.environ.get(
+                    "GARVIS_COMPAT_BASE_URL", "https://api.openai.com/v1"
+                ),
+                model=model,
+                api_key_env="GARVIS_COMPAT_API_KEY",
+            )
+        )
         self.ledger = ledger or SessionLedger(clean_session)
         self._build_messages = build_messages
         self._call_model = call_model

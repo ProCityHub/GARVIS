@@ -1,4 +1,4 @@
-site_name: OpenAI Agents SDK
+site_name: GARVIS by ProCityHub
 theme:
   name: material
   features:
@@ -19,15 +19,14 @@ theme:
   logo: assets/logo.svg
   favicon: images/favicon-platform.svg
 
-repo_name: openai-agents-python
-repo_url: https://github.com/openai/openai-agents-python
+repo_name: ProCityHub/GARVIS
+repo_url: https://github.com/ProCityHub/GARVIS
 
 plugins:
   - search
   - mkdocstrings:
       handlers:
         python:
-          paths: ["src/agents"]
           selection:
             docstring_style: google
           options:
@@ -95,69 +94,6 @@ plugins:
                 - Realtime agents:
                     - realtime/quickstart.md
                     - realtime/guide.md
-            - API Reference:
-                - Agents:
-                    - ref/index.md
-                    - ref/agent.md
-                    - ref/run.md
-                    - ref/memory.md
-                    - ref/repl.md
-                    - ref/tool.md
-                    - ref/tool_context.md
-                    - ref/result.md
-                    - ref/stream_events.md
-                    - ref/handoffs.md
-                    - ref/lifecycle.md
-                    - ref/items.md
-                    - ref/run_context.md
-                    - ref/tool_context.md
-                    - ref/usage.md
-                    - ref/exceptions.md
-                    - ref/guardrail.md
-                    - ref/model_settings.md
-                    - ref/agent_output.md
-                    - ref/function_schema.md
-                    - ref/models/interface.md
-                    - ref/models/openai_chatcompletions.md
-                    - ref/models/openai_responses.md
-                    - ref/mcp/server.md
-                    - ref/mcp/util.md
-                - Tracing:
-                    - ref/tracing/index.md
-                    - ref/tracing/create.md
-                    - ref/tracing/traces.md
-                    - ref/tracing/spans.md
-                    - ref/tracing/processor_interface.md
-                    - ref/tracing/processors.md
-                    - ref/tracing/scope.md
-                    - ref/tracing/setup.md
-                    - ref/tracing/span_data.md
-                    - ref/tracing/util.md
-                - Realtime:
-                    - ref/realtime/agent.md
-                    - ref/realtime/runner.md
-                    - ref/realtime/session.md
-                    - ref/realtime/events.md
-                    - ref/realtime/config.md
-                    - ref/realtime/model.md
-                - Voice:
-                    - ref/voice/pipeline.md
-                    - ref/voice/workflow.md
-                    - ref/voice/input.md
-                    - ref/voice/result.md
-                    - ref/voice/pipeline_config.md
-                    - ref/voice/events.md
-                    - ref/voice/exceptions.md
-                    - ref/voice/model.md
-                    - ref/voice/utils.md
-                    - ref/voice/models/openai_provider.md
-                    - ref/voice/models/openai_stt.md
-                    - ref/voice/models/openai_tts.md
-                - Extensions:
-                    - ref/extensions/handoff_filters.md
-                    - ref/extensions/handoff_prompt.md
-                    - ref/extensions/litellm.md
-                    - ref/extensions/memory/sqlalchemy_session.md
 
         - locale: ja
           name: 日本語
@@ -243,4 +179,5 @@ extra_css:
   - stylesheets/extra.css
 
 watch:
-  - "src/agents"
+  - src/garvis
+  - src/garvis_native

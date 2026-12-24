@@ -1,29 +1,26 @@
-"""Remote inference-provider bridge for GARVIS.
+"""Remote inference-provider bridge for GARVIS — native rewire ring.
 
-Project and conceptual architecture: Adrien D. Thomas (ProCityHub/GARVIS).
-
-GARVIS remains the orchestrator. Authorized external models are interchangeable
-inference engines, not identities and not execution authorities. API keys are
-read only from environment variables. Configuration performs no network call.
-
-Python 3.9 compatible.
+ProCityHub / Adrien D. Thomas. Same public API as the previous
+provider_bridge, zero vendor imports: configuration now builds a
+garvis_native-backed NativeChatProvider and registers it as the
+module default instead of configuring a vendor SDK. Keys from env
+only; configuration performs no network call.
 """
 
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass
-from typing import Optional
 from urllib.parse import urlparse
 
-from openai import AsyncOpenAI
-
-from agents import set_default_openai_api, set_default_openai_client, set_tracing_disabled
+from .native_chat import NativeChatConfig, NativeChatProvider
 
 __all__ = [
     "ProviderConfigurationError",
     "ProviderSpec",
     "configure_openai_compatible",
+    "configure_provider",
+    "get_default_provider",
     "is_openai_compatible_model",
     "provider_configuration_error",
     "provider_name",
@@ -37,8 +34,6 @@ class ProviderConfigurationError(RuntimeError):
 
 @dataclass(frozen=True)
 class ProviderSpec:
-    """Configuration required for one OpenAI-compatible provider."""
-
     name: str
     prefix: str
     base_url: str
@@ -46,10 +41,6 @@ class ProviderSpec:
 
 
 _PROVIDER_SPECS = {
-    # groq/ and grok/ are different companies and are deliberately adjacent
-    # here so the one-letter difference is visible at the point of change.
-    # groq/ -> Groq, inference hardware serving open models.
-    # grok/ -> xAI, the Grok model family.
     "groq": ProviderSpec("groq", "groq/", "https://api.groq.com/openai/v1", "GROQ_API_KEY"),
     "grok": ProviderSpec("grok", "grok/", "https://api.x.ai/v1", "XAI_API_KEY"),
     "openrouter": ProviderSpec(
@@ -57,40 +48,41 @@ _PROVIDER_SPECS = {
     ),
     "compatible": ProviderSpec("compatible", "compatible/", "", "GARVIS_COMPAT_API_KEY"),
 }
+_default_provider: NativeChatProvider | None = None
 
 
-def _split_model(model: object) -> Optional[tuple[ProviderSpec, str]]:
+def _split_model(model):
     if not isinstance(model, str):
         return None
     clean = model.strip()
     lowered = clean.casefold()
     for spec in _PROVIDER_SPECS.values():
         if lowered.startswith(spec.prefix):
-            bare_model = clean[len(spec.prefix) :].strip()
-            if not bare_model:
+            bare = clean[len(spec.prefix) :].strip()
+            if not bare:
                 raise ProviderConfigurationError(f"{spec.name} model identifier is empty")
-            return spec, bare_model
+            return spec, bare
     return None
 
 
-def is_openai_compatible_model(model: object) -> bool:
+def is_openai_compatible_model(model) -> bool:
     try:
         return _split_model(model) is not None
     except ProviderConfigurationError:
         return True
 
 
-def provider_name(model: object) -> Optional[str]:
-    resolved = _split_model(model)
-    return resolved[0].name if resolved is not None else None
+def provider_name(model):
+    r = _split_model(model)
+    return r[0].name if r else None
 
 
-def required_api_key_environment(model: object) -> Optional[str]:
-    resolved = _split_model(model)
-    return resolved[0].api_key_environment if resolved is not None else None
+def required_api_key_environment(model):
+    r = _split_model(model)
+    return r[0].api_key_environment if r else None
 
 
-def _compatible_base_url(spec: ProviderSpec) -> str:
+def _compatible_base_url(spec):
     if spec.name != "compatible":
         return spec.base_url
     base_url = os.getenv("GARVIS_COMPAT_BASE_URL", "").strip()
@@ -104,35 +96,41 @@ def _compatible_base_url(spec: ProviderSpec) -> str:
     return base_url.rstrip("/")
 
 
-def _resolved_configuration(model: str) -> tuple[ProviderSpec, str, str, str]:
-    resolved = _split_model(model)
-    if resolved is None:
+def _resolved_configuration(model):
+    r = _split_model(model)
+    if r is None:
         raise ProviderConfigurationError(f"model is not handled by the provider bridge: {model}")
-    spec, bare_model = resolved
-    api_key = os.getenv(spec.api_key_environment, "").strip()
-    if not api_key:
+    spec, bare = r
+    if not os.getenv(spec.api_key_environment, "").strip():
         raise ProviderConfigurationError(
             f"{spec.api_key_environment} is not set for {spec.name} provider"
         )
-    return spec, bare_model, _compatible_base_url(spec), api_key
+    return spec, bare, _compatible_base_url(spec)
 
 
-def provider_configuration_error(model: object) -> Optional[str]:
+def provider_configuration_error(model):
     if not isinstance(model, str):
         return None
     try:
         _resolved_configuration(model)
-    except ProviderConfigurationError as error:
-        return str(error)
+    except ProviderConfigurationError as e:
+        return str(e)
     return None
 
 
-def configure_openai_compatible(model: str) -> str:
-    """Configure the Agents SDK and return the provider's bare model ID."""
+def configure_provider(model: str) -> str:
+    """Build/register the native provider; return bare model ID."""
+    global _default_provider
+    spec, bare, base_url = _resolved_configuration(model)
+    _default_provider = NativeChatProvider(
+        NativeChatConfig(base_url=base_url, model=bare, api_key_env=spec.api_key_environment)
+    )
+    return bare
 
-    _spec, bare_model, base_url, api_key = _resolved_configuration(model)
-    client = AsyncOpenAI(base_url=base_url, api_key=api_key)
-    set_default_openai_client(client, use_for_tracing=False)
-    set_default_openai_api("chat_completions")
-    set_tracing_disabled(True)
-    return bare_model
+
+# Back-compat name for existing callers (assistant.py, cli.py).
+configure_openai_compatible = configure_provider
+
+
+def get_default_provider():
+    return _default_provider

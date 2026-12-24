@@ -16,7 +16,8 @@ import os
 from dataclasses import dataclass
 from typing import Any, Callable, Dict, Mapping, Optional, Sequence
 
-import requests
+
+from garvis._http import post as _http_post
 
 
 FLEXAI_API_KEY_ENV = "FLEXAI_API_KEY"
@@ -103,7 +104,7 @@ def chat_completion(
     """Send one governed chat-completions request.
 
     ``post`` exists for deterministic offline testing. Production callers may
-    omit it, in which case ``requests.post`` is used.
+    omit it, in which case ``_http_post`` is used.
     """
 
     bare_model = _bare_model(model)
@@ -121,7 +122,7 @@ def chat_completion(
         "Content-Type": "application/json",
     }
 
-    transport = requests.post if post is None else post
+    transport = _http_post if post is None else post
 
     try:
         response = transport(
@@ -130,7 +131,7 @@ def chat_completion(
             json=payload,
             timeout=timeout,
         )
-    except requests.RequestException as exc:
+    except OSError as exc:
         raise FlexAITransportError("FlexAI request transport failed") from exc
 
     status_code = int(getattr(response, "status_code", 0) or 0)

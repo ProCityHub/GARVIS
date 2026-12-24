@@ -12,7 +12,9 @@ from dataclasses import dataclass
 from html.parser import HTMLParser
 from urllib.parse import parse_qs, quote_plus, unquote, urljoin, urlparse
 
-import requests
+from typing import Any
+
+from garvis._http import Session as _StdlibSession
 
 
 class ResearchError(RuntimeError):
@@ -218,10 +220,10 @@ class InternetResearchClient:
     def __init__(
         self,
         policy: ResearchPolicy | None = None,
-        session: requests.Session | None = None,
+        session: Any | None = None,
     ) -> None:
         self.policy = policy or ResearchPolicy()
-        self.session = session or requests.Session()
+        self.session = session or _StdlibSession()
         self.session.headers.update({"User-Agent": self.policy.user_agent})
 
     def _get(self, url: str) -> tuple[bytes, str, str]:
@@ -597,7 +599,7 @@ class InternetResearchClient:
     def _excerpt(self, source: ResearchSource) -> ResearchSource:
         try:
             body, final_url, content_type = self._get(source.url)
-        except (ResearchError, requests.RequestException):
+        except (ResearchError, OSError):
             return source
         if "html" not in content_type.casefold() and "text" not in content_type.casefold():
             return source
@@ -690,7 +692,7 @@ class InternetResearchClient:
                 candidates = provider_call(clean)
             except (
                 ResearchError,
-                requests.RequestException,
+                OSError,
                 ValueError,
                 json.JSONDecodeError,
                 ET.ParseError,

@@ -1,37 +1,30 @@
-# Contributing to ProCityHub / GARVIS
+# Contributing
 
-GARVIS is created and directed by Adrien D. Thomas / ProCityHub.
+Origin and governing authority: **Adrien D. Thomas / ProCityHub**.
+Adrien holds sole merge authority. Contributions arrive as proposals.
 
-## Development pipeline
+## Rules of the house
 
-Research → Specification → Prototype → Tests → Security Review → Pull Request → Merge → Deployment
+1. **Mathematics before linguistics.** Define, calculate, observe, then name.
+2. **Canonical math only.** `C = O·A^α·B^β`, `α=1/φ`, `β=1/φ²`.
+   Retracted scalar `C=(O×A×B)×φ` must not be reintroduced except as a
+   labelled retraction in the ledger.
+3. **Freeze predictions** before running experiments. Report failures verbatim.
+   No retuning to turn a FAIL into a PASS.
+4. **Provenance.** Attribute every claim to whoever made it. Copies and echoes
+   are not independent evidence.
+5. **No secrets.** Never commit `.env`, keys, tokens, or personal contact details.
+6. **Branch + PR.** No direct pushes to `main`, no auto-merge, no force-push.
 
-Approval for one stage does not authorize a later stage.
+## Pull requests
 
-## Authority boundary
+- One change per PR; explain what propagated, carrying what, where it stopped.
+- Include test/benchmark evidence with seed and scope.
+- Update docs and ledger in the same PR when behaviour or claims change.
+- Keep status labels honest: hypothesis, verified arithmetic, and established
+  result are different shelves.
 
-CAPABILITY IS NOT AUTHORIZATION.
+## Issues
 
-Repository access, technical capability, contributor status, reviewer status, CODEOWNERS status, automation status, or use of external tools does not create creator authority, project ownership, merge authority, deployment authority, or permission for protected actions.
-
-## Contribution boundary
-
-A contribution does not confer ownership of the GARVIS project identity, Genesis X, Hypercube Heartbeat, OAB, governance, memory, evidence architecture, or other independent ProCityHub architecture.
-
-Until a counsel-reviewed contribution agreement or copyright-assignment process exists, externally authored implementation code must not enter the canonical ProCityHub-owned implementation where doing so would create unclear ownership, incompatible licensing, or uncertain provenance.
-
-## Provenance requirements
-
-Every substantive contribution should identify its author or source, applicable licence, purpose, files changed, tests performed, security implications, external dependencies, and relevant provenance.
-
-Third-party copyright and licence notices must be preserved when required.
-
-## Research claims
-
-Research claims must distinguish VERIFIED, HYPOTHESIS_UNDER_TEST, and hypothesis only.
-
-When required evidence is absent, use NO_RESONANT_ESTIMATE.
-
-## Protected actions
-
-Commit, push, pull-request creation or modification, merge, deployment, installation, deletion, external messaging, purchasing, or protected-system modification remains subject to the applicable explicit approval from Adrien D. Thomas.
+Use the issue templates. For mathematics, state definitions and domain
+(finite, strictly positive where required) before interpretation.

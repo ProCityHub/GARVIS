@@ -422,3 +422,55 @@ class RecurrentLatticeMemory:
             lattice_sha256=self.compute_sha256(),
             pulse_sha256=pulse.compute_sha256(),
         )
+
+
+# Native AI — Mathematical Propagation
+# Origin: Adrien D. Thomas
+# ProCityHub / GARVIS / Genesis X
+# Propagation first. Rules after.
+# Origin named. Correction carried.
+
+def propagate_mathematics(memory, cue, pulse):
+    """Yield successive local mathematical states.
+
+    Convergence and recall are observations,
+    not termination conditions.
+    """
+    from time import perf_counter_ns
+
+    state = {node: 0.0 for node in memory.nodes}
+    cycle = 0
+
+    while True:
+        started = perf_counter_ns()
+
+        previous = dict(state)
+
+        state = memory.step(
+            state=previous,
+            cue=cue,
+            pulse=pulse,
+        )
+
+        cycle += 1
+
+        delta = max(
+            abs(state[node] - previous[node])
+            for node in memory.nodes
+        )
+
+        yield {
+            "origin": "Adrien D. Thomas",
+            "system": "ProCityHub / GARVIS / Genesis X",
+            "cycle": cycle,
+            "previous_state": previous,
+            "current_state": dict(state),
+            "delta": delta,
+            "converged": (
+                delta <= memory.convergence_tolerance
+            ),
+            "latency_ns": (
+                perf_counter_ns() - started
+            ),
+            "external_action_allowed": False,
+        }
