@@ -9,7 +9,7 @@ jobs:
   run:
     runs-on: ubuntu-latest
     env:
-      MODE: inventory
+      MODE: apply2
     steps:
       - uses: actions/checkout@v4
         with:
@@ -109,3 +109,80 @@ jobs:
           r=subprocess.run(['git','grep','-n','-E',r'tests/|pytest|coverage|mypy|ruff','--','.github/workflows/tests.yml','.github/workflows/guard.yml','.github/workflows/core-quality-observe.yml','.github/workflows/docs.yml','.github/core-coverage.ini','.github/core-mypy.ini'],capture_output=True,text=True)
           print(r.stdout[:10000])
           PY
+      - name: Apply2
+        if: env.MODE == 'apply2'
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, pathlib, shutil
+          files=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          def under(p): return [f for f in files if f.startswith(p)]
+          keep_ex={'examples/__init__.py','examples/lattice_cycle/evidence.example.json'}
+          tests=under('tests/')
+          def read(f):
+              try: return pathlib.Path(f).read_text(errors='ignore')
+              except Exception: return ''
+          vendor_dirs={'realtime','mcp','voice','models','extensions','tracing','fastapi','model_settings','utils'}
+          vendor=[f for f in tests if (len(f.split('/'))>2 and f.split('/')[1] in vendor_dirs) or (len(f.split('/'))==2 and re.search(r'(?m)^\s*(from|import)\s+agents(\.|\s|$)',read(f)))]
+          print('DELETE_COUNTS',len(under('src/agents/')),len(vendor),len([f for f in under('examples/') if f not in keep_ex]),len(under('docs/ref/')))
+          assert len(under('src/agents/'))==107
+          assert len(vendor)==120, len(vendor)
+          assert len([f for f in under('examples/') if f not in keep_ex])==122
+          assert len(under('docs/ref/'))==83
+          for d in ['src/agents','docs/ref']:
+              shutil.rmtree(d,ignore_errors=True)
+          for f in under('examples/'):
+              if f not in keep_ex: os.remove(f)
+          for f in vendor: os.remove(f)
+          for f in ['docs/scripts/generate_ref_files.py','docs/scripts/translate_docs.py']:
+              if os.path.exists(f): os.remove(f)
+          for base in ['examples','tests','docs']:
+              for root,dirs,_ in os.walk(base,topdown=False):
+                  for d in dirs:
+                      p=os.path.join(root,d)
+                      if not os.listdir(p): os.rmdir(p)
+          def edit(path,fn):
+              p=pathlib.Path(path); t=p.read_text(); t2=fn(t); p.write_text(t2); print('EDITED',path,t!=t2)
+          def fix_py(t):
+              t=re.sub(r'(?m)^\s*"openai[<>=][^"]*",\n','',t)
+              t=re.sub(r'(?m)^litellm = \[.*\]\n','',t)
+              t=re.sub(r'(?ms)^\[tool\.uv\.workspace\]\n[^\[]*?(?=^\[)','',t)
+              t=re.sub(r'(?m)^agents = \{ workspace = true \}\n','',t)
+              t=re.sub(r'(?ms)^\[tool\.uv\.sources\]\n(?=^\[)','',t)
+              t=t.replace('packages = ["src/agents", "src/garvis", "src/hypercube_brain"]','packages = ["src/garvis", "src/garvis_native", "src/hypercube_brain"]')
+              t=re.sub(r'(?m)^source = \[.*\]$','source = ["src/garvis", "src/garvis_native"]',t)
+              t=t.replace('known-first-party = ["agents"]','known-first-party = ["garvis", "garvis_native", "hypercube_brain"]')
+              return t
+          edit('pyproject.toml',fix_py)
+          def fix_mk(t):
+              lines=[l for l in t.splitlines() if 'ref/' not in l and 'src/agents' not in l and 'generate_ref_files' not in l and 'docs/ref' not in l]
+              changed=True
+              while changed:
+                  changed=False; out=[]
+                  for i,l in enumerate(lines):
+                      s=l.strip()
+                      if s.startswith('- ') and s.endswith(':'):
+                          indent=len(l)-len(l.lstrip())
+                          nxt=[x for x in lines[i+1:] if x.strip()]
+                          if not nxt or (len(nxt[0])-len(nxt[0].lstrip()))<=indent:
+                              changed=True; continue
+                      out.append(l)
+                  lines=out
+              return '\n'.join(lines)+'\n'
+          edit('mkdocs.yml',fix_mk)
+          edit('Makefile',lambda t: re.sub(r'(?m)^.*(translate_docs|generate_ref_files).*\n','',t))
+          os.remove('.github/workflows/delete-agents-20261224.yml')
+          print('APPLY2_DONE')
+          r=subprocess.run(['git','grep','-n','-E',r'src/agents|from agents|import agents|litellm|generate_ref_files|translate_docs|docs/ref','--','pyproject.toml','mkdocs.yml','Makefile','.github','docs/scripts','src/garvis','src/garvis_native','src/hypercube_brain','tests'],capture_output=True,text=True)
+          print('REMAINING_REFS',r.stdout[:6000])
+          PY
+      - name: Commit2
+        if: env.MODE == 'apply2'
+        run: |
+          pip install -q uv || pipx install uv || true
+          uv lock || echo "UV_LOCK_FAILED"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --stat | tail -n 8
+          git commit -m "Delete derived agents kernel, start native" -m "Delete src/agents (107 files), vendor tests (120: top-level tests importing agents plus realtime/mcp/voice/models/extensions/tracing/fastapi/model_settings/utils), examples except examples/__init__.py and examples/lattice_cycle/evidence.example.json (122), and docs/ref (83). Drop openai pin and litellm extra, remove uv workspace agents, retarget wheel packages to src/garvis,src/garvis_native,src/hypercube_brain, coverage to src/garvis+src/garvis_native, ruff known-first-party to garvis/garvis_native/hypercube_brain. Remove docs/ref nav/watch and delete generate_ref_files.py/translate_docs.py (blocking). Regenerate uv.lock. LICENSE/NOTICE attribution kept; replacement licence not chosen."
+          git push origin HEAD:delete-agents-20261224
