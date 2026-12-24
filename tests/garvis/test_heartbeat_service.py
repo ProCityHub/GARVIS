@@ -208,3 +208,49 @@ def test_denied_judgment_cannot_train_verified_brain(tmp_path) -> None:
         assert service.side_effects.pending_count() == 0
     finally:
         service.close()
+
+
+def _empirical_measurements() -> dict[str, Measurement]:
+    return {
+        key: Measurement(value, key, "dimensionless", "unit test", "fixture")
+        for key, value in (("observer", 2.0), ("actor", 3.0), ("bridge", 5.0))
+    }
+
+
+def test_health_reports_rsi_export_block_while_prior_checkpoint_is_fresh(
+    tmp_path, monkeypatch
+) -> None:
+    """A failed RSI checkpoint write must not leave health looking healthy."""
+    service = AutomaticHeartbeatService(tmp_path, initial_rsi=2.0)
+    try:
+        first = service.run_once()
+        assert first.status.value == "completed"
+        healthy = service.health()
+        assert healthy["export_blocked"] is False
+        assert healthy["heartbeat_healthy"] is True
+        prior_updated_at = healthy["updated_at"]
+
+        original_write = service._write_state
+
+        def fail_export_write(payload):
+            if service._export_blocked:
+                raise OSError("checkpoint write failed")
+            return original_write(payload)
+
+        monkeypatch.setattr(service, "_write_state", fail_export_write)
+        with pytest.raises(OSError, match="checkpoint write failed"):
+            service.run_once(
+                _empirical_measurements(),
+                post_raw={"observer": 2.0, "actor": 3.0, "bridge": 5.0},
+            )
+
+        assert service._export_blocked is True
+        blocked = service.health()
+        assert blocked["updated_at"] == prior_updated_at
+        assert blocked["heartbeat_running"] is True
+        assert blocked["export_blocked"] is True
+        assert blocked["heartbeat_healthy"] is False
+        with pytest.raises(RuntimeError, match="Reopen service to reconcile RSI export"):
+            service.run_once()
+    finally:
+        service.close()

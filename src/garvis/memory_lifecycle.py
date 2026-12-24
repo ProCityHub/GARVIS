@@ -15,20 +15,64 @@ import os
 import re
 import sqlite3
 import sys
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
-from typing import Iterable, Optional, Sequence
+from typing import TYPE_CHECKING
 
+if TYPE_CHECKING:
+    from .episodes.filer import EpisodeFiler
 
 _WORD = re.compile(r"[a-z0-9][a-z0-9_-]*", re.IGNORECASE)
 _STOPWORDS = {
-    "a", "an", "and", "are", "as", "at", "be", "but", "by", "for",
-    "from", "has", "have", "i", "if", "in", "is", "it", "its", "my",
-    "not", "of", "on", "or", "our", "so", "that", "the", "their",
-    "them", "they", "this", "to", "was", "we", "were", "what", "when",
-    "where", "which", "who", "will", "with", "would", "you", "your",
+    "a",
+    "an",
+    "and",
+    "are",
+    "as",
+    "at",
+    "be",
+    "but",
+    "by",
+    "for",
+    "from",
+    "has",
+    "have",
+    "i",
+    "if",
+    "in",
+    "is",
+    "it",
+    "its",
+    "my",
+    "not",
+    "of",
+    "on",
+    "or",
+    "our",
+    "so",
+    "that",
+    "the",
+    "their",
+    "them",
+    "they",
+    "this",
+    "to",
+    "was",
+    "we",
+    "were",
+    "what",
+    "when",
+    "where",
+    "which",
+    "who",
+    "will",
+    "with",
+    "would",
+    "you",
+    "your",
 }
 
 
@@ -86,6 +130,7 @@ _RESEARCH_MEMORY_PATTERNS = (
     ),
 )
 
+
 def research_memory_required(message: str) -> bool:
     """High-recall classifier for advisory research-memory consultation.
 
@@ -99,10 +144,7 @@ def research_memory_required(message: str) -> bool:
     if not clean:
         return False
 
-    return any(
-        pattern.search(clean)
-        for pattern in _RESEARCH_MEMORY_PATTERNS
-    )
+    return any(pattern.search(clean) for pattern in _RESEARCH_MEMORY_PATTERNS)
 
 
 class MemoryKind(str, Enum):
@@ -161,7 +203,7 @@ class MemoryPolicy:
         }[kind]
 
     @classmethod
-    def from_json(cls, path: Path) -> "MemoryPolicy":
+    def from_json(cls, path: Path) -> MemoryPolicy:
         data = json.loads(path.read_text(encoding="utf-8"))
         unknown = set(data) - set(cls.__dataclass_fields__)
         if unknown:
@@ -230,8 +272,8 @@ class MaintenanceReport:
 def retention_score(
     memory: MemoryRecord,
     *,
-    now: Optional[datetime] = None,
-    policy: Optional[MemoryPolicy] = None,
+    now: datetime | None = None,
+    policy: MemoryPolicy | None = None,
 ) -> float:
     policy = policy or MemoryPolicy()
     current = now or _now()
@@ -239,9 +281,7 @@ def retention_score(
         0.0,
         (current - memory.last_seen_at).total_seconds() / 3600.0,
     )
-    reinforcement = 1.0 + 0.40 * math.log1p(
-        memory.repetition_count + memory.retrieval_count
-    )
+    reinforcement = 1.0 + 0.40 * math.log1p(memory.repetition_count + memory.retrieval_count)
     importance = (
         (0.35 + 0.65 * memory.salience)
         * (0.55 + 0.45 * memory.confidence)
@@ -265,10 +305,7 @@ def lexical_relevance(query: str, memory: MemoryRecord) -> float:
         return 0.0
     overlap = len(query_tokens & memory_tokens)
     union = len(query_tokens | memory_tokens)
-    return _clamp(
-        0.60 * (overlap / len(query_tokens))
-        + 0.40 * (overlap / union if union else 0.0)
-    )
+    return _clamp(0.60 * (overlap / len(query_tokens)) + 0.40 * (overlap / union if union else 0.0))
 
 
 def _make_trace(content: str, tags: Iterable[str], destination: str) -> str:
@@ -289,7 +326,7 @@ class MemoryStore:
     def __init__(
         self,
         db_path: Path,
-        policy: Optional[MemoryPolicy] = None,
+        policy: MemoryPolicy | None = None,
     ) -> None:
         self.db_path = db_path.expanduser()
         self.policy = policy or MemoryPolicy()
@@ -300,7 +337,7 @@ class MemoryStore:
         self._initialize()
 
     @classmethod
-    def from_environment(cls) -> "MemoryStore":
+    def from_environment(cls) -> MemoryStore:
         db_path = Path(
             os.getenv(
                 "GARVIS_MEMORY_DB",
@@ -318,7 +355,7 @@ class MemoryStore:
     def close(self) -> None:
         self.connection.close()
 
-    def __enter__(self) -> "MemoryStore":
+    def __enter__(self) -> MemoryStore:
         return self
 
     def __exit__(self, *_: object) -> None:
@@ -350,6 +387,8 @@ class MemoryStore:
                 last_seen_at TEXT NOT NULL,
                 UNIQUE(session_id, kind, content_hash)
             );
+            CREATE INDEX IF NOT EXISTS idx_native_receipt_lookup
+                ON memories(session_id, source, content_hash);
             CREATE TABLE IF NOT EXISTS memory_meta (
                 key TEXT PRIMARY KEY,
                 value TEXT NOT NULL
@@ -389,6 +428,124 @@ class MemoryStore:
             raise KeyError(f"Memory not found: {memory_id}")
         return self._row(row)
 
+    def remember_episode(self, filer: EpisodeFiler, cycle_id: str) -> MemoryRecord:
+        """Preserve a committed episode receipt without reinforcing replay.
+
+        Episode integrity is not independent empirical verification.
+        This method never changes RSI or grants authority.
+        """
+        from .episodes.filer import EpisodeFiler
+        from .episodes.rsi_verification import assess_episode
+
+        if not isinstance(filer, EpisodeFiler):
+            raise TypeError("native EpisodeFiler required")
+
+        cycle_id = cycle_id.strip()
+        filer.validate_chain(cycle_id)
+        records = filer.committed_records(cycle_id)
+
+        # Completion follows original stages. Receipt identity uses the full chain.
+        originals = [row for row in records if not row.get("corrects")]
+        if not originals or originals[-1].get("stage") != "LEARN":
+            raise ValueError("completed LEARN record required")
+
+        assessment = assess_episode(filer, cycle_id)
+        if not assessment.chain_intact:
+            raise ValueError("episode chain is not intact")
+
+        head = records[-1].get("chain_sha256")
+        if not isinstance(head, str) or not head:
+            raise ValueError("episode chain identity required")
+
+        verdicts = [
+            record for record in records
+            if record.get("stage") == "VERIFY" and not record.get("corrects")
+        ]
+        if len(verdicts) != 1:
+            raise ValueError("unique original VERIFY required")
+        filed_outcome = verdicts[0].get("status")
+        if filed_outcome not in ("VERIFIED", "FAILED", "AMBIGUOUS"):
+            raise ValueError("invalid filed VERIFY outcome")
+
+        content = json.dumps(
+            {
+                "cycle_id": cycle_id,
+                "chain_sha256": head,
+                "episode_nonce": assessment.episode_nonce,
+                "predict_sha256": assessment.predict_sha256,
+                "classification": assessment.kind,
+                "outcome": filed_outcome,
+                "assessment_outcome": assessment.outcome,
+                "scope": "episode_receipt_not_independent_evidence",
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        )
+
+        if self.connection.in_transaction:
+            raise RuntimeError("Episode receipt requires an idle connection")
+
+        self.connection.execute("BEGIN IMMEDIATE")
+        try:
+            legacy = json.loads(content)
+            legacy.pop("assessment_outcome")
+            legacy["outcome"] = assessment.outcome
+            legacy_content = json.dumps(
+                legacy, sort_keys=True, separators=(",", ":")
+            )
+            existing = self.connection.execute(
+                """
+                SELECT id FROM memories
+                WHERE session_id = ?
+                  AND source = ?
+                  AND content_hash IN (?, ?)
+                ORDER BY id
+                """,
+                (
+                    "garvis-native-episodes",
+                    "native_episode_filer",
+                    _digest(content),
+                    _digest(legacy_content),
+                ),
+            ).fetchall()
+            if len(existing) > 1:
+                raise ValueError("duplicate episode receipt identities")
+            if existing:
+                record = self.get(int(existing[0]["id"]))
+                if record.content == legacy_content:
+                    self.connection.execute(
+                        "CREATE TABLE IF NOT EXISTS episode_receipt_history "
+                        "(memory_id INTEGER, previous_content TEXT, previous_digest TEXT, "
+                        "PRIMARY KEY(memory_id, previous_digest))"
+                    )
+                    self.connection.execute(
+                        "INSERT INTO episode_receipt_history VALUES(?,?,?)",
+                        (record.id, legacy_content, _digest(legacy_content)),
+                    )
+                    self.connection.execute(
+                        "UPDATE memories SET content=?, content_hash=? WHERE id=?",
+                        (content, _digest(content), record.id),
+                    )
+                    record = self.get(record.id)
+                self.connection.commit()
+                return record
+
+            record = self.remember(
+                content,
+                session_id="garvis-native-episodes",
+                kind=MemoryKind.EPISODIC,
+                evidence_status=EvidenceStatus.PROVISIONAL,
+                source="native_episode_filer",
+                destination="heartbeat_memory",
+                tags=("episode_receipt",),
+                reinforce=False,
+            )
+            self.connection.commit()
+            return record
+        except BaseException:
+            self.connection.rollback()
+            raise
+
     def remember(
         self,
         content: str,
@@ -403,22 +560,18 @@ class MemoryStore:
         confidence: float = 0.50,
         arousal: float = 0.0,
         protected: bool = False,
+        reinforce: bool = True,
     ) -> MemoryRecord:
         clean = _clean(content)
         if not clean:
             raise ValueError("memory content must not be empty")
 
-        if (
-            kind is MemoryKind.SIMULATION
-            and evidence_status
-            not in (
-                EvidenceStatus.PROVISIONAL,
-                EvidenceStatus.MODEL_GENERATED,
-            )
+        if kind is MemoryKind.SIMULATION and evidence_status not in (
+            EvidenceStatus.PROVISIONAL,
+            EvidenceStatus.MODEL_GENERATED,
         ):
             raise ValueError(
-                "simulation memory cannot be classified as verified or "
-                "evidence-supported reality"
+                "simulation memory cannot be classified as verified or evidence-supported reality"
             )
         if not session_id.strip():
             raise ValueError("session_id must not be empty")
@@ -434,6 +587,8 @@ class MemoryStore:
         ).fetchone()
         if existing is not None:
             memory_id = int(existing["id"])
+            if not reinforce:
+                return self.get(memory_id)
             merged_tags = tuple(
                 sorted(set(json.loads(str(existing["tags_json"]))) | set(tag_values))
             )
@@ -538,10 +693,7 @@ class MemoryStore:
                 EvidenceStatus.MODEL_GENERATED: -0.05,
             }[memory.evidence_status]
             score = _clamp(
-                0.60 * relevance
-                + 0.35 * retention
-                + evidence_bonus
-                + 0.05 * memory.salience
+                0.60 * relevance + 0.35 * retention + evidence_bonus + 0.05 * memory.salience
             )
             if score >= 0.10:
                 results.append(RecallResult(memory, relevance, retention, score))
@@ -584,8 +736,7 @@ class MemoryStore:
 
     def render_context(self, query: str, *, session_id: str = "default") -> str:
         return "\n".join(
-            self._render(result)
-            for result in self.recall(query, session_id=session_id)
+            self._render(result) for result in self.recall(query, session_id=session_id)
         )
 
     def recall_kind(
@@ -639,10 +790,7 @@ class MemoryStore:
             }[memory.evidence_status]
 
             score = _clamp(
-                0.60 * relevance
-                + 0.35 * retention
-                + evidence_bonus
-                + 0.05 * memory.salience
+                0.60 * relevance + 0.35 * retention + evidence_bonus + 0.05 * memory.salience
             )
 
             if score >= 0.10:
@@ -655,9 +803,7 @@ class MemoryStore:
                     )
                 )
 
-        results.sort(
-            key=lambda item: (-item.score, item.memory.id)
-        )
+        results.sort(key=lambda item: (-item.score, item.memory.id))
 
         selected: list[RecallResult] = []
         used = 0
@@ -722,9 +868,7 @@ class MemoryStore:
             record_retrieval=False,
         )
 
-        foreground_required = (
-            contradiction_observed or bool(prospective)
-        )
+        foreground_required = contradiction_observed or bool(prospective)
 
         if contradiction_observed and prospective:
             reason = "contradiction_and_prospective_cue"
@@ -853,16 +997,14 @@ class MemoryStore:
         if recalled:
             lines.extend(self._render(result) for result in recalled)
         else:
-            lines.append(
-                "[research-memory] no protected or relevant memory available"
-            )
+            lines.append("[research-memory] no protected or relevant memory available")
 
         return "\n".join(lines)
 
     def maintain(
         self,
         *,
-        now: Optional[datetime] = None,
+        now: datetime | None = None,
         apply: bool = False,
     ) -> MaintenanceReport:
         current = now or _now()
@@ -951,7 +1093,7 @@ class MemoryStore:
             self.connection.commit()
         return MaintenanceReport(apply, len(rows), tuple(actions))
 
-    def maintain_if_due(self) -> Optional[MaintenanceReport]:
+    def maintain_if_due(self) -> MaintenanceReport | None:
         row = self.connection.execute(
             "SELECT value FROM memory_meta WHERE key = 'interaction_count'"
         ).fetchone()
@@ -1030,7 +1172,7 @@ def _parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[Sequence[str]] = None) -> int:
+def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
         with MemoryStore.from_environment() as store:

@@ -4,15 +4,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
+import sqlite3
 import math
 import os
 import time
+from collections.abc import Mapping
 from dataclasses import asdict
 from pathlib import Path
-from typing import Any, Mapping, Optional, TypedDict
+from typing import TYPE_CHECKING, Any, TypedDict
 
 from .article_xix_learning import freeze_math
 from .article_xix_math import Measurement, positive, rsi_transition
+from .brain_binding import HeartbeatBrainBinding
 from .creator_authority import CreatorAuthority
 from .episodes.filer import EpisodeFiler, EpisodeOrderError
 from .episodes.rsi_verification import (
@@ -20,10 +24,7 @@ from .episodes.rsi_verification import (
     assess_episode,
     committed_advance_allowed,
 )
-from .raw_observation import raw_observation, raw_observation_from_measurements
-from .brain_binding import HeartbeatBrainBinding
 from .genesis_context import ContextMemory
-from .self_authority import GarvisSelfAuthority, InternalAction, require_self_authority
 from .heartbeat_kernel import (
     CycleStatus,
     HeartbeatKernel,
@@ -39,6 +40,11 @@ from .prime_oab_reciprocal import (
     PHASE_NAMES,
     oab_wrap_phase_index,
 )
+from .raw_observation import raw_observation, raw_observation_from_measurements
+from .self_authority import GarvisSelfAuthority, InternalAction, require_self_authority
+
+if TYPE_CHECKING:
+    from .memory_lifecycle import MemoryStore
 
 
 def alpha_omega_closure(next_phase: str | None) -> tuple[str, str]:
@@ -66,11 +72,12 @@ class AutomaticHeartbeatService:
         self,
         root: Path,
         interval_seconds: float = 1.0,
-        creator_authority: Optional[CreatorAuthority] = None,
-        self_authority: Optional[GarvisSelfAuthority] = None,
-        repository_root: Optional[Path] = None,
+        creator_authority: CreatorAuthority | None = None,
+        self_authority: GarvisSelfAuthority | None = None,
+        repository_root: Path | None = None,
         speak: bool = False,
         initial_rsi: float | None = None,
+        episode_memory: MemoryStore | None = None,
     ) -> None:
         """Open local ledgers, restore the checkpoint, and reconcile committed results."""
         self.root = Path(root)
@@ -87,20 +94,17 @@ class AutomaticHeartbeatService:
         self._last_spoken_digest = ""
 
         require_self_authority(
-                self.self_authority,
-                InternalAction.HEARTBEAT,
-            )
+            self.self_authority,
+            InternalAction.HEARTBEAT,
+        )
 
         self.brain = HeartbeatBrainBinding(self._read_state().get("brain_checkpoint"))
-        self.predictions = PredictionWitnessLedger(
-            self.root / "heartbeat_predictions.sqlite3"
-        )
-        self.side_effects = SideEffectQueue(
-            self.root / "heartbeat_side_effects.sqlite3"
-        )
+        self.predictions = PredictionWitnessLedger(self.root / "heartbeat_predictions.sqlite3")
+        self.side_effects = SideEffectQueue(self.root / "heartbeat_side_effects.sqlite3")
         # Episode files sit beside the witness ledger. Opening them reads the
         # last checkpoint and any ACT receipt that never reached LEARN.
         self.episodes = EpisodeFiler(self.root / "episodes")
+        self.episode_memory = episode_memory
         self.episode_restart = self.episodes.restart_view()
         self.kernel = HeartbeatKernel(
             self.predictions,
@@ -112,8 +116,10 @@ class AutomaticHeartbeatService:
         saved = self._read_state()
         self.context_memory = ContextMemory.restore(saved.get("genesis_context", {}))
         stored_rsi = saved.get("article_xix_rsi")
-        self.rsi = positive(stored_rsi) if stored_rsi is not None else (
-            positive(initial_rsi) if initial_rsi is not None else None
+        self.rsi = (
+            positive(stored_rsi)
+            if stored_rsi is not None
+            else (positive(initial_rsi) if initial_rsi is not None else None)
         )
         self.rsi_record = saved.get("article_xix_rsi_record")
         # Shadow RSI is a separate lane. A key stuffed into this checkpoint
@@ -124,7 +130,8 @@ class AutomaticHeartbeatService:
         self._shadow_cycles: set[str] = set()
         self._applied_keys: set[tuple[str, str]] = set()
         self._load_shadow()
-        self._load_applied()
+        self._receipt = saved.get("committed_rsi_receipt")
+        self._export_blocked = False
         # Older checkpoints identify their last incorporated cycle by UUID.
         anchor = self.predictions.db.execute(
             "SELECT MAX(r.rowid) FROM results r JOIN frozen_predictions p "
@@ -133,10 +140,54 @@ class AutomaticHeartbeatService:
         ).fetchone()[0]
         self._brain_result_rowid = int(saved.get("brain_result_rowid", anchor or 0))
         try:
+            self._load_applied()
             self._recover_brain_results()
+            self._recover_episode_memory()
+            self._retry_receipt()
         except BaseException:
             self.close()
             raise
+
+    def _recover_episode_memory(self) -> None:
+        """Restore committed native receipts without new learning."""
+        if self.episode_memory is None:
+            return
+
+        episode_root = self.root / "episodes"
+
+        with self.episodes.recovery_checkpoint_index():
+            for directory in sorted(episode_root.iterdir()):
+                if not directory.is_dir() or directory.is_symlink():
+                    continue
+
+                cycle_id = directory.name
+
+                if not cycle_id.startswith("hb_"):
+                    continue
+
+                try:
+                    if self.episodes.latest_committed_stage(cycle_id) != "LEARN":
+                        continue
+                    self.episode_memory.remember_episode(self.episodes, cycle_id)
+                except (EpisodeOrderError, ValueError, KeyError, TypeError) as exc:
+                    logging.getLogger(__name__).warning(
+                        "Historical episode %s rejected during recovery (%s)",
+                        cycle_id,
+                        type(exc).__name__,
+                    )
+
+    @property
+    def _receipt_pending(self) -> Path:
+        return self.root / "episode-receipt.pending"
+
+    def _retry_receipt(self) -> None:
+        if not self._receipt_pending.exists():
+            return
+        if self.episode_memory is None:
+            raise RuntimeError("Pending episode requires the original memory store")
+        pending = json.loads(self._receipt_pending.read_text(encoding="utf-8"))
+        self.episode_memory.remember_episode(self.episodes, pending["cycle_id"])
+        self._receipt_pending.unlink()
 
     @property
     def state_path(self) -> Path:
@@ -144,13 +195,13 @@ class AutomaticHeartbeatService:
         return self.root / "heartbeat_state.json"
 
     def _read_state(self) -> Mapping[str, Any]:
-        """Read the checkpoint, treating missing or unreadable JSON as empty state."""
+        """Read the checkpoint, treating only a missing file as empty state."""
         try:
-            raw = json.loads(
-                self.state_path.read_text(encoding="utf-8")
-            )
-            return raw if isinstance(raw, dict) else {}
-        except (OSError, ValueError, TypeError):
+            raw = json.loads(self.state_path.read_text(encoding="utf-8"))
+            if not isinstance(raw, dict):
+                raise ValueError("Malformed checkpoint")
+            return raw
+        except FileNotFoundError:
             return {}
 
     def _load_sequence(self) -> int:
@@ -228,12 +279,18 @@ class AutomaticHeartbeatService:
         }
         if forbidden.intersection(payload):
             raise RuntimeError("shadow RSI cannot be written into the heartbeat checkpoint")
+        payload = dict(payload, committed_rsi_receipt=self._receipt)
         temporary = self.state_path.with_suffix(".tmp")
-        temporary.write_text(
-            json.dumps(payload, indent=2, sort_keys=True),
-            encoding="utf-8",
-        )
+        with temporary.open("w", encoding="utf-8") as stream:
+            json.dump(payload, stream, sort_keys=True, indent=2, allow_nan=False)
+            stream.flush()
+            os.fsync(stream.fileno())
         temporary.replace(self.state_path)
+        directory = os.open(self.root, os.O_RDONLY)
+        try:
+            os.fsync(directory)
+        finally:
+            os.close(directory)
 
     def _file_episode_tail(self, state: OABState) -> None:
         """Append RAW_POST through LEARN after the kernel has frozen ACT.
@@ -249,7 +306,11 @@ class AutomaticHeartbeatService:
         source_time = HeartbeatKernel._source_time(state.raw_pre)
         post = state.raw_post if state.raw_post is not None else {"error": state.error}
         diff = state.diff if state.diff is not None else {"unavailable": True}
-        units = "sequence_steps" if isinstance(diff, Mapping) and "sequence_residual" in diff else "unavailable"
+        units = (
+            "sequence_steps"
+            if isinstance(diff, Mapping) and "sequence_residual" in diff
+            else "unavailable"
+        )
         common: EpisodeSource = {
             "producing_component": "garvis.heartbeat_service",
             "source": "heartbeat.learn",
@@ -326,9 +387,7 @@ class AutomaticHeartbeatService:
             previous=self.rsi,
             coherence=coherence,
             claim=(
-                "Measured RAW_POST matched the PREDICT hash frozen before ACT."
-                if advance
-                else None
+                "Measured RAW_POST matched the PREDICT hash frozen before ACT." if advance else None
             ),
             memory_ref=f"heartbeat_state.json#{state.cycle_id}",
             units="unavailable",
@@ -366,24 +425,34 @@ class AutomaticHeartbeatService:
                 self._brain_result_rowid = rowid
                 continue
             verification = result.get("verification", {})
+            if not isinstance(verification, dict):
+                verification = {}
+            judgment = verification.get("judgment")
             eligible = (
-                result.get("status") == CycleStatus.COMPLETED.value
+                isinstance(judgment, dict)
+                and judgment.get("scope") == "internal_software_cycle"
+                and judgment.get("verified") is True
+                and ("verified" not in verification or verification["verified"] is True)
+                and verification.get("contradictions") == []
+                and result.get("status") == CycleStatus.COMPLETED.value
                 and verification.get("article_xix_math_verified") is True
                 and verification.get("sequence_verified") is True
                 and verification.get("omega_to_alpha_verified") is True
-                and not result.get("contradictions")
+                and result.get("contradictions") == []
             )
             if eligible:
                 require_self_authority(self.self_authority, InternalAction.LEARN)
-            self.brain.engine.cycle_id = max(
-                self.brain.engine.cycle_id, int(brain["cycle_id"])
-            )
+            self.brain.engine.cycle_id = max(self.brain.engine.cycle_id, int(brain["cycle_id"]))
             if eligible:
                 self.brain.learn_verified_cycle()
                 context = verification.get("genesis_context_observation")
                 if isinstance(context, dict) and context.get("verified") is True:
                     key, value = context.get("key"), context.get("value")
-                    if key in ("main", "other", "unknown") and type(value) is int and value in (0, 1):
+                    if (
+                        key in ("main", "other", "unknown")
+                        and type(value) is int
+                        and value in (0, 1)
+                    ):
                         self.context_memory.learn(key, value, verified=True)
             witness = prediction.get("article_xix_learning")
             model_only_pass = (
@@ -400,21 +469,23 @@ class AutomaticHeartbeatService:
             if verification.get("sequence_verified") is True:
                 self.sequence = max(self.sequence, int(prediction["next_sequence"]))
             self._brain_result_rowid = rowid
-            saved.update({
-                "sequence": self.sequence,
-                "last_cycle_id": cycle_id,
-                "last_cycle_status": result["status"],
-                "last_artifact_sha256": result.get("artifact_sha256"),
-                "brain": brain,
-                "genesis_context": self.context_memory.checkpoint(),
-                "brain_checkpoint": self.brain.checkpoint(),
-                "brain_result_rowid": rowid,
-                "article_xix_rsi": self.rsi,
-                "article_xix_rsi_record": self.rsi_record,
-                "contradictions": result.get("contradictions", []),
-                # Recovery must not make an old cycle appear freshly executed.
-                "updated_at": recorded_at,
-            })
+            saved.update(
+                {
+                    "sequence": self.sequence,
+                    "last_cycle_id": cycle_id,
+                    "last_cycle_status": result["status"],
+                    "last_artifact_sha256": result.get("artifact_sha256"),
+                    "brain": brain,
+                    "genesis_context": self.context_memory.checkpoint(),
+                    "brain_checkpoint": self.brain.checkpoint(),
+                    "brain_result_rowid": rowid,
+                    "article_xix_rsi": self.rsi,
+                    "article_xix_rsi_record": self.rsi_record,
+                    "contradictions": result.get("contradictions", []),
+                    # Recovery must not make an old cycle appear freshly executed.
+                    "updated_at": recorded_at,
+                }
+            )
             changed = True
         if changed and persist:
             self._write_state(saved)
@@ -460,7 +531,10 @@ class AutomaticHeartbeatService:
         Committed RSI moves only when that measurement matches the frozen
         PREDICT. ``mathematical_model_only`` keeps the result on the shadow lane.
         """
+        if self._export_blocked:
+            raise RuntimeError("Reopen service to reconcile RSI export")
         self._recover_brain_results()
+        self._retry_receipt()
         self._post_raw = post_raw
         math_input = freeze_math(self.rsi, measurements)
         raw_obs = raw_observation_from_measurements(
@@ -478,9 +552,7 @@ class AutomaticHeartbeatService:
             )
             return {
                 "sequence": self.sequence,
-                "pending_protected_actions": (
-                    self.side_effects.pending_count()
-                ),
+                "pending_protected_actions": (self.side_effects.pending_count()),
                 "observed_at": time.time(),
                 "system": snapshot.to_payload(),
                 "raw_observations": raw_obs,
@@ -490,9 +562,11 @@ class AutomaticHeartbeatService:
             """Assess repository availability and predict the next internal sequence."""
             system = dict(pre.get("system", {}))
             # Article XIX: freeze the numerical expectation before cognition.
-            math_witness = {"sequence_before": int(pre["sequence"]),
-                            "sequence_delta": 1,
-                            "sequence_expected": int(pre["sequence"]) + 1}
+            math_witness = {
+                "sequence_before": int(pre["sequence"]),
+                "sequence_delta": 1,
+                "sequence_expected": int(pre["sequence"]) + 1,
+            }
             require_self_authority(self.self_authority, InternalAction.REASON)
             require_self_authority(self.self_authority, InternalAction.PREDICT)
             brain = self.brain.assess(system)
@@ -500,20 +574,22 @@ class AutomaticHeartbeatService:
                 not system.get("repository_available", False)
                 or system.get("dirty_paths")
                 or system.get("pending_protected_actions", 0)
-                or (
-                    system.get("branch")
-                    and system.get("branch") != "main"
-                )
+                or (system.get("branch") and system.get("branch") != "main")
             )
             branch = system.get("branch")
             context_key = "main" if branch == "main" else ("other" if branch else "unknown")
             return {
-                "genesis_context_prediction": {"key": context_key, "value": self.context_memory.predict(context_key)},
+                "genesis_context_prediction": {
+                    "key": context_key,
+                    "value": self.context_memory.predict(context_key),
+                },
                 "next_sequence": math_witness["sequence_expected"],
                 "article_xix_math": math_witness,
                 "article_xix_learning": math_input,
                 "raw_observations": raw_obs,
-                "article_xix_scope": "MATHEMATICAL_MODEL" if mathematical_model_only is True else "MEASUREMENT",
+                "article_xix_scope": "MATHEMATICAL_MODEL"
+                if mathematical_model_only is True
+                else "MEASUREMENT",
                 "heartbeat_should_continue": True,
                 "system_attention_expected": needs_attention,
                 "expected_return_phase": "RECEIVE",
@@ -567,11 +643,7 @@ class AutomaticHeartbeatService:
             )
             self.sequence = int(proposal["next_sequence"])
             next_phase, _closure = alpha_omega_closure(
-                PHASE_NAMES[
-                    oab_wrap_phase_index(
-                        PHASE_NAMES.index("CONSOLIDATE")
-                    )
-                ]
+                PHASE_NAMES[oab_wrap_phase_index(PHASE_NAMES.index("CONSOLIDATE"))]
             )
             # Propagate only the sourced candidate frozen before ACT.
             # No demonstration values or unsourced targets enter runtime evidence.
@@ -590,10 +662,10 @@ class AutomaticHeartbeatService:
             }
             return {
                 "sequence": self.sequence,
-                "genesis_post_system": observe_system(self.repository_root, self.side_effects.pending_count()).to_payload(),
-                "internal_dialogue": dict(
-                    proposal["internal_dialogue"]
-                ),
+                "genesis_post_system": observe_system(
+                    self.repository_root, self.side_effects.pending_count()
+                ).to_payload(),
+                "internal_dialogue": dict(proposal["internal_dialogue"]),
                 "next_phase": next_phase,
                 "brain": dict(proposal["brain"]),
                 "phi_baseline": baseline,
@@ -619,8 +691,13 @@ class AutomaticHeartbeatService:
             )
             contradictions = []
             if not math_verified:
-                contradictions.append({"claim": "Article XIX sequence invariant",
-                                       "expected": before + 1, "observed": observed})
+                contradictions.append(
+                    {
+                        "claim": "Article XIX sequence invariant",
+                        "expected": before + 1,
+                        "observed": observed,
+                    }
+                )
 
             if expected != observed:
                 contradictions.append(
@@ -645,10 +722,22 @@ class AutomaticHeartbeatService:
             context = pred.get("genesis_context_prediction", {})
             pre_value = pre_system.get("repository_available")
             post_value = post_system.get("repository_available")
-            stable = (type(pre_value) is bool and type(post_value) is bool and
-                      pre_value == post_value and pre_system.get("branch") == post_system.get("branch"))
+            stable = (
+                type(pre_value) is bool
+                and type(post_value) is bool
+                and pre_value == post_value
+                and pre_system.get("branch") == post_system.get("branch")
+            )
             return {
-                "genesis_context_observation": {"key": context.get("key"), "value": int(post_value) if type(post_value) is bool else None, "verified": stable, "prediction": context.get("value"), "matched": context.get("value") == int(post_value) if type(post_value) is bool and context.get("value") is not None else None},
+                "genesis_context_observation": {
+                    "key": context.get("key"),
+                    "value": int(post_value) if type(post_value) is bool else None,
+                    "verified": stable,
+                    "prediction": context.get("value"),
+                    "matched": context.get("value") == int(post_value)
+                    if type(post_value) is bool and context.get("value") is not None
+                    else None,
+                },
                 "judgment": {
                     "scope": "internal_software_cycle",
                     "verified": math_verified and not contradictions,
@@ -659,9 +748,7 @@ class AutomaticHeartbeatService:
                 "article_xix_measurements_status": "AMBIGUOUS",
                 "article_xix_caller_claimed_verified": measurements_verified is True,
                 "sequence_verified": expected == observed,
-                "omega_to_alpha_verified": (
-                    post.get("next_phase") == "RECEIVE"
-                ),
+                "omega_to_alpha_verified": (post.get("next_phase") == "RECEIVE"),
                 "phi_status": "HYPOTHESIS_UNDER_TEST",
                 "contradictions": contradictions,
             }
@@ -676,6 +763,16 @@ class AutomaticHeartbeatService:
             self._file_episode_tail(state)
             self.episode_restart = self.episodes.restart_view()
             self._persist_state(state)
+            if self.episode_memory is not None:
+                if self.episodes.latest_committed_stage(state.cycle_id) == "LEARN":
+                    tmp = self._receipt_pending.with_suffix(".tmp")
+                    tmp.write_text(json.dumps({"cycle_id": state.cycle_id}), encoding="utf-8")
+                    tmp.replace(self._receipt_pending)
+                    try:
+                        self._retry_receipt()
+                    except sqlite3.OperationalError:
+                        # The native result already committed. Retry before another action.
+                        pass
             if isinstance(state.raw_post, Mapping):
                 dialogue = state.raw_post.get("internal_dialogue", {})
                 if isinstance(dialogue, Mapping):
@@ -691,12 +788,8 @@ class AutomaticHeartbeatService:
                 execute_internal=execute_internal,
                 verify=verify,
                 diff=lambda pred, post: {
-                    "sequence_residual": abs(
-                        int(post["sequence"]) - int(pred["next_sequence"])
-                    ),
-                    "returned_to_receive": (
-                        post.get("next_phase") == "RECEIVE"
-                    ),
+                    "sequence_residual": abs(int(post["sequence"]) - int(pred["next_sequence"])),
+                    "returned_to_receive": (post.get("next_phase") == "RECEIVE"),
                 },
                 learn=learn,
                 self_claims=(
@@ -708,9 +801,7 @@ class AutomaticHeartbeatService:
                     "system": "GARVIS",
                     "service": "automatic-heartbeat-v2-smart",
                     "creator": self.creator_authority.creator,
-                    "authority_source": (
-                        self.creator_authority.authority_source
-                    ),
+                    "authority_source": (self.creator_authority.authority_source),
                     "math_status": "HYPOTHESIS_UNDER_TEST",
                     "dialogue_status": "INTERNAL_DIALOGUE_NOT_EVIDENCE",
                 },
@@ -750,29 +841,27 @@ class AutomaticHeartbeatService:
         """Report persisted cycle health with freshness and contradiction checks."""
         state = dict(self._read_state())
         updated_at = float(state.get("updated_at", 0.0) or 0.0)
-        age_seconds = (
-            None
-            if updated_at <= 0.0
-            else max(0.0, time.time() - updated_at)
-        )
+        age_seconds = None if updated_at <= 0.0 else max(0.0, time.time() - updated_at)
         freshness_window = max(
             5.0,
             self.interval_seconds * 3.0,
         )
 
-        running = (
-            age_seconds is not None
-            and age_seconds <= freshness_window
-        )
+        running = age_seconds is not None and age_seconds <= freshness_window
         healthy = (
             running
-            and state.get("last_cycle_status")
-            == CycleStatus.COMPLETED.value
+            and state.get("last_cycle_status") == CycleStatus.COMPLETED.value
             and not state.get("contradictions")
         )
 
         state["heartbeat_running"] = running
-        state["heartbeat_healthy"] = healthy
+        state["episode_receipt_pending"] = self._receipt_pending.exists()
+        state["export_blocked"] = self._export_blocked
+        state["heartbeat_healthy"] = (
+            healthy
+            and not state["episode_receipt_pending"]
+            and not self._export_blocked
+        )
         state["age_seconds"] = age_seconds
         state["freshness_window_seconds"] = freshness_window
         state["phi_status"] = "HYPOTHESIS_UNDER_TEST"
@@ -858,7 +947,20 @@ class AutomaticHeartbeatService:
             "next_state": transition.next_state,
             "feeds_shadow": False,
         }
+        # Single writer. Keep the prior brain cursor until its own checkpoint.
+        # A crash before replacement replays the episode. After replacement
+        # the receipt and RSI are indivisible and only export may be pending.
+        if self._export_blocked:
+            raise RuntimeError("Reopen service to reconcile RSI export")
+        self._export_blocked = True
+        applied["receipt_number"] = len(self._applied_keys) + 1
+        self._receipt = applied
+        saved = dict(self._read_state())
+        saved.update(article_xix_rsi=transition.next_state,
+                     article_xix_rsi_record=asdict(transition))
+        self._write_state(saved)
         self._append_jsonl(self.root / "rsi_empirical_applied.jsonl", applied)
+        self._export_blocked = False
         self._applied_keys.add((nonce, predict))
         self.rsi_record = asdict(transition)
         self.rsi = transition.next_state
@@ -903,7 +1005,9 @@ class AutomaticHeartbeatService:
         self._append_jsonl(self.root / "shadow_rsi.jsonl", record)
         self._shadow_cycles.add(cycle_id)
         self.shadow_record = record
-        if transition.get("updated") is True and isinstance(transition.get("next_state"), (int, float)):
+        if transition.get("updated") is True and isinstance(
+            transition.get("next_state"), (int, float)
+        ):
             self.shadow_rsi = float(transition["next_state"])
 
     def _load_shadow(self) -> None:
@@ -916,11 +1020,69 @@ class AutomaticHeartbeatService:
                 self.shadow_rsi = float(row["next_state"])
 
     def _load_applied(self) -> None:
-        for row in _read_jsonl(self.root / "rsi_empirical_applied.jsonl"):
-            nonce = row.get("episode_nonce")
-            predict = row.get("predict_sha256")
-            if isinstance(nonce, str) and isinstance(predict, str):
-                self._applied_keys.add((nonce, predict))
+        path = self.root / "rsi_empirical_applied.jsonl"
+        rows = _read_jsonl(path)
+        if path.exists():
+            data = path.read_bytes()
+            if data and (not data.endswith(b"\n") or len(data.splitlines()) != len(rows)):
+                raise ValueError("Damaged RSI journal requires review")
+        with self.episodes.recovery_checkpoint_index():
+            prior = None
+            for index, row in enumerate(rows, 1):
+                key = row["episode_nonce"], row["predict_sha256"]
+                if key in self._applied_keys or not all(isinstance(x, str) and x for x in key):
+                    raise ValueError("Invalid RSI receipt history")
+                self._verify_receipt(row, prior, index)
+                prior = row["next_state"]
+                self._applied_keys.add(key)
+        receipt = self._receipt
+        if receipt is None:
+            if rows and not _same_number(rows[-1]["next_state"], self._read_state().get("article_xix_rsi")):
+                raise ValueError("Legacy RSI divergence requires independent reconciliation")
+            return
+        key = receipt["episode_nonce"], receipt["predict_sha256"]
+        if not _same_number(receipt["next_state"], self.rsi):
+            raise ValueError("Checkpoint RSI mismatch")
+        if receipt["receipt_number"] != len(rows) + int(key not in self._applied_keys):
+            raise ValueError("Incomplete RSI history")
+        if key in self._applied_keys:
+            if rows[-1] != receipt:
+                raise ValueError("Divergent RSI history")
+            return
+        self._verify_receipt(receipt, prior, len(rows) + 1)
+        self._append_jsonl(path, receipt)
+        self._applied_keys.add(key)
+
+    def _verify_receipt(
+        self, row: Mapping[str, Any], prior: float | None, index: int
+    ) -> None:
+        """Reconcile a historical or pending receipt without advancing RSI."""
+        cycle = row["cycle_id"]
+        self.episodes.validate_chain(cycle)
+        learned = _latest_learn(self.episodes.replay(cycle))
+        assessment = assess_episode(self.episodes, cycle)
+        if (
+            not learned
+            or learned["chain_sha256"] != row["chain_sha256"]
+            or not committed_advance_allowed(assessment)
+            or row["episode_nonce"] != assessment.episode_nonce
+            or row["predict_sha256"] != assessment.predict_sha256
+            or row.get("receipt_number", index) != index
+            or row.get("feeds_shadow") is not False
+            or assessment.coherence is None
+        ):
+            raise ValueError("Cannot reconcile RSI evidence")
+        transition = learned["body"]["state_transition"]
+        previous = transition["previous"]
+        if prior is not None and not _same_number(previous, prior):
+            raise ValueError("Discontinuous RSI history")
+        expected = rsi_transition(previous, assessment.coherence, "VERIFIED")
+        if (
+            transition["updated"] is not True
+            or not _same_number(transition["next_state"], expected.next_state)
+            or not _same_number(row["next_state"], expected.next_state)
+        ):
+            raise ValueError("Inconsistent RSI transition")
 
     @staticmethod
     def _append_jsonl(path: Path, payload: Mapping[str, Any]) -> None:
