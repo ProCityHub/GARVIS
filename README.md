@@ -112,3 +112,9 @@ Approval for one stage does not authorize a later stage.
 This branch is a local front-door prototype. It does not claim that runtime migration, testing, security review, pull-request review, merge, or deployment has been completed.
 
 See CHANGELOG.md for the explicit current scope.
+
+## About ProCityHub
+
+**GARVIS by ProCityHub** — a governed AI systems platform by Adrien D. Thomas, combining secure agents, tools, memory, evidence tracking, and human approval gates.
+
+ProCityHub builds governed, evidence-based AI systems in Edmonton, Alberta, Canada. Development follows documented governance, security review, and human approval before merge or deployment.
