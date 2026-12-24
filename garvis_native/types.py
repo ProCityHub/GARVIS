@@ -234,7 +234,7 @@ def _require_str(value: Any, what: str, *, allow_empty: bool = False) -> str:
 def _require_int(value: Any, what: str, *, minimum: int = 0) -> int:
     if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
         raise InvalidRequestError(f"{what} must be an integer >= {minimum}")
-    return value
+    return int(value)
 
 
 def _json_dict(value: Any, what: str) -> dict[str, Any]:
