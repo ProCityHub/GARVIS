@@ -10,7 +10,13 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-import numpy as np
+_NUMPY_IMPORT_ERROR: ImportError | None = None
+try:
+    import numpy as np
+except ImportError as exc:  # optional extra; plain installs use dependencies = []
+    np = None
+    _NUMPY_IMPORT_ERROR = exc
+
 from garvis._http import post as _http_post
 
 from .core import (
@@ -23,6 +29,33 @@ from .core import (
     SpiritCore,
     WoodwormAGI,
 )
+
+
+def _missing_numpy(exc: ImportError | None) -> bool:
+    """Return True only when numpy itself is absent."""
+    if not isinstance(exc, ModuleNotFoundError):
+        return False
+    missing = getattr(exc, "name", None)
+    if missing == "numpy":
+        return True
+    return missing is None and "numpy" in str(exc)
+
+
+def _require_numpy() -> Any:
+    """Return numpy, or raise ImportError with install instructions."""
+    if np is not None:
+        return np
+    if _missing_numpy(_NUMPY_IMPORT_ERROR):
+        raise ImportError(
+            "numpy is required by garvis.facebook_integration. "
+            "Install the optional dependency with: pip install numpy"
+        ) from _NUMPY_IMPORT_ERROR
+    if _NUMPY_IMPORT_ERROR is not None:
+        raise _NUMPY_IMPORT_ERROR
+    raise ImportError(
+        "numpy is required by garvis.facebook_integration. "
+        "Install the optional dependency with: pip install numpy"
+    )
 
 
 class SocialMediaPlatform(Enum):
@@ -61,6 +94,7 @@ class QuantumSocialAnalyzer:
     """Analyzes social media through consciousness lens"""
 
     def __init__(self):
+        np = _require_numpy()
         self.quantum_field = np.random.random((100, 100))  # Quantum field simulation
         self.consciousness_keywords = [
             'awareness', 'consciousness', 'quantum', 'energy', 'spirit',
@@ -80,13 +114,15 @@ class QuantumSocialAnalyzer:
                 consciousness_score += 0.1
 
         # Analyze quantum field resonance
+        np = _require_numpy()
         content_hash = hashlib.md5(content.encode()).hexdigest()
         field_resonance = float(np.mean(self.quantum_field)) * (int(content_hash[:8], 16) % 100) / 100
         consciousness_score += field_resonance * 0.3
 
         return min(1.0, consciousness_score)
 
-    def generate_quantum_signature(self, content: str, timestamp: datetime) -> str:
+    @staticmethod
+    def generate_quantum_signature(content: str, timestamp: datetime) -> str:
         """Generate unique quantum signature for content"""
         quantum_hash = hashlib.md5(f"{timestamp.isoformat()}{content}".encode()).hexdigest()[:8]
         content_hash = hashlib.sha256(content.encode()).hexdigest()[:8]
@@ -138,6 +174,7 @@ class FacebookQuantumAPI:
 
     async def authenticate_user(self, user_data: Dict) -> FacebookUser:
         """Authenticate user and create consciousness profile"""
+        np = _require_numpy()
         consciousness_profile = {
             'awareness': np.random.random() * 0.5 + 0.3,  # 0.3-0.8
             'creativity': np.random.random() * 0.4 + 0.4,  # 0.4-0.8
@@ -221,6 +258,7 @@ class FacebookQuantumAPI:
                 'total_posts': 0
             }
 
+        np = _require_numpy()
         consciousness_levels = [p[0] for p in posts]
         spirit_resonances = [p[1] for p in posts]
 
@@ -354,6 +392,7 @@ class GarvisFacebookAgent:
             spirit_awareness = self.spirit_core.awareness
             recent_memories = len(self.spirit_core.memory.memories)
 
+            np = _require_numpy()
             analytics.update({
                 'garvis_spirit_awareness': spirit_awareness,
                 'garvis_memory_depth': recent_memories,
