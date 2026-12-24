@@ -87,3 +87,25 @@ jobs:
           git diff --cached --stat | tail -n 5
           git commit -m "Delete derived agents kernel, start native" -m "Delete src/agents (107 files), vendor tests importing agents (120), examples except kept lattice evidence (122), and docs/ref (83). Drop openai pin and litellm extra, remove uv workspace agents, retarget wheel/coverage/ruff to garvis/garvis_native/hypercube_brain, remove docs/ref nav/watch and generate_ref_files/translate_docs. LICENSE/NOTICE attribution kept."
           git push origin HEAD:delete-agents-20261224
+      - name: Inventory2
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, collections, pathlib
+          files=subprocess.check_output(['git','ls-files'],text=True).splitlines()
+          tests=[f for f in files if f.startswith('tests/')]
+          def read(f):
+              try: return pathlib.Path(f).read_text(errors='ignore')
+              except Exception: return ''
+          imp=[f for f in tests if re.search(r'(?m)^\s*(from|import)\s+agents(\.|\s|$)',read(f))]
+          non=[f for f in tests if f not in imp]
+          print('IMP_BY_DIR',collections.Counter(f.split('/')[1] if len(f.split('/'))>2 else '(top)' for f in imp))
+          print('NONIMP_BY_DIR',collections.Counter(f.split('/')[1] if len(f.split('/'))>2 else '(top)' for f in non))
+          print('NONIMP_TOP',[f for f in non if len(f.split('/'))==2])
+          print('NONIMP_SUBDIR_VENDOR',[f for f in non if len(f.split('/'))>2 and f.split('/')[1] not in ('garvis','hypercube_brain','native_kernel','research')])
+          print('CONFIG_REFS')
+          r=subprocess.run(['git','grep','-n','-E',r'src/agents|from agents|import agents|litellm|generate_ref_files|translate_docs|docs/ref|ref/agents|"agents"|agents==|openai','--','pyproject.toml','mkdocs.yml','Makefile','.github','docs/scripts','src/garvis','src/garvis_native','src/hypercube_brain','FROZEN_FILES.txt','GOVERNED_FILES.txt','tests/conftest.py','tests/fake_model.py',':!.github/workflows/delete-agents-20261224.yml'],capture_output=True,text=True)
+          print(r.stdout[:14000])
+          print('WORKFLOWS_TEST_PATHS')
+          r=subprocess.run(['git','grep','-n','-E',r'tests/|pytest|coverage|mypy|ruff','--','.github/workflows/tests.yml','.github/workflows/guard.yml','.github/workflows/core-quality-observe.yml','.github/workflows/docs.yml','.github/core-coverage.ini','.github/core-mypy.ini'],capture_output=True,text=True)
+          print(r.stdout[:10000])
+          PY
