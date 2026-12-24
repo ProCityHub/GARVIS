@@ -1,7 +1,7 @@
 [project]
 name = "garvis-agents"
 version = "0.3.1"
-description = "OpenAI Agents SDK"
+description = "GARVIS — ProCityHub Governed Intelligence Architecture (native Python runtime)"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

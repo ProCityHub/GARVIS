@@ -10,7 +10,11 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError:  # optional extra; plain installs use dependencies = []
+    np = None
+
 from garvis._http import post as _http_post
 
 from .core import (
@@ -23,6 +27,16 @@ from .core import (
     SpiritCore,
     WoodwormAGI,
 )
+
+
+def _require_numpy() -> Any:
+    """Return numpy, or raise ImportError with install instructions."""
+    if np is None:
+        raise ImportError(
+            "numpy is required by garvis.facebook_integration. "
+            "Install the optional dependency with: pip install numpy"
+        )
+    return np
 
 
 class SocialMediaPlatform(Enum):
@@ -61,6 +75,7 @@ class QuantumSocialAnalyzer:
     """Analyzes social media through consciousness lens"""
 
     def __init__(self):
+        np = _require_numpy()
         self.quantum_field = np.random.random((100, 100))  # Quantum field simulation
         self.consciousness_keywords = [
             'awareness', 'consciousness', 'quantum', 'energy', 'spirit',
@@ -80,6 +95,7 @@ class QuantumSocialAnalyzer:
                 consciousness_score += 0.1
 
         # Analyze quantum field resonance
+        np = _require_numpy()
         content_hash = hashlib.md5(content.encode()).hexdigest()
         field_resonance = float(np.mean(self.quantum_field)) * (int(content_hash[:8], 16) % 100) / 100
         consciousness_score += field_resonance * 0.3
@@ -138,6 +154,7 @@ class FacebookQuantumAPI:
 
     async def authenticate_user(self, user_data: Dict) -> FacebookUser:
         """Authenticate user and create consciousness profile"""
+        np = _require_numpy()
         consciousness_profile = {
             'awareness': np.random.random() * 0.5 + 0.3,  # 0.3-0.8
             'creativity': np.random.random() * 0.4 + 0.4,  # 0.4-0.8
@@ -221,6 +238,7 @@ class FacebookQuantumAPI:
                 'total_posts': 0
             }
 
+        np = _require_numpy()
         consciousness_levels = [p[0] for p in posts]
         spirit_resonances = [p[1] for p in posts]
 
@@ -354,6 +372,7 @@ class GarvisFacebookAgent:
             spirit_awareness = self.spirit_core.awareness
             recent_memories = len(self.spirit_core.memory.memories)
 
+            np = _require_numpy()
             analytics.update({
                 'garvis_spirit_awareness': spirit_awareness,
                 'garvis_memory_depth': recent_memories,
