@@ -86,13 +86,23 @@ def _decode_recorded_mapping(raw: Mapping[str, object]) -> dict[str, object]:
 
 
 def _finite_number(value: object) -> float | None:
-    decoded = _decode_recorded_scalar(value)
-    if decoded is None or isinstance(decoded, bool) or not isinstance(decoded, (int, float)):
+    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
         return None
-    number = float(decoded)
+    try:
+        number = float(value)
+    except OverflowError:
+        return None
     if not math.isfinite(number):
         return None
     return number
+
+
+def _require_bands(eps_ver: object, eps_amb: object) -> tuple[float, float]:
+    ver = _finite_number(eps_ver)
+    amb = _finite_number(eps_amb)
+    if ver is None or amb is None or ver < 0.0 or amb < ver:
+        raise ValueError("verification bands must be finite, non-negative, and ordered")
+    return ver, amb
 
 
 def circular_phase_diff(theta_obs: float, theta_pred: float) -> float:
@@ -392,7 +402,7 @@ def _recorded_bands(records: list[dict[str, object]]) -> tuple[float, float] | N
         return None
     eps_ver = _finite_number(body.get("eps_ver"))
     eps_amb = _finite_number(body.get("eps_amb"))
-    if eps_ver is None or eps_amb is None or eps_ver <= 0.0 or eps_amb < eps_ver:
+    if eps_ver is None or eps_amb is None or eps_ver < 0.0 or eps_amb < eps_ver:
         return None
     return eps_ver, eps_amb
 
@@ -431,6 +441,7 @@ class Seed001:
     ) -> HeartbeatResult:
         if actor.value != 1.0:
             raise ValueError("Stage 1 identity actor requires explicit A_t = 1.0")
+        eps_ver, eps_amb = _require_bands(eps_ver, eps_amb)
         measurements = _measurements(observer, actor, bridge)
         predicted = predict_next(self.seed.state, IDENTITY_ACTION, dt, dtheta)
         identity_next = identity_actor(self.seed.state, dt, dtheta)
