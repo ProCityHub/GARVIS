@@ -148,3 +148,9 @@ cython_debug/
 
 # Local model weights
 models/*.gguf
+
+# Private native GARVIS runtime state (never publish)
+/cognitive_runtime_121/
+/garvis_live_runtime/
+/genesis_research_runtime/
+/.bootstrap-121-*/
