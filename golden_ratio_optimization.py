@@ -10,11 +10,45 @@ this implementation provides golden ratio-based learning rates and momentum
 for more harmonious AI training convergence.
 """
 
+from __future__ import annotations
+
 import time
 from math import sqrt
-from typing import Optional
+from typing import Any, Optional
 
-import numpy as np
+_NUMPY_IMPORT_ERROR: ImportError | None = None
+try:
+    import numpy as np
+except ImportError as exc:  # optional extra; plain installs use dependencies = []
+    np = None
+    _NUMPY_IMPORT_ERROR = exc
+
+
+def _missing_numpy(exc: ImportError | None) -> bool:
+    """Return True only when numpy itself is absent."""
+    if not isinstance(exc, ModuleNotFoundError):
+        return False
+    missing = getattr(exc, "name", None)
+    if missing == "numpy":
+        return True
+    return missing is None and "numpy" in str(exc)
+
+
+def _require_numpy() -> Any:
+    """Return numpy, or raise ImportError with install instructions."""
+    if np is not None:
+        return np
+    if _missing_numpy(_NUMPY_IMPORT_ERROR):
+        raise ImportError(
+            "numpy is required by golden_ratio_optimization for array operations. "
+            "Install the optional dependency with: pip install numpy"
+        ) from _NUMPY_IMPORT_ERROR
+    if _NUMPY_IMPORT_ERROR is not None:
+        raise _NUMPY_IMPORT_ERROR
+    raise ImportError(
+        "numpy is required by golden_ratio_optimization for array operations. "
+        "Install the optional dependency with: pip install numpy"
+    )
 
 
 class PhiResonanceAI:
@@ -72,6 +106,7 @@ class PhiResonanceAI:
         Returns:
             Tuple of (updated_gradient, new_momentum)
         """
+        np = _require_numpy()
         if momentum is None:
             momentum = np.zeros_like(gradient)
 
@@ -133,6 +168,7 @@ class PhiResonanceAI:
         Returns:
             Golden spiral modulated attention weights
         """
+        np = _require_numpy()
         # Create golden spiral mask
         height, width = attention_weights.shape[-2:]
         center_y, center_x = height // 2, width // 2
@@ -254,6 +290,7 @@ class GoldenOptimizer:
         Returns:
             Updated parameters
         """
+        np = _require_numpy()
         updated_params = {}
 
         for name, param in params.items():
@@ -291,6 +328,7 @@ if __name__ == "__main__":
 
     # Example gradient step
     print("\nExample Golden Gradient Step:")
+    np = _require_numpy()
     gradient = np.array([0.1, -0.05, 0.02])
     updated_grad, momentum = phi_ai.golden_gradient_step(gradient)
     print(f"  Original gradient: {gradient}")
