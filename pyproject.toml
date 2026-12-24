@@ -76,11 +76,6 @@ dev = [
     "cryptography>=50.0.2, <51",
 ]
 
-[tool.uv.workspace]
-members = ["agents"]
-
-[tool.uv.sources]
-
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
