@@ -10,10 +10,12 @@ from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
 
+_NUMPY_IMPORT_ERROR: ImportError | None = None
 try:
     import numpy as np
-except ImportError:  # optional extra; plain installs use dependencies = []
+except ImportError as exc:  # optional extra; plain installs use dependencies = []
     np = None
+    _NUMPY_IMPORT_ERROR = exc
 
 from garvis._http import post as _http_post
 
@@ -29,14 +31,31 @@ from .core import (
 )
 
 
+def _missing_numpy(exc: ImportError | None) -> bool:
+    """Return True only when numpy itself is absent."""
+    if not isinstance(exc, ModuleNotFoundError):
+        return False
+    missing = getattr(exc, "name", None)
+    if missing == "numpy":
+        return True
+    return missing is None and "numpy" in str(exc)
+
+
 def _require_numpy() -> Any:
     """Return numpy, or raise ImportError with install instructions."""
-    if np is None:
+    if np is not None:
+        return np
+    if _missing_numpy(_NUMPY_IMPORT_ERROR):
         raise ImportError(
             "numpy is required by garvis.facebook_integration. "
             "Install the optional dependency with: pip install numpy"
-        )
-    return np
+        ) from _NUMPY_IMPORT_ERROR
+    if _NUMPY_IMPORT_ERROR is not None:
+        raise _NUMPY_IMPORT_ERROR
+    raise ImportError(
+        "numpy is required by garvis.facebook_integration. "
+        "Install the optional dependency with: pip install numpy"
+    )
 
 
 class SocialMediaPlatform(Enum):
@@ -102,7 +121,8 @@ class QuantumSocialAnalyzer:
 
         return min(1.0, consciousness_score)
 
-    def generate_quantum_signature(self, content: str, timestamp: datetime) -> str:
+    @staticmethod
+    def generate_quantum_signature(content: str, timestamp: datetime) -> str:
         """Generate unique quantum signature for content"""
         quantum_hash = hashlib.md5(f"{timestamp.isoformat()}{content}".encode()).hexdigest()[:8]
         content_hash = hashlib.sha256(content.encode()).hexdigest()[:8]

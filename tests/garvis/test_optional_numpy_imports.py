@@ -89,6 +89,12 @@ except ImportError as exc:
 else:
     raise AssertionError("QuantumSocialAnalyzer should require numpy")
 
+from datetime import datetime
+signature = facebook_integration.QuantumSocialAnalyzer.generate_quantum_signature(
+    "hello", datetime(2026, 12, 24)
+)
+assert signature.startswith("Q")
+
 print("OPTIONAL_NUMPY_IMPORTERROR_OK")
 """
     )
@@ -111,14 +117,20 @@ def test_existing_numpy_behavior_remains_intact() -> None:
 
     gradient = np.array([0.1, -0.05, 0.02])
     updated, momentum = phi_ai.golden_gradient_step(gradient)
-    assert updated.shape == gradient.shape
-    assert momentum.shape == gradient.shape
+    expected_momentum = phi_ai.golden_learning_rate * gradient
+    expected_update = (
+        gradient * phi_ai.golden_learning_rate
+        + phi_ai.golden_momentum * expected_momentum
+    )
+    np.testing.assert_allclose(momentum, expected_momentum)
+    np.testing.assert_allclose(updated, expected_update)
 
     optimizer = GoldenOptimizer()
     weights = {"w": np.array([1.0, 2.0])}
     grads = {"w": np.array([0.1, -0.2])}
     updated_weights = optimizer.update(weights, grads)
-    assert updated_weights["w"].shape == weights["w"].shape
+    expected_w = weights["w"] - optimizer.learning_rate * grads["w"]
+    np.testing.assert_allclose(updated_weights["w"], expected_w)
 
     analyzer = QuantumSocialAnalyzer()
     score = analyzer.analyze_post_consciousness("awareness and wisdom")
