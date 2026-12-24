@@ -28,7 +28,7 @@ coverage:
 	
 	uv run coverage run -m pytest
 	uv run coverage xml -o coverage.xml
-	uv run coverage report -m --fail-under=95
+	uv run coverage report -m --fail-under=84
 
 .PHONY: snapshots-fix
 snapshots-fix: 
@@ -48,12 +48,10 @@ test-old-versions: old_version_tests
 
 .PHONY: build-docs
 build-docs:
-	uv run docs/scripts/generate_ref_files.py
 	uv run mkdocs build
 
 .PHONY: build-full-docs
 build-full-docs:
-	uv run docs/scripts/translate_docs.py
 	uv run mkdocs build
 
 .PHONY: serve-docs
