@@ -19,7 +19,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import Enum
 
-from .article_xix_math import rsi_transition
+from .article_xix_math import positive, rsi_transition
 
 
 class Verdict(Enum):
@@ -49,17 +49,21 @@ def decide_memory_write(
 ) -> MemoryDecision:
     """Apply precedence: ledger always; echo/RSI only when VERIFIED."""
     parsed = Verdict(verdict) if isinstance(verdict, str) else verdict
-    if coherence is None and parsed is not Verdict.VERIFIED:
+    try:
+        transition = rsi_transition(r_before, coherence, parsed.value)
+    except ValueError:
+        if parsed is Verdict.VERIFIED:
+            raise
+        preserved = positive(r_before)
         return MemoryDecision(
             verdict=parsed,
             write_evidence_ledger=True,
             write_echo_memory=False,
             advance_rsi=False,
-            r_before=r_before,
-            r_after=r_before,
+            r_before=preserved,
+            r_after=preserved,
             candidate=None,
         )
-    transition = rsi_transition(r_before, coherence, parsed.value)
     verified = parsed is Verdict.VERIFIED and transition.updated
     return MemoryDecision(
         verdict=parsed,
