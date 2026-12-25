@@ -32,7 +32,7 @@ test or evidence path was not verified in that audit, it is marked
 | Native chat / assistant | `src/garvis/assistant`, `native_chat`, `native_session`; `src/garvis_native/` | `docs/NATIVE_KERNEL.md` | — | Native kernel v0.2.0 merged (#201); direct runtime `dependencies = []` after #208 |
 | Provider bridge | `src/garvis/provider_bridge`, `anthropic_backend`, `flexai_backend` | `docs/NATIVE_KERNEL.md` | — | Whether these consume a typed O/A/B + path-identity contract was **not shown** in the audit — open gap |
 | Seed 001 | Research merged in #212 (`cb7631a`) | — | `prime-directory/SEEDS` (origin_seed_001) | Stage 1 research only; Stage-2 design/runtime **not approved** by #212 |
-| Filtration / Abaddon | **No `filtration`/`abaddon` module in `src/` observed** | `docs/archive/ABADDON_STATUS.md`; README/CHANGELOG mentions | — | Adrien ruling 2026-12-24: Native = Abaddon, one engine. Code-linking filtration into native GARVIS is future work requiring separate approval (not in this PR) |
+| Filtration / Abaddon | `src/garvis/filtration.py` (module now exists; undefined primaries remain undefined) | `docs/archive/ABADDON_STATUS.md`; README/CHANGELOG mentions | — | Adrien ruling 2026-12-24: Native = Abaddon, one engine. Code-linking filtration into native GARVIS is future work requiring separate approval (not in this PR) |
 | Seedling Chamber | **No chamber/wall/valve module observed** | README/AGENTS/OWNERSHIP declarations | — | Neutral seed, six directions, 36 outer chambers, aggregate weight `1+…+36 = 666`. Wall transfer functions, corner valves, coupling, and routing are **undefined** and must not be invented |
 
 Search counts from the audit (GitHub code search, 2026-12-24):
