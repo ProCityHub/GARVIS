@@ -3,12 +3,13 @@
 from __future__ import annotations
 
 import unittest
+from typing import Any
 
 from garvis.oab_contract import OABRecord, attach_oab
 
 
-def record(**overrides):
-    kwargs = {
+def record(**overrides: Any) -> OABRecord:
+    kwargs: dict[str, Any] = {
         "observer": 2.0,
         "actor": 2.0,
         "bridge_value": 2.0,
