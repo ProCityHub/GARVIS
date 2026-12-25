@@ -51,6 +51,9 @@ plugins:
           build: true
           nav:
             - Intro: index.md
+            - Cognitive Map: COGNITIVE_MAP.md
+            - Benchmarks: BENCHMARKS.md
+            - Prime Index: PRIME_INDEX.md
             - Quickstart: quickstart.md
             - Examples: examples.md
             - Documentation:
