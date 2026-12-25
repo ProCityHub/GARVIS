@@ -93,3 +93,6 @@ authority and sole merge authority; AI output is a proposal, not an approval.
 - Kaggle model: https://www.kaggle.com/models/adrienthomas/garvis-abaddon
 - Kaggle benchmark: https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation
 - Benchmark notebook: https://www.kaggle.com/code/adrienthomas/garvis-abaddon-ambiguous-recovery-observation
+- Cognitive map: [docs/COGNITIVE_MAP.md](docs/COGNITIVE_MAP.md)
+- Benchmarks: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
+- Prime index: [docs/PRIME_INDEX.md](docs/PRIME_INDEX.md)
