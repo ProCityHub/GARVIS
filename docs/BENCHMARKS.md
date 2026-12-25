@@ -97,7 +97,7 @@ recorded; impact confined to the offline research benchmark.
 
 ## Rerun paths
 
-- GARVIS kernel: repository test suite on GitHub (see repo README).
+- GARVIS kernel: repository test suite on GitHub (see repo README). Filtration rerun: `tests/garvis/test_filtration.py`.
 - Cognitive links: [COGNITIVE_MAP.md](COGNITIVE_MAP.md);
   index: [PRIME_INDEX.md](PRIME_INDEX.md).
 - Abaddon: Kaggle model + benchmark links above.
