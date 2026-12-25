@@ -44,8 +44,8 @@ class TestOABContract(unittest.TestCase):
                 record(**bad)
 
     def test_attach_oab_copies_metadata(self):
-        base = {"beat": 7}
-        merged = attach_oab(base, record())
+        base: dict[str, object] = {"beat": 7}
+        merged: dict[str, Any] = attach_oab(base, record())
         self.assertEqual(base, {"beat": 7})
         self.assertEqual(merged["beat"], 7)
         self.assertEqual(merged["oab"]["path"], ["O", "A", "B"])
