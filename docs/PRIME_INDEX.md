@@ -62,6 +62,7 @@ green, branches deleted; one approved admin bypass on #199 only.
 | #211 | Deployment guide aligned with advisory-only pilot | Merged `9c16fc1` |
 | #212 | Seed 001 Stage 1 research (research-only; Stage-2/runtime not approved) | Merged `cb7631a` |
 | #213 | Least-privilege permissions on Tests workflow | Merged `8af0b78` |
+| #214 | Cognitive map, benchmarks ledger, prime index | Merged `19399b0` |
 
 PR links: `https://github.com/ProCityHub/GARVIS/pull/<number>`.
 
