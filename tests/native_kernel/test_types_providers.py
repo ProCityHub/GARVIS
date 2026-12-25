@@ -5,8 +5,10 @@ exercised only through an injected fake transport.
 """
 from __future__ import annotations
 
+import ast
 import json
 import pathlib
+import tempfile
 import unittest
 from types import SimpleNamespace
 from typing import Any, cast
@@ -568,18 +570,41 @@ class TestHttpProvider(unittest.TestCase):
         self.assertEqual(compat.usage_tokens, 6)
 
 
+def vendor_import_offenders(root):
+    vendors = {"openai", "anthropic", "agents"}
+    offenders = []
+    for path in sorted(pathlib.Path(root).rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
+        for node in tree.body:
+            if isinstance(node, ast.Import):
+                names = [a.name.split(".")[0] for a in node.names]
+            elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                names = [node.module.split(".")[0]]
+            else:
+                continue
+            for name in names:
+                if name in vendors:
+                    offenders.append(f"{path}: {name}")
+    return sorted(offenders)
+
+
 class TestNoVendorImports(unittest.TestCase):
     def test_package_has_zero_vendor_imports(self):
-        package_dir = pathlib.Path(__file__).resolve().parent.parent
-        vendor = "open" + "ai"  # built dynamically; never written literally
-        offenders = []
-        for path in sorted((package_dir / "garvis_native").glob("*.py")):
-            text = path.read_text(encoding="utf-8").lower()
-            if f"import {vendor}" in text or f"from {vendor}" in text:
-                offenders.append(path.name)
-            if vendor in text:
-                offenders.append(f"{path.name} (mentions vendor)")
-        self.assertEqual(offenders, [])
+        root = pathlib.Path(__file__).resolve().parents[2]
+        package_dir = root / "src" / "garvis_native"
+        files = sorted(package_dir.rglob("*.py"))
+        self.assertGreater(len(files), 0, "vendor scan is vacuous")
+        self.assertEqual(vendor_import_offenders(package_dir), [])
+
+    def test_planted_vendor_import_is_detected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            planted = pathlib.Path(tmp) / "planted.py"
+            planted.write_text("import openai" + chr(10), encoding="utf-8")
+            clean = pathlib.Path(tmp) / "clean.py"
+            clean.write_text("import json" + chr(10), encoding="utf-8")
+            offenders = vendor_import_offenders(tmp)
+            self.assertEqual(len(offenders), 1)
+            self.assertIn("openai", offenders[0])
 
 
 if __name__ == "__main__":
