@@ -49,6 +49,16 @@ def decide_memory_write(
 ) -> MemoryDecision:
     """Apply precedence: ledger always; echo/RSI only when VERIFIED."""
     parsed = Verdict(verdict) if isinstance(verdict, str) else verdict
+    if coherence is None and parsed is not Verdict.VERIFIED:
+        return MemoryDecision(
+            verdict=parsed,
+            write_evidence_ledger=True,
+            write_echo_memory=False,
+            advance_rsi=False,
+            r_before=r_before,
+            r_after=r_before,
+            candidate=None,
+        )
     transition = rsi_transition(r_before, coherence, parsed.value)
     verified = parsed is Verdict.VERIFIED and transition.updated
     return MemoryDecision(
