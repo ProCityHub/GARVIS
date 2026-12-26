@@ -21,9 +21,10 @@ from garvis.article_xix_math import ALPHA, BETA, PHI, lattice_c
 
 # R as recorded in #96 on 2026-12-26. No defining derivation for R was
 # found in #96 or in the repository, so this constant is a transcription
-# guard only: it pins the stated check value so it cannot change
-# silently, and it must be replaced by a derived computation once the
-# derivation of R is attached to #96. It is not, by itself, a proof of R.
+# guard only: the assertion below detects an edit to one literal
+# occurrence, forcing a deliberate paired change. It must be replaced
+# by a derived computation once the derivation of R is attached to #96.
+# It is not, by itself, a proof of R.
 R_RECORDED = Decimal("2.35555656666")
 
 
