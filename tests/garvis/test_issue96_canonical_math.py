@@ -17,12 +17,7 @@ from fractions import Fraction
 
 import pytest
 
-from garvis.article_xix_math import (
-    CANONICAL_ALPHA,
-    CANONICAL_BETA,
-    CANONICAL_PHI,
-    composite_capacity,
-)
+from garvis.article_xix_math import ALPHA, BETA, PHI, lattice_c
 
 # R as recorded in #96 on 2026-12-26. No defining derivation for R was
 # found in #96 or in the repository, so this constant is a transcription
@@ -44,14 +39,14 @@ def test_alpha_plus_beta_is_exactly_one() -> None:
     )
     assert total_exact == (Fraction(1), Fraction(0))
 
-    assert CANONICAL_ALPHA == pytest.approx(1.0 / CANONICAL_PHI)
-    assert CANONICAL_BETA == pytest.approx(1.0 / CANONICAL_PHI**2)
-    assert CANONICAL_ALPHA + CANONICAL_BETA == pytest.approx(1.0)
+    assert ALPHA == pytest.approx(1.0 / PHI)
+    assert BETA == pytest.approx(1.0 / PHI**2)
+    assert ALPHA + BETA == pytest.approx(1.0)
 
 
-def test_composite_capacity_at_two_two_two_is_four() -> None:
+def test_lattice_c_at_two_two_two_is_four() -> None:
     """C(2, 2, 2) = 2 * 2**(alpha + beta) = 2 * 2**1 = 4."""
-    assert composite_capacity(2, 2, 2) == pytest.approx(4.0)
+    assert lattice_c(2, 2, 2) == pytest.approx(4.0)
 
 
 def test_recorded_r_check_value_is_pinned() -> None:
