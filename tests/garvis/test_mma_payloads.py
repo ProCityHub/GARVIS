@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
-from unittest.mock import patch
+import unittest.mock
 
 from garvis.mma_payloads import (
     MMAPayloadStore,
@@ -151,7 +151,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             raise OSError("injected write/flush failure after partial bytes")
 
         pre_append_size = self.path.stat().st_size
-        with patch.object(self.store, "_write_bytes", side_effect=partial_then_fail):
+        with unittest.mock.patch.object(self.store, "_write_bytes", side_effect=partial_then_fail):
             with self.assertRaisesRegex(OSError, "injected"):
                 self.store.file(attempted)
 
@@ -176,7 +176,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
                 stream.flush()
             raise OSError("injected flush failure after complete record bytes")
 
-        with patch.object(
+        with unittest.mock.patch.object(
             self.store, "_write_bytes", side_effect=write_complete_then_fail
         ):
             with self.assertRaisesRegex(OSError, "complete record may already be durable"):
@@ -201,7 +201,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
                 stream.flush()
             raise OSError("injected failure with unowned suffix")
 
-        with patch.object(
+        with unittest.mock.patch.object(
             self.store, "_write_bytes", side_effect=append_with_foreign_suffix
         ):
             with self.assertRaisesRegex(OSError, "append rollback refused"):
