@@ -8,7 +8,6 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from typing import Any, cast
-import unittest.mock
 
 from garvis.mma_payloads import (
     MMAPayloadStore,
