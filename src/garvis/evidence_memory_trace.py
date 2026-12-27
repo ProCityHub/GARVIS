@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
+from types import MappingProxyType
 
 from garvis.mma_records import UNKNOWN, MMARecord, MMARecordIndex, make_record, verify_integrity
 from garvis.research_routing import (
@@ -39,7 +40,7 @@ class PropagationEvidence:
     destination: str
 
     def __post_init__(self) -> None:
-                if isinstance(self.DIFF, list): object.__setattr__(self, "DIFF", tuple(self.DIFF))
+        if isinstance(self.DIFF, list): object.__setattr__(self, "DIFF", tuple(self.DIFF))
         if not isinstance(self.ID, str) or not self.ID.strip():
             raise ValueError("ID must be a non-empty string")
         if type(self.V) is not int or self.V < 1:
@@ -99,13 +100,13 @@ class EvidenceMemoryTrace:
         )
         research_record = ResearchRecord(
             record_id=evidence.ID,
-            payload={
+            payload=MappingProxyType({
                 "version": evidence.V,
                 "source": evidence.source,
                 "raw_post_sha256": raw_hash,
                 "prediction_sha256": prediction_hash,
                 "contradiction": evidence.CONTRADICTION,
-            },
+            }),
         )
         proposed = validate_research_record(
             research_record,
