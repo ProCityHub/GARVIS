@@ -1,7 +1,8 @@
-"""Fifteen tests for exact MMA payload filing and persistent retrieval."""
+"""Sixteen tests for exact MMA payload filing and persistent retrieval."""
 
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
@@ -85,6 +86,23 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.store.file(make_payload("duplicate", 1, b"replacement"))
         self.assertEqual(self.store.retrieve("duplicate", 1), original)
+
+    def test_duplicate_check_and_append_are_shared_across_store_instances(self) -> None:
+        other_store = MMAPayloadStore(self.path)
+        envelope = make_payload("concurrent-duplicate", 1, b"single filing")
+
+        def file_once(store: MMAPayloadStore) -> str:
+            try:
+                store.file(envelope)
+                return "filed"
+            except ValueError:
+                return "duplicate"
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            results = list(executor.map(file_once, (self.store, other_store)))
+
+        self.assertCountEqual(results, ["filed", "duplicate"])
+        self.assertEqual(self.store.retrieve("concurrent-duplicate", 1), envelope)
 
     def test_failed_write_preserves_existing_records(self) -> None:
         original = make_payload("preserve-on-failure", 1, b"safe")
