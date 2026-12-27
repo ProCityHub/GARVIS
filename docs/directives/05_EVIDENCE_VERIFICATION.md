@@ -47,7 +47,7 @@ Each completed cycle records: address, frozen prediction, discovery, definition,
 
 ## 8. RSI boundary
 
-State updates only after a verified, contradiction-free heartbeat. Otherwise the prior state is preserved unchanged (R_t+1 = R_t). A contradiction blocks promotion; it does not erase history.
+State updates only after a verified heartbeat free of unresolved contradictions. Otherwise the prior state is preserved unchanged (R_t+1 = R_t). An unresolved contradiction blocks promotion; it does not erase history. A contradiction resolved by evidence is preserved as history and no longer blocks update.
 
 ## 9. Exclusions
 
