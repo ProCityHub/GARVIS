@@ -4,8 +4,9 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import patch
 
-from garvis.mma_payloads import (UNKNOWN, MMAPayloadStore, PayloadEnvelope, make_payload, payload_hash)
+from garvis.mma_payloads import UNKNOWN, MMAPayloadStore, PayloadEnvelope, make_payload, payload_hash
 from garvis.mma_records import make_record
 
 
@@ -92,6 +93,49 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             replace(make_payload("preserve-on-failure", 2, b"bad"), PH="0" * 64)
         self.assertEqual(self.store.retrieve("preserve-on-failure", 1), original)
         self.assertEqual(self.store.retrieve("preserve-on-failure", 2), UNKNOWN)
+
+    def test_version_requires_exact_int(self) -> None:
+        for version in (True, 1.0, 1.5):
+            with self.subTest(version=version):
+                with self.assertRaises(ValueError):
+                    make_payload("strict-version", version, b"raw")
+                self.assertEqual(self.store.retrieve("strict-version", version), UNKNOWN)
+
+    def test_partial_append_failure_rolls_back_and_store_recovers(self) -> None:
+        original = make_payload("partial-failure", 1, b"original")
+        self.store.file(original)
+        attempted = make_payload("partial-failure", 2, b"new filing")
+
+        def partial_then_fail(encoded: bytes) -> None:
+            with self.path.open("ab") as stream:
+                stream.write(encoded[: max(1, len(encoded) // 2)])
+                stream.flush()
+            raise OSError("injected write/flush failure after partial bytes")
+
+        with patch.object(self.store, "_write_bytes", side_effect=partial_then_fail):
+            with self.assertRaisesRegex(OSError, "injected"):
+                self.store.file(attempted)
+
+        self.assertEqual(self.store.retrieve("partial-failure", 1), original)
+        self.assertEqual(self.store.retrieve("partial-failure", 2), UNKNOWN)
+        self.store.file(make_payload("partial-failure", 2, b"recovered"))
+        self.assertEqual(
+            self.store.retrieve("partial-failure", 2),
+            make_payload("partial-failure", 2, b"recovered"),
+        )
+
+    def test_unterminated_tail_is_discarded_as_unknown(self) -> None:
+        original = make_payload("tail-recovery", 1, b"complete")
+        self.store.file(original)
+        with self.path.open("ab") as stream:
+            stream.write(b'{"ID":"tail-recovery","V":2')
+        self.assertEqual(self.store.retrieve("tail-recovery", 1), original)
+        self.assertEqual(self.store.retrieve("tail-recovery", 2), UNKNOWN)
+        self.store.file(make_payload("tail-recovery", 2, b"after recovery"))
+        self.assertEqual(
+            self.store.retrieve("tail-recovery", 2),
+            make_payload("tail-recovery", 2, b"after recovery"),
+        )
 
     def test_blue_731_text_deviation_payload_is_filed_exactly(self) -> None:
         envelope = make_payload("PROPAGATION_TEST_001", 1, BLUE_731_RAW)
