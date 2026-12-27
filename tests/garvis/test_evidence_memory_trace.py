@@ -6,7 +6,7 @@ import pytest
 
 from garvis.evidence_memory_trace import (
     UNKNOWN,
-    EvidenceMemoryTrace,    
+    EvidenceMemoryTrace,
     EvidenceReceipt,
     PropagationEvidence,
     RoutingStatus,
