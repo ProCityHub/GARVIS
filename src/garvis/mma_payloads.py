@@ -10,6 +10,7 @@ import base64
 import fcntl
 import hashlib
 import json
+import tempfile
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -17,6 +18,21 @@ from pathlib import Path
 from typing import Final, Iterator
 
 UNKNOWN: Final[str] = "UNKNOWN"
+
+
+def _same_file(left: Path, right: Path) -> bool:
+    """Compare resolved paths, then device/inode identity for hard links."""
+    if left.resolve() == right.resolve():
+        return True
+    try:
+        left_stat = left.stat()
+        right_stat = right.stat()
+    except OSError:
+        return False
+    return (
+        left_stat.st_dev == right_stat.st_dev
+        and left_stat.st_ino == right_stat.st_ino
+    )
 
 
 @dataclass(frozen=True)
@@ -53,15 +69,30 @@ class MMAPayloadStore:
     """Explicit-path append-only JSONL store; exact (ID,V) lookup only."""
 
     _locks_guard = threading.Lock()
-    _path_locks: dict[str, threading.RLock] = {}
+    _path_locks: list[tuple[Path, threading.RLock]] = []
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
-        key = str(self.path.resolve())
+        resolved = self.path.resolve()
         with self._locks_guard:
-            self._writer_lock = self._path_locks.setdefault(key, threading.RLock())
-        canonical_path = Path(key)
-        self._lock_path = canonical_path.with_name(canonical_path.name + ".lock")
+            self._writer_lock = next(
+                (
+                    lock
+                    for registered_path, lock in self._path_locks
+                    if _same_file(self.path, registered_path)
+                ),
+                None,
+            )
+            if self._writer_lock is None:
+                self._writer_lock = threading.RLock()
+                self._path_locks.append((self.path, self._writer_lock))
+        try:
+            file_stat = self.path.stat()
+            identity = f"inode:{file_stat.st_dev}:{file_stat.st_ino}"
+        except OSError:
+            identity = f"path:{resolved}"
+        lock_name = hashlib.sha256(identity.encode("utf-8")).hexdigest() + ".lock"
+        self._lock_path = Path(tempfile.gettempdir()) / "garvis-mma-payload-locks" / lock_name
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
@@ -84,7 +115,8 @@ class MMAPayloadStore:
         # may roll that suffix back after its own failed write/flush.
         complete_length = len(data) if not data or data.endswith(b"\n") else data.rfind(b"\n") + 1
         records: list[PayloadEnvelope] = []
-        for line_number, line in enumerate(data[:complete_length].splitlines(), start=1):
+        complete_lines = data[:complete_length].split(b"\n")[:-1]
+        for line_number, line in enumerate(complete_lines, start=1):
             if not line.strip():
                 continue
             try:
