@@ -1,5 +1,6 @@
 """Sixteen tests for exact MMA payload filing and persistent retrieval."""
 
+import multiprocessing
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -7,7 +8,13 @@ from dataclasses import replace
 from pathlib import Path
 from unittest.mock import patch
 
-from garvis.mma_payloads import UNKNOWN, MMAPayloadStore, PayloadEnvelope, make_payload, payload_hash
+from garvis.mma_payloads import (
+    UNKNOWN,
+    MMAPayloadStore,
+    PayloadEnvelope,
+    make_payload,
+    payload_hash,
+)
 from garvis.mma_records import make_record
 
 
@@ -24,6 +31,15 @@ def exact_payload(store: MMAPayloadStore, ID: str, V: int) -> PayloadEnvelope:
     if not isinstance(result, PayloadEnvelope):
         raise AssertionError(f"expected exact payload {ID}@{V}, received {result}")
     return result
+
+
+def _file_from_process(path: str, queue: multiprocessing.Queue[str]) -> None:
+    store = MMAPayloadStore(path)
+    try:
+        store.file(make_payload("process-shared", 1, b"one acknowledged filing"))
+        queue.put("filed")
+    except ValueError:
+        queue.put("duplicate")
 
 
 class MMAPayloadPersistenceTests(unittest.TestCase):
@@ -117,7 +133,9 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             with self.subTest(version=version):
                 with self.assertRaises(ValueError):
                     make_payload("strict-version", version, b"raw")
-                self.assertEqual(self.store.retrieve("strict-version", version), UNKNOWN)
+                self.assertEqual(
+                    self.store.retrieve("strict-version", version), UNKNOWN
+                )
 
     def test_partial_append_failure_rolls_back_and_store_recovers(self) -> None:
         original = make_payload("partial-failure", 1, b"original")
@@ -130,10 +148,13 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
                 stream.flush()
             raise OSError("injected write/flush failure after partial bytes")
 
+        pre_append_size = self.path.stat().st_size
         with patch.object(self.store, "_write_bytes", side_effect=partial_then_fail):
             with self.assertRaisesRegex(OSError, "injected"):
                 self.store.file(attempted)
 
+        # Assert rollback before any read can hide/repair a leftover tail.
+        self.assertEqual(self.path.stat().st_size, pre_append_size)
         self.assertEqual(self.store.retrieve("partial-failure", 1), original)
         self.assertEqual(self.store.retrieve("partial-failure", 2), UNKNOWN)
         self.store.file(make_payload("partial-failure", 2, b"recovered"))
@@ -142,17 +163,50 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             make_payload("partial-failure", 2, b"recovered"),
         )
 
+    def test_unowned_incomplete_tail_is_never_truncated_or_appended(self) -> None:
+        original = make_payload("unowned-tail", 1, b"complete")
+        self.store.file(original)
+        with self.path.open("ab") as stream:
+            stream.write(b'{"ID":"unowned-tail","V":2')
+        before = self.path.stat().st_size
+
+        self.assertEqual(self.store.retrieve("unowned-tail", 1), original)
+        self.assertEqual(self.store.retrieve("unowned-tail", 2), UNKNOWN)
+        self.assertEqual(self.path.stat().st_size, before)
+        with self.assertRaisesRegex(OSError, "unowned incomplete tail"):
+            self.store.file(make_payload("unowned-tail", 2, b"must not append"))
+        self.assertEqual(self.path.stat().st_size, before)
+
     def test_unterminated_tail_is_discarded_as_unknown(self) -> None:
         original = make_payload("tail-recovery", 1, b"complete")
         self.store.file(original)
         with self.path.open("ab") as stream:
             stream.write(b'{"ID":"tail-recovery","V":2')
+        tail_size = self.path.stat().st_size
         self.assertEqual(self.store.retrieve("tail-recovery", 1), original)
+        self.assertEqual(self.path.stat().st_size, tail_size)
+        with self.assertRaisesRegex(OSError, "unowned incomplete tail"):
+            self.store.file(make_payload("tail-recovery", 2, b"after recovery"))
         self.assertEqual(self.store.retrieve("tail-recovery", 2), UNKNOWN)
-        self.store.file(make_payload("tail-recovery", 2, b"after recovery"))
+
+    def test_duplicate_check_and_append_are_shared_across_processes(self) -> None:
+        context = multiprocessing.get_context("fork")
+        queue: multiprocessing.Queue[str] = context.Queue()
+        processes = [
+            context.Process(target=_file_from_process, args=(str(self.path), queue))
+            for _ in range(2)
+        ]
+        for process in processes:
+            process.start()
+        for process in processes:
+            process.join(timeout=10)
+            self.assertEqual(process.exitcode, 0)
+
+        outcomes = [queue.get(timeout=2) for _ in processes]
+        self.assertCountEqual(outcomes, ["filed", "duplicate"])
         self.assertEqual(
-            self.store.retrieve("tail-recovery", 2),
-            make_payload("tail-recovery", 2, b"after recovery"),
+            self.store.retrieve("process-shared", 1),
+            make_payload("process-shared", 1, b"one acknowledged filing"),
         )
 
     def test_blue_731_text_deviation_payload_is_filed_exactly(self) -> None:
