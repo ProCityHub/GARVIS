@@ -141,6 +141,9 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.assertEqual(self.store.retrieve("preserve-on-failure", 2), UNKNOWN)
 
     def test_version_requires_exact_int(self) -> None:
+        envelope = make_payload("strict-version", 1, b"raw")
+        self.store.file(envelope)
+
         for version in (True, 1.0, 1.5):
             with self.subTest(version=version):
                 version_arg = cast(int, version)
@@ -149,6 +152,8 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
                 self.assertEqual(
                     self.store.retrieve("strict-version", version_arg), UNKNOWN
                 )
+
+        self.assertEqual(self.store.retrieve("strict-version", 1), envelope)
 
     def test_partial_append_failure_rolls_back_and_store_recovers(self) -> None:
         original = make_payload("partial-failure", 1, b"original")
