@@ -18,6 +18,7 @@ from garvis.mma_payloads import (
 )
 from garvis.mma_records import make_record
 
+
 BLUE_731_RAW = (
     b"PROPAGATION_TEST_001\n"
     b"Source: TEXT\n"
