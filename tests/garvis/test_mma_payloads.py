@@ -1,11 +1,11 @@
-"""Twenty-six tests for exact MMA payload filing and persistent retrieval."""
+"""Twenty-seven tests for exact MMA payload filing and persistent retrieval."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+import base64
+import json
 import multiprocessing
 import os
-import json
-import base64
 from pathlib import Path
 import tempfile
 from typing import Any, cast
@@ -226,7 +226,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.store.file(original)
         attempted = make_payload("partial-failure", 2, b"new filing")
 
-        def partial_then_fail(encoded: bytes) -> None:
+        def partial_then_fail(descriptor: int, encoded: bytes) -> None:
             with self.path.open("ab") as stream:
                 stream.write(encoded[: max(1, len(encoded) // 2)])
                 stream.flush()
@@ -252,7 +252,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.store.file(original)
         attempted = make_payload("flush-ambiguous", 2, b"complete but flush failed")
 
-        def write_complete_then_fail(encoded: bytes) -> None:
+        def write_complete_then_fail(descriptor: int, encoded: bytes) -> None:
             with self.path.open("ab") as stream:
                 stream.write(encoded)
                 stream.flush()
@@ -274,7 +274,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         attempted = make_payload("rollback-ownership", 2, b"partial")
         foreign_suffix = b"external-writer-bytes"
 
-        def append_with_foreign_suffix(encoded: bytes) -> None:
+        def append_with_foreign_suffix(descriptor: int, encoded: bytes) -> None:
             with self.path.open("ab") as stream:
                 stream.write(encoded[: max(1, len(encoded) // 2)])
                 stream.flush()
