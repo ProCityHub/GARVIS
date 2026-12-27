@@ -132,15 +132,19 @@ class EvidenceMemoryTrace:
         if evidence is None or route is None or not verify_integrity(record):
             return UNKNOWN
         raw_hash = _sha256(evidence.RAW_POST)
-        expected = f"RAW_POST_SHA256={raw_hash}"
-        if expected not in record.P:
+        expected_hashes = (
+            f"RAW_PRE_SHA256={_sha256(evidence.RAW_PRE)}",
+            f"PREDICT_SHA256={_sha256(evidence.PREDICT)}",
+            f"RAW_POST_SHA256={raw_hash}",
+        )
+        if any(item not in record.P for item in expected_hashes):
             return UNKNOWN
         return EvidenceReceipt(
             record=record,
             evidence=evidence,
             redirection=route,
             raw_sha256=raw_hash,
-            exact_byte_match=(evidence.RAW_POST == self._evidence[address].RAW_POST),
+            exact_byte_match=(f"RAW_POST_SHA256={raw_hash}" in record.P),
         )
 
     def addresses(self) -> tuple[tuple[str, int], ...]:
