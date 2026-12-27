@@ -120,6 +120,12 @@ def make_record(
     P: tuple[str, ...],
 ) -> MMARecord:
     """Create one immutable record version with its integrity digest."""
+    # Snapshot caller-owned lists before hashing so later mutation cannot
+    # invalidate the record's integrity digest.
+    if isinstance(C, list):
+        C = tuple(C)
+    if isinstance(P, list):
+        P = tuple(P)
     digest = calculate_hash(ID=ID, C=C, K=K, S=S, V=V, SRC=SRC, P=P)
     return MMARecord(ID=ID, C=C, K=K, S=S, V=V, SRC=SRC, H=digest, P=P)
 

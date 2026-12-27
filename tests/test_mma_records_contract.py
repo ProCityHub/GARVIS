@@ -2,7 +2,7 @@ from typing import cast
 
 import pytest
 
-from garvis.mma_records import MMARecordIndex, UNKNOWN, make_record
+from garvis.mma_records import UNKNOWN, MMARecordIndex, make_record
 
 
 def _record(
