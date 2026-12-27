@@ -25,7 +25,7 @@ FROZEN_PREDICTION = (
 OBSERVED_RAW = (
     b"Retain n=19,20 reciprocal-power exceptions and "
     b"2\xe2\x86\x921.9999999999999998 rounding. "
-    b"R_a T_c=R_(a−c). QMQ=R1=T1 Q. Wrong nested replay 94,98 failures then 0,0. "
+    b"R_a T_c=R_(a\xe2\x88\x92c). QMQ=R1=T1 Q. Wrong nested replay 94,98 failures then 0,0. "
     b"Nonempty containers of zero differences were truthy in the initial verification helper. "
     b"Use explicit predicates. Q3/OAB remains HYPOTHESIS."
 )
