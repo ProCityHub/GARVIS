@@ -6,11 +6,11 @@ import pytest
 
 from garvis.evidence_memory_trace import (
     UNKNOWN,
-    EvidenceMemoryTrace,
+    EvidenceMemoryTrace,    
+    EvidenceReceipt,
     PropagationEvidence,
     RoutingStatus,
 )
-
 
 # Verbatim condensed historical prediction and observation excerpts from the
 # repository's Run 006 source files (data.run005).
@@ -66,7 +66,7 @@ def test_one_real_record_propagates_and_retrieves_exactly() -> None:
     record = memory.file(evidence)
     receipt = memory.retrieve(evidence.ID, evidence.V)
 
-    assert receipt != UNKNOWN
+    assert isinstance(receipt, EvidenceReceipt)
     assert receipt.record is record
     assert receipt.evidence.PREDICT == frozen_prediction
     assert receipt.evidence.RAW_PRE == RAW_PRE
@@ -121,7 +121,7 @@ def test_duplicate_address_is_rejected_without_overwrite() -> None:
         memory.file(replacement)
 
     receipt = memory.retrieve(original.ID, original.V)
-    assert receipt != UNKNOWN
+    assert isinstance(receipt, EvidenceReceipt)
     assert receipt.evidence.RAW_POST == OBSERVED_RAW
     assert receipt.raw_sha256 == hashlib.sha256(OBSERVED_RAW).hexdigest()
 
