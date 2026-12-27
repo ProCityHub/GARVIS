@@ -65,8 +65,8 @@ class MMAPayloadStore:
         data = self.path.read_bytes()
         # A JSONL record is complete only when terminated by a newline.
         # Discard an unterminated tail; never let it poison earlier records.
-        if data and not data.endswith(b"\\n"):
-            boundary = data.rfind(b"\\n") + 1
+        if data and not data.endswith(b"\n"):
+            boundary = data.rfind(b"\n") + 1
             with self.path.open("r+b") as stream:
                 stream.truncate(boundary)
                 stream.flush()
@@ -122,7 +122,7 @@ class MMAPayloadStore:
         }
         encoded = (
             json.dumps(item, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-            + "\\n"
+            + "\n"
         ).encode("utf-8")
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._writer_lock:
