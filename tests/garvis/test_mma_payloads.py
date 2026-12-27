@@ -3,6 +3,7 @@
 import multiprocessing
 import tempfile
 import unittest
+import unittest.mock
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
