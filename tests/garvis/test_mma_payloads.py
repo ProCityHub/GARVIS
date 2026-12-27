@@ -1,0 +1,116 @@
+"""Twelve tests for exact MMA payload filing and persistent retrieval."""
+
+import tempfile
+import unittest
+from pathlib import Path
+from dataclasses import replace
+
+from garvis.mma_payloads import (
+    UNKNOWN,
+    MMAPayloadStore,
+    PayloadEnvelope,
+    make_payload,
+    payload_hash,
+)
+
+
+BLUE_731_RAW = (
+    b"PROPAGATION_TEST_001\n"
+    b"Source: TEXT\n"
+    b"Signal: BLUE-731\n"
+    b"Meaning: Test signal only; no external action authorized."
+)
+
+
+class MMAPayloadPersistenceTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.temp = tempfile.TemporaryDirectory()
+        self.path = Path(self.temp.name) / "mma-payloads.jsonl"
+        self.store = MMAPayloadStore(self.path)
+
+    def tearDown(self) -> None:
+        self.temp.cleanup()
+
+    def test_exact_payload_round_trip(self) -> None:
+        envelope = make_payload("record-A", 1, b"raw\x00payload")
+        self.store.file(envelope)
+        self.assertEqual(self.store.retrieve("record-A", 1), envelope)
+
+    def test_raw_bytes_are_preserved_without_normalization(self) -> None:
+        raw = b"Line 1\r\nline 2  \n"
+        self.store.file(make_payload("raw-exact", 1, raw))
+        retrieved = self.store.retrieve("raw-exact", 1)
+        self.assertIsInstance(retrieved, PayloadEnvelope)
+        self.assertEqual(retrieved.RAW, raw)
+
+    def test_payload_hash_detects_modification(self) -> None:
+        envelope = make_payload("hash-test", 1, b"original")
+        tampered = replace(envelope, RAW=b"changed")
+        with self.assertRaises(ValueError):
+            self.store.file(tampered)
+
+    def test_payload_hash_is_separate_from_metadata_hash(self) -> None:
+        envelope = make_payload("separate-hashes", 1, b"payload")
+        metadata_hash = "a" * 64
+        self.assertNotEqual(envelope.PH, metadata_hash)
+        self.assertEqual(envelope.PH, payload_hash(envelope.RAW))
+
+    def test_exact_id_and_version_retrieval(self) -> None:
+        envelope = make_payload("exact-address", 2, b"version two")
+        self.store.file(envelope)
+        self.assertEqual(self.store.retrieve("exact-address", 2), envelope)
+
+    def test_missing_id_returns_unknown(self) -> None:
+        self.assertEqual(self.store.retrieve("absent", 1), UNKNOWN)
+
+    def test_missing_version_returns_unknown(self) -> None:
+        self.store.file(make_payload("versioned", 1, b"v1"))
+        self.assertEqual(self.store.retrieve("versioned", 2), UNKNOWN)
+
+    def test_nearby_version_is_never_substituted(self) -> None:
+        v1 = make_payload("no-substitution", 1, b"v1")
+        v3 = make_payload("no-substitution", 3, b"v3")
+        self.store.file(v1)
+        self.store.file(v3)
+        self.assertEqual(self.store.retrieve("no-substitution", 2), UNKNOWN)
+        self.assertEqual(self.store.retrieve("no-substitution", 3), v3)
+
+    def test_duplicate_filing_preserves_original(self) -> None:
+        original = make_payload("duplicate", 1, b"original")
+        self.store.file(original)
+        with self.assertRaises(ValueError):
+            self.store.file(make_payload("duplicate", 1, b"replacement"))
+        self.assertEqual(self.store.retrieve("duplicate", 1), original)
+
+    def test_failed_write_preserves_existing_records(self) -> None:
+        original = make_payload("preserve-on-failure", 1, b"safe")
+        self.store.file(original)
+        invalid = replace(make_payload("preserve-on-failure", 2, b"bad"), PH="0" * 64)
+        with self.assertRaises(ValueError):
+            self.store.file(invalid)
+        self.assertEqual(self.store.retrieve("preserve-on-failure", 1), original)
+        self.assertEqual(self.store.retrieve("preserve-on-failure", 2), UNKNOWN)
+
+    def test_blue_731_text_deviation_payload_is_filed_exactly(self) -> None:
+        envelope = make_payload("PROPAGATION_TEST_001", 1, BLUE_731_RAW)
+        self.store.file(envelope)
+        retrieved = self.store.retrieve("PROPAGATION_TEST_001", 1)
+        self.assertIsInstance(retrieved, PayloadEnvelope)
+        self.assertEqual(retrieved.RAW, BLUE_731_RAW)
+        self.assertIn(b"Source: TEXT", retrieved.RAW)
+        self.assertNotIn(b"Source: LIVE", retrieved.RAW)
+
+    def test_blue_731_exact_id_retrieval_has_integrity_receipt(self) -> None:
+        envelope = make_payload("PROPAGATION_TEST_001", 1, BLUE_731_RAW)
+        self.store.file(envelope)
+        retrieved = self.store.retrieve("PROPAGATION_TEST_001", 1)
+        self.assertIsInstance(retrieved, PayloadEnvelope)
+        self.assertEqual(retrieved.ID, "PROPAGATION_TEST_001")
+        self.assertEqual(retrieved.V, 1)
+        self.assertEqual(retrieved.PH, payload_hash(BLUE_731_RAW))
+        self.assertEqual(retrieved.PH, envelope.PH)
+        self.assertEqual(self.store.file_location(), str(self.path))
+
+
+if __name__ == "__main__":
+    unittest.main()
