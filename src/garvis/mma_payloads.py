@@ -10,7 +10,7 @@ import base64
 import fcntl
 import hashlib
 import json
-import tempfile
+import os
 import threading
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -33,17 +33,6 @@ def _same_file(left: Path, right: Path) -> bool:
         left_stat.st_dev == right_stat.st_dev
         and left_stat.st_ino == right_stat.st_ino
     )
-
-
-def _lock_path_for(path: Path) -> Path:
-    """Return a cross-process lock path stable across hard-link aliases."""
-    try:
-        file_stat = path.stat()
-        identity = f"inode:{file_stat.st_dev}:{file_stat.st_ino}"
-    except OSError:
-        identity = f"path:{path.resolve()}"
-    lock_name = hashlib.sha256(identity.encode("utf-8")).hexdigest() + ".lock"
-    return Path(tempfile.gettempdir()) / "garvis-mma-payload-locks" / lock_name
 
 
 @dataclass(frozen=True)
@@ -96,23 +85,23 @@ class MMAPayloadStore:
             if self._writer_lock is None:
                 self._writer_lock = threading.RLock()
                 self._path_locks.append((self.path, self._writer_lock))
-        self._lock_path = _lock_path_for(self.path)
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
-        """Serialize all cooperating instances and processes for this path."""
+        """Lock the payload inode across read-check-append and rollback."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._writer_lock:
-            # Re-evaluate after file creation so a store first opened on a
-            # missing path converges on the inode lock used by hard-link aliases.
-            self._lock_path = _lock_path_for(self.path)
-            self._lock_path.parent.mkdir(parents=True, exist_ok=True)
-            with self._lock_path.open("a+b") as lock_stream:
-                fcntl.flock(lock_stream.fileno(), fcntl.LOCK_EX)
+            # flock the data file itself: hard-link aliases and processes with
+            # different TMPDIR values still coordinate through the same inode.
+            descriptor = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
+            try:
+                fcntl.flock(descriptor, fcntl.LOCK_EX)
                 try:
                     yield
                 finally:
-                    fcntl.flock(lock_stream.fileno(), fcntl.LOCK_UN)
+                    fcntl.flock(descriptor, fcntl.LOCK_UN)
+            finally:
+                os.close(descriptor)
 
     def _read_all_unlocked(self) -> list[PayloadEnvelope]:
         if not self.path.exists():
