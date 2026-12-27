@@ -65,6 +65,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
 
     def test_hardlink_paths_share_writer_and_process_lock(self) -> None:
         self.store.file(make_payload("hardlink-lock", 1, b"shared inode"))
+        self.assertEqual(self.store.retrieve("hardlink-lock", 1).ID, "hardlink-lock")
         alias = self.path.with_name("hardlink-alias.jsonl")
         alias.hardlink_to(self.path)
 
