@@ -1,4 +1,4 @@
-"""Closed set of claim and status strings GARVIS already emits.
+""""Closed set of claim and status strings GARVIS already emits.
 
 The canonical research labels are ``VERIFIED``, ``HYPOTHESIS_UNDER_TEST``,
 ``NOT_SUPPORTED``, ``NO_RESONANT_ESTIMATE``, and ``RETRACTED``. Every other
@@ -76,6 +76,7 @@ class ClaimStatus(str, Enum):
     ANSWER_UNUSABLE = "answer_unusable"
     ARCHIVED = "archived"
     COMPLETED = "completed"
+    PROPOSED = "proposed"
     CORRECTION = "correction"
     DUPLICATE = "duplicate"
     CYCLE_FAILED = "failed"
