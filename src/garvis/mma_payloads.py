@@ -98,6 +98,7 @@ class MMAPayloadStore:
     def _locked(self) -> Iterator[None]:
         """Serialize all cooperating instances and processes for this path."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
+        self._lock_path.parent.mkdir(parents=True, exist_ok=True)
         with self._writer_lock:
             with self._lock_path.open("a+b") as lock_stream:
                 fcntl.flock(lock_stream.fileno(), fcntl.LOCK_EX)
