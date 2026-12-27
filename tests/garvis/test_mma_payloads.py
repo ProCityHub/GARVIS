@@ -229,8 +229,8 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.store.file(first)
         self.store.file(second)
         original = self.path.read_bytes()
-        first_lf = original.index(b"\\n")
-        cr_separated = original[:first_lf] + b"\\r" + original[first_lf + 1 :]
+        first_lf = original.index(b"\n")
+        cr_separated = original[:first_lf] + b"\r" + original[first_lf + 1 :]
         self.path.write_bytes(cr_separated)
 
         with self.assertRaisesRegex(ValueError, "invalid payload record at line 1"):
