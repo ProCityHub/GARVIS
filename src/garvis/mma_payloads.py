@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Final
@@ -28,7 +29,7 @@ class PayloadEnvelope:
     def __post_init__(self) -> None:
         if not self.ID.strip():
             raise ValueError("ID must not be empty")
-        if self.V < 1:
+        if type(self.V) is not int or self.V < 1:
             raise ValueError("V must be a positive integer")
         if not isinstance(self.RAW, bytes):
             raise TypeError("RAW must be bytes")
@@ -49,44 +50,70 @@ def make_payload(ID: str, V: int, RAW: bytes) -> PayloadEnvelope:
 class MMAPayloadStore:
     """Explicit-path append-only JSONL store; exact (ID,V) lookup only."""
 
+    _locks_guard = threading.Lock()
+    _path_locks: dict[str, threading.RLock] = {}
+
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
+        key = str(self.path.resolve())
+        with self._locks_guard:
+            self._writer_lock = self._path_locks.setdefault(key, threading.RLock())
 
-    def _read_all(self) -> list[PayloadEnvelope]:
+    def _read_all_unlocked(self) -> list[PayloadEnvelope]:
         if not self.path.exists():
             return []
+        data = self.path.read_bytes()
+        # A JSONL record is complete only when terminated by a newline.
+        # Discard an unterminated tail; never let it poison earlier records.
+        if data and not data.endswith(b"\\n"):
+            boundary = data.rfind(b"\\n") + 1
+            with self.path.open("r+b") as stream:
+                stream.truncate(boundary)
+                stream.flush()
+            data = data[:boundary]
+
         records: list[PayloadEnvelope] = []
-        with self.path.open("rb") as stream:
-            for line_number, line in enumerate(stream, start=1):
-                if not line.strip():
-                    continue
-                try:
-                    item = json.loads(line)
-                    if not isinstance(item, dict):
-                        raise ValueError("payload record must be a JSON object")
-                    raw = base64.b64decode(item["RAW"], validate=True)
-                    envelope = PayloadEnvelope(
-                        ID=item["ID"], V=item["V"], RAW=raw, PH=item["PH"]
-                    )
-                except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
-                    raise ValueError(
-                        f"invalid payload record at line {line_number}"
-                    ) from exc
-                records.append(envelope)
+        for line_number, line in enumerate(data.splitlines(), start=1):
+            if not line.strip():
+                continue
+            try:
+                item = json.loads(line)
+                if not isinstance(item, dict):
+                    raise ValueError("payload record must be a JSON object")
+                if type(item.get("V")) is not int:
+                    raise ValueError("V must be a positive integer")
+                raw = base64.b64decode(item["RAW"], validate=True)
+                envelope = PayloadEnvelope(
+                    ID=item["ID"], V=item["V"], RAW=raw, PH=item["PH"]
+                )
+            except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
+                raise ValueError(
+                    f"invalid payload record at line {line_number}"
+                ) from exc
+            records.append(envelope)
         return records
+
+    def _read_all(self) -> list[PayloadEnvelope]:
+        with self._writer_lock:
+            return self._read_all_unlocked()
+
+    def _write_bytes(self, encoded: bytes) -> None:
+        with self.path.open("ab") as stream:
+            written = stream.write(encoded)
+            if written != len(encoded):
+                raise OSError("incomplete payload append")
+            stream.flush()
 
     def file_location(self) -> str:
         """Return the explicit configured storage path."""
         return str(self.path)
 
     def file(self, envelope: PayloadEnvelope) -> None:
-        """Append one exact address; reject duplicates without replacing data."""
+        """Append one exact address; serialize duplicate check and append."""
+        if type(envelope.V) is not int or envelope.V < 1:
+            raise ValueError("V must be a positive integer")
         if envelope.PH != payload_hash(envelope.RAW):
             raise ValueError("payload integrity mismatch")
-        existing = self._read_all()
-        address = (envelope.ID, envelope.V)
-        if any((item.ID, item.V) == address for item in existing):
-            raise ValueError(f"payload address already exists: {envelope.ID}@{envelope.V}")
         item = {
             "ID": envelope.ID,
             "V": envelope.V,
@@ -95,20 +122,33 @@ class MMAPayloadStore:
         }
         encoded = (
             json.dumps(item, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
-            + "\n"
+            + "\\n"
         ).encode("utf-8")
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("ab") as stream:
-            written = stream.write(encoded)
-            if written != len(encoded):
-                raise OSError("incomplete payload append")
-            stream.flush()
+        with self._writer_lock:
+            existing = self._read_all_unlocked()
+            address = (envelope.ID, envelope.V)
+            if any((record.ID, record.V) == address for record in existing):
+                raise ValueError(
+                    f"payload address already exists: {envelope.ID}@{envelope.V}"
+                )
+            boundary = self.path.stat().st_size if self.path.exists() else 0
+            try:
+                self._write_bytes(encoded)
+            except BaseException:
+                # Roll back only this attempted append; preserve every prior
+                # complete record even when write or flush fails mid-record.
+                with self.path.open("r+b") as stream:
+                    stream.truncate(boundary)
+                    stream.flush()
+                raise
 
     def retrieve(self, ID: str, V: int) -> PayloadEnvelope | str:
-        """Retrieve only exact (ID,V); absent ID or version returns UNKNOWN."""
-        if not ID or V < 1:
+        """Retrieve only exact (ID,V); absent or mistyped versions return UNKNOWN."""
+        if not ID or type(V) is not int or V < 1:
             return UNKNOWN
-        for item in self._read_all():
-            if item.ID == ID and item.V == V:
-                return item
+        with self._writer_lock:
+            for item in self._read_all_unlocked():
+                if item.ID == ID and item.V == V:
+                    return item
         return UNKNOWN
