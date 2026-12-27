@@ -1,4 +1,4 @@
-"""Twenty-one tests for exact MMA payload filing and persistent retrieval."""
+"""Twenty-two tests for exact MMA payload filing and persistent retrieval."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -222,6 +222,23 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.assertTrue(final_bytes.startswith(acknowledged_bytes))
         self.assertTrue(final_bytes.endswith(foreign_suffix))
         self.assertEqual(self.store.retrieve("rollback-ownership", 1), original)
+
+    def test_cr_is_not_a_jsonl_record_separator(self) -> None:
+        first = make_payload("cr-separator-first", 1, b"first")
+        second = make_payload("cr-separator-second", 1, b"second")
+        self.store.file(first)
+        self.store.file(second)
+        original = self.path.read_bytes()
+        first_lf = original.index(b"\\n")
+        cr_separated = original[:first_lf] + b"\\r" + original[first_lf + 1 :]
+        self.path.write_bytes(cr_separated)
+
+        with self.assertRaisesRegex(ValueError, "invalid payload record at line 1"):
+            self.store.retrieve("cr-separator-first", 1)
+
+        self.path.write_bytes(original)
+        self.assertEqual(self.store.retrieve("cr-separator-first", 1), first)
+        self.assertEqual(self.store.retrieve("cr-separator-second", 1), second)
 
     def test_cr_only_record_is_incomplete_until_lf_terminator(self) -> None:
         envelope = make_payload("cr-only-tail", 1, b"must wait for LF")
