@@ -35,6 +35,17 @@ def _same_file(left: Path, right: Path) -> bool:
     )
 
 
+def _lock_path_for(path: Path) -> Path:
+    """Return a cross-process lock path stable across hard-link aliases."""
+    try:
+        file_stat = path.stat()
+        identity = f"inode:{file_stat.st_dev}:{file_stat.st_ino}"
+    except OSError:
+        identity = f"path:{path.resolve()}"
+    lock_name = hashlib.sha256(identity.encode("utf-8")).hexdigest() + ".lock"
+    return Path(tempfile.gettempdir()) / "garvis-mma-payload-locks" / lock_name
+
+
 @dataclass(frozen=True)
 class PayloadEnvelope:
     """Immutable raw payload bound to one exact MMA (ID, V) address."""
@@ -86,20 +97,17 @@ class MMAPayloadStore:
             if self._writer_lock is None:
                 self._writer_lock = threading.RLock()
                 self._path_locks.append((self.path, self._writer_lock))
-        try:
-            file_stat = self.path.stat()
-            identity = f"inode:{file_stat.st_dev}:{file_stat.st_ino}"
-        except OSError:
-            identity = f"path:{resolved}"
-        lock_name = hashlib.sha256(identity.encode("utf-8")).hexdigest() + ".lock"
-        self._lock_path = Path(tempfile.gettempdir()) / "garvis-mma-payload-locks" / lock_name
+        self._lock_path = _lock_path_for(self.path)
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
         """Serialize all cooperating instances and processes for this path."""
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._lock_path.parent.mkdir(parents=True, exist_ok=True)
         with self._writer_lock:
+            # Re-evaluate after file creation so a store first opened on a
+            # missing path converges on the inode lock used by hard-link aliases.
+            self._lock_path = _lock_path_for(self.path)
+            self._lock_path.parent.mkdir(parents=True, exist_ok=True)
             with self._lock_path.open("a+b") as lock_stream:
                 fcntl.flock(lock_stream.fileno(), fcntl.LOCK_EX)
                 try:
