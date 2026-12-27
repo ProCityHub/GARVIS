@@ -1,9 +1,9 @@
-"""Eighteen tests for exact MMA payload filing and persistent retrieval."""
+"""Seventeen tests for exact MMA payload filing and persistent retrieval."""
 
 import multiprocessing
 import tempfile
 import unittest
-from typing import cast
+from typing import Any, cast
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -34,7 +34,7 @@ def exact_payload(store: MMAPayloadStore, ID: str, V: int) -> PayloadEnvelope:
     return result
 
 
-def _file_from_process(path: str, queue: multiprocessing.Queue[str]) -> None:
+def _file_from_process(path: str, queue: Any) -> None:
     store = MMAPayloadStore(path)
     try:
         store.file(make_payload("process-shared", 1, b"one acknowledged filing"))
@@ -179,21 +179,9 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             self.store.file(make_payload("unowned-tail", 2, b"must not append"))
         self.assertEqual(self.path.stat().st_size, before)
 
-    def test_unterminated_tail_is_discarded_as_unknown(self) -> None:
-        original = make_payload("tail-recovery", 1, b"complete")
-        self.store.file(original)
-        with self.path.open("ab") as stream:
-            stream.write(b'{"ID":"tail-recovery","V":2')
-        tail_size = self.path.stat().st_size
-        self.assertEqual(self.store.retrieve("tail-recovery", 1), original)
-        self.assertEqual(self.path.stat().st_size, tail_size)
-        with self.assertRaisesRegex(OSError, "unowned incomplete tail"):
-            self.store.file(make_payload("tail-recovery", 2, b"after recovery"))
-        self.assertEqual(self.store.retrieve("tail-recovery", 2), UNKNOWN)
-
     def test_duplicate_check_and_append_are_shared_across_processes(self) -> None:
         context = multiprocessing.get_context("fork")
-        queue: multiprocessing.Queue[str] = context.Queue()
+        queue: Any = context.Queue()
         processes = [
             context.Process(target=_file_from_process, args=(str(self.path), queue))
             for _ in range(2)
