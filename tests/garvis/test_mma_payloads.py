@@ -10,14 +10,13 @@ from typing import Any, cast
 from unittest.mock import patch
 
 from garvis.mma_payloads import (
-    make_payload,
     MMAPayloadStore,
     PayloadEnvelope,
-    payload_hash,
     UNKNOWN,
+    make_payload,
+    payload_hash,
 )
 from garvis.mma_records import make_record
-
 
 BLUE_731_RAW = (
     b"PROPAGATION_TEST_001\n"
