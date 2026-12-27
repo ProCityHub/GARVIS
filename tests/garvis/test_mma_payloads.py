@@ -1,16 +1,17 @@
 """Twenty-seven tests for exact MMA payload filing and persistent retrieval."""
 
-from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
 import base64
 import json
 import multiprocessing
 import os
-from pathlib import Path
 import tempfile
-from typing import Any, cast
 import unittest
-import unittest.mock
+
+from concurrent.futures import ThreadPoolExecutor
+from dataclasses import replace
+from pathlib import Path
+from typing import Any, cast
+from unittest.mock import patch
 
 from garvis.mma_payloads import (
     UNKNOWN,
@@ -133,7 +134,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
                 swapped = True
                 replacement.replace(self.path)
             return descriptor
-        with unittest.mock.patch("garvis.mma_payloads.os.open", side_effect=replace_after_open):
+        with patch("garvis.mma_payloads.os.open", side_effect=replace_after_open):
             self.assertEqual(
                 self.store.retrieve("new-inode", 1),
                 make_payload("new-inode", 1, b"new"),
