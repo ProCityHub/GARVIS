@@ -1,7 +1,7 @@
 """Twelve contract tests for exact MMA record addressing and retrieval."""
 
-from dataclasses import replace
 import unittest
+from dataclasses import replace
 
 from garvis.mma_records import (
     UNKNOWN,
