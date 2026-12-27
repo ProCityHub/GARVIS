@@ -5,7 +5,6 @@ import unittest
 from dataclasses import replace
 from pathlib import Path
 
-from garvis.mma_records import make_record
 from garvis.mma_payloads import (
     UNKNOWN,
     MMAPayloadStore,
@@ -13,6 +12,7 @@ from garvis.mma_payloads import (
     make_payload,
     payload_hash,
 )
+from garvis.mma_records import make_record
 
 
 BLUE_731_RAW = (
