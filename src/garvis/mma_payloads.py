@@ -84,7 +84,6 @@ class MMAPayloadStore:
 
     def __init__(self, path: str | Path) -> None:
         self.path = Path(path)
-        resolved = self.path.resolve()
         with self._locks_guard:
             self._writer_lock = next(
                 (
