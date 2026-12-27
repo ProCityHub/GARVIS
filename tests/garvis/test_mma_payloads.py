@@ -1,8 +1,11 @@
-"""Twenty-three tests for exact MMA payload filing and persistent retrieval."""
+"""Twenty-six tests for exact MMA payload filing and persistent retrieval."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 import multiprocessing
+import os
+import json
+import base64
 from pathlib import Path
 import tempfile
 from typing import Any, cast
@@ -34,7 +37,10 @@ def exact_payload(store: MMAPayloadStore, ID: str, V: int) -> PayloadEnvelope:
     return result
 
 
-def _file_from_process(path: str, queue: Any, tmpdir: str | None = None) -> None:
+def _file_from_process(
+    path: str, queue: Any, tmpdir: str | None = None,
+    first_read: Any = None, release_first: Any = None, second_read: Any = None,
+) -> None:
     if tmpdir is not None:
         import os
         import tempfile
@@ -42,6 +48,21 @@ def _file_from_process(path: str, queue: Any, tmpdir: str | None = None) -> None
         os.environ["TMPDIR"] = tmpdir
         tempfile.tempdir = None
     store = MMAPayloadStore(path)
+    original_read = store._read_all_unlocked
+    if first_read is not None:
+        def pause_after_read(descriptor: int) -> list[PayloadEnvelope]:
+            records = original_read(descriptor)
+            first_read.set()
+            if release_first is None or not release_first.wait(10):
+                raise TimeoutError("first writer was not released")
+            return records
+        store._read_all_unlocked = pause_after_read  # type: ignore[method-assign]
+    elif second_read is not None:
+        def signal_after_read(descriptor: int) -> list[PayloadEnvelope]:
+            records = original_read(descriptor)
+            second_read.set()
+            return records
+        store._read_all_unlocked = signal_after_read  # type: ignore[method-assign]
     try:
         store.file(make_payload("process-shared", 1, b"one acknowledged filing"))
         queue.put("filed")
@@ -79,6 +100,45 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
 
         self.assertIs(self.store._writer_lock, alias_store._writer_lock)
         self.assertFalse(hasattr(self.store, "_lock_path"))
+
+    def test_missing_file_retrieve_does_not_create_payload_file(self) -> None:
+        self.assertEqual(self.store.retrieve("not-created", 1), UNKNOWN)
+        self.assertFalse(self.path.exists())
+
+    def test_retrieve_works_with_read_only_file_permissions(self) -> None:
+        envelope = make_payload("read-only", 1, b"readable")
+        self.store.file(envelope)
+        self.path.chmod(0o444)
+        try:
+            self.assertEqual(self.store.retrieve("read-only", 1), envelope)
+        finally:
+            self.path.chmod(0o600)
+
+    def test_path_replacement_during_open_retries_current_inode(self) -> None:
+        self.store.file(make_payload("old-inode", 1, b"old"))
+        replacement = self.path.with_name("replacement.jsonl")
+        raw = b"new"
+        record = {
+            "ID": "new-inode", "V": 1,
+            "RAW": base64.b64encode(raw).decode("ascii"),
+            "PH": calculate_payload_hash(raw),
+        }
+        replacement.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\\n")
+        original_open = os.open
+        swapped = False
+        def replace_after_open(path: Any, flags: int, *args: Any) -> int:
+            nonlocal swapped
+            descriptor = original_open(path, flags, *args)
+            if Path(path) == self.path and not swapped:
+                swapped = True
+                replacement.replace(self.path)
+            return descriptor
+        with unittest.mock.patch("garvis.mma_payloads.os.open", side_effect=replace_after_open):
+            self.assertEqual(
+                self.store.retrieve("new-inode", 1),
+                make_payload("new-inode", 1, b"new"),
+            )
+        self.assertTrue(swapped)
 
     def test_payload_hash_detects_modification(self) -> None:
         envelope = make_payload("hash-test", 1, b"original")
@@ -301,6 +361,36 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             self.store.retrieve("process-shared", 1),
             make_payload("process-shared", 1, b"one acknowledged filing"),
         )
+
+    def test_tmpdir_duplicate_filing_is_serialized_with_forced_overlap(self) -> None:
+        context = multiprocessing.get_context("fork")
+        queue: Any = context.Queue()
+        first_read = context.Event()
+        release_first = context.Event()
+        second_read = context.Event()
+        tmpdirs = [str(self.path.parent / "tmp-a"), str(self.path.parent / "tmp-b")]
+        for tmpdir in tmpdirs:
+            Path(tmpdir).mkdir()
+        first = context.Process(
+            target=_file_from_process,
+            args=(str(self.path), queue, tmpdirs[0], first_read, release_first, None),
+        )
+        second = context.Process(
+            target=_file_from_process,
+            args=(str(self.path), queue, tmpdirs[1], None, None, second_read),
+        )
+        first.start()
+        self.assertTrue(first_read.wait(5), "first writer did not reach read phase")
+        second.start()
+        self.assertFalse(second_read.wait(0.5), "second writer bypassed inode lock")
+        release_first.set()
+        first.join(timeout=10)
+        second.join(timeout=10)
+        self.assertEqual(first.exitcode, 0)
+        self.assertEqual(second.exitcode, 0)
+        outcomes = [queue.get(timeout=2) for _ in range(2)]
+        self.assertCountEqual(outcomes, ["filed", "duplicate"])
+        self.assertTrue(second_read.is_set())
 
     def test_process_duplicate_filing_ignores_different_tmpdirs(self) -> None:
         context = multiprocessing.get_context("fork")
