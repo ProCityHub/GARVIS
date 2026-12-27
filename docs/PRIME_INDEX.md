@@ -19,6 +19,11 @@ call) · **Not supported** (tested, failed, kept) · **Hypothesis**
 
 ## 1. Canonical mathematics (the law everything hangs from)
 
+
+## Directive Library register
+
+Canonical register: [DIRECTIVE_LIBRARY.md](DIRECTIVE_LIBRARY.md) (merged PR #227, 2026-12-27). Master directive first files: [directives/MASTER_DIRECTIVE.md](directives/MASTER_DIRECTIVE.md) (PR #228, proposed). This index remains the one index; the register points to original directive sources, it does not replace them.
+
 - Lattice Law: `C = O · A^α · B^β`, `α = 1/φ`, `β = 1/φ²`,
   `α + β = 1`, finite strictly positive O/A/B. Arithmetic identities
   verified; empirical application **Hypothesis** under test.
