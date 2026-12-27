@@ -93,7 +93,9 @@ class MMAPayloadStore:
             self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._writer_lock:
             while True:
-                flags = os.O_RDWR | os.O_APPEND | (os.O_CREAT if create else 0)
+                flags = (
+                    os.O_RDWR | os.O_APPEND | os.O_CREAT if create else os.O_RDONLY
+                )
                 try:
                     descriptor = os.open(self.path, flags, 0o600)
                 except FileNotFoundError:
