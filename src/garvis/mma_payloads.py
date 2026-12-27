@@ -62,6 +62,8 @@ class MMAPayloadStore:
                     continue
                 try:
                     item = json.loads(line)
+                    if not isinstance(item, dict):
+                        raise ValueError("payload record must be a JSON object")
                     raw = base64.b64decode(item["RAW"], validate=True)
                     envelope = PayloadEnvelope(
                         ID=item["ID"], V=item["V"], RAW=raw, PH=item["PH"]

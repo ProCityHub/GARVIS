@@ -1,20 +1,30 @@
+from typing import cast
+
 import pytest
 
 from garvis.mma_records import MMARecordIndex, UNKNOWN, make_record
 
 
-def _record(**overrides):
-    values = {
-        "ID": "record-1",
-        "C": ("north",),
-        "K": "class-a",
-        "S": "active",
-        "V": 1,
-        "SRC": "source-a",
-        "P": ("origin-a",),
-    }
-    values.update(overrides)
-    return make_record(**values)
+def _record(
+    *,
+    ID: str = "record-1",
+    C: tuple[str, ...] | list[str] | None = ("north",),
+    K: str = "class-a",
+    S: str = "active",
+    V: int = 1,
+    SRC: str = "source-a",
+    P: tuple[str, ...] | list[str] = ("origin-a",),
+):
+    # Keep list inputs intact at runtime so MMARecord snapshots them before storage.
+    return make_record(
+        ID=ID,
+        C=cast(tuple[str, ...] | None, C),
+        K=K,
+        S=S,
+        V=V,
+        SRC=SRC,
+        P=cast(tuple[str, ...], P),
+    )
 
 
 def test_list_metadata_is_snapshotted_before_storage_and_digest():

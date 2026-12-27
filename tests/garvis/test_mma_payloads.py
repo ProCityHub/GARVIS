@@ -1,9 +1,9 @@
 """Twelve tests for exact MMA payload filing and persistent retrieval."""
 
-import tempfile
-import unittest
 from dataclasses import replace
 from pathlib import Path
+import tempfile
+import unittest
 
 from garvis.mma_payloads import (
     MMAPayloadStore,
