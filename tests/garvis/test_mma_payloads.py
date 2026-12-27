@@ -1,4 +1,4 @@
-"""Seventeen tests for exact MMA payload filing and persistent retrieval."""
+"""Eighteen tests for exact MMA payload filing and persistent retrieval."""
 
 import multiprocessing
 import tempfile
@@ -164,6 +164,33 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             self.store.retrieve("partial-failure", 2),
             make_payload("partial-failure", 2, b"recovered"),
         )
+
+    def test_rollback_refuses_to_truncate_unowned_suffix(self) -> None:
+        original = make_payload("rollback-ownership", 1, b"acknowledged")
+        self.store.file(original)
+        acknowledged_bytes = self.path.read_bytes()
+        attempted = make_payload("rollback-ownership", 2, b"partial")
+        foreign_suffix = b"external-writer-bytes"
+
+        def append_with_foreign_suffix(encoded: bytes) -> None:
+            with self.path.open("ab") as stream:
+                stream.write(encoded[: max(1, len(encoded) // 2)])
+                stream.flush()
+            with self.path.open("ab") as stream:
+                stream.write(foreign_suffix)
+                stream.flush()
+            raise OSError("injected failure with unowned suffix")
+
+        with patch.object(
+            self.store, "_write_bytes", side_effect=append_with_foreign_suffix
+        ):
+            with self.assertRaisesRegex(OSError, "append rollback refused"):
+                self.store.file(attempted)
+
+        final_bytes = self.path.read_bytes()
+        self.assertTrue(final_bytes.startswith(acknowledged_bytes))
+        self.assertTrue(final_bytes.endswith(foreign_suffix))
+        self.assertEqual(self.store.retrieve("rollback-ownership", 1), original)
 
     def test_unowned_incomplete_tail_is_never_truncated_or_appended(self) -> None:
         original = make_payload("unowned-tail", 1, b"complete")
