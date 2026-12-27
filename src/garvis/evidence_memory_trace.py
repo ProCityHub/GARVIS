@@ -39,7 +39,7 @@ class PropagationEvidence:
     destination: str
 
     def __post_init__(self) -> None:
-                object.__setattr__(self, "DIFF", tuple(self.DIFF))
+                if isinstance(self.DIFF, list): object.__setattr__(self, "DIFF", tuple(self.DIFF))
         if not isinstance(self.ID, str) or not self.ID.strip():
             raise ValueError("ID must be a non-empty string")
         if type(self.V) is not int or self.V < 1:
@@ -50,7 +50,7 @@ class PropagationEvidence:
         for name in ("RAW_PRE", "PREDICT", "RAW_POST"):
             if not isinstance(getattr(self, name), bytes):
                 raise TypeError(f"{name} must be immutable bytes")
-        if not self.DIFF or any(not item.strip() for item in self.DIFF):
+        if not isinstance(self.DIFF, tuple) or not self.DIFF or any(not isinstance(item, str) or not item.strip() for item in self.DIFF):
             raise ValueError("DIFF must preserve at least one explicit comparison")
         if not self.CONTRADICTION.strip():
             raise ValueError("CONTRADICTION must be preserved explicitly")
@@ -117,10 +117,11 @@ class EvidenceMemoryTrace:
         )
         completed = complete_redirection(proposed)
 
-        # The canonical index rejects duplicates before the trace payload maps change.
-        self._index.add(record)
+        if self._index.retrieve(evidence.ID, evidence.V) != UNKNOWN:
+            raise ValueError("already exists")
         self._evidence[address] = evidence
         self._routes[address] = completed
+        self._index.add(record)
         return record
 
     def retrieve(self, ID: str, V: int) -> EvidenceReceipt | str:
