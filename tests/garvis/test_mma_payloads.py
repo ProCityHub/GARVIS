@@ -124,7 +124,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             "RAW": base64.b64encode(raw).decode("ascii"),
             "PH": calculate_payload_hash(raw),
         }
-        replacement.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\\n")
+        replacement.write_text(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
         original_open = os.open
         swapped = False
         def replace_after_open(path: Any, flags: int, *args: Any) -> int:
