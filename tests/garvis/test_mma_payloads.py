@@ -1,20 +1,20 @@
 """Nineteen tests for exact MMA payload filing and persistent retrieval."""
 
-import multiprocessing
-import tempfile
-import unittest
-import unittest.mock
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
+import multiprocessing
 from pathlib import Path
+import tempfile
 from typing import Any, cast
+import unittest
+import unittest.mock
 
 from garvis.mma_payloads import (
+    UNKNOWN,
     MMAPayloadStore,
     PayloadEnvelope,
-    UNKNOWN,
     make_payload,
-    payload_hash,
+    payload_hash as calculate_payload_hash,
 )
 from garvis.mma_records import make_record
 
@@ -63,6 +63,16 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         retrieved = exact_payload(self.store, "raw-exact", 1)
         self.assertEqual(retrieved.RAW, raw)
 
+    def test_hardlink_paths_share_writer_and_process_lock(self) -> None:
+        self.store.file(make_payload("hardlink-lock", 1, b"shared inode"))
+        alias = self.path.with_name("hardlink-alias.jsonl")
+        alias.hardlink_to(self.path)
+
+        alias_store = MMAPayloadStore(alias)
+
+        self.assertIs(self.store._writer_lock, alias_store._writer_lock)
+        self.assertEqual(self.store._lock_path, alias_store._lock_path)
+
     def test_payload_hash_detects_modification(self) -> None:
         envelope = make_payload("hash-test", 1, b"original")
         with self.assertRaises(ValueError):
@@ -75,7 +85,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             V=1, SRC="test", P=("captured",),
         )
         self.assertNotEqual(envelope.PH, metadata.H)
-        self.assertEqual(envelope.PH, payload_hash(envelope.RAW))
+        self.assertEqual(envelope.PH, calculate_payload_hash(envelope.RAW))
 
     def test_exact_id_and_version_retrieval(self) -> None:
         envelope = make_payload("exact-address", 2, b"version two")
@@ -212,6 +222,23 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.assertTrue(final_bytes.endswith(foreign_suffix))
         self.assertEqual(self.store.retrieve("rollback-ownership", 1), original)
 
+    def test_cr_only_record_is_incomplete_until_lf_terminator(self) -> None:
+        envelope = make_payload("cr-only-tail", 1, b"must wait for LF")
+        self.store.file(envelope)
+        complete_record = self.path.read_bytes()
+        self.path.write_bytes(complete_record[:-1] + b"\\r")
+        incomplete_size = self.path.stat().st_size
+
+        self.assertEqual(self.store.retrieve("cr-only-tail", 1), UNKNOWN)
+        self.assertEqual(self.path.stat().st_size, incomplete_size)
+        with self.assertRaisesRegex(OSError, "unowned incomplete tail"):
+            self.store.file(make_payload("cr-only-tail", 2, b"no unsafe append"))
+        self.assertEqual(self.path.stat().st_size, incomplete_size)
+
+        with self.path.open("ab") as stream:
+            stream.write(b"\\n")
+        self.assertEqual(self.store.retrieve("cr-only-tail", 1), envelope)
+
     def test_unowned_incomplete_tail_is_never_truncated_or_appended(self) -> None:
         original = make_payload("unowned-tail", 1, b"complete")
         self.store.file(original)
@@ -260,7 +287,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         retrieved = exact_payload(self.store, "PROPAGATION_TEST_001", 1)
         self.assertEqual(retrieved.ID, "PROPAGATION_TEST_001")
         self.assertEqual(retrieved.V, 1)
-        self.assertEqual(retrieved.PH, payload_hash(BLUE_731_RAW))
+        self.assertEqual(retrieved.PH, calculate_payload_hash(BLUE_731_RAW))
         self.assertEqual(retrieved.PH, envelope.PH)
         self.assertEqual(self.store.file_location(), str(self.path))
 
