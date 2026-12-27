@@ -2,8 +2,8 @@
 
 import tempfile
 import unittest
-from pathlib import Path
 from dataclasses import replace
+from pathlib import Path
 
 from garvis.mma_records import make_record
 from garvis.mma_payloads import (
