@@ -183,7 +183,7 @@ class MMAPayloadStore:
                 "append rollback refused: file tail is not exclusively owned "
                 "by this attempted append"
             )
-        if len(suffix) == len(encoded) or suffix.endswith(b"\\n"):
+        if len(suffix) == len(encoded) or suffix.endswith(b"\n"):
             raise OSError(
                 "append rollback refused: complete record may already be durable"
             )
@@ -217,7 +217,7 @@ class MMAPayloadStore:
             boundary = os.lseek(descriptor, 0, os.SEEK_END)
             if boundary:
                 os.lseek(descriptor, -1, os.SEEK_END)
-                if os.read(descriptor, 1) != b"\\n":
+                if os.read(descriptor, 1) != b"\n":
                     raise OSError(
                         "unowned incomplete tail; refusing append or truncation"
                     )
