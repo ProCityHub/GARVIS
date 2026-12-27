@@ -7,12 +7,14 @@ raw bytes to one record version. PH is payload integrity evidence, not truth.
 from __future__ import annotations
 
 import base64
+import fcntl
 import hashlib
 import json
 import threading
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Final
+from typing import Final, Iterator
 
 UNKNOWN: Final[str] = "UNKNOWN"
 
@@ -58,22 +60,30 @@ class MMAPayloadStore:
         key = str(self.path.resolve())
         with self._locks_guard:
             self._writer_lock = self._path_locks.setdefault(key, threading.RLock())
+        self._lock_path = self.path.with_name(self.path.name + ".lock")
+
+    @contextmanager
+    def _locked(self) -> Iterator[None]:
+        """Serialize all cooperating instances and processes for this path."""
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        with self._writer_lock:
+            with self._lock_path.open("a+b") as lock_stream:
+                fcntl.flock(lock_stream.fileno(), fcntl.LOCK_EX)
+                try:
+                    yield
+                finally:
+                    fcntl.flock(lock_stream.fileno(), fcntl.LOCK_UN)
 
     def _read_all_unlocked(self) -> list[PayloadEnvelope]:
         if not self.path.exists():
             return []
         data = self.path.read_bytes()
-        # A JSONL record is complete only when terminated by a newline.
-        # Discard an unterminated tail; never let it poison earlier records.
-        if data and not data.endswith(b"\n"):
-            boundary = data.rfind(b"\n") + 1
-            with self.path.open("r+b") as stream:
-                stream.truncate(boundary)
-                stream.flush()
-            data = data[:boundary]
-
+        # An unterminated tail is not a committed JSONL record. Reads leave it
+        # untouched: only the append operation that wrote a known byte suffix
+        # may roll that suffix back after its own failed write/flush.
+        complete_length = len(data) if not data or data.endswith(b"\n") else data.rfind(b"\n") + 1
         records: list[PayloadEnvelope] = []
-        for line_number, line in enumerate(data.splitlines(), start=1):
+        for line_number, line in enumerate(data[:complete_length].splitlines(), start=1):
             if not line.strip():
                 continue
             try:
@@ -87,14 +97,12 @@ class MMAPayloadStore:
                     ID=item["ID"], V=item["V"], RAW=raw, PH=item["PH"]
                 )
             except (KeyError, TypeError, ValueError, json.JSONDecodeError) as exc:
-                raise ValueError(
-                    f"invalid payload record at line {line_number}"
-                ) from exc
+                raise ValueError(f"invalid payload record at line {line_number}") from exc
             records.append(envelope)
         return records
 
     def _read_all(self) -> list[PayloadEnvelope]:
-        with self._writer_lock:
+        with self._locked():
             return self._read_all_unlocked()
 
     def _write_bytes(self, encoded: bytes) -> None:
@@ -102,6 +110,22 @@ class MMAPayloadStore:
             written = stream.write(encoded)
             if written != len(encoded):
                 raise OSError("incomplete payload append")
+            stream.flush()
+
+    def _rollback_owned_append(self, boundary: int, encoded: bytes) -> None:
+        """Truncate only the exact suffix written by this failed append."""
+        with self.path.open("r+b") as stream:
+            stream.seek(0)
+            current = stream.read()
+            prefix, suffix = current[:boundary], current[boundary:]
+            if len(prefix) != boundary or suffix != encoded[: len(suffix)]:
+                raise OSError(
+                    "append rollback refused: file tail is not exclusively owned "
+                    "by this attempted append"
+                )
+            if len(suffix) > len(encoded):
+                raise OSError("append rollback refused: unexpected bytes after boundary")
+            stream.truncate(boundary)
             stream.flush()
 
     def file_location(self) -> str:
@@ -124,8 +148,14 @@ class MMAPayloadStore:
             json.dumps(item, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
             + "\n"
         ).encode("utf-8")
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self._writer_lock:
+        with self._locked():
+            if self.path.exists() and self.path.stat().st_size:
+                with self.path.open("rb") as stream:
+                    stream.seek(-1, 2)
+                    if stream.read(1) != b"\n":
+                        raise OSError(
+                            "unowned incomplete tail; refusing append or truncation"
+                        )
             existing = self._read_all_unlocked()
             address = (envelope.ID, envelope.V)
             if any((record.ID, record.V) == address for record in existing):
@@ -136,18 +166,14 @@ class MMAPayloadStore:
             try:
                 self._write_bytes(encoded)
             except BaseException:
-                # Roll back only this attempted append; preserve every prior
-                # complete record even when write or flush fails mid-record.
-                with self.path.open("r+b") as stream:
-                    stream.truncate(boundary)
-                    stream.flush()
+                self._rollback_owned_append(boundary, encoded)
                 raise
 
     def retrieve(self, ID: str, V: int) -> PayloadEnvelope | str:
         """Retrieve only exact (ID,V); absent or mistyped versions return UNKNOWN."""
         if not ID or type(V) is not int or V < 1:
             return UNKNOWN
-        with self._writer_lock:
+        with self._locked():
             for item in self._read_all_unlocked():
                 if item.ID == ID and item.V == V:
                     return item
