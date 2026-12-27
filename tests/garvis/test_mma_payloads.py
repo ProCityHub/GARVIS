@@ -1,4 +1,4 @@
-"""Eighteen tests for exact MMA payload filing and persistent retrieval."""
+"""Nineteen tests for exact MMA payload filing and persistent retrieval."""
 
 import multiprocessing
 import tempfile
@@ -164,6 +164,26 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
             self.store.retrieve("partial-failure", 2),
             make_payload("partial-failure", 2, b"recovered"),
         )
+
+    def test_complete_record_after_flush_failure_is_not_truncated(self) -> None:
+        original = make_payload("flush-ambiguous", 1, b"acknowledged")
+        self.store.file(original)
+        attempted = make_payload("flush-ambiguous", 2, b"complete but flush failed")
+
+        def write_complete_then_fail(encoded: bytes) -> None:
+            with self.path.open("ab") as stream:
+                stream.write(encoded)
+                stream.flush()
+            raise OSError("injected flush failure after complete record bytes")
+
+        with patch.object(
+            self.store, "_write_bytes", side_effect=write_complete_then_fail
+        ):
+            with self.assertRaisesRegex(OSError, "complete record may already be durable"):
+                self.store.file(attempted)
+
+        self.assertEqual(self.store.retrieve("flush-ambiguous", 1), original)
+        self.assertEqual(self.store.retrieve("flush-ambiguous", 2), attempted)
 
     def test_rollback_refuses_to_truncate_unowned_suffix(self) -> None:
         original = make_payload("rollback-ownership", 1, b"acknowledged")
