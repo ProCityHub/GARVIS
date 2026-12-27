@@ -1,4 +1,4 @@
-"""Twelve tests for exact MMA payload filing and persistent retrieval."""
+"""Fifteen tests for exact MMA payload filing and persistent retrieval."""
 
 import tempfile
 import unittest
