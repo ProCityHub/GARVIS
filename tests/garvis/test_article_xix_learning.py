@@ -1,4 +1,4 @@
-""""Synthetic fixtures test persistence; not empirical evidence."""
+"""Synthetic fixtures test persistence; not empirical evidence."""
 
 import pytest
 
