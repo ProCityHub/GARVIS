@@ -23,6 +23,13 @@ BLUE_731_RAW = (
 )
 
 
+def exact_payload(store: MMAPayloadStore, ID: str, V: int) -> PayloadEnvelope:
+    result = store.retrieve(ID, V)
+    if not isinstance(result, PayloadEnvelope):
+        raise AssertionError(f"expected exact payload {ID}@{V}, received {result}")
+    return result
+
+
 class MMAPayloadPersistenceTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
@@ -40,8 +47,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
     def test_raw_bytes_are_preserved_without_normalization(self) -> None:
         raw = b"Line 1\r\nline 2  \n"
         self.store.file(make_payload("raw-exact", 1, raw))
-        retrieved = self.store.retrieve("raw-exact", 1)
-        self.assertIsInstance(retrieved, PayloadEnvelope)
+        retrieved = exact_payload(self.store, "raw-exact", 1)
         self.assertEqual(retrieved.RAW, raw)
 
     def test_payload_hash_detects_modification(self) -> None:
@@ -96,8 +102,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
     def test_blue_731_text_deviation_payload_is_filed_exactly(self) -> None:
         envelope = make_payload("PROPAGATION_TEST_001", 1, BLUE_731_RAW)
         self.store.file(envelope)
-        retrieved = self.store.retrieve("PROPAGATION_TEST_001", 1)
-        self.assertIsInstance(retrieved, PayloadEnvelope)
+        retrieved = exact_payload(self.store, "PROPAGATION_TEST_001", 1)
         self.assertEqual(retrieved.RAW, BLUE_731_RAW)
         self.assertIn(b"Source: TEXT", retrieved.RAW)
         self.assertNotIn(b"Source: LIVE", retrieved.RAW)
@@ -105,8 +110,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
     def test_blue_731_exact_id_retrieval_has_integrity_receipt(self) -> None:
         envelope = make_payload("PROPAGATION_TEST_001", 1, BLUE_731_RAW)
         self.store.file(envelope)
-        retrieved = self.store.retrieve("PROPAGATION_TEST_001", 1)
-        self.assertIsInstance(retrieved, PayloadEnvelope)
+        retrieved = exact_payload(self.store, "PROPAGATION_TEST_001", 1)
         self.assertEqual(retrieved.ID, "PROPAGATION_TEST_001")
         self.assertEqual(retrieved.V, 1)
         self.assertEqual(retrieved.PH, payload_hash(BLUE_731_RAW))
