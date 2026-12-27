@@ -38,6 +38,15 @@ class MMARecord:
     P: tuple[str, ...]
 
     def __post_init__(self) -> None:
+        # Snapshot mutable caller-owned lists before hashing or storage.
+        if isinstance(self.C, list):
+            object.__setattr__(self, "C", tuple(self.C))
+        if isinstance(self.P, list):
+            object.__setattr__(self, "P", tuple(self.P))
+        if self.C is not None and not isinstance(self.C, tuple):
+            raise TypeError("C must be an opaque tuple of strings or None")
+        if not isinstance(self.P, tuple):
+            raise TypeError("P must be a tuple of strings")
         if not self.ID.strip():
             raise ValueError("ID must not be empty")
         if self.C is not None and any(not isinstance(item, str) for item in self.C):
@@ -46,7 +55,7 @@ class MMARecord:
             raise ValueError("K must not be empty")
         if not self.S.strip():
             raise ValueError("S must not be empty")
-        if self.V < 1:
+        if type(self.V) is not int or self.V < 1:
             raise ValueError("V must be a positive integer")
         if not self.SRC.strip():
             raise ValueError("SRC must not be empty")
@@ -153,7 +162,7 @@ class MMARecordIndex:
 
     def retrieve(self, ID: str, V: int) -> MMARecord | str:
         """Retrieve only the exact (ID, V) address, otherwise return UNKNOWN."""
-        if not ID or V < 1:
+        if not ID or type(V) is not int or V < 1:
             return UNKNOWN
         return self._records.get((ID, V), UNKNOWN)
 
