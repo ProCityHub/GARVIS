@@ -124,6 +124,10 @@ class MMAPayloadStore:
                     "append rollback refused: file tail is not exclusively owned "
                     "by this attempted append"
                 )
+            if len(suffix) == len(encoded) or suffix.endswith(b"\\n"):
+                raise OSError(
+                    "append rollback refused: complete record may already be durable"
+                )
             if len(suffix) > len(encoded):
                 raise OSError("append rollback refused: unexpected bytes after boundary")
             stream.truncate(boundary)
