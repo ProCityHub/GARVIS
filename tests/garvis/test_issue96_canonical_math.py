@@ -62,7 +62,7 @@ def test_lattice_c_at_two_two_two_is_four() -> None:
 def test_lattice_c_rejects_non_positive_inputs(value: float) -> None:
     """The stated domain O, A, B > 0 is enforced for each argument."""
     for args in [(value, 2.0, 2.0), (2.0, value, 2.0), (2.0, 2.0, value)]:
-        with pytest.raises(ValueError, match="must be positive"):
+        with pytest.raises(ValueError, match="positive finite"):
             lattice_c(*args)
 
 
