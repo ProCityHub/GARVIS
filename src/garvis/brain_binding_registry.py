@@ -15,7 +15,7 @@ Architectural layers:
 
 3. Outer Octant Guardian Ring:
    Eight Angel-Class capability guardians with independent Brain
-   Engines, no council vote, and no self-authorization.
+   Engines, no consensus-record participation, and no self-authorization.
 
 Angel names are symbolic organizational labels. They do not establish
 supernatural identity, divine authority, consciousness, invulnerability,
@@ -60,7 +60,7 @@ class BrainBinding:
     heartbeat_registered: bool
     memory_policy: str
     governance_policy: str
-    council_vote: bool
+    consensus_record_participant: bool
     protected_action_gate: bool
     external_action_authority: bool
     truth_authority: bool
@@ -156,7 +156,7 @@ def build_default_registry() -> tuple[BrainBinding, ...]:
                 heartbeat_registered=True,
                 memory_policy="BOUNDED_COUNCIL_MEMORY",
                 governance_policy="DELIBERATIVE_NO_EXECUTION",
-                council_vote=True,
+                consensus_record_participant=True,
                 protected_action_gate=True,
                 external_action_authority=False,
                 truth_authority=False,
@@ -176,7 +176,7 @@ def build_default_registry() -> tuple[BrainBinding, ...]:
                 governance_policy=(
                     "OUTER_OCTANT_NO_SELF_AUTHORIZATION"
                 ),
-                council_vote=False,
+                consensus_record_participant=False,
                 protected_action_gate=True,
                 external_action_authority=False,
                 truth_authority=False,
@@ -264,14 +264,14 @@ def validate_registry(
             "no binding may possess automatic truth authority"
         )
 
-    if not all(member.council_vote for member in council):
+    if not all(member.consensus_record_participant for member in council):
         raise ValueError(
             "operational council roles must be deliberative"
         )
 
-    if any(member.council_vote for member in angels):
+    if any(member.consensus_record_participant for member in angels):
         raise ValueError(
-            "Angel-Class guardians cannot vote in council"
+            "Angel-Class guardians cannot be consensus-record participants"
         )
 
     council_roles = {member.role for member in council}
@@ -327,8 +327,8 @@ def registry_status(
             int(member.external_execution_default)
             for member in HERITAGE_COUNCIL
         ),
-        "angel_council_vote_count": sum(
-            int(member.council_vote)
+        "angel_consensus_record_participant_count": sum(
+            int(member.consensus_record_participant)
             for member in angels
         ),
         "external_action_authority_count": sum(

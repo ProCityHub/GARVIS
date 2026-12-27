@@ -48,7 +48,7 @@ def test_report_never_grants_operational_authority(tmp_path):
     assert mirrors["safety"] is MirrorState.UNKNOWN
 
 
-def test_angels_participate_without_council_vote(tmp_path):
+def test_angels_participate_without_consensus_record(tmp_path):
     registry = build_default_registry()
     supervisor = FullAgentHeartbeatSupervisor(
         tmp_path,
@@ -60,7 +60,7 @@ def test_angels_participate_without_council_vote(tmp_path):
     angels = tuple(binding for binding in registry if binding.kind is BindingKind.ANGEL)
 
     assert len(angels) == 8
-    assert all(binding.council_vote is False for binding in angels)
+    assert all(binding.consensus_record_participant is False for binding in angels)
     assert report.angel_participation_count == 8
 
 
