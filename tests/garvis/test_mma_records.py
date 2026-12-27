@@ -92,8 +92,11 @@ class MMARecordAddressingTests(unittest.TestCase):
         self.assertTrue(verify_integrity(item))
         changed = replace(item, S="verified")
         self.assertFalse(verify_integrity(changed))
-        self.assertIn("integrity", verify_integrity.__doc__.lower())
-        self.assertIn("truth", verify_integrity.__doc__.lower())
+        doc = verify_integrity.__doc__
+        self.assertIsNotNone(doc)
+        if doc is not None:
+            self.assertIn("integrity", doc.lower())
+            self.assertIn("truth", doc.lower())
 
     def test_propagation_order_is_preserved(self) -> None:
         provenance = ("RAW_PRE", "PREDICT", "ACT", "RAW_POST", "DIFF")
