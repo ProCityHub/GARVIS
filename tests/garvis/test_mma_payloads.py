@@ -3,10 +3,10 @@
 import multiprocessing
 import tempfile
 import unittest
-from typing import Any, cast
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
+from typing import Any, cast
 from unittest.mock import patch
 
 from garvis.mma_payloads import (
