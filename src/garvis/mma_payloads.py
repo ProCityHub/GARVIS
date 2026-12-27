@@ -60,7 +60,8 @@ class MMAPayloadStore:
         key = str(self.path.resolve())
         with self._locks_guard:
             self._writer_lock = self._path_locks.setdefault(key, threading.RLock())
-        self._lock_path = self.path.with_name(self.path.name + ".lock")
+        canonical_path = Path(key)
+        self._lock_path = canonical_path.with_name(canonical_path.name + ".lock")
 
     @contextmanager
     def _locked(self) -> Iterator[None]:
