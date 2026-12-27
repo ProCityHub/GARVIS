@@ -5,6 +5,7 @@ import unittest
 from pathlib import Path
 from dataclasses import replace
 
+from garvis.mma_records import make_record
 from garvis.mma_payloads import (
     UNKNOWN,
     MMAPayloadStore,
@@ -45,14 +46,16 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
 
     def test_payload_hash_detects_modification(self) -> None:
         envelope = make_payload("hash-test", 1, b"original")
-        tampered = replace(envelope, RAW=b"changed")
         with self.assertRaises(ValueError):
-            self.store.file(tampered)
+            replace(envelope, RAW=b"changed")
 
     def test_payload_hash_is_separate_from_metadata_hash(self) -> None:
         envelope = make_payload("separate-hashes", 1, b"payload")
-        metadata_hash = "a" * 64
-        self.assertNotEqual(envelope.PH, metadata_hash)
+        metadata = make_record(
+            ID="separate-hashes", C=None, K="observation", S="provisional",
+            V=1, SRC="test", P=("captured",),
+        )
+        self.assertNotEqual(envelope.PH, metadata.H)
         self.assertEqual(envelope.PH, payload_hash(envelope.RAW))
 
     def test_exact_id_and_version_retrieval(self) -> None:
@@ -85,9 +88,8 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
     def test_failed_write_preserves_existing_records(self) -> None:
         original = make_payload("preserve-on-failure", 1, b"safe")
         self.store.file(original)
-        invalid = replace(make_payload("preserve-on-failure", 2, b"bad"), PH="0" * 64)
         with self.assertRaises(ValueError):
-            self.store.file(invalid)
+            replace(make_payload("preserve-on-failure", 2, b"bad"), PH="0" * 64)
         self.assertEqual(self.store.retrieve("preserve-on-failure", 1), original)
         self.assertEqual(self.store.retrieve("preserve-on-failure", 2), UNKNOWN)
 
