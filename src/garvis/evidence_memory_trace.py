@@ -118,7 +118,7 @@ class EvidenceMemoryTrace:
         )
         completed = complete_redirection(proposed)
 
-        if self._index.retrieve(evidence.ID, evidence.V) != UNKNOWN:
+        if any(a[0] == evidence.ID and a[1] >= evidence.V for a in self._index.addresses()):
             raise ValueError("already exists")
         self._evidence[address] = evidence
         self._routes[address] = completed
