@@ -1,8 +1,9 @@
-"""Sixteen tests for exact MMA payload filing and persistent retrieval."""
+"""Eighteen tests for exact MMA payload filing and persistent retrieval."""
 
 import multiprocessing
 import tempfile
 import unittest
+from typing import cast
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from pathlib import Path
@@ -131,10 +132,11 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
     def test_version_requires_exact_int(self) -> None:
         for version in (True, 1.0, 1.5):
             with self.subTest(version=version):
+                version_arg = cast(int, version)
                 with self.assertRaises(ValueError):
-                    make_payload("strict-version", version, b"raw")
+                    make_payload("strict-version", version_arg, b"raw")
                 self.assertEqual(
-                    self.store.retrieve("strict-version", version), UNKNOWN
+                    self.store.retrieve("strict-version", version_arg), UNKNOWN
                 )
 
     def test_partial_append_failure_rolls_back_and_store_recovers(self) -> None:
