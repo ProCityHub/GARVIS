@@ -1,4 +1,4 @@
-"""Twenty-two tests for exact MMA payload filing and persistent retrieval."""
+"""Twenty-three tests for exact MMA payload filing and persistent retrieval."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -34,7 +34,13 @@ def exact_payload(store: MMAPayloadStore, ID: str, V: int) -> PayloadEnvelope:
     return result
 
 
-def _file_from_process(path: str, queue: Any) -> None:
+def _file_from_process(path: str, queue: Any, tmpdir: str | None = None) -> None:
+    if tmpdir is not None:
+        import os
+        import tempfile
+
+        os.environ["TMPDIR"] = tmpdir
+        tempfile.tempdir = None
     store = MMAPayloadStore(path)
     try:
         store.file(make_payload("process-shared", 1, b"one acknowledged filing"))
@@ -72,7 +78,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         alias_store = MMAPayloadStore(alias)
 
         self.assertIs(self.store._writer_lock, alias_store._writer_lock)
-        self.assertEqual(self.store._lock_path, alias_store._lock_path)
+        self.assertFalse(hasattr(self.store, "_lock_path"))
 
     def test_payload_hash_detects_modification(self) -> None:
         envelope = make_payload("hash-test", 1, b"original")
@@ -282,6 +288,32 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         processes = [
             context.Process(target=_file_from_process, args=(str(self.path), queue))
             for _ in range(2)
+        ]
+        for process in processes:
+            process.start()
+        for process in processes:
+            process.join(timeout=10)
+            self.assertEqual(process.exitcode, 0)
+
+        outcomes = [queue.get(timeout=2) for _ in processes]
+        self.assertCountEqual(outcomes, ["filed", "duplicate"])
+        self.assertEqual(
+            self.store.retrieve("process-shared", 1),
+            make_payload("process-shared", 1, b"one acknowledged filing"),
+        )
+
+    def test_process_duplicate_filing_ignores_different_tmpdirs(self) -> None:
+        context = multiprocessing.get_context("fork")
+        queue: Any = context.Queue()
+        tmpdirs = [str(self.path.parent / "tmp-a"), str(self.path.parent / "tmp-b")]
+        for tmpdir in tmpdirs:
+            Path(tmpdir).mkdir()
+        processes = [
+            context.Process(
+                target=_file_from_process,
+                args=(str(self.path), queue, tmpdir),
+            )
+            for tmpdir in tmpdirs
         ]
         for process in processes:
             process.start()
