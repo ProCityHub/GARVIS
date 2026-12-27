@@ -64,3 +64,20 @@ def test_untrusted_flag_holds_state(tmp_path):
         assert restored.rsi == 2
     finally:
         restored.close()
+
+
+def test_contradiction_holds_rsi_despite_caller_verified_claim(tmp_path, monkeypatch):
+    """A contradictory heartbeat cannot advance RSI on a caller-supplied claim."""
+    import garvis.heartbeat_service as module
+
+    service = AutomaticHeartbeatService(tmp_path, initial_rsi=2)
+    monkeypatch.setattr(module, "oab_wrap_phase_index", lambda _: 1)
+    try:
+        state = service.run_once(inputs(), measurements_verified=True)
+        assert state.contradictions
+        assert state.verification["article_xix_caller_claimed_verified"] is True
+        assert state.verification["article_xix_measurements_verified"] is False
+        assert service.rsi == 2
+        assert service.rsi_record is None
+    finally:
+        service.close()

@@ -10,9 +10,9 @@ from typing import Any, cast
 from unittest.mock import patch
 
 from garvis.mma_payloads import (
-    UNKNOWN,
     MMAPayloadStore,
     PayloadEnvelope,
+    UNKNOWN,
     make_payload,
     payload_hash,
 )
