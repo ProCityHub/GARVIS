@@ -398,7 +398,7 @@ def hypercube_provider_plan(
 
     Context, Evidence, and Integration remain GARVIS-owned. Other perspectives
     may be rotated across programmable candidate providers. This is a routing
-    plan, not a truth score or provider vote.
+    plan, not a truth score or recorded provider-selection decision.
     """
     remote = [
         organ
