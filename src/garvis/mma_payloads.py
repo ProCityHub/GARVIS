@@ -87,26 +87,49 @@ class MMAPayloadStore:
                 self._path_locks.append((self.path, self._writer_lock))
 
     @contextmanager
-    def _locked(self) -> Iterator[None]:
-        """Lock the payload inode across read-check-append and rollback."""
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+    def _locked(self, *, exclusive: bool, create: bool = False) -> Iterator[int | None]:
+        """Lock and validate the current payload inode before using its fd."""
+        if create:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
         with self._writer_lock:
-            # flock the data file itself: hard-link aliases and processes with
-            # different TMPDIR values still coordinate through the same inode.
-            descriptor = os.open(self.path, os.O_CREAT | os.O_RDWR, 0o600)
-            try:
-                fcntl.flock(descriptor, fcntl.LOCK_EX)
+            while True:
+                flags = os.O_RDWR | os.O_APPEND | (os.O_CREAT if create else 0)
                 try:
-                    yield
+                    descriptor = os.open(self.path, flags, 0o600)
+                except FileNotFoundError:
+                    if not create:
+                        yield None
+                        return
+                    continue
+                try:
+                    fcntl.flock(
+                        descriptor, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH
+                    )
+                    opened = os.fstat(descriptor)
+                    try:
+                        current = self.path.stat()
+                    except FileNotFoundError:
+                        fcntl.flock(descriptor, fcntl.LOCK_UN)
+                        continue
+                    if (opened.st_dev, opened.st_ino) != (
+                        current.st_dev, current.st_ino
+                    ):
+                        fcntl.flock(descriptor, fcntl.LOCK_UN)
+                        continue
+                    try:
+                        yield descriptor
+                    finally:
+                        fcntl.flock(descriptor, fcntl.LOCK_UN)
+                    return
                 finally:
-                    fcntl.flock(descriptor, fcntl.LOCK_UN)
-            finally:
-                os.close(descriptor)
+                    os.close(descriptor)
 
-    def _read_all_unlocked(self) -> list[PayloadEnvelope]:
-        if not self.path.exists():
-            return []
-        data = self.path.read_bytes()
+    def _read_all_unlocked(self, descriptor: int) -> list[PayloadEnvelope]:
+        os.lseek(descriptor, 0, os.SEEK_SET)
+        chunks: list[bytes] = []
+        while chunk := os.read(descriptor, 1024 * 1024):
+            chunks.append(chunk)
+        data = b"".join(chunks)
         # An unterminated tail is not a committed JSONL record. Reads leave it
         # untouched: only the append operation that wrote a known byte suffix
         # may roll that suffix back after its own failed write/flush.
@@ -132,35 +155,40 @@ class MMAPayloadStore:
         return records
 
     def _read_all(self) -> list[PayloadEnvelope]:
-        with self._locked():
-            return self._read_all_unlocked()
+        with self._locked(exclusive=False) as descriptor:
+            if descriptor is None:
+                return []
+            return self._read_all_unlocked(descriptor)
 
-    def _write_bytes(self, encoded: bytes) -> None:
-        with self.path.open("ab") as stream:
-            written = stream.write(encoded)
-            if written != len(encoded):
-                raise OSError("incomplete payload append")
-            stream.flush()
+    def _write_bytes(self, descriptor: int, encoded: bytes) -> None:
+        written = os.write(descriptor, encoded)
+        if written != len(encoded):
+            raise OSError("incomplete payload append")
+        os.fsync(descriptor)
 
-    def _rollback_owned_append(self, boundary: int, encoded: bytes) -> None:
+    def _rollback_owned_append(
+        self, descriptor: int, boundary: int, encoded: bytes
+    ) -> None:
         """Truncate only the exact suffix written by this failed append."""
-        with self.path.open("r+b") as stream:
-            stream.seek(0)
-            current = stream.read()
-            prefix, suffix = current[:boundary], current[boundary:]
-            if len(prefix) != boundary or suffix != encoded[: len(suffix)]:
-                raise OSError(
-                    "append rollback refused: file tail is not exclusively owned "
-                    "by this attempted append"
-                )
-            if len(suffix) == len(encoded) or suffix.endswith(b"\\n"):
-                raise OSError(
-                    "append rollback refused: complete record may already be durable"
-                )
-            if len(suffix) > len(encoded):
-                raise OSError("append rollback refused: unexpected bytes after boundary")
-            stream.truncate(boundary)
-            stream.flush()
+        os.lseek(descriptor, 0, os.SEEK_SET)
+        chunks: list[bytes] = []
+        while chunk := os.read(descriptor, 1024 * 1024):
+            chunks.append(chunk)
+        current = b"".join(chunks)
+        prefix, suffix = current[:boundary], current[boundary:]
+        if len(prefix) != boundary or suffix != encoded[: len(suffix)]:
+            raise OSError(
+                "append rollback refused: file tail is not exclusively owned "
+                "by this attempted append"
+            )
+        if len(suffix) == len(encoded) or suffix.endswith(b"\\n"):
+            raise OSError(
+                "append rollback refused: complete record may already be durable"
+            )
+        if len(suffix) > len(encoded):
+            raise OSError("append rollback refused: unexpected bytes after boundary")
+        os.ftruncate(descriptor, boundary)
+        os.fsync(descriptor)
 
     def file_location(self) -> str:
         """Return the explicit configured storage path."""
@@ -182,33 +210,35 @@ class MMAPayloadStore:
             json.dumps(item, ensure_ascii=True, sort_keys=True, separators=(",", ":"))
             + "\n"
         ).encode("utf-8")
-        with self._locked():
-            if self.path.exists() and self.path.stat().st_size:
-                with self.path.open("rb") as stream:
-                    stream.seek(-1, 2)
-                    if stream.read(1) != b"\n":
-                        raise OSError(
-                            "unowned incomplete tail; refusing append or truncation"
-                        )
-            existing = self._read_all_unlocked()
+        with self._locked(exclusive=True, create=True) as descriptor:
+            assert descriptor is not None
+            boundary = os.lseek(descriptor, 0, os.SEEK_END)
+            if boundary:
+                os.lseek(descriptor, -1, os.SEEK_END)
+                if os.read(descriptor, 1) != b"\\n":
+                    raise OSError(
+                        "unowned incomplete tail; refusing append or truncation"
+                    )
+            existing = self._read_all_unlocked(descriptor)
             address = (envelope.ID, envelope.V)
             if any((record.ID, record.V) == address for record in existing):
                 raise ValueError(
                     f"payload address already exists: {envelope.ID}@{envelope.V}"
                 )
-            boundary = self.path.stat().st_size if self.path.exists() else 0
             try:
-                self._write_bytes(encoded)
+                self._write_bytes(descriptor, encoded)
             except BaseException:
-                self._rollback_owned_append(boundary, encoded)
+                self._rollback_owned_append(descriptor, boundary, encoded)
                 raise
 
     def retrieve(self, ID: str, V: int) -> PayloadEnvelope | str:
         """Retrieve only exact (ID,V); absent or mistyped versions return UNKNOWN."""
         if not ID or type(V) is not int or V < 1:
             return UNKNOWN
-        with self._locked():
-            for item in self._read_all_unlocked():
+        with self._locked(exclusive=False) as descriptor:
+            if descriptor is None:
+                return UNKNOWN
+            for item in self._read_all_unlocked(descriptor):
                 if item.ID == ID and item.V == V:
                     return item
         return UNKNOWN
