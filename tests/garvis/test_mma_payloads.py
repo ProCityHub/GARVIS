@@ -21,7 +21,6 @@ from garvis.mma_payloads import (
 )
 from garvis.mma_records import make_record
 
-
 BLUE_731_RAW = (
     b"PROPAGATION_TEST_001\n"
     b"Source: TEXT\n"
@@ -93,7 +92,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
     def test_hardlink_paths_share_writer_and_process_lock(self) -> None:
         self.store.file(make_payload("hardlink-lock", 1, b"shared inode"))
         retrieved = self.store.retrieve("hardlink-lock", 1)
-        self.assertIsInstance(retrieved, PayloadEnvelope)
+        assert isinstance(retrieved, PayloadEnvelope)
         self.assertEqual(retrieved.ID, "hardlink-lock")
         alias = self.path.with_name("hardlink-alias.jsonl")
         alias.hardlink_to(self.path)
