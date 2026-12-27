@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from garvis.mma_records import (
     UNKNOWN,
+    MMARecord,
     MMARecordIndex,
     make_record,
     verify_integrity,
@@ -20,8 +21,15 @@ def record(
     V: int = 1,
     SRC: str = "notebook:entry-1",
     P: tuple[str, ...] = ("captured", "reviewed"),
-):
+) -> MMARecord:
     return make_record(ID=ID, C=C, K=K, S=S, V=V, SRC=SRC, P=P)
+
+
+def exact_record(index: MMARecordIndex, ID: str, V: int) -> MMARecord:
+    result = index.retrieve(ID, V)
+    if not isinstance(result, MMARecord):
+        raise AssertionError(f"expected exact record {ID}@{V}, received {result}")
+    return result
 
 
 class MMARecordAddressingTests(unittest.TestCase):
@@ -34,15 +42,18 @@ class MMARecordAddressingTests(unittest.TestCase):
         self.index.add(first)
         self.index.add(moved)
         self.assertEqual(first.ID, moved.ID)
-        self.assertIs(self.index.retrieve(first.ID, 1), first)
-        self.assertIs(self.index.retrieve(moved.ID, 2), moved)
+        self.assertIs(exact_record(self.index, first.ID, 1), first)
+        self.assertIs(exact_record(self.index, moved.ID, 2), moved)
 
     def test_different_ids_remain_distinct(self) -> None:
         first = record(ID="record-A")
         second = record(ID="record-B")
         self.index.add(first)
         self.index.add(second)
-        self.assertIsNot(self.index.retrieve("record-A", 1), self.index.retrieve("record-B", 1))
+        self.assertIsNot(
+            exact_record(self.index, "record-A", 1),
+            exact_record(self.index, "record-B", 1),
+        )
         self.assertNotEqual(first.ID, second.ID)
 
     def test_coordinate_changes_preserve_record_identity(self) -> None:
@@ -52,8 +63,8 @@ class MMARecordAddressingTests(unittest.TestCase):
         self.index.add(moved)
         self.assertEqual(original.ID, moved.ID)
         self.assertNotEqual(original.C, moved.C)
-        self.assertIs(self.index.retrieve(original.ID, 1), original)
-        self.assertIs(self.index.retrieve(moved.ID, 2), moved)
+        self.assertIs(exact_record(self.index, original.ID, 1), original)
+        self.assertIs(exact_record(self.index, moved.ID, 2), moved)
 
     def test_class_and_status_are_independent_fields(self) -> None:
         item = record(K="hypothesis", S="unknown")
@@ -66,14 +77,14 @@ class MMARecordAddressingTests(unittest.TestCase):
         v2 = record(V=2, S="reviewed")
         self.index.add(v1)
         self.index.add(v2)
-        self.assertIs(self.index.retrieve("record-A", 1), v1)
-        self.assertIs(self.index.retrieve("record-A", 2), v2)
+        self.assertIs(exact_record(self.index, "record-A", 1), v1)
+        self.assertIs(exact_record(self.index, "record-A", 2), v2)
 
     def test_provenance_survives_record_propagation(self) -> None:
         provenance = ("source-capture", "discovery", "definition", "filing")
         item = record(P=provenance)
         self.index.add(item)
-        retrieved = self.index.retrieve(item.ID, item.V)
+        retrieved = exact_record(self.index, item.ID, item.V)
         self.assertEqual(retrieved.P, provenance)
 
     def test_hash_detects_record_changes_without_asserting_truth(self) -> None:
@@ -88,13 +99,13 @@ class MMARecordAddressingTests(unittest.TestCase):
         provenance = ("RAW_PRE", "PREDICT", "ACT", "RAW_POST", "DIFF")
         item = record(P=provenance)
         self.index.add(item)
-        retrieved = self.index.retrieve(item.ID, item.V)
+        retrieved = exact_record(self.index, item.ID, item.V)
         self.assertEqual(retrieved.P, provenance)
 
     def test_unknown_round_trips_without_becoming_empty(self) -> None:
         item = record(C=None, S=UNKNOWN)
         self.index.add(item)
-        retrieved = self.index.retrieve(item.ID, item.V)
+        retrieved = exact_record(self.index, item.ID, item.V)
         self.assertEqual(retrieved.S, UNKNOWN)
         self.assertIsNone(retrieved.C)
         self.assertNotEqual(retrieved.S, "")
@@ -107,8 +118,8 @@ class MMARecordAddressingTests(unittest.TestCase):
         v3 = record(V=3)
         self.index.add(v1)
         self.index.add(v3)
-        self.assertIs(self.index.retrieve("record-A", 2), UNKNOWN)
-        self.assertIs(self.index.retrieve("record-A", 3), v3)
+        self.assertEqual(self.index.retrieve("record-A", 2), UNKNOWN)
+        self.assertIs(exact_record(self.index, "record-A", 3), v3)
 
     def test_failed_operations_preserve_existing_records(self) -> None:
         original = record()
@@ -119,7 +130,7 @@ class MMARecordAddressingTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.index.add(tampered)
         self.assertEqual(self.index.addresses(), (("record-A", 1),))
-        self.assertIs(self.index.retrieve("record-A", 1), original)
+        self.assertIs(exact_record(self.index, "record-A", 1), original)
         self.assertEqual(self.index.retrieve("record-A", 2), UNKNOWN)
 
 
