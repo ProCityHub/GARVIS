@@ -39,10 +39,12 @@ class PropagationEvidence:
     destination: str
 
     def __post_init__(self) -> None:
+                object.__setattr__(self, "DIFF", tuple(self.DIFF))
         if not isinstance(self.ID, str) or not self.ID.strip():
             raise ValueError("ID must be a non-empty string")
         if type(self.V) is not int or self.V < 1:
             raise ValueError("V must be a positive exact int")
+            
         if not self.source.strip() or not self.destination.strip():
             raise ValueError("source and destination must be non-empty")
         for name in ("RAW_PRE", "PREDICT", "RAW_POST"):
