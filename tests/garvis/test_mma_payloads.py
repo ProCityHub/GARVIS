@@ -1,4 +1,4 @@
-"""Nineteen tests for exact MMA payload filing and persistent retrieval."""
+"""Twenty-one tests for exact MMA payload filing and persistent retrieval."""
 
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -226,7 +226,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         envelope = make_payload("cr-only-tail", 1, b"must wait for LF")
         self.store.file(envelope)
         complete_record = self.path.read_bytes()
-        self.path.write_bytes(complete_record[:-1] + b"\\r")
+        self.path.write_bytes(complete_record[:-1] + b"\r")
         incomplete_size = self.path.stat().st_size
 
         self.assertEqual(self.store.retrieve("cr-only-tail", 1), UNKNOWN)
@@ -236,7 +236,7 @@ class MMAPayloadPersistenceTests(unittest.TestCase):
         self.assertEqual(self.path.stat().st_size, incomplete_size)
 
         with self.path.open("ab") as stream:
-            stream.write(b"\\n")
+            stream.write(b"\n")
         self.assertEqual(self.store.retrieve("cr-only-tail", 1), envelope)
 
     def test_unowned_incomplete_tail_is_never_truncated_or_appended(self) -> None:
