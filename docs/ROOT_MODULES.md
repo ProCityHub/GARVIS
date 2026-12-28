@@ -24,8 +24,12 @@ explicit stay-at-root home until its own migration pull request lands.
    test each entry point it claims to keep.
 7. Audit data paths before moving: `__file__`-relative reads/writes, `cwd`
    assumptions, and packaged data. Moving the module changes `__file__`, so
-   resolve data from the repository/package root explicitly and test from a
-   different working directory.
+   preserve each existing data location: resolve it from the repository root
+   explicitly (never silently relocate it under the new package home), and
+   test from a different working directory. For example,
+   `genesis_mathematical_runtime_136.py` uses
+   `cognitive_runtime_121/cognition.sqlite3` beside the root modules; a move
+   must keep using that database, not a new one under `src/garvis/`.
 
 ## Inventory
 
@@ -38,7 +42,7 @@ explicit stay-at-root home until its own migration pull request lands.
 | `genesis_cognitive_runtime_121.py` | Stay at root | `src/garvis/` | Numbered runtime artefact. |
 | `genesis_context_096.py` | Stay at root | `src/garvis/` | Numbered context artefact; suffix echoes issue #96 numbering, do not renumber. |
 | `genesis_conversation_095.py` | Stay at root | `src/garvis/` | Numbered conversation artefact. |
-| `genesis_mathematical_runtime_136.py` | Stay at root | `src/garvis/` | Numbered mathematical-runtime artefact; canonical math preserved. |
+| `genesis_mathematical_runtime_136.py` | Stay at root | `src/garvis/` | Numbered mathematical-runtime artefact; canonical math preserved; database path in rule 7. |
 | `genesis_reasoning_108.py` | Stay at root | `src/garvis/` | Numbered reasoning artefact. |
 | `genesis_research_105.py` | Stay at root | `src/garvis/` | Numbered research artefact. |
 | `genesis_shared_runtime_120.py` | Stay at root | `src/garvis/` | Numbered shared-runtime artefact; likely imported by siblings, shim required. |
