@@ -1,0 +1,44 @@
+# Root module homes
+
+Inventory taken 2026-12-28 from `main` after PR #266 merged as `2ba0a99`.
+Sixteen Python modules live at the repository root. None is moved by this
+document: a silent move would break imports, numbered-artefact references,
+and evidence that names these files exactly. Each module therefore has an
+explicit stay-at-root home until its own migration pull request lands.
+
+## Migration rule (applies to every row)
+
+1. One module per pull request; no batch moves.
+2. Before moving, search the repository for imports and textual references
+   to the exact module name, and check `FROZEN_FILES.txt` and
+   `GOVERNED_FILES.txt`.
+3. Land the new home under `src/garvis/` (or a documented `genesis-x/`
+   artefact home) together with a root re-export shim, so existing imports
+   keep working.
+4. Remove the shim only in a later pull request, after references are gone.
+5. Preserve the numbered suffix in the artefact record; do not renumber.
+
+## Inventory
+
+| Root module | Home today | Candidate future home | Notes |
+| --- | --- | --- | --- |
+| `garvis_constitution_129.py` | Stay at root | `src/garvis/` | Numbered constitution artefact; check governed/frozen lists first. |
+| `garvis_genesis_106.py` | Stay at root | `genesis-x/` artefact home | Numbered genesis artefact. |
+| `garvis_unified_live_122.py` | Stay at root | `src/garvis/` | Numbered unified-live artefact. |
+| `garvis_unified_math_137.py` | Stay at root | `src/garvis/` | Numbered unified-math artefact; canonical math must be preserved verbatim. |
+| `genesis_cognitive_runtime_121.py` | Stay at root | `src/garvis/` | Numbered runtime artefact. |
+| `genesis_context_096.py` | Stay at root | `src/garvis/` | Numbered context artefact; suffix echoes issue #96 numbering, do not renumber. |
+| `genesis_conversation_095.py` | Stay at root | `src/garvis/` | Numbered conversation artefact. |
+| `genesis_mathematical_runtime_136.py` | Stay at root | `src/garvis/` | Numbered mathematical-runtime artefact; canonical math preserved. |
+| `genesis_reasoning_108.py` | Stay at root | `src/garvis/` | Numbered reasoning artefact. |
+| `genesis_research_105.py` | Stay at root | `src/garvis/` | Numbered research artefact. |
+| `genesis_shared_runtime_120.py` | Stay at root | `src/garvis/` | Numbered shared-runtime artefact; likely imported by siblings, shim required. |
+| `golden_ratio_optimization.py` | Stay at root | `src/garvis/` | Unnumbered math module; golden-ratio constants are canonical, preserve exactly. |
+| `hypercube_integration.py` | Stay at root | `src/garvis/` | Unnumbered integration module. |
+| `hypercube_network.py` | Stay at root | `src/garvis/` | Unnumbered network module; check imports from `hypercube_integration.py`. |
+| `prime_consciousness_integration.py` | Stay at root | `src/garvis/` | Unnumbered integration module. |
+| `pulse.py` | Stay at root | `src/garvis/` | Short generic name; highest collision risk on move, shim required. |
+
+Category notes above are name-derived only; they do not claim verified
+behaviour. Verify each module's imports and tests in its migration pull
+request before changing its home.
