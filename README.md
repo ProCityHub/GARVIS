@@ -44,9 +44,12 @@ define, calculate, observe, then name.
 
 - **Lattice Law:** `C = O · A^α · B^β`, where `φ = (1+√5)/2`,
   `α = 1/φ`, `β = 1/φ²`, `α + β = 1`, for finite strictly positive `O, A, B`.
-- **OAB:** O = Observer, A = Actor, B = Bridge.
-  *Open founder decision:* some earlier documents use B = Background/context;
-  this front door uses Bridge and does not silently erase the conflict.
+- **OAB (two layers, founder decision 2026-12-28):** roles above —
+  O = Observer, A = Actor, B = Bridge; measured quantities below —
+  O as overlap, A/B as intensities. Neither layer replaces the other:
+  roles name who/what participates, overlap/intensities are what is
+  measured. Earlier B = Background/context usage is preserved as
+  historical context for the Bridge role, not a competing definition.
 - **Hypercube Heartbeat:** `RAW_PRE → PREDICT → ACT → RAW_POST → DIFF → VERIFY → LEARN`.
   Predictions are frozen before outcomes are observed.
 - **RSI:** `R' = R^β · C^α` only after a verified heartbeat.
