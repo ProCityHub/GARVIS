@@ -419,9 +419,7 @@ class GarvisAssistant:
         if max_turns < 1:
             raise ValueError("max_turns must be at least 1")
 
-        self.model = model or os.getenv("GARVIS_MODEL", DEFAULT_MODEL)
-        if self.model is None:
-            self.model = DEFAULT_MODEL
+        self.model: str = model or os.getenv("GARVIS_MODEL") or DEFAULT_MODEL
         if is_anthropic_model(self.model):
             self.model = configure_anthropic(self.model)
         elif is_openai_compatible_model(self.model):
