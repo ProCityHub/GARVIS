@@ -183,7 +183,8 @@ def observe(repo):
                         classify(c)["reporting"][:3] == "REP" for c in runs
                     )
             row["sensors"] = [classify(c) for c in runs] if runs else "UNKNOWN"
-            row["sensors_complete"] = ok and all(classify(c)["reporting"][:3] == "REP" for c in runs)
+            row["sensors_complete"] = ok and all(
+                classify(c)["reporting"][:3] == "REP" for c in runs)
         pr_rows.append(row)
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
