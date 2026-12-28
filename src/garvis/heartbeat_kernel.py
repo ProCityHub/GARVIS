@@ -442,6 +442,8 @@ class HeartbeatKernel:
 
         authority = str((provenance or {}).get("creator") or "unavailable")
         mark("PREDICT")
+        raw_post_captured = False
+        diff_captured = False
         if protected:
             queue_id = self.side_effect_queue.enqueue(
                 cycle_id,
@@ -494,8 +496,10 @@ class HeartbeatKernel:
                 observed = execute_internal(deepcopy(proposal))
                 mark("ACT")
                 raw_post = deepcopy(observed)
+                raw_post_captured = True
                 mark("RAW_POST_CAPTURE")
                 observed_diff = diff(deepcopy(prediction), deepcopy(raw_post))
+                diff_captured = True
                 mark("DIFF")
                 verification = dict(
                     verify(deepcopy(raw_pre), deepcopy(raw_post), deepcopy(prediction))
@@ -551,6 +555,16 @@ class HeartbeatKernel:
                 "verification": dict(state.verification),
                 "contradictions": list(state.contradictions),
                 "error": state.error,
+                **(
+                    {
+                        "raw_post": deepcopy(state.raw_post),
+                        "raw_post_captured": raw_post_captured,
+                        "diff": deepcopy(state.diff),
+                        "diff_captured": diff_captured,
+                    }
+                    if self.file_remaining_stages and not protected
+                    else {}
+                ),
                 "latency_ns": dict(timing),
             },
         )
@@ -574,7 +588,11 @@ class HeartbeatKernel:
         # leaves an incomplete, recoverable episode rather than losing
         # the witness or closing LEARN before learning finished.
         if self.file_remaining_stages and not protected:
-            self._file_remaining_stages(state)
+            self._file_remaining_stages(
+                state,
+                raw_post_captured=raw_post_captured,
+                diff_captured=diff_captured,
+            )
         return state
 
     @staticmethod
@@ -650,7 +668,13 @@ class HeartbeatKernel:
             units="unavailable",
         )
 
-    def _file_remaining_stages(self, state: OABState) -> None:
+    def _file_remaining_stages(
+        self,
+        state: OABState,
+        *,
+        raw_post_captured: bool,
+        diff_captured: bool,
+    ) -> None:
         """File RAW_POST, DIFF, VERIFY, LEARN for a standalone cycle.
 
         Protected cycles never reach here: the action has not run, so the
@@ -667,13 +691,13 @@ class HeartbeatKernel:
             "source_time": self._source_time(state.raw_pre),
             "units": "unavailable",
         }
-        post = state.raw_post if state.raw_post is not None else {"error": state.error}
+        post = state.raw_post if raw_post_captured else {"error": state.error}
         filer.append_raw_post(
             state.cycle_id, body=post, source="heartbeat.raw_post", **common
         )
         filer.append_diff(
             state.cycle_id,
-            body=state.diff if state.diff is not None else {"unavailable": True},
+            body=state.diff if diff_captured else {"unavailable": True},
             source="heartbeat.diff",
             **common,
         )

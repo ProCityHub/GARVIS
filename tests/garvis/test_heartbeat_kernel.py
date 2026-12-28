@@ -5,6 +5,7 @@ standalone kernel caller may opt into filing all seven stages; LEARN is
 then held, never advanced, and protected cycles remain at ACT.
 """
 
+import json
 import sqlite3
 from collections.abc import Mapping
 from pathlib import Path
@@ -157,6 +158,53 @@ def test_tail_failure_keeps_witness_and_learn(tmp_path: Path) -> None:
     assert [r["stage"] for r in records] == ["RAW_PRE", "PREDICT", "ACT"]
     db = sqlite3.connect(tmp_path / "witness.sqlite3")
     try:
-        assert db.execute("SELECT COUNT(*) FROM results").fetchone()[0] == 1
+        row = db.execute("SELECT payload_json FROM results").fetchone()
+        assert row is not None
+        payload = json.loads(row[0])
+        assert payload["raw_post"] == {"value": 2}
+        assert payload["raw_post_captured"] is True
+        assert payload["diff"] == {"delta": 0}
+        assert payload["diff_captured"] is True
     finally:
         db.close()
+
+
+def test_none_results_preserved_not_placeholders(tmp_path: Path) -> None:
+    kernel, filer = _kernel(tmp_path, complete=True)
+    state = kernel.run_cycle(
+        observe=lambda: {"observed_at": "t0", "value": 1},
+        predict=lambda _pre: {"value": 2},
+        propose=lambda _pre, _pred: {"kind": "internal"},
+        plan=lambda _pre, _pred, _proposal: {"steps": []},
+        is_protected=lambda _proposal: False,
+        execute_internal=lambda _proposal: None,
+        verify=lambda _pre, _post, _pred: {"contradictions": []},
+        diff=lambda _pred, _post: None,
+        learn=lambda _state: None,
+    )
+    records = filer.replay(state.cycle_id)
+    assert records[3]["body"] is None
+    assert records[4]["body"] is None
+
+
+def test_none_raw_post_preserved_when_diff_fails(tmp_path: Path) -> None:
+    kernel, filer = _kernel(tmp_path, complete=True)
+
+    def diff(_pred, _post):
+        raise RuntimeError("diff boom")
+
+    state = kernel.run_cycle(
+        observe=lambda: {"observed_at": "t0", "value": 1},
+        predict=lambda _pre: {"value": 2},
+        propose=lambda _pre, _pred: {"kind": "internal"},
+        plan=lambda _pre, _pred, _proposal: {"steps": []},
+        is_protected=lambda _proposal: False,
+        execute_internal=lambda _proposal: None,
+        verify=lambda _pre, _post, _pred: {"contradictions": []},
+        diff=diff,
+        learn=lambda _state: None,
+    )
+    records = filer.replay(state.cycle_id)
+    assert records[3]["body"] is None
+    assert records[4]["body"] == {"unavailable": True}
+    assert records[5]["status"] == "FAILED"
