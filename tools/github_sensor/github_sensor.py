@@ -3,7 +3,7 @@
 
 VERIFIED only when every read succeeded with expected envelope,
 item identity, nested identity, and pagination completed.
-Malformed anywhere is UNKNOWN, never empty/zero/success.
+Partial rows preserved; *_complete scope VERIFIED. Success != requirement.
 phi=(1+sqrt(5))/2, alpha=1/phi, beta=1/phi^2. C UNKNOWN. Read-only.
 """
 import argparse
@@ -172,13 +172,13 @@ def observe(repo):
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
                    and "pull_request" not in i]
-    raw_post = {"default_branch": branch, "main_head": main_head,
-                "open_prs": pr_rows if prs_ok else "UNKNOWN",
+    raw_post = {"default_branch": branch, "main_head": main_head, "main_head_complete": main_head is not None,
+                "open_prs": pr_rows,        "open_prs_complete": prs_ok,
                 "open_issues": open_issues if iss_ok else "UNKNOWN"}
     observed = {"main_head_known": main_head is not None,
                 "open_prs_listed": prs_ok and iss_ok and repo_ok,
                 "every_check_classified_separately": checks_ok}
-    verified = prediction == observed and checks_ok
+    vs = [n for n, ok in (("prs", prs_ok), ("issues", iss_ok)) if ok]
     return {
         "heartbeat": {
             "RAW_PRE": raw_pre, "PREDICT": prediction,
