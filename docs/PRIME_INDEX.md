@@ -191,7 +191,7 @@ Canonical register: [DIRECTIVE_LIBRARY.md](DIRECTIVE_LIBRARY.md) (merged PR #227
 - Evidence integrity (#170 reinspection): PR #259 merged `e819599` — atomic
   filing, rollback, re-entrancy guard, concurrency tests.
 - Sensors not gates: PR #260 merged `e02f5e4` — PSP-009 lint (E741 excluded
-  for the canonical O role in O/A/B math), PSP-010 typecheck, and coverage as
+  for the O role in O/A/B math (open naming conflict vs Article XIX A=total mass, B=total volume, O=overlap density; see TRACEABILITY.md)), PSP-010 typecheck, and coverage as
   separate report-only jobs (#240).
 - CODEOWNERS and issue/PR templates verified present in `.github/`; not
   recreated.
