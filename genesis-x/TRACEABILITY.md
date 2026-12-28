@@ -14,7 +14,7 @@ before any claim is attached to it.
 
 | Item | Claim / scope | Implementation | Evidence / tests | Record |
 | --- | --- | --- | --- | --- |
-| Canonical O/A/B math | O = overlap, A/B = intensities; names never renamed for lint | `src/garvis/article_xix.py`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` | PSP-009 lint sensor excludes E741 for the O role | PR #260, merge `e02f5e4` |
+| Canonical O/A/B math | Naming conflict unresolved: this cascade used O = overlap, A/B = intensities, while `GOVERNANCE.md:143` and `README.md:47` use O = Observer, A = Actor, B = Bridge; `README.md:48` and `AGENTS.md:6` record the B = Background/context conflict with founder decision pending — neither naming is silently resolved here | `src/garvis/article_xix_math.py`, `src/garvis/article_xix_learning.py`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` | PSP-009 lint sensor excludes E741 for the O role | PR #260, merge `e02f5e4` |
 | Evidence integrity | Frozen evidence files atomically; exact-address retrieval only | `src/garvis/evidence_memory_trace.py` | `tests/garvis/test_evidence_memory_trace.py` (failed-commit rollback, gated duplicate race, distinct concurrent filings, re-entrancy) | PR #170; reinspection PR #259, merge `e819599` |
 | Sensor separation | PSP-009 lint, PSP-010 typecheck, and coverage are separate report-only jobs, never gates | `.github/workflows/core-quality-observe.yml`, `.github/core-mypy.ini`, `.github/core-coverage.ini` | Sensor jobs pass independently on PR #260 | Issue #240; PR #260, merge `e02f5e4` |
 | Workspace config | Valid VS Code settings/launch/tasks and devcontainer uv bootstrap | `.vscode/`, `.devcontainer/` | Required checks green before merge | PR #248, merge `b3d66c8` (head `2ff8a86`, updated `10a6511`) |
