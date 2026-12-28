@@ -3,7 +3,7 @@ Origin: Adrien D. Thomas / ProCityHub. Adrien is governing authority and sole me
 
 ## Mathematics first
 - Canonical Lattice Law: C = O·A^α·B^β, α=1/φ, β=1/φ², α+β=1, finite strictly positive O,A,B.
-- O=Observer, A=Actor, B=Bridge (Background conflict noted, founder decision pending).
+- OAB two layers (founder decision 2026-12-28): roles O=Observer, A=Actor, B=Bridge; measured O=overlap, A/B=intensities. Background = historical context for Bridge.
 - Scalar C=(O×A×B)×φ is RETRACTED (R-003). Never use.
 - RSI: R' = R^β·C^α only after verified heartbeat; failed/ambiguous: R unchanged, candidate preserved.
 - Heartbeat: RAW_PRE → PREDICT → ACT → RAW_POST → DIFF → VERIFY → LEARN. Freeze predictions.
