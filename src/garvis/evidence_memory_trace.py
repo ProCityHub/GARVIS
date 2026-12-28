@@ -88,11 +88,18 @@ class EvidenceMemoryTrace:
         self._evidence: dict[tuple[str, int], PropagationEvidence] = {}
         self._routes: dict[tuple[str, int], ValidationResult] = {}
         self._lock = threading.RLock()
+        self._filing = False
 
     def file(self, evidence: PropagationEvidence) -> MMARecord:
         """File metadata by canonical address and preserve this trace's bytes."""
         with self._lock:
-            return self._file_locked(evidence)
+            if self._filing:
+                raise RuntimeError("re-entrant evidence filing is not allowed")
+            self._filing = True
+            try:
+                return self._file_locked(evidence)
+            finally:
+                self._filing = False
 
     def _file_locked(self, evidence: PropagationEvidence) -> MMARecord:
         if not isinstance(evidence, PropagationEvidence):
