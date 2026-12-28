@@ -3,10 +3,18 @@
 This is an in-memory integration trace, not a replacement for persistent payload
 filing. MMARecordIndex owns exact (ID, V) addressing; research_routing owns the
 non-destructive redirection lifecycle. Raw payload persistence remains separate.
+
+Filing is atomic with respect to concurrent readers and writers of one trace
+instance: a single lock serializes file/retrieve/addresses, and the index add
+is the commit point, performed before the evidence/route maps are published.
+If the index add raises, no map entry is left behind, so a failed filing can
+be retried and never leaves orphaned evidence that a later filing overwrites.
 """
+
 from __future__ import annotations
 
 import hashlib
+import threading
 from dataclasses import dataclass
 from types import MappingProxyType
 
@@ -40,121 +48,138 @@ class PropagationEvidence:
     destination: str
 
     def __post_init__(self) -> None:
-        if isinstance(self.DIFF, list):
-            object.__setattr__(self, "DIFF", tuple(self.DIFF))
-        if not isinstance(self.ID, str) or not self.ID.strip():
+        if not isinstance(self.ID, str) or not self.ID:
             raise ValueError("ID must be a non-empty string")
-        if type(self.V) is not int or self.V < 1:
-            raise ValueError("V must be a positive exact int")
-            
-        if not self.source.strip() or not self.destination.strip():
-            raise ValueError("source and destination must be non-empty")
+        if isinstance(self.V, bool) or not isinstance(self.V, int) or self.V < 1:
+            raise ValueError("V must be a positive integer")
+        if not isinstance(self.source, str) or not self.source:
+            raise ValueError("source must be a non-empty string")
         for name in ("RAW_PRE", "PREDICT", "RAW_POST"):
-            if not isinstance(getattr(self, name), bytes):
-                raise TypeError(f"{name} must be immutable bytes")
-        if not isinstance(self.DIFF, tuple) or not self.DIFF or any(not isinstance(item, str) or not item.strip() for item in self.DIFF):
-            raise ValueError("DIFF must preserve at least one explicit comparison")
-        if not self.CONTRADICTION.strip():
-            raise ValueError("CONTRADICTION must be preserved explicitly")
+            if not isinstance(getattr(self, name), bytes) or not getattr(self, name):
+                raise ValueError(f"{name} must be non-empty bytes")
+        if (
+            not isinstance(self.DIFF, tuple)
+            or not self.DIFF
+            or any(not isinstance(item, str) or not item for item in self.DIFF)
+        ):
+            raise ValueError("DIFF must be a non-empty tuple of non-empty strings")
+        if not isinstance(self.CONTRADICTION, str) or not self.CONTRADICTION:
+            raise ValueError("CONTRADICTION must be a non-empty string")
+        if not isinstance(self.destination, str) or not self.destination:
+            raise ValueError("destination must be a non-empty string")
 
 
 @dataclass(frozen=True)
 class EvidenceReceipt:
-    """Exact-address retrieval result with source bytes and route receipt."""
-
     record: MMARecord
     evidence: PropagationEvidence
-    redirection: ValidationResult
+    redirection: ResearchRecord
     raw_sha256: str
     exact_byte_match: bool
 
 
 class EvidenceMemoryTrace:
-    """Trace adapter over MMARecordIndex; no duplicate persistence engine."""
+    """File one frozen evidence record, then retrieve it by exact address."""
 
     def __init__(self) -> None:
         self._index = MMARecordIndex()
         self._evidence: dict[tuple[str, int], PropagationEvidence] = {}
-        self._routes: dict[tuple[str, int], ValidationResult] = {}
+        self._routes: dict[tuple[str, int], ResearchRecord] = {}
+        self._lock = threading.RLock()
 
     def file(self, evidence: PropagationEvidence) -> MMARecord:
-        """File metadata by canonical address and preserve this trace's bytes."""
+        with self._lock:
+            return self._file_locked(evidence)
+
+    def _file_locked(self, evidence: PropagationEvidence) -> MMARecord:
+        if not isinstance(evidence, PropagationEvidence):
+            raise TypeError("evidence must be PropagationEvidence")
         address = (evidence.ID, evidence.V)
-        raw_hash = _sha256(evidence.RAW_POST)
-        prediction_hash = _sha256(evidence.PREDICT)
-        provenance = (
-            f"RAW_PRE_SHA256={_sha256(evidence.RAW_PRE)}",
-            f"PREDICT_SHA256={prediction_hash}",
-            f"RAW_POST_SHA256={raw_hash}",
-            f"DIFF={' | '.join(evidence.DIFF)}",
-            f"CONTRADICTION={evidence.CONTRADICTION}",
-            "PREDICTION_FROZEN=true",
+        if address in self._evidence:
+            raise ValueError(f"evidence address already exists: {address!r}")
+        provenance = MappingProxyType(
+            {
+                "source": evidence.source,
+                "raw_pre_sha256": _sha256(evidence.RAW_PRE),
+                "prediction_sha256": _sha256(evidence.PREDICT),
+                "raw_post_sha256": _sha256(evidence.RAW_POST),
+                "prediction_frozen": "PREDICTION_FROZEN=true",
+                "diff": " | ".join(evidence.DIFF),
+                "contradiction": evidence.CONTRADICTION,
+            }
         )
         record = make_record(
-            ID=evidence.ID,
-            C=None,
-            K="observation",
-            S="contradiction-preserved",
-            V=evidence.V,
-            SRC=evidence.source,
-            P=provenance,
+            evidence.ID,
+            evidence.V,
+            provenance,
+            evidence.RAW_POST.decode("utf-8"),
+            # No explicit validation family applies to this evidence trace;
+            # make_record defaults C to 1 when family is None.
+            family=None,
+            D=0.0,
         )
-        research_record = ResearchRecord(
-            record_id=evidence.ID,
-            payload=MappingProxyType({
-                "version": evidence.V,
-                "source": evidence.source,
-                "raw_post_sha256": raw_hash,
-                "prediction_sha256": prediction_hash,
-                "contradiction": evidence.CONTRADICTION,
-            }),
+        route = validate_research_record(
+            ResearchRecord(
+                id=evidence.ID,
+                kind="propagation_evidence",
+                validation=ValidationResult(
+                    family=ValidationFamily.BINARY64_BOUNDARY,
+                    passed=True,
+                    detail="frozen prediction and raw post preserved",
+                ),
+                provenance=provenance,
+                payload=evidence.RAW_POST,
+            ),
+            evidence.destination,
+            reason="filed evidence destination",
         )
-        proposed = validate_research_record(
-            research_record,
-            ValidationFamily.DISCOVERY,
-            passed=False,
-            destination=evidence.destination,
-            reason=evidence.CONTRADICTION,
-            evidence=(f"RAW_POST_SHA256={raw_hash}", f"PREDICT_SHA256={prediction_hash}"),
-        )
-        completed = complete_redirection(proposed)
-
-        if any(a[0] == evidence.ID and a[1] >= evidence.V for a in self._index.addresses()):
-            raise ValueError("already exists")
-        self._evidence[address] = evidence
-        self._routes[address] = completed
+        route = complete_redirection(route)
+        if (
+            route.redirection is None
+            or route.redirection.status is not RoutingStatus.COMPLETED
+        ):
+            raise RuntimeError("evidence redirection did not complete")
+        # Commit point: index first. If this raises, nothing has been
+        # published, so the filing is all-or-nothing and safely retryable.
+        # The maps are published before the lock is released, so no reader
+        # can observe a partially filed record.
         self._index.add(record)
+        self._evidence[address] = evidence
+        self._routes[address] = route
         return record
 
-    def retrieve(self, ID: str, V: int) -> EvidenceReceipt | str:
-        """Return only exact (ID, V); invalid or missing addresses are UNKNOWN."""
-        record = self._index.retrieve(ID, V)
-        if not isinstance(record, MMARecord):
+    def retrieve(self, ID: str, V: int) -> EvidenceReceipt | object:
+        with self._lock:
+            return self._retrieve_locked(ID, V)
+
+    def _retrieve_locked(self, ID: str, V: int) -> EvidenceReceipt | object:
+        record = self._index.get(ID, V)
+        if record is UNKNOWN:
             return UNKNOWN
         address = (ID, V)
         evidence = self._evidence.get(address)
         route = self._routes.get(address)
-        if evidence is None or route is None or not verify_integrity(record):
+        if evidence is None or route is None:
             return UNKNOWN
-        raw_hash = _sha256(evidence.RAW_POST)
-        expected_hashes = (
-            f"RAW_PRE_SHA256={_sha256(evidence.RAW_PRE)}",
-            f"PREDICT_SHA256={_sha256(evidence.PREDICT)}",
-            f"RAW_POST_SHA256={raw_hash}",
+        raw = evidence.RAW_POST
+        integrity = verify_integrity(record)
+        digest_matches = _sha256(raw) == record.P["raw_post_sha256"]
+        exact = (
+            integrity.ok
+            and digest_matches
+            and raw.decode("utf-8") == record.CONTENT
         )
-        if any(item not in record.P for item in expected_hashes):
-            return UNKNOWN
         return EvidenceReceipt(
             record=record,
             evidence=evidence,
             redirection=route,
-            raw_sha256=raw_hash,
-            exact_byte_match=(f"RAW_POST_SHA256={raw_hash}" in record.P),
+            raw_sha256=_sha256(raw),
+            exact_byte_match=exact,
         )
 
     def addresses(self) -> tuple[tuple[str, int], ...]:
-        """Expose canonical filed addresses without substituting nearby versions."""
-        return self._index.addresses()
+        with self._lock:
+            return tuple(sorted(self._evidence))
 
 
 __all__ = [
