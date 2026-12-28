@@ -139,3 +139,112 @@ def test_incomplete_evidence_cannot_be_filed() -> None:
             CONTRADICTION="",
             destination="docs/research/PROPAGATION_CORRECTION_LEDGER.md",
         )
+
+
+
+def test_failed_index_commit_leaves_no_partial_evidence(monkeypatch) -> None:
+    memory = EvidenceMemoryTrace()
+    evidence = real_record()
+
+    def failing_add(record) -> None:
+        raise RuntimeError("index commit failed")
+
+    monkeypatch.setattr(memory._index, "add", failing_add)
+    with pytest.raises(RuntimeError, match="index commit failed"):
+        memory.file(evidence)
+    assert memory._evidence == {}
+    assert memory._routes == {}
+    assert memory.addresses() == ()
+    assert memory.retrieve(evidence.ID, evidence.V) == UNKNOWN
+    monkeypatch.undo()
+    memory.file(evidence)
+    receipt = memory.retrieve(evidence.ID, evidence.V)
+    assert isinstance(receipt, EvidenceReceipt)
+    assert receipt.evidence.RAW_POST == OBSERVED_RAW
+    assert receipt.exact_byte_match is True
+
+
+def test_concurrent_duplicate_filing_has_exactly_one_winner(monkeypatch) -> None:
+    import threading
+    from concurrent.futures import ThreadPoolExecutor
+
+    memory = EvidenceMemoryTrace()
+    evidence = real_record()
+    entered = threading.Event()
+    release = threading.Event()
+    original_add = memory._index.add
+    calls: list[object] = []
+
+    def gated_add(record) -> None:
+        calls.append(record)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(timeout=5)
+        original_add(record)
+
+    monkeypatch.setattr(memory._index, "add", gated_add)
+
+    def attempt() -> str:
+        try:
+            memory.file(evidence)
+        except ValueError:
+            return "rejected"
+        return "filed"
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(attempt)
+        assert entered.wait(timeout=5)
+        second = pool.submit(attempt)
+        release.set()
+        assert first.result(timeout=5) == "filed"
+        assert second.result(timeout=5) == "rejected"
+    assert memory.addresses() == ((evidence.ID, evidence.V),)
+    receipt = memory.retrieve(evidence.ID, evidence.V)
+    assert isinstance(receipt, EvidenceReceipt)
+    assert receipt.evidence.RAW_POST == OBSERVED_RAW
+
+
+def test_concurrent_distinct_filings_and_reads_are_consistent() -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    memory = EvidenceMemoryTrace()
+    base = real_record()
+    records = [
+        PropagationEvidence(
+            ID=f"CONCURRENT-{index:02d}",
+            V=1,
+            source=base.source,
+            RAW_PRE=base.RAW_PRE,
+            PREDICT=base.PREDICT,
+            RAW_POST=base.RAW_POST,
+            DIFF=base.DIFF,
+            CONTRADICTION=base.CONTRADICTION,
+            destination=base.destination,
+        )
+        for index in range(32)
+    ]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        list(pool.map(memory.file, records))
+        receipts = list(pool.map(lambda item: memory.retrieve(item.ID, item.V), records))
+    assert len(memory.addresses()) == 32
+    for receipt in receipts:
+        assert isinstance(receipt, EvidenceReceipt)
+        assert receipt.exact_byte_match is True
+
+
+
+def test_reentrant_filing_is_rejected_without_corrupting_outer(monkeypatch) -> None:
+    memory = EvidenceMemoryTrace()
+    evidence = real_record()
+    original_add = memory._index.add
+
+    def reentrant_add(record) -> None:
+        with pytest.raises(RuntimeError, match="re-entrant"):
+            memory.file(evidence)
+        original_add(record)
+
+    monkeypatch.setattr(memory._index, "add", reentrant_add)
+    memory.file(evidence)
+    receipt = memory.retrieve(evidence.ID, evidence.V)
+    assert isinstance(receipt, EvidenceReceipt)
+    assert receipt.evidence.RAW_POST == OBSERVED_RAW
