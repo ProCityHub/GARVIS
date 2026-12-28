@@ -81,7 +81,12 @@ def api_all(path, key=None):
             page = payload
         if not isinstance(page, list):
             return False, items
-        if not all(isinstance(i, dict) for i in page):
+        valid_rows = [i for i in page if isinstance(i, dict)]
+
+        if len(valid_rows) != len(page):
+
+            items.extend(valid_rows)
+
             return False, items
         items.extend(page)
         path = next_link(headers)
@@ -90,15 +95,19 @@ def api_all(path, key=None):
 
 def classify(check):
     status, concl = check.get("status"), check.get("conclusion")
+    status = status if isinstance(status, str) else None
+    concl = concl if isinstance(concl, str) else None
     execution = {"completed": "EXECUTED", "in_progress": "EXECUTING",
-                 "queued": "QUEUED"}.get(status, "UNKNOWN")
+                 "queued": "QUEUED", "waiting": "QUEUED",
+             "requested": "QUEUED", "pending": "QUEUED"}.get(status, "UNKNOWN")
     if concl == "skipped":
         execution = "SKIPPED"
     suite = check.get("check_suite")
     suite_id = suite.get("id") if isinstance(suite, dict) else None
     valid = (isinstance(check.get("id"), int)
              and isinstance(check.get("name"), str)
-        and check.get("status") in ("queued", "in_progress", "completed")
+        and check.get("status") in ("queued", "in_progress", "completed",
+        "waiting", "requested", "pending")
              and (suite is None or (isinstance(suite, dict) and type(suite.get("id")) is int)))
     return {
         "sensor_id": check.get("name"), "execution": execution,
@@ -170,7 +179,7 @@ def observe(repo):
                         classify(c)["reporting"][:3] == "REP" for c in runs
                     )
             row["sensors"] = [classify(c) for c in runs] if runs else "UNKNOWN"
-                        row["sensors_complete"] = ok
+            row["sensors_complete"] = ok
         pr_rows.append(row)
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
