@@ -98,6 +98,7 @@ def classify(check):
     suite_id = suite.get("id") if isinstance(suite, dict) else None
     valid = (isinstance(check.get("id"), int)
              and isinstance(check.get("name"), str)
+        and check.get("status") in ("queued", "in_progress", "completed")
              and (suite is None or (isinstance(suite, dict) and type(suite.get("id")) is int)))
     return {
         "sensor_id": check.get("name"), "execution": execution,
@@ -158,22 +159,25 @@ def observe(repo):
                "draft": pr.get("draft"),
                "head": head if is_sha(head) else "UNKNOWN",
                "base": base if is_sha(base) else "UNKNOWN",
-               "url": pr.get("html_url"), "sensors": "UNKNOWN"}
+               "url": pr.get("html_url"), "sensors": "UNKNOWN", "sensors_complete": False}
         if not is_sha(head):
             checks_ok = False
         else:
             ok, runs = api_all(
                 f"/repos/{repo}/commits/{head}/check-runs?per_page=100",
                 key="check_runs")
-            checks_ok = checks_ok and ok and all(classify(c)["reporting"][:3] == "REP" for c in runs)
-            if ok:
-                ss = [classify(c) for c in runs]; row["sensors"] = ss
+            checks_ok = checks_ok and ok and all(
+                        classify(c)["reporting"][:3] == "REP" for c in runs
+                    )
+            row["sensors"] = [classify(c) for c in runs] if runs else "UNKNOWN"
+                        row["sensors_complete"] = ok
         pr_rows.append(row)
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
                    and "pull_request" not in i]
-    raw_post = {"default_branch": branch, "main_head": main_head, "main_head_complete": main_head is not None,
-                "open_prs": pr_rows,        "open_prs_complete": prs_ok,
+    raw_post = {"default_branch": branch, "main_head": main_head,
+            "main_head_complete": main_head is not None and repo_ok,
+                "open_prs": pr_rows, "open_prs_complete": prs_ok,
                 "open_issues": open_issues, "open_issues_complete": iss_ok}
     observed = {"main_head_known": main_head is not None,
                 "open_prs_listed": prs_ok and iss_ok and repo_ok,
