@@ -1,15 +1,23 @@
 #!/usr/bin/env python3
-"""GARVIS GitHub sensor: read-only forward/backward observation.
+"""GARVIS GitHub sensor (one definition home: this module).
 
-Canonical math: phi = (1+sqrt(5))/2, alpha = 1/phi, beta = 1/phi^2,
-alpha + beta = 1. C is UNKNOWN until O/A/B are measured; missing is not zero.
-Read-only: never merges, never changes protection, never weakens security.
+Sensor definition: a sensor observation is only VERIFIED when every read
+it depends on succeeded with its expected shape and pagination was
+followed to completion. A failed, truncated, or malformed read is
+UNKNOWN, never empty, never zero, never success. Dimensions (execution,
+observation, reporting, requirement, authorization, integrity, recovery)
+are never collapsed into one pass/fail.
+Root cause of earlier defects: single-page reads and treating failed
+reads as empty lists fabricated a verified empty world.
+Canonical math: phi=(1+sqrt(5))/2, alpha=1/phi, beta=1/phi^2,
+alpha+beta=1. C UNKNOWN until O/A/B measured. Read-only.
 """
 import argparse
 import hashlib
 import json
 import math
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -26,16 +34,18 @@ def now():
 
 
 def sha(obj):
-    return hashlib.sha256(json.dumps(obj, sort_keys=True).encode()).hexdigest()
+    data = json.dumps(obj, sort_keys=True).encode()
+    return hashlib.sha256(data).hexdigest()
 
 
 def api(path):
+    """Return (status, payload, headers); transport errors are data."""
     req = urllib.request.Request(
         "https://api.github.com" + path,
         headers={"Accept": "application/vnd.github+json",
                  "User-Agent": "garvis-github-sensor"},
     )
-    token = os.environ.get("GITHUB_TOKEN")
+    token = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
     if token:
         req.add_header("Authorization", "Bearer " + token)
     try:
@@ -44,26 +54,52 @@ def api(path):
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")[:500]
         return e.code, {"error": body}, dict(e.headers or {})
+    except (urllib.error.URLError, TimeoutError, OSError) as e:
+        return 0, {"error": str(e)}, {}
+
+
+def next_link(headers):
+    link = headers.get("Link") or headers.get("link") or ""
+    m = re.search(r'<https://api.github.com([^>]+)>; rel="next"', link)
+    return m.group(1) if m else None
+
+
+def api_all(path, key=None):
+    """Paginated read. Returns (ok, items); ok=False means UNKNOWN."""
+    items, seen = [], set()
+    while path:
+        if path in seen:
+            return False, items
+        seen.add(path)
+        status, payload, headers = api(path)
+        if status != 200:
+            return False, items
+        page = payload.get(key) if key and isinstance(payload, dict) else payload
+        if not isinstance(page, list):
+            return False, items
+        items.extend(page)
+        path = next_link(headers)
+    return True, items
 
 
 def classify(check):
-    """Forward/backward sensory classification. Never collapse dimensions."""
     status, concl = check.get("status"), check.get("conclusion")
     execution = {"completed": "EXECUTED", "in_progress": "EXECUTING",
                  "queued": "QUEUED"}.get(status, "UNKNOWN")
     if concl == "skipped":
-        execution = "SKIPPED"  # observation, not success
-    reporting = "REPORTED" if check.get("id") else "NOT_REPORTED"
+        execution = "SKIPPED"
+    suite = check.get("check_suite") or {}
     return {
         "sensor_id": check.get("name"), "execution": execution,
-        "observation": concl or status or "UNKNOWN", "reporting": reporting,
+        "observation": concl or status or "UNKNOWN",
+        "reporting": "REPORTED" if check.get("id") else "NOT_REPORTED",
         "requirement": "UNKNOWN_UNTIL_RULESET_READ",
         "authorization": "UNKNOWN", "integrity": "UNKNOWN",
         "recovery": "UNKNOWN",
         "started_at": check.get("started_at"),
         "completed_at": check.get("completed_at"),
         "url": check.get("html_url"),
-        "run_id": (check.get("check_suite") or {}).get("id"),
+        "check_suite_id": suite.get("id"),
         "next_adjustment": {
             "success": "use the result; propagate",
             "failure": "read the log; failure is information to adjust next",
@@ -78,53 +114,50 @@ def observe(repo):
     raw_pre = {"repo": repo, "at": now()}
     prediction = {"main_head_known": True, "open_prs_listed": True,
                   "every_check_classified_separately": True}
-    _, repo_data, _ = api(f"/repos/{repo}")
+    st, repo_data, _ = api(f"/repos/{repo}")
     branch = "main"
-    if isinstance(repo_data, dict):
+    repo_ok = st == 200 and isinstance(repo_data, dict)
+    if repo_ok:
         branch = repo_data.get("default_branch", "main")
-    _, commit, _ = api(f"/repos/{repo}/commits/{branch}")
-    _, prs, _ = api(f"/repos/{repo}/pulls?state=open&per_page=100")
-    _, issues, _ = api(f"/repos/{repo}/issues?state=open&per_page=100")
-    pr_rows = []
-    for pr in prs if isinstance(prs, list) else []:
-        head = pr["head"]["sha"]
-        _, checks, _ = api(f"/repos/{repo}/commits/{head}/check-runs?per_page=100")
-        runs = checks.get("check_runs", []) if isinstance(checks, dict) else []
+    st, commit, _ = api(f"/repos/{repo}/commits/{branch}")
+    main_head = commit.get("sha") if st == 200 and isinstance(commit, dict) else None
+    prs_ok, prs = api_all(f"/repos/{repo}/pulls?state=open&per_page=100")
+    iss_ok, issues = api_all(f"/repos/{repo}/issues?state=open&per_page=100")
+    pr_rows, checks_ok = [], True
+    for pr in prs:
+        head = (pr.get("head") or {}).get("sha")
+        ok, runs = api_all(
+            f"/repos/{repo}/commits/{head}/check-runs?per_page=100",
+            key="check_runs")
+        checks_ok = checks_ok and ok
         pr_rows.append({
-            "number": pr["number"], "title": pr["title"],
-            "draft": pr["draft"], "head": head, "base": pr["base"]["sha"],
-            "url": pr["html_url"],
-            "mergeable_state": pr.get("mergeable_state"),
-            "sensors": [classify(c) for c in runs],
+            "number": pr.get("number"), "title": pr.get("title"),
+            "draft": pr.get("draft"), "head": head,
+            "base": (pr.get("base") or {}).get("sha"),
+            "url": pr.get("html_url"),
+            "sensors": [classify(c) for c in runs] if ok else "UNKNOWN",
         })
-    open_issues = []
-    if isinstance(issues, list):
-        open_issues = [i["number"] for i in issues
-                       if isinstance(i, dict) and "pull_request" not in i]
-    raw_post = {
-        "default_branch": branch,
-        "main_head": commit.get("sha") if isinstance(commit, dict) else None,
-        "open_prs": pr_rows, "open_issues": open_issues,
-    }
-    diff = {"prediction": prediction,
-            "observed": {"main_head_known": bool(raw_post["main_head"]),
-                         "open_prs_listed": isinstance(prs, list),
-                         "every_check_classified_separately": True}}
-    verified = diff["prediction"] == diff["observed"]
-    learn = "RSI held (R_next=R) unless verified contradiction-free"
+    open_issues = [i["number"] for i in issues
+                   if isinstance(i, dict) and "pull_request" not in i]
+    raw_post = {"default_branch": branch, "main_head": main_head,
+                "open_prs": pr_rows if prs_ok else "UNKNOWN",
+                "open_issues": open_issues if iss_ok else "UNKNOWN"}
+    observed = {"main_head_known": bool(main_head),
+                "open_prs_listed": prs_ok and iss_ok and checks_ok and repo_ok,
+                "every_check_classified_separately": checks_ok}
+    verified = prediction == observed
     return {
         "heartbeat": {
             "RAW_PRE": raw_pre, "PREDICT": prediction,
             "ACT": "read-only GitHub API observation",
-            "RAW_POST": raw_post, "DIFF": diff,
+            "RAW_POST": raw_post,
+            "DIFF": {"prediction": prediction, "observed": observed},
             "VERIFY": "VERIFIED" if verified else "CONTRADICTION_PRESERVED",
-            "LEARN": learn + "; R0 never invented",
+            "LEARN": "RSI held (R_next=R); R0 never invented",
         },
-        "canonical_math": {
-            "phi": PHI, "alpha": ALPHA, "beta": BETA,
-            "alpha_plus_beta": ALPHA + BETA,
-            "C": "UNKNOWN - O/A/B not measured; missing is not zero",
-        },
+        "canonical_math": {"phi": PHI, "alpha": ALPHA, "beta": BETA,
+                           "alpha_plus_beta": ALPHA + BETA,
+                           "C": "UNKNOWN - O/A/B not measured"},
         "receipt_sha256": sha(raw_post),
     }
 
@@ -132,25 +165,26 @@ def observe(repo):
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--repo", default="ProCityHub/GARVIS")
-    p.add_argument("--watch", type=int, default=0,
-                   help="seconds between observations, 0=once")
+    p.add_argument("--watch", type=int, default=0)
     p.add_argument("--out", default=os.path.expanduser("~/garvis-sensor.jsonl"))
     a = p.parse_args()
     while True:
         rec = observe(a.repo)
-        line = json.dumps(rec)
         with open(a.out, "a") as f:
-            f.write(line + "\n")
+            f.write(json.dumps(rec) + "\n")
         post = rec["heartbeat"]["RAW_POST"]
+        prs = post["open_prs"]
+        nums = [x["number"] for x in prs] if isinstance(prs, list) else prs
         print(f"[{now()}] {a.repo} main={str(post['main_head'])[:7]} "
-              f"PRs={[x['number'] for x in post['open_prs']]} "
-              f"issues={post['open_issues']}")
-        for pr in post["open_prs"]:
-            for s in pr["sensors"]:
-                print(f"  PR#{pr['number']} {s['sensor_id']}: "
-                      f"exec={s['execution']} obs={s['observation']} "
-                      f"report={s['reporting']} req={s['requirement']} "
-                      f"-> {s['next_adjustment']}")
+              f"PRs={nums} issues={post['open_issues']} "
+              f"verify={rec['heartbeat']['VERIFY']}")
+        if isinstance(prs, list):
+            for pr in prs:
+                if isinstance(pr["sensors"], list):
+                    for s in pr["sensors"]:
+                        print(f"  PR#{pr['number']} {s['sensor_id']}: "
+                              f"exec={s['execution']} obs={s['observation']} "
+                              f"-> {s['next_adjustment']}")
         print("receipt", rec["receipt_sha256"], "log", a.out)
         if not a.watch:
             break
