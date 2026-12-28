@@ -131,7 +131,7 @@ def test_verify_failure_preserves_raw_post_and_diff(tmp_path: Path) -> None:
 
 def test_learn_failure_leaves_episode_at_act(tmp_path: Path) -> None:
     kernel, filer = _kernel(tmp_path, complete=True)
-    seen = {}
+    seen: dict[str, str] = {}
 
     def learn(state):
         seen["cycle_id"] = state.cycle_id
@@ -145,7 +145,7 @@ def test_learn_failure_leaves_episode_at_act(tmp_path: Path) -> None:
 
 def test_tail_failure_keeps_witness_and_learn(tmp_path: Path) -> None:
     kernel, filer = _kernel(tmp_path, complete=True)
-    seen = {}
+    seen: dict[str, str] = {}
 
     def boom(*_args, **_kwargs):
         raise OSError("tail boom")
