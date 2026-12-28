@@ -18,13 +18,7 @@ import threading
 from dataclasses import dataclass
 from types import MappingProxyType
 
-from garvis.mma_records import (
-    UNKNOWN,
-    MMARecord,
-    MMARecordIndex,
-    make_record,
-    verify_integrity,
-)
+from garvis.mma_records import UNKNOWN, MMARecord, MMARecordIndex, make_record, verify_integrity
 from garvis.research_routing import (
     ResearchRecord,
     RoutingStatus,
@@ -59,30 +53,23 @@ class PropagationEvidence:
         if not isinstance(self.ID, str) or not self.ID.strip():
             raise ValueError("ID must be a non-empty string")
         if type(self.V) is not int or self.V < 1:
-            raise ValueError("V must be a positive integer")
-
-        for name in ("source", "destination"):
-            value = getattr(self, name)
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(f"{name} must be a non-empty string")
+            raise ValueError("V must be a positive exact int")
+        if not self.source.strip() or not self.destination.strip():
+            raise ValueError("source and destination must be non-empty strings")
         for name in ("RAW_PRE", "PREDICT", "RAW_POST"):
             if not isinstance(getattr(self, name), bytes):
-                raise TypeError(f"{name} must be bytes")
-        if (
-            not isinstance(self.DIFF, tuple)
-            or not self.DIFF
-            or any(
-                not isinstance(item, str) or not item.strip() for item in self.DIFF
-            )
+                raise TypeError(f"{name} must be immutable bytes")
+        if not isinstance(self.DIFF, tuple) or not self.DIFF or any(
+            not isinstance(item, str) or not item.strip() for item in self.DIFF
         ):
-            raise ValueError("DIFF must be a non-empty tuple of non-empty strings")
-        if not isinstance(self.CONTRADICTION, str) or not self.CONTRADICTION.strip():
-            raise ValueError("CONTRADICTION must be a non-empty string")
+            raise ValueError("DIFF must preserve at least one explicit comparison")
+        if not self.CONTRADICTION.strip():
+            raise ValueError("CONTRADICTION must be preserved explicitly")
 
 
 @dataclass(frozen=True)
 class EvidenceReceipt:
-    """Exact retrieval result for one filed evidence address."""
+    """Exact-address retrieval result with source bytes and route receipt."""
 
     record: MMARecord
     evidence: PropagationEvidence
@@ -92,7 +79,7 @@ class EvidenceReceipt:
 
 
 class EvidenceMemoryTrace:
-    """File frozen evidence and retrieve it only by its exact address."""
+    """Trace adapter over MMARecordIndex; no duplicate persistence engine."""
 
     def __init__(self) -> None:
         self._index = MMARecordIndex()
@@ -101,32 +88,27 @@ class EvidenceMemoryTrace:
         self._lock = threading.RLock()
 
     def file(self, evidence: PropagationEvidence) -> MMARecord:
+        """File metadata by canonical address and preserve this trace's bytes."""
         with self._lock:
             return self._file_locked(evidence)
 
     def _file_locked(self, evidence: PropagationEvidence) -> MMARecord:
-        """ACT: file the frozen prediction, observed raw bytes, and contradiction."""
         if not isinstance(evidence, PropagationEvidence):
             raise TypeError("evidence must be PropagationEvidence")
         address = (evidence.ID, evidence.V)
-        # Reject duplicates before building or publishing anything, still
-        # under the lock, so concurrent filings cannot both pass this check.
-        if any(
-            existing_id == evidence.ID and existing_version >= evidence.V
-            for existing_id, existing_version in self._index.addresses()
-        ):
-            raise ValueError(
-                f"evidence address already exists or is superseded: {address!r}"
-            )
+        # Reject duplicates before publishing anything, still under the lock,
+        # so concurrent filings cannot both pass this check.
+        if any(a[0] == evidence.ID and a[1] >= evidence.V for a in self._index.addresses()):
+            raise ValueError(f"evidence address already exists or is superseded: {address!r}")
         raw_hash = _sha256(evidence.RAW_POST)
         prediction_hash = _sha256(evidence.PREDICT)
         provenance = (
             f"RAW_PRE_SHA256={_sha256(evidence.RAW_PRE)}",
-            f"PREDICTION_SHA256={prediction_hash}",
+            f"PREDICT_SHA256={prediction_hash}",
             f"RAW_POST_SHA256={raw_hash}",
-            "PREDICTION_FROZEN=true",
             f"DIFF={' | '.join(evidence.DIFF)}",
             f"CONTRADICTION={evidence.CONTRADICTION}",
+            "PREDICTION_FROZEN=true",
         )
         record = make_record(
             ID=evidence.ID,
@@ -139,15 +121,13 @@ class EvidenceMemoryTrace:
         )
         research_record = ResearchRecord(
             record_id=evidence.ID,
-            payload=MappingProxyType(
-                {
-                    "version": evidence.V,
-                    "source": evidence.source,
-                    "raw_post_sha256": raw_hash,
-                    "prediction_sha256": prediction_hash,
-                    "contradiction": evidence.CONTRADICTION,
-                }
-            ),
+            payload=MappingProxyType({
+                "version": evidence.V,
+                "source": evidence.source,
+                "raw_post_sha256": raw_hash,
+                "prediction_sha256": prediction_hash,
+                "contradiction": evidence.CONTRADICTION,
+            }),
         )
         proposed = validate_research_record(
             research_record,
@@ -155,10 +135,7 @@ class EvidenceMemoryTrace:
             passed=False,
             destination=evidence.destination,
             reason=evidence.CONTRADICTION,
-            evidence=(
-                f"RAW_POST_SHA256={raw_hash}",
-                f"PREDICTION_SHA256={prediction_hash}",
-            ),
+            evidence=(f"RAW_POST_SHA256={raw_hash}", f"PREDICT_SHA256={prediction_hash}"),
         )
         completed = complete_redirection(proposed)
         # Commit point: index first. If this raises, nothing has been
@@ -170,11 +147,11 @@ class EvidenceMemoryTrace:
         return record
 
     def retrieve(self, ID: str, V: int) -> EvidenceReceipt | str:
+        """Return only exact (ID, V); invalid or missing addresses are UNKNOWN."""
         with self._lock:
             return self._retrieve_locked(ID, V)
 
     def _retrieve_locked(self, ID: str, V: int) -> EvidenceReceipt | str:
-        """Return the exact filed evidence, or UNKNOWN for any wrong address."""
         record = self._index.retrieve(ID, V)
         if not isinstance(record, MMARecord):
             return UNKNOWN
@@ -186,21 +163,21 @@ class EvidenceMemoryTrace:
         raw_hash = _sha256(evidence.RAW_POST)
         expected_hashes = (
             f"RAW_PRE_SHA256={_sha256(evidence.RAW_PRE)}",
-            f"PREDICTION_SHA256={_sha256(evidence.PREDICT)}",
+            f"PREDICT_SHA256={_sha256(evidence.PREDICT)}",
             f"RAW_POST_SHA256={raw_hash}",
         )
-        if any(expected not in record.P for expected in expected_hashes):
+        if any(item not in record.P for item in expected_hashes):
             return UNKNOWN
         return EvidenceReceipt(
             record=record,
             evidence=evidence,
             redirection=route,
             raw_sha256=raw_hash,
-            exact_byte_match=f"RAW_POST_SHA256={raw_hash}" in record.P,
+            exact_byte_match=(f"RAW_POST_SHA256={raw_hash}" in record.P),
         )
 
     def addresses(self) -> tuple[tuple[str, int], ...]:
-        """Return filed addresses in canonical index order."""
+        """Expose canonical filed addresses without substituting nearby versions."""
         with self._lock:
             return self._index.addresses()
 
