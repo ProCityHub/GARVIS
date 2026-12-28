@@ -11,7 +11,7 @@ gh auth status || gh auth login --hostname github.com --git-protocol https --web
 gh repo view ProCityHub/GARVIS
 gh pr list --repo ProCityHub/GARVIS --state open
 gh issue list --repo ProCityHub/GARVIS --state open
-export GH_TOKEN="$(gh auth token 2>/dev/null || true)"
+export GH_TOKEN="$(gh auth token --hostname github.com 2>/dev/null || true)"
 if [ -f "$SCRIPT_DIR/github_sensor.py" ]; then
   python3 "$SCRIPT_DIR/github_sensor.py" --repo ProCityHub/GARVIS --watch 60
 else
