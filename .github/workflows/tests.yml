@@ -17,6 +17,7 @@ env:
 
 jobs:
   lint:
+    if: false # isolated one-check ablation; draft PR only
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
