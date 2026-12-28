@@ -5,8 +5,12 @@ standalone kernel caller may opt into filing all seven stages; LEARN is
 then held, never advanced, and protected cycles remain at ACT.
 """
 
+import sqlite3
+from collections.abc import Mapping
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
+
+import pytest
 
 from garvis.episodes import STAGES, EpisodeFiler
 from garvis.heartbeat_kernel import (
@@ -27,11 +31,29 @@ def _kernel(tmp_path: Path, *, complete: bool) -> tuple[HeartbeatKernel, Episode
     return kernel, filer
 
 
-def _run(kernel: HeartbeatKernel, *, protected: bool = False, fail: bool = False):
+def _run(
+    kernel: HeartbeatKernel,
+    *,
+    protected: bool = False,
+    fail: bool = False,
+    diff_fail: bool = False,
+    verify_fail: bool = False,
+    learn=None,
+):
     def execute(_proposal: Mapping[str, Any]) -> dict[str, Any]:
         if fail:
             raise RuntimeError("boom")
         return {"value": 2}
+
+    def diff(pred, post):
+        if diff_fail:
+            raise RuntimeError("diff boom")
+        return {"delta": post["value"] - pred["value"]}
+
+    def verify(_pre, _post, _pred):
+        if verify_fail:
+            raise RuntimeError("verify boom")
+        return {"contradictions": []}
 
     return kernel.run_cycle(
         observe=lambda: {"observed_at": "t0", "value": 1},
@@ -40,9 +62,9 @@ def _run(kernel: HeartbeatKernel, *, protected: bool = False, fail: bool = False
         plan=lambda _pre, _pred, _proposal: {"steps": []},
         is_protected=lambda _proposal: protected,
         execute_internal=execute,
-        verify=lambda _pre, _post, _pred: {"contradictions": []},
-        diff=lambda pred, post: {"delta": post["value"] - pred["value"]},
-        learn=lambda _state: None,
+        verify=verify,
+        diff=diff,
+        learn=learn if learn is not None else lambda _state: None,
     )
 
 
@@ -84,3 +106,57 @@ def test_default_kernel_leaves_remaining_stages_to_service(tmp_path: Path) -> No
     state = _run(kernel)
     records = filer.replay(state.cycle_id)
     assert [r["stage"] for r in records] == ["RAW_PRE", "PREDICT", "ACT"]
+
+
+def test_diff_failure_preserves_raw_post(tmp_path: Path) -> None:
+    kernel, filer = _kernel(tmp_path, complete=True)
+    state = _run(kernel, diff_fail=True)
+    assert state.raw_post == {"value": 2}
+    records = filer.replay(state.cycle_id)
+    assert [r["stage"] for r in records] == list(STAGES)
+    assert records[3]["body"] == {"value": 2}
+    assert records[5]["status"] == "FAILED"
+
+
+def test_verify_failure_preserves_raw_post_and_diff(tmp_path: Path) -> None:
+    kernel, filer = _kernel(tmp_path, complete=True)
+    state = _run(kernel, verify_fail=True)
+    assert state.raw_post == {"value": 2}
+    assert state.diff == {"delta": 0}
+    records = filer.replay(state.cycle_id)
+    assert records[3]["body"] == {"value": 2}
+    assert records[4]["body"] == {"delta": 0}
+    assert records[5]["status"] == "FAILED"
+
+
+def test_learn_failure_leaves_episode_at_act(tmp_path: Path) -> None:
+    kernel, filer = _kernel(tmp_path, complete=True)
+    seen = {}
+
+    def learn(state):
+        seen["cycle_id"] = state.cycle_id
+        raise RuntimeError("learn boom")
+
+    with pytest.raises(RuntimeError, match="learn boom"):
+        _run(kernel, learn=learn)
+    records = filer.replay(seen["cycle_id"])
+    assert [r["stage"] for r in records] == ["RAW_PRE", "PREDICT", "ACT"]
+
+
+def test_tail_failure_keeps_witness_and_learn(tmp_path: Path) -> None:
+    kernel, filer = _kernel(tmp_path, complete=True)
+    seen = {}
+
+    def boom(*_args, **_kwargs):
+        raise OSError("tail boom")
+
+    filer.append_raw_post = boom  # type: ignore[method-assign]
+    with pytest.raises(OSError, match="tail boom"):
+        _run(kernel, learn=lambda state: seen.update(cycle_id=state.cycle_id))
+    records = filer.replay(seen["cycle_id"])
+    assert [r["stage"] for r in records] == ["RAW_PRE", "PREDICT", "ACT"]
+    db = sqlite3.connect(tmp_path / "witness.sqlite3")
+    try:
+        assert db.execute("SELECT COUNT(*) FROM results").fetchone()[0] == 1
+    finally:
+        db.close()

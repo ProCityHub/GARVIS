@@ -486,6 +486,10 @@ class HeartbeatKernel:
                 authority=authority,
                 source_time=self._source_time(raw_pre),
             )
+            raw_post = None
+            observed_diff = None
+            verification: dict[str, Any] = {}
+            contradictions: list[Any] = []
             try:
                 observed = execute_internal(deepcopy(proposal))
                 mark("ACT")
@@ -529,13 +533,15 @@ class HeartbeatKernel:
                     protected_action=False,
                     artifact_sha256=artifact_sha,
                     status=CycleStatus.FAILED,
+                    raw_post=raw_post,
+                    diff=observed_diff,
+                    verification=verification,
+                    contradictions=contradictions,
                     error={"type": type(exc).__name__},
                     self_claims=claims,
                     provenance=dict(provenance or {}),
                 )
 
-        if self.file_remaining_stages and not protected:
-            self._file_remaining_stages(state)
         state.latency_ns = dict(timing)
         self.prediction_ledger.append_result(
             prediction_id,
@@ -563,6 +569,12 @@ class HeartbeatKernel:
                 prediction_id,
                 {"latency_ns": dict(timing), "callback_status": callback_status},
             )
+        # Standalone tail filing runs last: the witness result is already
+        # persisted and learn(state) has succeeded, so a tail failure
+        # leaves an incomplete, recoverable episode rather than losing
+        # the witness or closing LEARN before learning finished.
+        if self.file_remaining_stages and not protected:
+            self._file_remaining_stages(state)
         return state
 
     @staticmethod
@@ -637,7 +649,6 @@ class HeartbeatKernel:
             source_time=source_time,
             units="unavailable",
         )
-
 
     def _file_remaining_stages(self, state: OABState) -> None:
         """File RAW_POST, DIFF, VERIFY, LEARN for a standalone cycle.
