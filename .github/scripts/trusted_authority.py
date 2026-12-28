@@ -129,7 +129,8 @@ def validate_changes(
                 reasons.append(f"Frozen evidence modification: {candidate}")
             elif covered(candidate, governed):
                 # Exact-path, non-executable Dependabot configuration is the
-                # sole governed exception (Adrien-directed 2026-12-28). Adjacent .github paths, renames,
+                # sole governed exception (Adrien-directed 2026-12-28).
+                # Adjacent .github paths, renames,
                 # workflows, scripts, and frozen files remain fail-closed.
                 if not (
                     candidate == ".github/dependabot.yml"
