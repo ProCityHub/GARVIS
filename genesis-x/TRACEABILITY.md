@@ -5,22 +5,63 @@ and merge commits that support or bound them. It does not upgrade any claim:
 canonical mathematics is preserved as written, sensors are report-only, and
 issue #96 remains open for falsification.
 
+## Canonical OAB decision (Adrien, 2026-12-28)
+
+Adrien's decision is canonical in every canonical context:
+
+- **O = Observer**
+- **A = Actor**
+- **B = Bridge**
+- **C = O · A^α · B^β**, with α = 1/φ and β = 1/φ² (α + β = 1 exactly).
+
+O, A, and B are never prediction, observation, or confidence, and never mass,
+volume, or overlap, in canonical contexts. Earlier definitions are preserved
+below only as superseded/contextual historical records; they do not compete
+with this decision and must not be used to interpret canonical formulas:
+
+- Article XIX contextual definitions (A = total mass, B = total volume,
+  O = overlap density): superseded for canonical OAB naming; the article's
+  mathematics-first derivation remains a historical/contextual record.
+- Cascade shorthand (O = overlap, A/B = intensities): superseded.
+- Issue #96 wording (O = Observation/evidence, A = Actor/action/capability,
+  B = Bridge/homeostasis/contextual relationship): superseded in canonical
+  contexts by O = Observer, A = Actor, B = Bridge; the issue's falsification
+  status is unchanged.
+- README/AGENTS variants (B = Background/context): superseded in canonical
+  contexts by B = Bridge.
+
 Note on "GX 44": no `GX-44`, `GX44`, or `genesis-x/44` identifier exists in this
 repository (verified 2026-12-28). This file is the traceability record for that
 item; if 44 names an external artefact, its identifier must be added here
-before any claim is attached to it.
+before any claim is attached to it. Requirements traceability with executable
+checks is tracked as a next priority below.
 
 ## Matrix
 
 | Item | Claim / scope | Implementation | Evidence / tests | Record |
 | --- | --- | --- | --- | --- |
-| Canonical O/A/B math | Naming conflict unresolved: this cascade used O = overlap, A/B = intensities, while `GOVERNANCE.md:143` and `README.md:47` use O = Observer, A = Actor, B = Bridge; `README.md:48` and `AGENTS.md:6` record the B = Background/context conflict with founder decision pending — neither naming is silently resolved here | `src/garvis/article_xix_math.py`, `src/garvis/article_xix_learning.py`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` | PSP-009 lint sensor excludes E741 for the O role | PR #260, merge `e02f5e4` |
+| Canonical OAB math | O = Observer, A = Actor, B = Bridge; C = O · A^α · B^β (Adrien decision 2026-12-28); names never renamed for lint | `src/garvis/article_xix_math.py`, `src/garvis/article_xix_learning.py`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` (historical/contextual definitions superseded for canonical naming) | PSP-009 lint sensor excludes E741 for the O (Observer) role | PR #260, merge `e02f5e4` |
 | Evidence integrity | Frozen evidence files atomically; exact-address retrieval only | `src/garvis/evidence_memory_trace.py` | `tests/garvis/test_evidence_memory_trace.py` (failed-commit rollback, gated duplicate race, distinct concurrent filings, re-entrancy) | PR #170; reinspection PR #259, merge `e819599` |
 | Sensor separation | PSP-009 lint, PSP-010 typecheck, and coverage are separate report-only jobs, never gates | `.github/workflows/core-quality-observe.yml`, `.github/core-mypy.ini`, `.github/core-coverage.ini` | Sensor jobs pass independently on PR #260 | Issue #240; PR #260, merge `e02f5e4` |
 | Workspace config | Valid VS Code settings/launch/tasks and devcontainer uv bootstrap | `.vscode/`, `.devcontainer/` | Required checks green before merge | PR #248, merge `b3d66c8` (head `2ff8a86`, updated `10a6511`) |
 | Prior cascade | Preserve SHAs, do not rewrite history | — | — | PR #243 merge `f64de27`; PR #244 merge `28a018d` |
 | Ownership/templates | Verified present; not recreated | `.github/CODEOWNERS`, `.github/ISSUE_TEMPLATE/`, `.github/PULL_REQUEST_TEMPLATE/` | Tree inspection 2026-12-28 | No change |
 | Public claim | Genesis X / ProCityHub mathematics and falsification architecture | `genesis-x/`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` | Astra-10 falsification skeleton recorded on the issue | Issue #96, open |
+
+## Next priorities
+
+1. Sensor dedicated typecheck/coverage: confirm each sensor's scope,
+   configuration, and report are dedicated (not shared or masked) while
+   remaining report-only.
+2. Root module homes: inventory root-level Python modules and give each a
+   documented home or an explicit stay-at-root rationale; no silent moves.
+3. Docs/research indexes: keep `docs/PRIME_INDEX.md` and research indexes
+   current with each cascade, preserving earlier entries.
+4. Issue #222 remaining: finish the disconnected CI Fix Bot workflow map and
+   smallest safe repairs.
+5. GX44 requirements traceability executable checks: turn this matrix's rows
+   into executable checks (existence, naming, and link integrity) that fail
+   when a traced artefact disappears or canonical OAB naming regresses.
 
 ## Rules
 
