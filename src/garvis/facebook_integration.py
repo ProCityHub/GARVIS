@@ -4,18 +4,12 @@ Quantum consciousness-enhanced social media integration
 """
 
 import hashlib
+import importlib
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
 from enum import Enum
 from typing import Any, Dict, List, Optional
-
-_NUMPY_IMPORT_ERROR: ImportError | None = None
-try:
-    import numpy as np
-except ImportError as exc:  # optional extra; plain installs use dependencies = []
-    np = None
-    _NUMPY_IMPORT_ERROR = exc
 
 from garvis._http import post as _http_post
 
@@ -29,6 +23,13 @@ from .core import (
     SpiritCore,
     WoodwormAGI,
 )
+
+_NUMPY_IMPORT_ERROR: ImportError | None = None
+np: Any = None
+try:
+    np = importlib.import_module("numpy")
+except ImportError as exc:  # optional extra; plain installs use dependencies = []
+    _NUMPY_IMPORT_ERROR = exc
 
 
 def _missing_numpy(exc: ImportError | None) -> bool:

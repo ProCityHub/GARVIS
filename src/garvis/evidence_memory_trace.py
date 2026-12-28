@@ -40,7 +40,8 @@ class PropagationEvidence:
     destination: str
 
     def __post_init__(self) -> None:
-        if isinstance(self.DIFF, list): object.__setattr__(self, "DIFF", tuple(self.DIFF))
+        if isinstance(self.DIFF, list):
+            object.__setattr__(self, "DIFF", tuple(self.DIFF))
         if not isinstance(self.ID, str) or not self.ID.strip():
             raise ValueError("ID must be a non-empty string")
         if type(self.V) is not int or self.V < 1:
@@ -128,7 +129,7 @@ class EvidenceMemoryTrace:
     def retrieve(self, ID: str, V: int) -> EvidenceReceipt | str:
         """Return only exact (ID, V); invalid or missing addresses are UNKNOWN."""
         record = self._index.retrieve(ID, V)
-        if record == UNKNOWN:
+        if not isinstance(record, MMARecord):
             return UNKNOWN
         address = (ID, V)
         evidence = self._evidence.get(address)
