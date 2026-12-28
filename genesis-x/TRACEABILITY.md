@@ -72,3 +72,6 @@ checks is tracked as a next priority below.
 - Evidence bytes, provenance strings, addresses, and merge SHAs are preserved
   exactly; corrections are new commits, never history rewrites.
 - A claim moves only when its row gains implementation and test evidence.
+
+- Two-layer OAB decision reference: PR #267 (founder option 3, 2026-12-28); PR #266 merged as `2ba0a99`.
+
