@@ -3,7 +3,7 @@ name: GARVIS CI Fix Bot
 # This bot runs after selected CI workflows listed below complete.
 # Diagnosis runs only when the upstream workflow conclusion is failure.
 # GitHub permissions are read-only; this workflow does not commit, push,
-# create branches or pull requests, or comment on pull requests.
+# create branches or pull requests, or comment on pull requests (evidence-only).
 # It:
 # 1. Fingerprints the failure and records it in the Pattern Registry
 # 2. Runs the fix engine against known patterns
