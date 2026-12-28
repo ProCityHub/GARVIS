@@ -346,10 +346,16 @@ class HeartbeatKernel:
         prediction_ledger: PredictionWitnessLedger,
         side_effect_queue: SideEffectQueue,
         episode_filer: Optional[EpisodeFiler] = None,
+        file_remaining_stages: bool = False,
     ) -> None:
         self.prediction_ledger = prediction_ledger
         self.side_effect_queue = side_effect_queue
         self.episode_filer = episode_filer
+        # Ownership of stages RAW_POST..LEARN: the heartbeat service files
+        # them (it owns RSI assessment/advance). A standalone kernel caller
+        # may opt in here; LEARN is then filed held, never advanced, because
+        # the kernel has no previous RSI or coherence measurement.
+        self.file_remaining_stages = file_remaining_stages
 
     @staticmethod
     def self_claim(statement: str) -> SelfClaim:
@@ -528,6 +534,8 @@ class HeartbeatKernel:
                     provenance=dict(provenance or {}),
                 )
 
+        if self.file_remaining_stages and not protected:
+            self._file_remaining_stages(state)
         state.latency_ns = dict(timing)
         self.prediction_ledger.append_result(
             prediction_id,
@@ -628,4 +636,59 @@ class HeartbeatKernel:
             source="heartbeat.act",
             source_time=source_time,
             units="unavailable",
+        )
+
+
+    def _file_remaining_stages(self, state: OABState) -> None:
+        """File RAW_POST, DIFF, VERIFY, LEARN for a standalone cycle.
+
+        Protected cycles never reach here: the action has not run, so the
+        episode correctly remains at ACT awaiting authorization. LEARN is
+        held (previous RSI and coherence are UNKNOWN to the kernel), and
+        VERIFY is AMBIGUOUS unless the cycle failed or contradicted its
+        prediction; the kernel does not claim verified RSI advance.
+        """
+        filer = self.episode_filer
+        if filer is None:
+            return
+        common = {
+            "producing_component": "garvis.heartbeat_kernel",
+            "source_time": self._source_time(state.raw_pre),
+            "units": "unavailable",
+        }
+        post = state.raw_post if state.raw_post is not None else {"error": state.error}
+        filer.append_raw_post(
+            state.cycle_id, body=post, source="heartbeat.raw_post", **common
+        )
+        filer.append_diff(
+            state.cycle_id,
+            body=state.diff if state.diff is not None else {"unavailable": True},
+            source="heartbeat.diff",
+            **common,
+        )
+        failed = state.status is CycleStatus.FAILED or bool(state.contradictions)
+        outcome = "FAILED" if failed else "AMBIGUOUS"
+        filer.append_verify(
+            state.cycle_id,
+            outcome=outcome,
+            body={
+                "outcome": outcome,
+                "verification": dict(state.verification),
+                "contradictions": list(state.contradictions),
+            },
+            source="heartbeat.verify",
+            **common,
+        )
+        filer.append_learn(
+            state.cycle_id,
+            previous=None,
+            coherence=None,
+            claim=None,
+            memory_ref=f"heartbeat_kernel#{state.cycle_id}",
+            hold_reason=(
+                "standalone kernel filing; previous RSI and coherence "
+                "UNKNOWN, RSI held"
+            ),
+            source="heartbeat.learn",
+            **common,
         )
