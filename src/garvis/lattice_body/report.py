@@ -4,6 +4,21 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
+
+
+class MemoryHintLike(Protocol):
+    """Minimum hint shape consumed by the lattice cycle."""
+
+    def as_dict(self) -> dict[str, object]: ...
+
+
+class MemoryHintProvider(Protocol):
+    """Retrieval contract for optional memory-hint providers."""
+
+    def retrieve(
+        self, query: str, *, max_hints: int = 4
+    ) -> list[MemoryHintLike]: ...
 
 
 @dataclass(frozen=True)
@@ -45,7 +60,7 @@ class LatticeCycleInput:
     prior_entry_count: int = 0
     act_tool: str = "file_read"
     act_path: str = ""
-    memory: object | None = None
+    memory: MemoryHintProvider | None = None
     language_runtime: object | None = None
     bridge_command: tuple[str, ...] | None = None
     verifier_command: tuple[str, ...] | None = None
