@@ -92,6 +92,7 @@ class MMAPayloadStore:
         """Lock and validate the current payload inode before using its fd."""
         if create:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+        assert self._writer_lock is not None
         with self._writer_lock:
             while True:
                 flags = (
