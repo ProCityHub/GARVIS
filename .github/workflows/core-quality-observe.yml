@@ -27,8 +27,9 @@ jobs:
           python-version: "3.13"
       - name: Install dependencies
         run: make sync
-      # E741 is excluded deliberately: O is the canonical overlap role in the
-      # O/A/B mathematics (O = overlap, A/B = intensities), not an ambiguous
+      # E741 is excluded deliberately: O is the canonical Observer role in
+      # OAB mathematics (O = Observer, A = Actor, B = Bridge;
+      # C = O * A^alpha * B^beta, Adrien decision 2026-12-28), not an ambiguous
       # variable name. Canonical math names are never renamed to satisfy lint.
       - name: Measure GARVIS lint (nonblocking)
         continue-on-error: true

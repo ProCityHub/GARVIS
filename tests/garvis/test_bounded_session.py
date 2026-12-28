@@ -126,3 +126,38 @@ def test_explicit_positive_bounds_kept_and_none_uses_default(monkeypatch):
     assert s.max_items == 1 and s.max_chars == 1
     d = BoundedSession(FakeInner())
     assert d.max_items == 40 and d.max_chars == 120_000
+@pytest.mark.asyncio
+async def test_sqlite_cold_start_recovers_bounded_window_full_history_intact(tmp_path):
+    """CAND02: write via BoundedSession(NativeSQLiteSession), drop every
+    object (simulated process restart), reopen the same SQLite file cold,
+    and verify the bounded window is recovered while full history remains
+    on disk untouched."""
+    from garvis.native_session import NativeSQLiteSession
+
+    db = tmp_path / "session.db"
+    inner = NativeSQLiteSession("cold", db)
+    s = BoundedSession(inner, max_items=10, max_chars=1_000_000)
+    await s.add_items([msg(i) for i in range(100)])
+    assert len(await s.get_items()) == 10
+    inner.close()
+    del s, inner  # cold start: no in-memory state survives
+
+    inner2 = NativeSQLiteSession("cold", db)
+    try:
+        s2 = BoundedSession(inner2, max_items=10, max_chars=1_000_000)
+        out = await s2.get_items()
+        assert len(out) == 10
+        assert out[0]["content"].startswith("m90:")
+        assert out[-1]["content"].startswith("m99:")
+        # Full history still on disk: bounded reads deleted nothing.
+        full = await inner2.get_items()
+        assert len(full) == 100
+        assert full[0]["content"].startswith("m0:")
+        # A different session id on the same file sees nothing (isolation).
+        other = NativeSQLiteSession("other", db)
+        try:
+            assert await other.get_items() == []
+        finally:
+            other.close()
+    finally:
+        inner2.close()
