@@ -230,3 +230,21 @@ def test_concurrent_distinct_filings_and_reads_are_consistent() -> None:
     for receipt in receipts:
         assert isinstance(receipt, EvidenceReceipt)
         assert receipt.exact_byte_match is True
+
+
+
+def test_reentrant_filing_is_rejected_without_corrupting_outer(monkeypatch) -> None:
+    memory = EvidenceMemoryTrace()
+    evidence = real_record()
+    original_add = memory._index.add
+
+    def reentrant_add(record) -> None:
+        with pytest.raises(RuntimeError, match="re-entrant"):
+            memory.file(evidence)
+        original_add(record)
+
+    monkeypatch.setattr(memory._index, "add", reentrant_add)
+    memory.file(evidence)
+    receipt = memory.retrieve(evidence.ID, evidence.V)
+    assert isinstance(receipt, EvidenceReceipt)
+    assert receipt.evidence.RAW_POST == OBSERVED_RAW
