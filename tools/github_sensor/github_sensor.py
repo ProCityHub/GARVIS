@@ -130,10 +130,18 @@ def observe(repo):
         if isinstance(candidate, str) and candidate:
             branch, repo_ok = candidate, True
     quoted = urllib.parse.quote(branch, safe="")
+    bst, bdata, _ = api(f"/repos/{repo}/branches/{quoted}")
+    bname = bdata.get("name") if isinstance(bdata, dict) else None
+    bcommit = bdata.get("commit") if isinstance(bdata, dict) else None
+    bsha = bcommit.get("sha") if isinstance(bcommit, dict) else None
+    repo_ok = repo_ok and bst == 200 and bname == branch
+    repo_ok = repo_ok and is_sha(bsha)
     st, commit, _ = api(f"/repos/{repo}/commits/{quoted}")
     main_head = None
     if st == 200 and isinstance(commit, dict) and is_sha(commit.get("sha")):
         main_head = commit.get("sha")
+    if main_head is not None and main_head != bsha:
+        main_head = None
     prs_ok, prs = api_all(f"/repos/{repo}/pulls?state=open&per_page=100")
     iss_ok, issues = api_all(f"/repos/{repo}/issues?state=open&per_page=100")
     prs_ok = prs_ok and all(isinstance(p.get("number"), int)
