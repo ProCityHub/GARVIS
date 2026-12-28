@@ -146,8 +146,14 @@ class EvidenceMemoryTrace:
         try:
             self._index.add(record)
         except BaseException:
-            self._evidence.pop(address, None)
-            self._routes.pop(address, None)
+            # If the index actually committed before raising, keep the maps
+            # so the advertised address stays retrievable. Otherwise roll
+            # back only this filing's entries, never a reentrant filing's.
+            if self._index.retrieve(evidence.ID, evidence.V) is not record:
+                if self._evidence.get(address) is evidence:
+                    self._evidence.pop(address, None)
+                if self._routes.get(address) is completed:
+                    self._routes.pop(address, None)
             raise
         return record
 
