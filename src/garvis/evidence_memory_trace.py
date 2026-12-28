@@ -6,9 +6,11 @@ non-destructive redirection lifecycle. Raw payload persistence remains separate.
 
 Filing is atomic for concurrent readers/writers of one trace instance: one lock
 serializes file/retrieve/addresses; maps publish under the lock and roll
-back if the index commit fails. If the index add
-raises, no map entry is left behind, so a failed filing is safely retryable
-and never leaves orphaned evidence that a later filing overwrites.
+back if the index commit fails before the record is stored; that failure
+leaves no map entry and is safely retryable. If the index stored the
+record and then raised, the maps are retained so the address stays
+retrievable: callers must check retrieval after an ambiguous failure
+before retrying, and preserved evidence is never overwritten.
 """
 
 from __future__ import annotations
