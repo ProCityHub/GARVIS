@@ -139,3 +139,74 @@ def test_incomplete_evidence_cannot_be_filed() -> None:
             CONTRADICTION="",
             destination="docs/research/PROPAGATION_CORRECTION_LEDGER.md",
         )
+
+
+
+def test_failed_index_commit_leaves_no_partial_evidence(monkeypatch) -> None:
+    memory = EvidenceMemoryTrace()
+    evidence = real_record()
+
+    def failing_add(record) -> None:
+        raise RuntimeError("index commit failed")
+
+    monkeypatch.setattr(memory._index, "add", failing_add)
+    with pytest.raises(RuntimeError, match="index commit failed"):
+        memory.file(evidence)
+    assert memory.addresses() == ()
+    assert memory.retrieve(evidence.ID, evidence.V) == UNKNOWN
+    monkeypatch.undo()
+    memory.file(evidence)
+    receipt = memory.retrieve(evidence.ID, evidence.V)
+    assert isinstance(receipt, EvidenceReceipt)
+    assert receipt.evidence.RAW_POST == OBSERVED_RAW
+    assert receipt.exact_byte_match is True
+
+
+def test_concurrent_duplicate_filing_has_exactly_one_winner() -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    memory = EvidenceMemoryTrace()
+    evidence = real_record()
+
+    def attempt() -> str:
+        try:
+            memory.file(evidence)
+        except ValueError:
+            return "rejected"
+        return "filed"
+
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        outcomes = list(pool.map(lambda _: attempt(), range(16)))
+    assert outcomes.count("filed") == 1
+    assert outcomes.count("rejected") == 15
+    assert memory.addresses() == ((evidence.ID, evidence.V),)
+    receipt = memory.retrieve(evidence.ID, evidence.V)
+    assert isinstance(receipt, EvidenceReceipt)
+    assert receipt.evidence.RAW_POST == OBSERVED_RAW
+
+
+def test_concurrent_distinct_filings_and_reads_are_consistent() -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    memory = EvidenceMemoryTrace()
+    base = real_record()
+    records = [
+        PropagationEvidence(
+            ID=f"CONCURRENT-{index:02d}",
+            V=1,
+            source=base.source,
+            RAW_PRE=base.RAW_PRE,
+            PREDICT=base.PREDICT,
+            RAW_POST=base.RAW_POST,
+            DIFF=base.DIFF,
+            CONTRADICTION=base.CONTRADICTION,
+            destination=base.destination,
+        )
+        for index in range(32)
+    ]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        list(pool.map(memory.file, records))
+        receipts = list(pool.map(lambda item: memory.retrieve(item.ID, item.V), records))
+    assert len(memory.addresses()) == 32
+    assert all(isinstance(receipt, EvidenceReceipt) for receipt in receipts)
+    assert all(receipt.exact_byte_match is True for receipt in receipts)
