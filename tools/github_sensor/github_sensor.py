@@ -108,6 +108,8 @@ def classify(check):
              and isinstance(check.get("name"), str)
         and check.get("status") in ("queued", "in_progress", "completed",
         "waiting", "requested", "pending")
+        and (check.get("conclusion") is None
+        or isinstance(check.get("conclusion"), str))
              and (suite is None or (isinstance(suite, dict) and type(suite.get("id")) is int)))
     return {
         "sensor_id": check.get("name"), "execution": execution,
