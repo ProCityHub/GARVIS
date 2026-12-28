@@ -54,7 +54,7 @@ def api(path):
     except urllib.error.HTTPError as e:
         body = e.read().decode(errors="replace")[:500]
         return e.code, {"error": body}, dict(e.headers or {})
-    except (urllib.error.URLError, TimeoutError, OSError) as e:
+    except (urllib.error.URLError, TimeoutError, OSError,            json.JSONDecodeError, UnicodeDecodeError) as e:
         return 0, {"error": str(e)}, {}
 
 
@@ -79,7 +79,7 @@ def api_all(path, key=None):
             return False, items
         items.extend(page)
         path = next_link(headers)
-    return True, items
+    return all(isinstance(i, dict) for i in items), items
 
 
 def classify(check):
@@ -119,7 +119,7 @@ def observe(repo):
     repo_ok = st == 200 and isinstance(repo_data, dict)
     if repo_ok:
         branch = repo_data.get("default_branch", "main")
-    st, commit, _ = api(f"/repos/{repo}/commits/{branch}")
+    st, commit, _ = api(f"/repos/{repo}/commits/{urllib.parse.quote(branch, safe='')}")
     main_head = commit.get("sha") if st == 200 and isinstance(commit, dict) else None
     prs_ok, prs = api_all(f"/repos/{repo}/pulls?state=open&per_page=100")
     iss_ok, issues = api_all(f"/repos/{repo}/issues?state=open&per_page=100")
