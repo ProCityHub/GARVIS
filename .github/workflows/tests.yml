@@ -118,7 +118,6 @@ jobs:
 
   build-docs:
     runs-on: ubuntu-latest
-    if: false
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
