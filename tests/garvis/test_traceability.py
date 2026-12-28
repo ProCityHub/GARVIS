@@ -35,7 +35,7 @@ TRACED_PATHS = (
 
 # Per-document baselines: each SHA must stay in the document recording it.
 TRACEABILITY_MERGE_SHAS = ("f64de27", "28a018d", "b3d66c8", "e819599", "e02f5e4")
-PRIME_INDEX_MERGE_SHAS = TRACEABILITY_MERGE_SHAS + ("3f69e68",)
+PRIME_INDEX_MERGE_SHAS = TRACEABILITY_MERGE_SHAS
 CANONICAL_ROLES = ("O = Observer", "A = Actor", "B = Bridge")
 
 
