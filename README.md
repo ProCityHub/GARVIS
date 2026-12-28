@@ -24,7 +24,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .
 garvis --help
-python -m pip install pytest
+python -m pip install pytest pytest-asyncio
 python -m pytest tests/garvis/test_bounded_session.py tests/garvis/test_conversation_basis.py -q
 ```
 
