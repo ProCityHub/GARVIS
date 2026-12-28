@@ -173,7 +173,7 @@ jobs:
             try {
               const status = fixed ? `FIXED (${patternName})` : `UNFIXABLE`;
               execFileSync(
-                `python3 ci-fix-bot/agent_bus.py status ci-fix-bot "${status}" --repo . --finding "${signature}"`,
+                'python3', ['ci-fix-bot/agent_bus.py', 'status', 'ci-fix-bot', status, '--repo', '.', '--finding', signature],
                 { encoding: 'utf-8' }
               );
               core.info(`Posted ci-fix-bot status: ${status}`);
@@ -186,7 +186,7 @@ jobs:
               if (patternName.includes('type_ignore') || patternName.includes('mypy') || patternName.includes('lint')) {
                 try {
                   execFileSync(
-                    `python3 ci-fix-bot/agent_bus.py post ci-fix-bot code-quality-agent FINDING "Auto-fixed ${patternName}" "CI Fix Bot auto-fixed a ${patternName} issue in ${workflow}. Pattern: ${fingerprint}." --repo .`,
+                    'python3', ['ci-fix-bot/agent_bus.py', 'post', 'ci-fix-bot', 'code-quality-agent', 'FINDING', `Auto-fixed ${patternName}`, `CI Fix Bot auto-fixed a ${patternName} issue in ${workflow}. Pattern: ${fingerprint}`, '--repo', '.'],
                     { encoding: 'utf-8' }
                   );
                   core.info('Notified code-quality-agent of fix');
@@ -197,7 +197,7 @@ jobs:
             } else {
               try {
                 execFileSync(
-                  `python3 ci-fix-bot/agent_bus.py post ci-fix-bot all ALERT "Unfixable CI failure: ${signature}" "${workflow} failed on ${sha.slice(0,12)}. Pattern: ${fingerprint} (seen ${patternCount}x)." --repo .`,
+                  'python3', ['ci-fix-bot/agent_bus.py', 'post', 'ci-fix-bot', 'all', 'ALERT', `Unfixable CI failure: ${signature}`, `${workflow} failed with unfixable pattern. Signature: ${signature}`, '--repo', '.'],
                   { encoding: 'utf-8' }
                 );
                 core.info('Broadcast alert to all agents');
