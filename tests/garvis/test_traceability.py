@@ -33,15 +33,9 @@ TRACED_PATHS = (
     ".github/PULL_REQUEST_TEMPLATE",
 )
 
-RECORDED_MERGE_SHAS = (
-    "f64de27",
-    "28a018d",
-    "b3d66c8",
-    "e819599",
-    "e02f5e4",
-    "3f69e68",
-)
-
+# Per-document baselines: each SHA must stay in the document recording it.
+TRACEABILITY_MERGE_SHAS = ("f64de27", "28a018d", "b3d66c8", "e819599", "e02f5e4")
+PRIME_INDEX_MERGE_SHAS = TRACEABILITY_MERGE_SHAS + ("3f69e68",)
 CANONICAL_ROLES = ("O = Observer", "A = Actor", "B = Bridge")
 
 
@@ -71,9 +65,12 @@ def test_historical_definitions_preserved_as_superseded() -> None:
 
 
 def test_recorded_merge_shas_preserved() -> None:
-    combined = _read(TRACEABILITY) + _read(PRIME_INDEX)
-    for sha in RECORDED_MERGE_SHAS:
-        assert sha in combined, sha
+    traceability = _read(TRACEABILITY)
+    for sha in TRACEABILITY_MERGE_SHAS:
+        assert sha in traceability, sha
+    prime_index = _read(PRIME_INDEX)
+    for sha in PRIME_INDEX_MERGE_SHAS:
+        assert sha in prime_index, sha
 
 
 def test_gx44_absence_recorded_not_invented() -> None:
