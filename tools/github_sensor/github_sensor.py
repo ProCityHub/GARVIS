@@ -165,10 +165,10 @@ def observe(repo):
             ok, runs = api_all(
                 f"/repos/{repo}/commits/{head}/check-runs?per_page=100",
                 key="check_runs")
-            checks_ok = checks_ok and ok
+            checks_ok = checks_ok and ok and all(classify(c)["reporting"][:3] == "REP" for c in runs)
             if ok:
                 ss = [classify(c) for c in runs]; row["sensors"] = ss
-        checks_ok = checks_ok and all(x["reporting"][:3] == "REP" for x in ss); pr_rows.append(row)
+        pr_rows.append(row)
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
                    and "pull_request" not in i]
