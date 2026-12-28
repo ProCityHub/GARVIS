@@ -115,6 +115,8 @@ def classify(check):
         "sensor_id": check.get("name"), "execution": execution,
         "observation": concl or status or "UNKNOWN",
         "reporting": "REPORTED" if valid else "NOT_REPORTED",
+        "raw_status": check.get("status"),
+        "raw_conclusion": check.get("conclusion"),
         "requirement": "UNKNOWN_UNTIL_RULESET_READ",
         "authorization": "UNKNOWN", "integrity": "UNKNOWN",
         "recovery": "UNKNOWN",
@@ -181,7 +183,7 @@ def observe(repo):
                         classify(c)["reporting"][:3] == "REP" for c in runs
                     )
             row["sensors"] = [classify(c) for c in runs] if runs else "UNKNOWN"
-            row["sensors_complete"] = ok
+            row["sensors_complete"] = ok and all(classify(c)["reporting"][:3] == "REP" for c in runs)
         pr_rows.append(row)
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
