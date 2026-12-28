@@ -42,6 +42,8 @@ def test_pagination_followed(monkeypatch):
     }
     monkeypatch.setattr(g, "api", lambda p: pages[p])
     assert g.api_all("/a") == (True, [{"n": 1}, {"n": 2}])
+    pages["/b"] = (500, {}, {})
+    assert g.api_all("/a") == (False, [{"n": 1}])
 
 
 def test_envelope_key_required(monkeypatch):
