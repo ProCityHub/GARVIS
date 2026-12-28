@@ -6,11 +6,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol, Sequence
 
-
-class MemoryHintLike(Protocol):
-    """Minimum hint shape consumed by the lattice cycle."""
-
-    def as_dict(self) -> dict[str, object]: ...
+from .memory_hints import MemoryHint
 
 
 class MemoryHintProvider(Protocol):
@@ -18,7 +14,7 @@ class MemoryHintProvider(Protocol):
 
     def retrieve(
         self, query: str, *, max_hints: int = 4
-    ) -> Sequence[MemoryHintLike]: ...
+    ) -> Sequence[MemoryHint]: ...
 
 
 @dataclass(frozen=True)
