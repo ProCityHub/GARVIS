@@ -152,6 +152,8 @@ def test_failed_index_commit_leaves_no_partial_evidence(monkeypatch) -> None:
     monkeypatch.setattr(memory._index, "add", failing_add)
     with pytest.raises(RuntimeError, match="index commit failed"):
         memory.file(evidence)
+    assert memory._evidence == {}
+    assert memory._routes == {}
     assert memory.addresses() == ()
     assert memory.retrieve(evidence.ID, evidence.V) == UNKNOWN
     monkeypatch.undo()
