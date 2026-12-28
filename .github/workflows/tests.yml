@@ -47,7 +47,6 @@ jobs:
           python3 ci-fix-bot/brain_gate.py falsify --agent tests || true
 
   typecheck:
-    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
