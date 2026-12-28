@@ -16,6 +16,9 @@ explicit stay-at-root home until its own migration pull request lands.
    artefact home) together with a root re-export shim, so existing imports
    keep working.
 4. Remove the shim only in a later pull request, after references are gone.
+
+
+Shim compatibility: a plain re-export shim does not preserve assignments to module globals. Before moving a module, audit module-global assignments and readers (for example `DATABASE` assigned through a root module while another module reads the implementation module's global). The shim must preserve shared module-global state (for example by aliasing the implementation module in `sys.modules` or forwarding attribute access), or the migration must update all assignment/reader sites together and prove it with tests. Do not land a plain re-export shim where module-global assignment compatibility is required.
 5. Preserve the numbered suffix in the artefact record; do not renumber.
 6. Audit every entry point before moving: direct script execution
    (`python <module>.py`, `__main__` guards), `python -m <module>`, console
