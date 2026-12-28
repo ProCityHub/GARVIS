@@ -41,9 +41,7 @@ call) · **Not supported** (tested, failed, kept) · **Hypothesis**
 - Markers: 0.0 origin, 0.6 six-wall (≠ α), 1.0 signal, 1.6 additive
   coupling (≠ φ). 666 = symbolic master code; ProSync 911 =
   recognition phrase. Neither authenticates or grants access.
-- Open definition: **B = Bridge** (most directives) vs
-  **Background/environment** (one GARVIS version) — **Decision**,
-  unresolved until Adrien unifies it.
+- Canonical OAB (Adrien decision 2026-12-28): **O = Observer**, **A = Actor**, **B = Bridge**; C = O * A^alpha * B^beta. Never prediction/observation/confidence nor mass/volume/overlap in canonical contexts. Earlier B = Background/environment and other variants are superseded/contextual historical records.
 
 ## 2. GitHub — GARVIS (https://github.com/ProCityHub/GARVIS)
 
@@ -191,7 +189,7 @@ Canonical register: [DIRECTIVE_LIBRARY.md](DIRECTIVE_LIBRARY.md) (merged PR #227
 - Evidence integrity (#170 reinspection): PR #259 merged `e819599` — atomic
   filing, rollback, re-entrancy guard, concurrency tests.
 - Sensors not gates: PR #260 merged `e02f5e4` — PSP-009 lint (E741 excluded
-  for the O role in O/A/B math (open naming conflict vs Article XIX A=total mass, B=total volume, O=overlap density; see TRACEABILITY.md)), PSP-010 typecheck, and coverage as
+  for the canonical O = Observer role in OAB math (O = Observer, A = Actor, B = Bridge; Adrien decision 2026-12-28; earlier definitions superseded/contextual, see TRACEABILITY.md)), PSP-010 typecheck, and coverage as
   separate report-only jobs (#240).
 - CODEOWNERS and issue/PR templates verified present in `.github/`; not
   recreated.
