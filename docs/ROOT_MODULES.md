@@ -17,6 +17,15 @@ explicit stay-at-root home until its own migration pull request lands.
    keep working.
 4. Remove the shim only in a later pull request, after references are gone.
 5. Preserve the numbered suffix in the artefact record; do not renumber.
+6. Audit every entry point before moving: direct script execution
+   (`python <module>.py`, `__main__` guards), `python -m <module>`, console
+   scripts, and module execution through the root shim. A re-export shim does
+   not preserve `__main__` semantics, so the migration pull request must
+   test each entry point it claims to keep.
+7. Audit data paths before moving: `__file__`-relative reads/writes, `cwd`
+   assumptions, and packaged data. Moving the module changes `__file__`, so
+   resolve data from the repository/package root explicitly and test from a
+   different working directory.
 
 ## Inventory
 
@@ -40,5 +49,5 @@ explicit stay-at-root home until its own migration pull request lands.
 | `pulse.py` | Stay at root | `src/garvis/` | Short generic name; highest collision risk on move, shim required. |
 
 Category notes above are name-derived only; they do not claim verified
-behaviour. Verify each module's imports and tests in its migration pull
-request before changing its home.
+behaviour. Verify each module's imports, entry points, data paths, and tests
+in its migration pull request before changing its home.
