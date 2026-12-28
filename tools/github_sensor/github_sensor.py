@@ -22,7 +22,7 @@ from datetime import datetime, timezone
 PHI = (1 + math.sqrt(5)) / 2
 ALPHA = 1 / PHI
 BETA = 1 / PHI**2
-SHA_RE = re.compile(r"^[0-9a-f]{40,64}$")
+SHA_RE = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})")
 
 
 def now():
@@ -35,7 +35,7 @@ def sha(obj):
 
 
 def is_sha(value):
-    return isinstance(value, str) and bool(SHA_RE.match(value))
+    return isinstance(value, str) and bool(SHA_RE.fullmatch(value))
 
 
 def api(path):
@@ -98,7 +98,7 @@ def classify(check):
     suite_id = suite.get("id") if isinstance(suite, dict) else None
     valid = (isinstance(check.get("id"), int)
              and isinstance(check.get("name"), str)
-             and (suite is None or isinstance(suite, dict)))
+             and (suite is None or (isinstance(suite, dict) and type(suite.get("id")) is int)))
     return {
         "sensor_id": check.get("name"), "execution": execution,
         "observation": concl or status or "UNKNOWN",
@@ -146,14 +146,14 @@ def observe(repo):
     iss_ok, issues = api_all(f"/repos/{repo}/issues?state=open&per_page=100")
     prs_ok = prs_ok and all(isinstance(p.get("number"), int)
                             and isinstance(p.get("head"), dict)
-                            and isinstance(p.get("base"), dict)
+                            and isinstance(p.get("base"), dict) and is_sha(p["base"].get("sha"))
                             for p in prs)
     iss_ok = iss_ok and all(isinstance(i.get("number"), int)
                             for i in issues)
     pr_rows, checks_ok = [], True
     for pr in prs:
-        head = (pr.get("head") or {}).get("sha")
-        base = (pr.get("base") or {}).get("sha")
+        head = pr["head"].get("sha") if isinstance(pr.get("head"), dict) else None
+        base = pr["base"].get("sha") if isinstance(pr.get("base"), dict) else None
         row = {"number": pr.get("number"), "title": pr.get("title"),
                "draft": pr.get("draft"),
                "head": head if is_sha(head) else "UNKNOWN",
@@ -167,14 +167,14 @@ def observe(repo):
                 key="check_runs")
             checks_ok = checks_ok and ok
             if ok:
-                row["sensors"] = [classify(c) for c in runs]
-        pr_rows.append(row)
+                ss = [classify(c) for c in runs]; row["sensors"] = ss
+        checks_ok = checks_ok and all(x["reporting"][:3] == "REP" for x in ss); pr_rows.append(row)
     open_issues = [i["number"] for i in issues
                    if isinstance(i.get("number"), int)
                    and "pull_request" not in i]
     raw_post = {"default_branch": branch, "main_head": main_head, "main_head_complete": main_head is not None,
                 "open_prs": pr_rows,        "open_prs_complete": prs_ok,
-                "open_issues": open_issues if iss_ok else "UNKNOWN"}
+                "open_issues": open_issues, "open_issues_complete": iss_ok}
     observed = {"main_head_known": main_head is not None,
                 "open_prs_listed": prs_ok and iss_ok and repo_ok,
                 "every_check_classified_separately": checks_ok}
@@ -185,13 +185,13 @@ def observe(repo):
             "ACT": "read-only GitHub API observation",
             "RAW_POST": raw_post,
             "DIFF": {"prediction": prediction, "observed": observed},
-            "VERIFY": "VERIFIED" if verified else "CONTRADICTION_PRESERVED",
+            "VERIFY": "VERIFIED" if prediction == observed and checks_ok else "PARTIAL",
             "LEARN": "RSI held (R_next=R); R0 never invented",
         },
         "canonical_math": {"phi": PHI, "alpha": ALPHA, "beta": BETA,
                            "alpha_plus_beta": ALPHA + BETA,
                            "C": "UNKNOWN - O/A/B not measured"},
-        "receipt_sha256": sha(raw_post),
+        "receipt_sha256": sha(raw_post), "verified_scopes": vs,
     }
 
 
