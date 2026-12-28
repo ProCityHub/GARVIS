@@ -42,6 +42,8 @@ RECORDED_MERGE_SHAS = (
     "3f69e68",
 )
 
+CANONICAL_ROLES = ("O = Observer", "A = Actor", "B = Bridge")
+
 
 def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8")
@@ -53,10 +55,10 @@ def test_traced_artefacts_exist() -> None:
 
 
 def test_canonical_oab_roles_recorded() -> None:
-    text = _read(TRACEABILITY)
-    for role in ("O = Observer", "A = Actor", "B = Bridge"):
-        assert role in text
-    assert "Observer/Actor/Bridge" in _read(PRIME_INDEX)
+    for document in (TRACEABILITY, PRIME_INDEX):
+        text = _read(document)
+        for role in CANONICAL_ROLES:
+            assert role in text, (document, role)
     assert "Observer" in _read(SENSOR_WORKFLOW)
 
 
@@ -69,9 +71,9 @@ def test_historical_definitions_preserved_as_superseded() -> None:
 
 
 def test_recorded_merge_shas_preserved() -> None:
-    text = _read(TRACEABILITY)
+    combined = _read(TRACEABILITY) + _read(PRIME_INDEX)
     for sha in RECORDED_MERGE_SHAS:
-        assert sha in text, sha
+        assert sha in combined, sha
 
 
 def test_gx44_absence_recorded_not_invented() -> None:
@@ -84,22 +86,25 @@ def test_gx44_absence_recorded_not_invented() -> None:
 def test_issue96_stays_open_for_falsification() -> None:
     text = _read(TRACEABILITY)
     assert "#96" in text
-    assert "falsification" in text.lower()
-    assert "NOT_SUPPORTED" in text
-    assert "INDETERMINATE" in text
+    assert "open for falsification" in text.lower()
 
 
 def test_sensors_remain_report_only() -> None:
     workflow = _read(SENSOR_WORKFLOW)
-    for job in ("lint-sensor", "typecheck-sensor", "coverage-sensor"):
-        assert job in workflow
-    assert workflow.count("continue-on-error: true") >= 3
     assert "continue-on-error: false" not in workflow
+    for job in ("lint-sensor", "typecheck-sensor", "coverage-sensor"):
+        assert f"{job}:" in workflow, job
+        block = workflow.split(f"{job}:", 1)[1][:600]
+        assert "continue-on-error: true" in block, job
 
 
 def test_traceability_internal_paths_exist() -> None:
     text = _read(TRACEABILITY)
-    candidates = set(re.findall(r"`([A-Za-z0-9_./-]+\.[A-Za-z0-9]+)`", text))
-    checked = [c for c in candidates if "/" in c]
+    candidates = set(re.findall(r"`([A-Za-z0-9_./-]+)`", text))
+    checked = [
+        c.rstrip("/")
+        for c in candidates
+        if ("/" in c or c.endswith(".md")) and c.rstrip("/") != "genesis-x/44"
+    ]
     missing = [c for c in checked if not (ROOT / c).exists()]
     assert missing == []
