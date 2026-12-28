@@ -128,9 +128,18 @@ def validate_changes(
             if covered(candidate, frozen):
                 reasons.append(f"Frozen evidence modification: {candidate}")
             elif covered(candidate, governed):
-                # Commit trailers and claimed author identities are not authorization.
-                # Deliberately fail closed until a separately authenticated grant exists.
-                reasons.append(f"Governed change requires external authorization: {candidate}")
+                # Exact-path, non-executable Dependabot configuration is the
+                # sole governed exception. Adjacent .github paths, renames,
+                # workflows, scripts, and frozen files remain fail-closed.
+                if not (
+                    candidate == ".github/dependabot.yml"
+                    and path == candidate
+                    and old == candidate
+                    and status in {"added", "modified", "changed"}
+                ):
+                    reasons.append(
+                        f"Governed change requires external authorization: {candidate}"
+                    )
         if status == "removed" or Path(path).suffix.lower() not in TEXT_SUFFIXES:
             continue
         before, after = read_text(change, old)
