@@ -7,6 +7,9 @@
 [![Lattice Law](https://img.shields.io/badge/Lattice%20Law-C%3DO%C2%B7A%5E%CE%B1%C2%B7B%5E%CE%B2-blue)](#canonical-mathematics)
 [![Kaggle Model](https://img.shields.io/badge/Kaggle-GARVIS%20Abaddon-20BEFF)](https://www.kaggle.com/models/adrienthomas/garvis-abaddon)
 [![Kaggle Benchmark](https://img.shields.io/badge/Kaggle-Benchmark%201.0-20BEFF)](https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation)
+[![Tests](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml/badge.svg)](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml)
+[![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
+[![License](https://img.shields.io/github/license/ProCityHub/GARVIS)](LICENSE)
 [![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
 
 Origin: **Adrien D. Thomas / ProCityHub**. GARVIS is research under
@@ -17,8 +20,16 @@ investigation, presented with its evidence and its failures side by side.
 ```bash
 git clone https://github.com/ProCityHub/GARVIS.git
 cd GARVIS
-# See repository docs for the current test command for your checkout.
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e .
+garvis --help
+python -m pip install pytest pytest-asyncio
+python -m pytest tests/garvis/test_bounded_session.py tests/garvis/test_conversation_basis.py -q
 ```
+
+Requires Python 3.10 or newer. The smoke test above is the five-minute
+front-door check; the full suite is larger and includes long research chambers.
 
 The public, zero-dependency reference implementation is
 [GARVIS Abaddon on Kaggle](https://www.kaggle.com/models/adrienthomas/garvis-abaddon):
