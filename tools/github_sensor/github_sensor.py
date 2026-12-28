@@ -1,12 +1,10 @@
 #!/usr/bin/env python3
 """GARVIS GitHub sensor (one definition home: this module).
 
-Sensor definition: VERIFIED only when every dependent read succeeded
-with expected shape and pagination completed. Failed, truncated, or
-malformed reads are UNKNOWN, never empty, zero, or success.
-Dimensions are never collapsed into one pass/fail.
-Canonical math: phi=(1+sqrt(5))/2, alpha=1/phi, beta=1/phi^2,
-alpha+beta=1. C UNKNOWN until O/A/B measured. Read-only.
+VERIFIED only when every read succeeded with expected envelope,
+item identity, nested identity, and pagination completed.
+Malformed anywhere is UNKNOWN, never empty/zero/success.
+phi=(1+sqrt(5))/2, alpha=1/phi, beta=1/phi^2. C UNKNOWN. Read-only.
 """
 import argparse
 import hashlib
@@ -24,6 +22,7 @@ from datetime import datetime, timezone
 PHI = (1 + math.sqrt(5)) / 2
 ALPHA = 1 / PHI
 BETA = 1 / PHI**2
+SHA_RE = re.compile(r"^[0-9a-f]{40,64}$")
 
 
 def now():
@@ -33,6 +32,10 @@ def now():
 def sha(obj):
     data = json.dumps(obj, sort_keys=True).encode()
     return hashlib.sha256(data).hexdigest()
+
+
+def is_sha(value):
+    return isinstance(value, str) and bool(SHA_RE.match(value))
 
 
 def api(path):
@@ -70,8 +73,10 @@ def api_all(path, key=None):
         status, payload, headers = api(path)
         if status != 200:
             return False, items
-        if key and isinstance(payload, dict):
-            page = payload.get(key)
+        if key is not None:
+            if not isinstance(payload, dict) or key not in payload:
+                return False, items
+            page = payload[key]
         else:
             page = payload
         if not isinstance(page, list):
@@ -89,18 +94,21 @@ def classify(check):
                  "queued": "QUEUED"}.get(status, "UNKNOWN")
     if concl == "skipped":
         execution = "SKIPPED"
-    suite = check.get("check_suite") or {}
+    suite = check.get("check_suite")
+    suite_id = suite.get("id") if isinstance(suite, dict) else None
+    valid = (isinstance(check.get("id"), int)
+             and isinstance(check.get("name"), str)
+             and (suite is None or isinstance(suite, dict)))
     return {
         "sensor_id": check.get("name"), "execution": execution,
         "observation": concl or status or "UNKNOWN",
-        "reporting": "REPORTED" if check.get("id") else "NOT_REPORTED",
+        "reporting": "REPORTED" if valid else "NOT_REPORTED",
         "requirement": "UNKNOWN_UNTIL_RULESET_READ",
         "authorization": "UNKNOWN", "integrity": "UNKNOWN",
         "recovery": "UNKNOWN",
         "started_at": check.get("started_at"),
         "completed_at": check.get("completed_at"),
-        "url": check.get("html_url"),
-        "check_suite_id": suite.get("id"),
+        "url": check.get("html_url"), "check_suite_id": suite_id,
         "next_adjustment": {
             "success": "use the result; propagate",
             "failure": "read the log; failure is information",
@@ -111,51 +119,55 @@ def classify(check):
     }
 
 
-def valid_number(item):
-    return isinstance(item.get("number"), int)
-
-
 def observe(repo):
     raw_pre = {"repo": repo, "at": now()}
     prediction = {"main_head_known": True, "open_prs_listed": True,
                   "every_check_classified_separately": True}
     st, repo_data, _ = api(f"/repos/{repo}")
-    branch = "main"
-    repo_ok = st == 200 and isinstance(repo_data, dict)
-    if repo_ok:
-        branch = repo_data.get("default_branch", "main")
+    branch, repo_ok = "main", False
+    if st == 200 and isinstance(repo_data, dict):
+        candidate = repo_data.get("default_branch")
+        if isinstance(candidate, str) and candidate:
+            branch, repo_ok = candidate, True
     quoted = urllib.parse.quote(branch, safe="")
     st, commit, _ = api(f"/repos/{repo}/commits/{quoted}")
     main_head = None
-    if st == 200 and isinstance(commit, dict):
+    if st == 200 and isinstance(commit, dict) and is_sha(commit.get("sha")):
         main_head = commit.get("sha")
     prs_ok, prs = api_all(f"/repos/{repo}/pulls?state=open&per_page=100")
     iss_ok, issues = api_all(f"/repos/{repo}/issues?state=open&per_page=100")
-    prs_ok = prs_ok and all(valid_number(p) for p in prs)
-    iss_ok = iss_ok and all(valid_number(i) for i in issues)
+    prs_ok = prs_ok and all(isinstance(p.get("number"), int)
+                            and isinstance(p.get("head"), dict)
+                            and isinstance(p.get("base"), dict)
+                            for p in prs)
+    iss_ok = iss_ok and all(isinstance(i.get("number"), int)
+                            for i in issues)
     pr_rows, checks_ok = [], True
     for pr in prs:
         head = (pr.get("head") or {}).get("sha")
-        if not isinstance(head, str):
+        base = (pr.get("base") or {}).get("sha")
+        row = {"number": pr.get("number"), "title": pr.get("title"),
+               "draft": pr.get("draft"),
+               "head": head if is_sha(head) else "UNKNOWN",
+               "base": base if is_sha(base) else "UNKNOWN",
+               "url": pr.get("html_url"), "sensors": "UNKNOWN"}
+        if not is_sha(head):
             checks_ok = False
-            continue
-        ok, runs = api_all(
-            f"/repos/{repo}/commits/{head}/check-runs?per_page=100",
-            key="check_runs")
-        checks_ok = checks_ok and ok
-        pr_rows.append({
-            "number": pr.get("number"), "title": pr.get("title"),
-            "draft": pr.get("draft"), "head": head,
-            "base": (pr.get("base") or {}).get("sha"),
-            "url": pr.get("html_url"),
-            "sensors": [classify(c) for c in runs] if ok else "UNKNOWN",
-        })
+        else:
+            ok, runs = api_all(
+                f"/repos/{repo}/commits/{head}/check-runs?per_page=100",
+                key="check_runs")
+            checks_ok = checks_ok and ok
+            if ok:
+                row["sensors"] = [classify(c) for c in runs]
+        pr_rows.append(row)
     open_issues = [i["number"] for i in issues
-                   if "pull_request" not in i]
+                   if isinstance(i.get("number"), int)
+                   and "pull_request" not in i]
     raw_post = {"default_branch": branch, "main_head": main_head,
                 "open_prs": pr_rows if prs_ok else "UNKNOWN",
                 "open_issues": open_issues if iss_ok else "UNKNOWN"}
-    observed = {"main_head_known": bool(main_head),
+    observed = {"main_head_known": main_head is not None,
                 "open_prs_listed": prs_ok and iss_ok and repo_ok,
                 "every_check_classified_separately": checks_ok}
     verified = prediction == observed and checks_ok
@@ -179,8 +191,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--repo", default="ProCityHub/GARVIS")
     p.add_argument("--watch", type=int, default=0)
-    p.add_argument("--out",
-                   default=os.path.expanduser("~/garvis-sensor.jsonl"))
+    p.add_argument("--out", default=os.path.expanduser("~/garvis-sensor.jsonl"))
     a = p.parse_args()
     while True:
         rec = observe(a.repo)
@@ -197,8 +208,7 @@ def main():
                 if isinstance(pr["sensors"], list):
                     for s in pr["sensors"]:
                         print(f"  PR#{pr['number']} {s['sensor_id']}: "
-                              f"exec={s['execution']} "
-                              f"obs={s['observation']} "
+                              f"exec={s['execution']} obs={s['observation']} "
                               f"-> {s['next_adjustment']}")
         print("receipt", rec["receipt_sha256"], "log", a.out)
         if not a.watch:
