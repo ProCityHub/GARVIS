@@ -73,3 +73,4 @@ jobs:
         run: |
           uv run coverage run --rcfile=.github/core-coverage.ini -m pytest tests/garvis -q
           uv run coverage report --rcfile=.github/core-coverage.ini
+# Governance change authorized by Adrien cascade 2026-12-28; see commit.
