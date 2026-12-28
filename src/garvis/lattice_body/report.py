@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Protocol
+from typing import Protocol, Sequence
 
 
 class MemoryHintLike(Protocol):
@@ -18,7 +18,7 @@ class MemoryHintProvider(Protocol):
 
     def retrieve(
         self, query: str, *, max_hints: int = 4
-    ) -> list[MemoryHintLike]: ...
+    ) -> Sequence[MemoryHintLike]: ...
 
 
 @dataclass(frozen=True)
