@@ -104,7 +104,7 @@ def classify(check):
         execution = "SKIPPED"
     suite = check.get("check_suite")
     suite_id = suite.get("id") if isinstance(suite, dict) else None
-    valid = (isinstance(check.get("id"), int)
+    valid = (type(check.get("id")) is int
              and isinstance(check.get("name"), str)
         and check.get("status") in ("queued", "in_progress", "completed",
         "waiting", "requested", "pending")
@@ -158,11 +158,11 @@ def observe(repo):
         main_head = None
     prs_ok, prs = api_all(f"/repos/{repo}/pulls?state=open&per_page=100")
     iss_ok, issues = api_all(f"/repos/{repo}/issues?state=open&per_page=100")
-    prs_ok = prs_ok and all(isinstance(p.get("number"), int)
+    prs_ok = prs_ok and all(type(p.get("number")) is int
                             and isinstance(p.get("head"), dict)
                             and isinstance(p.get("base"), dict) and is_sha(p["base"].get("sha"))
                             for p in prs)
-    iss_ok = iss_ok and all(isinstance(i.get("number"), int)
+    iss_ok = iss_ok and all(type(i.get("number")) is int
                             for i in issues)
     pr_rows, checks_ok = [], True
     for pr in prs:
@@ -187,7 +187,7 @@ def observe(repo):
                 classify(c)["reporting"][:3] == "REP" for c in runs)
         pr_rows.append(row)
     open_issues = [i["number"] for i in issues
-                   if isinstance(i.get("number"), int)
+                   if type(i.get("number")) is int
                    and "pull_request" not in i]
     raw_post = {"default_branch": branch, "main_head": main_head,
             "main_head_complete": main_head is not None and repo_ok,
