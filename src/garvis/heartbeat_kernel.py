@@ -23,7 +23,7 @@ from .article_xix_math import ALPHA as ALPHA
 from .article_xix_math import BETA as BETA
 from .article_xix_math import PHI as PHI
 from .article_xix_math import lattice_c, positive
-from .episodes.filer import EpisodeFiler
+from .episodes.filer import EpisodeFiler, _json_ready
 
 if not math.isclose(ALPHA + BETA, 1.0, rel_tol=0.0, abs_tol=1e-15):
     raise RuntimeError("canonical phi identity failed")
@@ -105,6 +105,30 @@ class OABState:
     self_claims: List[SelfClaim] = field(default_factory=list)
     provenance: Mapping[str, Any] = field(default_factory=dict)
     latency_ns: Mapping[str, int] = field(default_factory=dict)
+
+
+class TailFilingError(RuntimeError):
+    """Standalone tail filing failed after witness + learn succeeded.
+
+    Carries the completed state and capture flags so the caller can
+    resume filing from the last committed stage without repeating
+    committed stages (see HeartbeatKernel.resume_remaining_stages).
+    """
+
+    def __init__(
+        self,
+        state: OABState,
+        *,
+        raw_post_captured: bool,
+        diff_captured: bool,
+    ) -> None:
+        super().__init__(
+            f"tail filing incomplete for cycle {state.cycle_id}; "
+            "witness persisted, resume_remaining_stages can continue"
+        )
+        self.state = state
+        self.raw_post_captured = raw_post_captured
+        self.diff_captured = diff_captured
 
 
 class PredictionWitnessLedger:
@@ -557,9 +581,9 @@ class HeartbeatKernel:
                 "error": state.error,
                 **(
                     {
-                        "raw_post": deepcopy(state.raw_post),
+                        "raw_post": _json_ready(deepcopy(state.raw_post)),
                         "raw_post_captured": raw_post_captured,
-                        "diff": deepcopy(state.diff),
+                        "diff": _json_ready(deepcopy(state.diff)),
                         "diff_captured": diff_captured,
                     }
                     if self.file_remaining_stages and not protected
@@ -588,12 +612,28 @@ class HeartbeatKernel:
         # leaves an incomplete, recoverable episode rather than losing
         # the witness or closing LEARN before learning finished.
         if self.file_remaining_stages and not protected:
-            self._file_remaining_stages(
-                state,
-                raw_post_captured=raw_post_captured,
-                diff_captured=diff_captured,
-            )
+            try:
+                self._file_remaining_stages(
+                    state,
+                    raw_post_captured=raw_post_captured,
+                    diff_captured=diff_captured,
+                )
+            except Exception as exc:
+                raise TailFilingError(
+                    state,
+                    raw_post_captured=raw_post_captured,
+                    diff_captured=diff_captured,
+                ) from exc
         return state
+
+    def resume_remaining_stages(self, error: TailFilingError) -> OABState:
+        """Resume standalone tail filing from the last committed stage."""
+        self._file_remaining_stages(
+            error.state,
+            raw_post_captured=error.raw_post_captured,
+            diff_captured=error.diff_captured,
+        )
+        return error.state
 
     @staticmethod
     def _source_time(raw_pre: Any) -> str:
@@ -686,44 +726,49 @@ class HeartbeatKernel:
         filer = self.episode_filer
         if filer is None:
             return
+        committed = {str(r["stage"]) for r in filer.replay(state.cycle_id)}
         common = {
             "producing_component": "garvis.heartbeat_kernel",
             "source_time": self._source_time(state.raw_pre),
             "units": "unavailable",
         }
         post = state.raw_post if raw_post_captured else {"error": state.error}
-        filer.append_raw_post(
-            state.cycle_id, body=post, source="heartbeat.raw_post", **common
-        )
-        filer.append_diff(
-            state.cycle_id,
-            body=state.diff if diff_captured else {"unavailable": True},
-            source="heartbeat.diff",
-            **common,
-        )
+        if "RAW_POST" not in committed:
+            filer.append_raw_post(
+                state.cycle_id, body=post, source="heartbeat.raw_post", **common
+            )
+        if "DIFF" not in committed:
+            filer.append_diff(
+                state.cycle_id,
+                body=state.diff if diff_captured else {"unavailable": True},
+                source="heartbeat.diff",
+                **common,
+            )
         failed = state.status is CycleStatus.FAILED or bool(state.contradictions)
         outcome = "FAILED" if failed else "AMBIGUOUS"
-        filer.append_verify(
-            state.cycle_id,
-            outcome=outcome,
-            body={
-                "outcome": outcome,
-                "verification": dict(state.verification),
-                "contradictions": list(state.contradictions),
-            },
-            source="heartbeat.verify",
-            **common,
-        )
-        filer.append_learn(
-            state.cycle_id,
-            previous=None,
-            coherence=None,
-            claim=None,
-            memory_ref=f"heartbeat_kernel#{state.cycle_id}",
-            hold_reason=(
-                "standalone kernel filing; previous RSI and coherence "
-                "UNKNOWN, RSI held"
-            ),
-            source="heartbeat.learn",
-            **common,
-        )
+        if "VERIFY" not in committed:
+            filer.append_verify(
+                state.cycle_id,
+                outcome=outcome,
+                body={
+                    "outcome": outcome,
+                    "verification": dict(state.verification),
+                    "contradictions": list(state.contradictions),
+                },
+                source="heartbeat.verify",
+                **common,
+            )
+        if "LEARN" not in committed:
+            filer.append_learn(
+                state.cycle_id,
+                previous=None,
+                coherence=None,
+                claim=None,
+                memory_ref=f"heartbeat_kernel#{state.cycle_id}",
+                hold_reason=(
+                    "standalone kernel filing; previous RSI and coherence "
+                    "UNKNOWN, RSI held"
+                ),
+                source="heartbeat.learn",
+                **common,
+            )
