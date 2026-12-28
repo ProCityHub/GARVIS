@@ -23,8 +23,8 @@ def pr(n=1, body="", labels=None):
             "body": body, "labels": [{"name": x} for x in (labels or [])]}
 
 
-def file(path="docs/notes.md", status="modified", previous=None):
-    o = {"filename": path, "status": status, "sha": "b" * 40}
+def file(path="docs/notes.md", status="modified", previous=None, mode="100644"):
+    o = {"filename": path, "status": status, "sha": "b" * 40, "mode": mode}
     if previous:
         o["previous_filename"] = previous
     return o
@@ -170,4 +170,9 @@ def test_adjacent_github_file_still_fails():
 
 def test_rename_into_dependabot_still_fails():
     f = file(".github/dependabot.yml", "renamed", ".github/workflows/guard.yml")
+    assert check(pr(), [f])
+
+
+def test_executable_dependabot_config_still_fails():
+    f = file(".github/dependabot.yml", "added", mode="100755")
     assert check(pr(), [f])

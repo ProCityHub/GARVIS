@@ -87,6 +87,7 @@ def validate_changes(
     governed: set[str],
     frozen: set[str],
     read_text: Callable[[dict[str, Any], str], tuple[str, str]],
+    read_mode: Callable[[dict[str, Any]], str | None] | None = None,
 ) -> list[str]:
     """Pure policy decision; read_text returns (base text, proposed head text)."""
     reasons: list[str] = []
@@ -137,6 +138,8 @@ def validate_changes(
                     and path == candidate
                     and old == candidate
                     and status in {"added", "modified", "changed"}
+                    and (read_mode(change) if read_mode else change.get("mode"))
+                    == "100644"
                 ):
                     reasons.append(
                         f"Governed change requires external authorization: {candidate}"
@@ -207,6 +210,27 @@ class GitHubReader:
         except (UnicodeError, ValueError, KeyError) as exc:
             raise PolicyError("Non-text or malformed blob") from exc
 
+    def mode(self, head_sha: str, path: str) -> str | None:
+        if not re.fullmatch(r"[0-9a-f]{40,64}", head_sha):
+            raise PolicyError("Invalid head identifier")
+        tree_sha = head_sha
+        parts = path.split("/")
+        for index, part in enumerate(parts):
+            record = self.api("/git/trees/" + tree_sha)
+            entries = record.get("tree") if isinstance(record, dict) else None
+            if not isinstance(entries, list):
+                raise PolicyError("Malformed Git tree")
+            entry = next((e for e in entries if isinstance(e, dict)
+                          and e.get("path") == part), None)
+            if entry is None:
+                return None
+            if index == len(parts) - 1:
+                return entry.get("mode") if entry.get("type") == "blob" else None
+            if entry.get("type") != "tree" or not isinstance(entry.get("sha"), str):
+                return None
+            tree_sha = entry["sha"]
+        return None
+
     def head_and_base(self, change: dict[str, Any], old: str, base_sha: str) -> tuple[str, str]:
         status = change["status"]
         before = ""
@@ -244,8 +268,14 @@ def main() -> int:
         governed = ledger(Path("GOVERNED_FILES.txt").read_text(encoding="utf-8"))
         frozen = ledger(Path("FROZEN_FILES.txt").read_text(encoding="utf-8"))
         files = reader.files(args.pr, pr.get("changed_files", -1))
-        reasons = validate_changes(pr, files, governed, frozen,
-                                   lambda c, old: reader.head_and_base(c, old, base_sha))
+        head_sha = pr.get("head", {}).get("sha")
+        if not isinstance(head_sha, str):
+            raise PolicyError("Missing head revision")
+        reasons = validate_changes(
+            pr, files, governed, frozen,
+            lambda c, old: reader.head_and_base(c, old, base_sha),
+            lambda c: reader.mode(head_sha, c["filename"]),
+        )
         if reasons:
             for reason in reasons:
                 print("GUARD BLOCKED:", reason)
