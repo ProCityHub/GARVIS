@@ -162,11 +162,25 @@ def test_failed_index_commit_leaves_no_partial_evidence(monkeypatch) -> None:
     assert receipt.exact_byte_match is True
 
 
-def test_concurrent_duplicate_filing_has_exactly_one_winner() -> None:
+def test_concurrent_duplicate_filing_has_exactly_one_winner(monkeypatch) -> None:
+    import threading
     from concurrent.futures import ThreadPoolExecutor
 
     memory = EvidenceMemoryTrace()
     evidence = real_record()
+    entered = threading.Event()
+    release = threading.Event()
+    original_add = memory._index.add
+    calls: list[object] = []
+
+    def gated_add(record) -> None:
+        calls.append(record)
+        if len(calls) == 1:
+            entered.set()
+            assert release.wait(timeout=5)
+        original_add(record)
+
+    monkeypatch.setattr(memory._index, "add", gated_add)
 
     def attempt() -> str:
         try:
@@ -175,10 +189,13 @@ def test_concurrent_duplicate_filing_has_exactly_one_winner() -> None:
             return "rejected"
         return "filed"
 
-    with ThreadPoolExecutor(max_workers=16) as pool:
-        outcomes = list(pool.map(lambda _: attempt(), range(16)))
-    assert outcomes.count("filed") == 1
-    assert outcomes.count("rejected") == 15
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        first = pool.submit(attempt)
+        assert entered.wait(timeout=5)
+        second = pool.submit(attempt)
+        release.set()
+        assert first.result(timeout=5) == "filed"
+        assert second.result(timeout=5) == "rejected"
     assert memory.addresses() == ((evidence.ID, evidence.V),)
     receipt = memory.retrieve(evidence.ID, evidence.V)
     assert isinstance(receipt, EvidenceReceipt)
@@ -208,5 +225,6 @@ def test_concurrent_distinct_filings_and_reads_are_consistent() -> None:
         list(pool.map(memory.file, records))
         receipts = list(pool.map(lambda item: memory.retrieve(item.ID, item.V), records))
     assert len(memory.addresses()) == 32
-    assert all(isinstance(receipt, EvidenceReceipt) for receipt in receipts)
-    assert all(receipt.exact_byte_match is True for receipt in receipts)
+    for receipt in receipts:
+        assert isinstance(receipt, EvidenceReceipt)
+        assert receipt.exact_byte_match is True
