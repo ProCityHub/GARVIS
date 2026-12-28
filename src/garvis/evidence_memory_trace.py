@@ -5,8 +5,8 @@ filing. MMARecordIndex owns exact (ID, V) addressing; research_routing owns the
 non-destructive redirection lifecycle. Raw payload persistence remains separate.
 
 Filing is atomic for concurrent readers/writers of one trace instance: one lock
-serializes file/retrieve/addresses, and the index add is the commit point,
-performed before the evidence/route maps are published. If the index add
+serializes file/retrieve/addresses; maps publish under the lock and roll
+back if the index commit fails. If the index add
 raises, no map entry is left behind, so a failed filing is safely retryable
 and never leaves orphaned evidence that a later filing overwrites.
 """
@@ -138,12 +138,17 @@ class EvidenceMemoryTrace:
             evidence=(f"RAW_POST_SHA256={raw_hash}", f"PREDICT_SHA256={prediction_hash}"),
         )
         completed = complete_redirection(proposed)
-        # Commit point: index first. If this raises, nothing has been
-        # published; maps are published before the lock is released, so no
-        # reader observes a partially filed record.
-        self._index.add(record)
+        # Publish under the lock, then commit to the index; on any
+        # index failure roll the maps back. No reader can observe a
+        # partially filed record.
         self._evidence[address] = evidence
         self._routes[address] = completed
+        try:
+            self._index.add(record)
+        except BaseException:
+            self._evidence.pop(address, None)
+            self._routes.pop(address, None)
+            raise
         return record
 
     def retrieve(self, ID: str, V: int) -> EvidenceReceipt | str:
