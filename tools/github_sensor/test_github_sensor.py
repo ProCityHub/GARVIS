@@ -36,8 +36,33 @@ def test_failed_read_is_unknown_not_empty(monkeypatch):
 
 def test_pagination_followed(monkeypatch):
     pages = {
-        "/a": (200, [1], {"Link": '<https://api.github.com/b>; rel="next"'}),
-        "/b": (200, [2], {}),
+        "/a": (200, [{"n": 1}],
+               {"Link": '<https://api.github.com/b>; rel="next"'}),
+        "/b": (200, [{"n": 2}], {}),
     }
     monkeypatch.setattr(g, "api", lambda p: pages[p])
-    assert g.api_all("/a") == (True, [1, 2])
+    assert g.api_all("/a") == (True, [{"n": 1}, {"n": 2}])
+
+
+def test_envelope_key_required(monkeypatch):
+    monkeypatch.setattr(g, "api", lambda p: (200, {}, {}))
+    ok, _ = g.api_all("/x", key="check_runs")
+    assert ok is False
+
+
+def test_malformed_rows_unknown(monkeypatch):
+    monkeypatch.setattr(g, "api", lambda p: (200, [1, 2], {}))
+    ok, _ = g.api_all("/x")
+    assert ok is False
+
+
+def test_bad_check_suite_not_reported():
+    s = g.classify({"name": "x", "id": 1, "check_suite": "bad"})
+    assert s["reporting"] == "NOT_REPORTED"
+    assert s["check_suite_id"] is None
+
+
+def test_sha_validation():
+    assert g.is_sha("a" * 40)
+    assert not g.is_sha("not-a-sha")
+    assert not g.is_sha(None)
