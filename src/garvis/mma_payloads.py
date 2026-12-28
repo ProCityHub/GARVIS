@@ -85,12 +85,14 @@ class MMAPayloadStore:
             if self._writer_lock is None:
                 self._writer_lock = threading.RLock()
                 self._path_locks.append((self.path, self._writer_lock))
+            assert self._writer_lock is not None
 
     @contextmanager
     def _locked(self, *, exclusive: bool, create: bool = False) -> Iterator[int | None]:
         """Lock and validate the current payload inode before using its fd."""
         if create:
             self.path.parent.mkdir(parents=True, exist_ok=True)
+        assert self._writer_lock is not None
         with self._writer_lock:
             while True:
                 flags = (

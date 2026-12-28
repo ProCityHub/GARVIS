@@ -319,8 +319,10 @@ def run_lattice_cycle(cycle_input: LatticeCycleInput) -> CycleReport:
     hint_verified = False
     hint_refs: list[str] = []
     for row in hint_rows:
-        for ref in row.get("refs") or []:
-            hint_refs.append(str(ref))
+        refs = row.get("refs")
+        if isinstance(refs, (list, tuple)):
+            for ref in refs:
+                hint_refs.append(str(ref))
         evidence_paths = evidence_items(row.get("evidence"))
         if not evidence_paths:
             continue

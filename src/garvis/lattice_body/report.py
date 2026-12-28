@@ -4,6 +4,17 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol, Sequence
+
+from .memory_hints import MemoryHint
+
+
+class MemoryHintProvider(Protocol):
+    """Retrieval contract for optional memory-hint providers."""
+
+    def retrieve(
+        self, query: str, *, max_hints: int = 4
+    ) -> Sequence[MemoryHint]: ...
 
 
 @dataclass(frozen=True)
@@ -45,7 +56,7 @@ class LatticeCycleInput:
     prior_entry_count: int = 0
     act_tool: str = "file_read"
     act_path: str = ""
-    memory: object | None = None
+    memory: MemoryHintProvider | None = None
     language_runtime: object | None = None
     bridge_command: tuple[str, ...] | None = None
     verifier_command: tuple[str, ...] | None = None
