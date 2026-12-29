@@ -567,3 +567,23 @@ def test_unknown_classification_rejected_by_strict_schema():
     data["classification"] = "secret-ish"
     with pytest.raises(ValueError):
         Passport.from_dict(data)
+
+
+# --- Contrary round 7: digest format and validity window ---
+
+def test_digest_format_variants_stop():
+    assert check(passport(artifact_digest="sha256:" + "A" * 64)).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(artifact_digest="sha256:" + "a" * 63)).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(artifact_digest="sha512:" + "a" * 64)).decision is Decision.PROTECTIVE_STOP
+
+
+def test_expires_before_issued_stops():
+    p = passport(issued_at=NOW, expires_at=NOW - timedelta(days=1))
+    assert check(p).decision is Decision.PROTECTIVE_STOP
+
+
+def test_negative_shared_version_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["shared_version"] = -1
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
