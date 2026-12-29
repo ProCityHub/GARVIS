@@ -743,3 +743,30 @@ def test_destination_state_recorded():
 def test_snapshot_nested_values_deep_frozen():
     v = check()
     assert isinstance(v.binding.snapshot["scope"], tuple)
+
+# --- Per-gate stage evidence (DeepSeek ADJUST item 10) ---
+
+def test_stages_all_true_on_front_door_pass():
+    s = check().measurement["stages"]
+    assert all(s.values())
+
+def test_stages_stop_at_failed_gate_untrusted_issuer():
+    s = check(passport(issuer_id="issuer:forged")).measurement["stages"]
+    assert s["identified"] is True
+    assert s["recognized"] is False
+    assert s["valid"] is False
+    assert s["scope"] is False
+    assert s["authorized"] is False
+
+def test_stages_scope_failure_keeps_earlier_evidence():
+    s = check(ctx=door(action="destroy")).measurement["stages"]
+    assert s["identified"] and s["recognized"] and s["valid"]
+    assert s["scope"] is False
+    assert s["authorized"] is False
+
+def test_stages_inside_flow_not_measured():
+    v = check(ctx=door(boundary=Boundary.INSIDE_RESPECTED))
+    s = v.measurement["stages"]
+    assert v.decision is Decision.ALLOW_FLOW
+    assert s["identified"] is False
+    assert s["authorized"] is True
