@@ -610,3 +610,10 @@ retracted, lattice hypothesis preregistered exponent not supported,
 - 666 `ba6101b2e57dfd986a77e905cca8ca09469aa8a63ab4503efd1c179b98fa6232`
 - Titanic `af6609cdf1dad0b699bd3414c13e999b2c2f651972f0938254a835985d584306`
 Continue contradictions/gaps/handoff.
+
+
+## Ledger/seed cross-check (2026-12-28)
+
+GitHub code search ledger ID prefix 0, seed ID prefix 0 in
+main-indexed search (inventory branch not indexed). Contradictions/
+gaps/handoff pending Termux output. Merge held.
