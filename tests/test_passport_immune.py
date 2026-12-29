@@ -81,7 +81,7 @@ def test_omitted_boundary_is_unresolved_not_inferred():
 
 def test_hash_alone_is_not_authorization():
     verdict = check(ctx=door(expected_artifact_digest="sha256:fixture"), trusted_issuers=frozenset())
-    assert verdict.decision is Decision.PROTECTIVE_STOP
+    assert verdict.decision is Decision.UNRESOLVED_UNKNOWN
     assert "hash alone" in verdict.reasons[0]
 
 
