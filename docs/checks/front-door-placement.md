@@ -227,3 +227,10 @@ registry JSON + workflow files on disk — evidenced in-repo. (4) Required
 check status depends on branch-protection settings — not changed/inspected
 here, UNKNOWN beyond issue #222 list. No other dependency inferred from
 workstream labels; parallel per D020.
+
+
+Exact-mapping/handoff check 2026-12-28: A PR #272 head bd7bdbc contract
+restoration; no exact per-entry division/FD mapping or accepted handoff
+evidence available in A files/PR as inspected. Status remains UNKNOWN /
+PENDING HANDOFF for all 13 entries. Raw CI on PR #274: checks queued/expected
+at inspection, no pass claimed.
