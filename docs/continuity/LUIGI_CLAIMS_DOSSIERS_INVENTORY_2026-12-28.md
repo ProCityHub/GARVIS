@@ -685,3 +685,10 @@ Supporting: cf41a71cb3f2e2906b52148c99a9069123139624 (2026-09-16) added the decr
 Contrary/drift cause: 50fcf105b2c0cc1809c7579ed2fe4183edc1beea (2026-09-23, PR #119, Creator terminology hypothesis only) modified the decree +2 bytes (7163 bytes, sha256 7db0ead6cf93d326ba998215941bab1600864819b14534d9f42e1ac1e483b34d); docs/PROCITYHUB_TRUMPET_DECREE.sha256 was not updated, so it no longer describes current main. Supersedes earlier cause UNKNOWN.
 
 Owner decision required: update the .sha256 to the current decree digest, or restore the cf41a71 decree content. Job D records only; decree/.sha256 are outside owned files and were not modified here. Identity only, not authorship/truth. Luigi paused. Merge held.
+
+## Review corrections — 404 scope and manuscript identity (2026-12-28)
+
+1. Replacement Drive IDs: live verification returned 404 NOT FOUND for all six; cause unresolved — missing file, wrong account, or restricted access cannot be distinguished from a 404 alone. Recorded as invalid/unusable addresses, not proof of nonexistence.
+2. Original manuscripts.pdf: identity is third-party Four Hebrew Scripts (Steve Rudd 2017), not an established Adrien/Riemann manuscript; Adrien's assertion that the phone corpus is his Adrien D Thomas material, with that PDF one third-party file inside it, is preserved separately. Assertion and record remain distinct.
+
+PR #273 live 2026-12-28: checks 1/15 successful, 14 queued, none failing observed; branch out-of-date; 2 new CodeRabbit minor threads addressed by this section. Supporting/contrary separate. Luigi paused. Merge held.
