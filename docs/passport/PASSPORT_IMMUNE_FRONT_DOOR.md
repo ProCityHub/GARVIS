@@ -31,7 +31,7 @@ understanding → prediction. Do not map, predict, or gate first.
 ## Passport
 
 A passport is **identity + authority + evidence + provenance + validity +
-scope**. A hash/digest alone is never authorization: it shows an artifact
+scope + authorized destination**. A hash/digest alone is never authorization: it shows an artifact
 matches, never who may do what.
 
 Schema: `PASSPORT_SCHEMA` (`passport-immune/1`) in
@@ -42,7 +42,7 @@ No production keys or trusted issuers are invented: trust is supplied by
 the caller (`trusted_issuers`), and with none named nothing is authorized
 by default. The 19 historical passports are **not** claimed recovered;
 identities/addresses remain `UNKNOWN` unless live evidence proves them,
-and an `UNKNOWN` identity protectively stops at the front door.
+and an `UNKNOWN` identity is `unresolved_unknown` at the front door (not authorized, distinct from a protective stop). Shared-status policy: only VERIFIED/DEFINED pass; CONTRADICTED stops; every other status is unresolved. Artifact digest must be UNKNOWN or sha256:<64 lowercase hex>.
 
 ## Reuse and recheck
 
@@ -61,6 +61,7 @@ or policy changes.
 | `allow_checked` | Passed the front-door check; binding issued |
 | `allow_reused` | Unchanged verified binding reused |
 | `recheck_required` | Binding/policy changed; recheck named fields |
+| `unresolved_unknown` | Identity/destination/boundary/trust/references/status unresolved; UNKNOWN preserved, not authorized |
 | `protective_stop` | Unauthorized/private/destructive/corrupt/mismatched/recovery; reason preserved |
 
 ## Files (disjoint from parallel jobs)
