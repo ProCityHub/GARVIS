@@ -207,3 +207,8 @@ Live check: B base `cc6554b`; current main `59fe549` (merge PR #249, actions/che
 
 
 Job A snapshot freshness (P00 ADJUST, 2026-12-28): earlier #272 references in this spec (`ad5c7cc`, `bd7bdbc`) are historical audit snapshots, not current state. Latest live check 2026-12-28: PR #272 open, 29 commits, head `1761c4f`; PR #271 draft, 3 commits, head `d671721`. Re-verify live at integration; do not treat any snapshot here as current after that date.
+
+
+Duplicate-entry semantics (P00 ADJUST): duplicate scope or authorized-destination entries are accepted as redundant values; they grant no additional authority. Exact matching still applies — no trimming, case-folding, or slash normalization.
+
+Job A reconciliation (2026-12-28): earlier observation #272 open, 32 commits, head `76125f8`; later live observation #272 open, 34 commits, head `b89f6b3`. Both preserved; the later state supersedes as snapshot only — re-verify live at integration. CI accounting: PR page showed 2 queued / 8 expected checks at head `89f9b67`; P00 retrieved 4 queued workflow runs. Queued/expected is not completed CI.
