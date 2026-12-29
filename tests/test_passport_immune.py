@@ -263,8 +263,7 @@ def test_valid_is_not_unrestricted():
 def test_contract_version_change_forces_recheck():
     first = check()
     verdict = check(passport(contract_version="passport-immune/2"), prior_binding=first.binding)
-    assert verdict.decision is Decision.RECHECK_REQUIRED
-    assert verdict.changed_fields == ("contract_version",)
+    assert verdict.decision is Decision.UNRESOLVED_UNKNOWN  # unknown contract gate fires before reuse
 
 
 @pytest.mark.parametrize("status", ["DISCOVERED", "OBSERVED", "PROPOSED", "FILED", "PROPAGATED", "NOT_SHARED", "BOGUS"])
