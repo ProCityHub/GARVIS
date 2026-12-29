@@ -301,3 +301,30 @@ def test_adapter_datetime_path_still_strictly_validates():
     grant["scope"] = "propagate"  # malformed: string, not list; substring must not authorize
     with pytest.raises(ValueError):
         from_front_door_passport(shared, grant)
+
+
+def test_forged_issuer_and_rotation_removing_trust_stop():
+    assert check(passport(issuer_id="issuer:forged")).decision is Decision.PROTECTIVE_STOP
+    first = check()
+    rotated = check(prior_binding=first.binding, trusted_issuers=frozenset({"issuer:rotated-in"}))
+    assert rotated.decision is Decision.PROTECTIVE_STOP
+
+
+def test_binding_replay_at_other_boundary_rechecks():
+    first = check()
+    verdict = check(ctx=door(boundary_id="front-door:other"), prior_binding=first.binding)
+    assert verdict.decision is Decision.RECHECK_REQUIRED
+
+
+def test_expired_binding_reuse_stops():
+    first = check()
+    verdict = check_passport(passport(), door(), now=NOW + timedelta(hours=2), trusted_issuers=TRUSTED, prior_binding=first.binding, **VERIFIED)
+    assert verdict.decision is Decision.PROTECTIVE_STOP
+
+
+def test_tampered_binding_snapshot_rechecks():
+    first = check()
+    tampered = replace(first.binding, snapshot={**first.binding.snapshot, "scope": ["propagate", "admin"]})
+    verdict = check(prior_binding=tampered)
+    assert verdict.decision is Decision.RECHECK_REQUIRED
+    assert "scope" in verdict.changed_fields
