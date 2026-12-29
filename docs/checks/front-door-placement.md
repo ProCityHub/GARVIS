@@ -114,3 +114,27 @@ Integration order is A (boundary) → B (passport interface) → C (this mapping
 and its placement tests). Dependent implementation and merge are held until
 A/B interfaces reconcile and ChatGPT audits in P00. Internal propagation
 stays free; there are no between-the-lines checks.
+
+## ChatGPT P00 audit corrections applied (conditional approval, merge held)
+
+- Passport/reuse: eligibility in the registry is a conditional hypothesis
+  only. Until Job B's passport interface supplies per-entry evidence (source
+  identity, responsibility, existing passport/reuse reference), passport
+  eligibility is UNKNOWN for every entry; similarity alone establishes
+  nothing.
+- Required-check identity mapping (workflow/job/check-run/branch-protection
+  identities are not interchangeable; observed mapping, no renaming):
+  Repository guard → guard.yml job; garvis-tests, typecheck, lint, tests,
+  garvis-package, build-docs, old_versions → tests.yml jobs of those names.
+  Any identity that cannot be mapped stays explicitly unresolved.
+- Duplicate status distinguishes duplicate implementation, duplicate purpose,
+  and legitimate independent coverage. Overlaps recorded here are legitimate
+  independent coverage or partial purpose overlap, not proven duplicate
+  implementation.
+- Disabled workflows remain classified and visible; disabled does not mean
+  irrelevant or disposable. Report-only sensors never gate.
+- Job A interface receipt: branch job-a-organization-front-door-20261228,
+  PR #272, docs/organization/README.md, FD01–FD11 divisions/ownership,
+  shared identity/version/relationship/passport-reference interface. Job C
+  maps checks against A boundaries and B's passport interface; no duplicate
+  front-door checks or gates. Integration A → B → C; merge held.
