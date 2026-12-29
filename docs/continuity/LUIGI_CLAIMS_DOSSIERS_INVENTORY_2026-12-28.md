@@ -806,3 +806,7 @@ Supporting/contrary separate. Luigi paused; decree left; derivation pending; Dee
 ## R derivation source verified (2026-12-28)
 
 tests/garvis/test_issue96_canonical_math.py main, 78 lines, commit b1195e2: phi=(1+sqrt5)/2, alpha=1/phi, beta=1/phi², C(O,A,B)=O·A^alpha·B^beta O,A,B>0; C(2,2,2)=4, R_t=1, R_next=4^alpha=2.3555565666607183, recorded 2.35555656666 at 11dp. Tests verify exact algebra only, not empirical weighting/broader/priority claims. Earlier inventory 9/8 formula was erroneous transcription; correction preserved above and superseded by this source. Supporting/contrary separate. Merge held.
+
+## IP provenance register batch (2026-12-28)
+
+docs/IP_PROVENANCE_REGISTER.md main 54 lines commit adbf567 PR #166, review 2026-12-09, documentary register not legal determination/patent filing. Source evidence blobs NOTICE-GARVIS 8f28d9a310ce9bc80ffa9b1952d847f8cfcbfa7d, garvis_core_memory c0dc4d1642549fe6cc6b49d907b572c2e2389d99, CITATION d468cbf62b793ac7783067ced7ae0bac762ce1e3; blob IDs identify content not authorship/priority. Assets to investigate individually; canonical C_t and R recurrence stated; historical dates Sep21/Oct9/Oct22/Nov13 not verified there; remediation preserve notices, file-level inventory, private records restricted, SHA-256 integrity not truth, qualified IP review before relicensing/patent/infringement/commercial, creator approval, open earliest singularity manuscript/historical commits/mail originals/dependency inventory. Supporting assertion vs contrary unverified/legal UNKNOWN separate. Merge held.
