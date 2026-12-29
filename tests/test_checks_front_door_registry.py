@@ -193,7 +193,7 @@ def test_checkout_version_consistent_active_workflows():
             if token.startswith("actions/checkout@"):
                 versions.add(token)
     assert len(versions) == 1, versions
-    assert True  # body below in dependabot test covers disabled exclusion
+    assert versions
 
 
 def test_registry_top_level_and_audited_main():
