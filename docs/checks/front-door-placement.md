@@ -234,3 +234,10 @@ restoration; no exact per-entry division/FD mapping or accepted handoff
 evidence available in A files/PR as inspected. Status remains UNKNOWN /
 PENDING HANDOFF for all 13 entries. Raw CI on PR #274: checks queued/expected
 at inspection, no pass claimed.
+
+
+Evidence recovery 2026-12-28: code search "Checks and CI" in GARVIS
+returned 0 files (default branch); A branch files inspected above contain
+no exact per-entry mapping/handoff. Raw CI PR #274 head 11557aa: 14 checks
+queued (CodeQL x2, Tests 7 jobs, advisory authority, Repository guard,
+PSP-009/010/coverage sensors); no pass/failure established. UNKNOWN preserved.
