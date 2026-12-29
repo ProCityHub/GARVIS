@@ -15,3 +15,8 @@ Registry decision 2026-12-28 Adrien: T1/B1 now, T3 Job A registry later proposal
 
 Operational proposal: T1 per-check trusted caller allowlist empty/unlisted issuer stops source/owner UNKNOWN; B1 process-local binding reuse no durable cross-process authority lifecycle UNKNOWN; T3 deferred conditional Job A ownership/interface; current identity authority UNKNOWN; tests/handoffs UNKNOWN.
 Contract detail: relationship UNKNOWN preserved not inferred; compatibility non-breaking additions, breaking new version; corrections append-only supersede dated; internal measurement permitted evidence, internal approval gate prohibited; receipt directive/status/result/evidence/deviation/open/next expected-observed.
+Shared fields: identity stable exact name/address; version interface/record version match or UNKNOWN; relationship evidenced link or UNKNOWN; ownership accountable job evidence; dependencies source or UNKNOWN; receipts exact head/files/checks. Superseded retained dated pointer, not deleted.
+
+FD pass: FD01 retrieved record; FD02 exact identity; FD03 purpose source; FD04 index route works; FD05 owner evidence; FD06 boundary observable; FD07 dependencies listed/UNKNOWN; FD08 entry usable; FD09 reference or explicit absence; FD10 recovery route + proof/UNKNOWN; FD11 expected vs observed mismatch preserved. Failure preserves reason, no internal gate.
+
+Acceptance independently: source-backed, unambiguous owner, source preserved, UNKNOWN, exact-head audit, required checks pass, conversations resolved, dependency clearance, Adrien. Receipt expected/observed head files checks rejected/deferred mismatch open next.
