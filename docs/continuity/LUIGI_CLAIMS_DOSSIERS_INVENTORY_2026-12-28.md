@@ -741,3 +741,13 @@ Manuscript: 12 code files, 0 issues, 2 PRs (earlier pass 5). Records include doc
 Email chain exact phrase: 0 code, 0 issues, 1 PR (this inventory PR), 0 discussions, 0 commits. Historical message IDs remain P00-reported; Gmail not accessed; content/relationships UNKNOWN.
 
 Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
+
+## Other terms refresh — dossier/provenance/falsification (2026-12-28)
+
+Dossier: 1 code file (GOVERNANCE.md, public evidence dossier required for significant policy changes), 0 issues, 3 PRs (earlier pass 0 code; counts moved). No Luigi dossier artifact; dossier is not proof.
+
+Provenance: 97 code files, 0 issues, 17 PRs, 1 commit. Records include docs/IP_PROVENANCE_REGISTER.md (ownership/provenance assertions for Adrien D. Thomas, creator record, legal effect UNKNOWN), docs/CLAIM_TO_EVIDENCE_LEDGER.md (provenance metadata is not a mathematical proof), genesis-x/TRACEABILITY.md, docs/research/CRASH_TEST_OF_MIND_SYNTHESIS.md. Boundary preserved: provenance metadata is not proof.
+
+Falsification: 20 code files, 1 issue, 6 PRs. Records include genesis-x/TRACEABILITY.md and docs/PRIME_INDEX.md (issue #96 remains open for falsification; no claim upgraded), tests/garvis/test_issue96_canonical_math.py (tests verify only exact algebra in #96; do not validate empirical weighting, broader scientific claim, or priority claim, which remain open to falsification), tests/garvis/test_traceability.py (test_issue96_stays_open_for_falsification), genesis-x/README.md and brain.py (falsification-oriented double-slit harness). Contrary/boundary: broader claims remain open, not validated.
+
+Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
