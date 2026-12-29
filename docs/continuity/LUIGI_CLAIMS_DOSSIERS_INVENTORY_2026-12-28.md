@@ -818,3 +818,7 @@ docs/PRIME_INDEX.md main 209 lines commit 736fa0b snapshot 2026-12-24 verify liv
 ## Cognitive map batch (2026-12-28)
 
 docs/COGNITIVE_MAP.md main 93 lines commit a7c8870 snapshot 2026-12-24 main cb7631a verify live, docs-only index no AGI/consciousness/new-physics claim. Ability/module/doc/seed/evidence table; unverified links marked not invented; heartbeat failure kept, φ-exponent NOT_SUPPORTED, memory precedence open, provider OAB consumption not shown, seed stage1 only, filtration module exists primaries undefined, seedling declaration not implementation wall/valve undefined. Gaps filtration README-level, three trees, B unresolved in that snapshot (later canonical decision preserved separately). Iggy D1-D5 falsifiable proposals not Adrien claims/not established. Supporting/contrary separate. Merge held.
+
+## Research policy batch (2026-12-28)
+
+RESEARCH_POLICY.md main 79 lines commit 50fcf10. Classifications VERIFIED/HYPOTHESIS_UNDER_TEST/hypothesis only/NO_RESONANT_ESTIMATE; evidence separation records/identities/empirical/interpretive; math consistency and software PASS do not establish physical/empirical truth; benchmark leaves AGI beta hypothesis; heartbeat freeze predictions, contradictions retained; imagination/simulation not evidence; phi identity VERIFIED; Lattice Law HYPOTHESIS_UNDER_TEST hypothesis only, scalar retracted not canonical; analogy/metaphor/simulation/similarity not proof; capability is not authorization. Merge held.
