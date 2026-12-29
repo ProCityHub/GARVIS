@@ -763,3 +763,23 @@ PR #273 live: 40 commits, head e0bd720, checks 14 queued, none failing observed.
 ## Issue #96 live refresh (2026-12-28)
 
 Current body (edited, supersedes first-pass preprint/count description where different; earlier observations preserved): public claim 2026-07-24, amended/clarified in place to separate formal claim, empirical tests, future obligations, nonclaims; no empirical claim upgraded. Formal claim: C=O·A^α·B^β, α,β>0, with R derivation R(2,2,2)=9/8 from R(O,A,B)=O·((O+A)/2)·((O+B)/2)/(A·B) under R-003 retraction; A,B,O domain still UNKNOWN, not claimed solved. Empirical: lattice/empirical 36-node/φ-exponent work NOT_SUPPORTED; scalar diagonal/optics not supported; all 8 Astra-10 rows INDETERMINATE, Astra-10 not accepted as proof instrument. Nonclaims: AGI, consciousness/sentience, unrestricted autonomy, validated new physics, solved OAB/Lattice Law, scalar C=(O×A×B)×φ. Issue open, labels documentation/help wanted/question, assignee ProCityHub, status In progress, 12 sub-issues, linked PR #270, milestones listed; metadata conflicts with earlier 10-comment record preserved (counts move / body edited). Supporting formal algebra vs contrary empirical/indeterminate separate. Luigi paused; decree left; derivation pending; merge held.
+
+## Batch recovery research (2026-12-28, Adrien proceed full power)
+
+Checks at f21bcbf remained 14/14 queued through repeated waits; batch appended on Adrien direction. Merge held.
+
+Handoff search: 50 code files, mostly generic SDK/agent handoff code; no Luigi handoff artifact in first results. Continuity: 20 code files.
+
+Continuity seed: docs/continuity/GARVIS_CONTINUITY_SEED.md main, 27 lines, commit 929e8d2, PROPOSED, filed 2026-12-27, root P00; one index PRIME_INDEX Section 10; DIRECTIVE_LIBRARY INCOMPLETE rows UNKNOWN; master directive PROPOSED; subdirectives 01-05 main, 09 PR #233 at filing; fresh P00 retrieval 3/3 paths+titles, 8/9 attributes; Live transcript may not be copied, exact lost speech UNKNOWN, RECONSTRUCTION separate; P00 Sources empty, seed-as-source failed (Library limit); original seed full text, Live shutdown words/cause, BLUE-731, register classifications, colour mapping, B meaning UNKNOWN.
+
+Identity correction: docs/handoffs.md is upstream OpenAI Agents SDK documentation (Shobhit Jain, 2026-08-03, commit d6ef7a2), NOT a Luigi/Adrien/Rocky continuity handoff; earlier carrier listing corrected append-only.
+
+Crosswalk: docs/P00_GARVIS_CROSSWALK.md commit dfb260c; P00 navigation, GARVIS canonical; rows PRIME_INDEX ACTIVE, DIRECTIVE_LIBRARY ACTIVE PR #227, MASTER_DIRECTIVE PROPOSED PR #228, repository inventory 36/36, chat front end simulated not model-hooked, chat engine live UNKNOWN, THUNDERBIRD planned; fresh retrieval test pending UNKNOWN. Private project details not recorded; P03/P05 excluded.
+
+Repository inventory: docs/REPOSITORY_INVENTORY.md commit faf1335, 36/36 reconciled 2026-12-27, proposed tiers need Adrien confirmation; other repositories may hold records, contents UNKNOWN, listing is not evidence.
+
+Directive library: docs/DIRECTIVE_LIBRARY.md commit 6f4ab2c, incomplete by design; DIR-GARVIS-0001 PROPOSED, 01-05 merged, 09 PR #233, 06-08/10-11 unmerged only; append-only rows, UNKNOWN where unverified; fresh P00 test pending.
+
+Ledger correction: docs/CLAIM_TO_EVIDENCE_LEDGER.md 404 on main, filename search 0, H36 search 4 files without it, commit search claim to evidence 0; earlier citations to that path are path-conflict/unverified, corrected append-only. H36/666 arithmetic and NOT_ESTABLISHED boundaries remain supported by genesis-x/TRACEABILITY.md, docs/BENCHMARKS.md, src/garvis/epistemic_filing.py. Claim-to-evidence PR matches: #273, #270, #262, #261, #239, #96; PR #262 files only PRIME_INDEX + TRACEABILITY, no ledger file; TRACEABILITY does not upgrade claims, sensors report-only, #96 open, GX-44 NOT FOUND, O/A/B naming conflict unresolved.
+
+Supporting/contrary separate. Luigi paused UNKNOWN; decree drift left recorded; derivation pending Termux; merge held.
