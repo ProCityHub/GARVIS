@@ -426,3 +426,15 @@ LOCATED != RETRIEVED != VERIFIED:
 - Claim ledger: `https://docs.google.com/document/d/1is_5swypzrMISE_x8KDWPxojndZeRV10Y-kqg3yuhtM/edit?usp=drivesdk`
 - Evidence archive: name search 0, `not-found` in Drive names.
 - Seed manifest: `https://docs.google.com/document/d/1oEi9khQdYBbTcKLHc2JVMvJxjOAlTRopavnsgs0kWgI/edit?usp=drivesdk`
+
+
+## Retrieve/verify queue (2026-12-28)
+
+P00 audit confirmed claim-ledger ID `1is_5swypzrMISE_x8KDWPxojndZeRV10Y-kqg3yuhtM`
+(prior table omitted `zr`, transcription error). Located records to be
+retrieved then verified separately, one at a time, recording retrieval
+evidence before verification; LOCATED -> RETRIEVED -> VERIFIED,
+claim/discovery/verification fields separate. Queue: Quantum Bible,
+GARVIS-main.zip, Grok folder, grok-1, claim ledger, seed manifest,
+Original manuscripts .pdf. Evidence archive UNKNOWN. Handoff,
+correspondence, validation exact addresses UNKNOWN.
