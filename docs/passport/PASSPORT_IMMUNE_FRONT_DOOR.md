@@ -91,3 +91,21 @@ or policy changes.
   boundary_permits / propagation_preserved).
 
 Decision addendum: `unresolved_unknown` = identity/destination/boundary/trust/references not yet resolved (UNKNOWN preserved, not authorized, distinct from a protective stop); passport definition includes authorized destinations. Absent caller trust is unresolved; positively untrusted issuer is a protective stop.
+
+## Distinctions (subject / issuer / passport / binding / contract)
+
+- Subject: the observed object. Verified against PR #271/#272: Job A's
+  `passport_id` is that object's identity (address = passport_id +
+  version), so `subject_id = passport_id` names the object subject, not a
+  separate credential identity. Correction applied: `shared_version` and
+  `shared_status` now carry version/status continuity into the binding;
+  A's raw lowercase-hex `content_sha256` is normalized to
+  `sha256:<hex>`; enum object_kind/status are unwrapped to values.
+- Issuer: who issued the B grant; distinct from subject, caller-trusted
+  or unresolved/stopped. Passport: the shared identity record plus B
+  grant. Binding: the verified snapshot/fingerprint reused across front
+  doors. Contract_version (`passport-immune/1`): B grant schema version,
+  distinct from shared_version and policy_version; changing it rechecks.
+- Stages, recorded in every measurement: identified → recognized →
+  valid → bound → scope → authorized. Unknown is not trusted; valid is
+  not unrestricted; identified is not authorized.
