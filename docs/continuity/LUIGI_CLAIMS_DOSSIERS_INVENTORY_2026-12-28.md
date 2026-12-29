@@ -1,0 +1,203 @@
+# Luigi handoff / claims / dossiers inventory — 2026-12-28
+
+Job D (of five parallel jobs): inheritance/claims evidence section only.
+Blueprint: PCH-ORG-009 in P00 (Adrien Master Knowledge Hub), chat
+`6b3308dc-a3ac-83e8-8e25-54a414d68497`. ChatGPT is architect/auditor in P00
+only; BeBeChow is builder/general contractor in VS Code/GitHub, continuing
+Luigi's work; Adrien is final authority. This file does not build the
+organization foundation, passport/immune logic, checks/CI classification, or
+PR-queue merges (Jobs A/B/C/E); its files are disjoint from theirs.
+
+## Boundary-check rule for this section
+
+The evidence/provenance check sits only at the boundary: when a claim,
+dossier, or evidence address enters this inventory from P00/GitHub, or leaves
+this repository/section. Allowed propagation inside a respected subsection
+flows undisturbed; there is no check or measurement between the lines.
+Metaphors (organ, blood, immune, fuse, valve, corner node, capacitor, front
+door) are metaphors in totality, not literal biology or unlimited bypass.
+Order: light -> propagation -> reality -> definition -> understanding ->
+prediction; do not map/predict/gate first. A tripped/failing check is
+system/measurement evidence, not automatically failure of what propagates.
+If something is stopped, preserve the good reason; protective stops remain
+for unauthorized, private, destructive, corrupt/mismatched, or recovery
+cases. Passport reuse (Job B) prevents rechecking unchanged verified
+bindings; this section records bindings, it does not implement passports.
+
+## Evidence classes
+
+- `user-reported`: asserted by Adrien; preserved as assertion, not upgraded.
+- `P00-reported`: reported in P00; not independently verified here.
+- `independently-verified`: live-checked in GitHub/VS Code on 2026-12-28
+  (America/Edmonton) at the exact address/SHA given.
+- `not-found`: searched at the stated address/query and not found there.
+  NOT FOUND is evidence about that address, not proof of non-existence.
+- `unknown`: not yet retrieved; no address is invented for it.
+
+Assertion, record, derivation, and proof are separate states. A record that
+a claim was made is not a derivation; a derivation sketch is not a proof.
+Contrary evidence and conflicts are preserved, never smoothed over.
+
+## Live baseline
+
+- VS Code: `https://vscode.dev/github/ProCityHub/GARVIS`, account
+  ProCityHub. `independently-verified`
+- `main` at first open: `44db805` (merge PR #270). After sync in VS Code,
+  `main` had moved to `cc6554b` (10 incoming); parallel jobs are landing.
+  This branch was created from `cc6554b`. `independently-verified`
+- Branch: `docs/luigi-claims-inventory-20261228`. `independently-verified`
+- Repository at first open: 301 branches, 11 open PRs, 3 open issues.
+  Counts move under parallel work; re-verify before merge.
+
+## Luigi handoff traces
+
+- GitHub code search `repo:ProCityHub/GARVIS Luigi`: 0 code, 0 issues,
+  0 PRs, 0 commits, 0 discussions. `not-found` at that query.
+- Therefore no Luigi note/handoff file is live-verified in this repository
+  under the name Luigi. Luigi's work is continued by direction
+  (`user-reported` / P00 blueprint), but a handoff artifact address is
+  `unknown`. Do not invent one.
+- Continuity carriers that do exist (not Luigi-named):
+  `docs/continuity/GARVIS_CONTINUITY_SEED.md`, `docs/handoffs.md`,
+  `docs/P00_GARVIS_CROSSWALK.md`, `docs/REPOSITORY_INVENTORY.md`.
+  `independently-verified` (present in tree on this branch).
+- Next probes: search P00 for Luigi-named chats/files and record exact chat
+  IDs; search GitHub branches/commits for variant spellings; ask Adrien for
+  the handoff address if one exists outside P00/GitHub. No Gmail access.
+
+## Issue #96 — Genesis X public scientific claim
+
+- Address: `https://github.com/ProCityHub/GARVIS/issues/96` — "PUBLIC
+  SCIENTIFIC CLAIM — Genesis X / ProCityHub mathematics, falsification
+  architecture, and Astra-10 priority challenge". Open, labels
+  `documentation`, `enhancement`, author ProCityHub, opened 2026-07-25,
+  1 participant, no assignees, no linked PRs. `independently-verified`
+- The issue itself records: Genesis X v1.1.0; public claim made 2026-07-24;
+  20-page preprint; 10,000,000,000 integer classifications with 0
+  counterexamples reported; independent reproduction invited; falsification
+  protocol and priority challenge stated. Class: `P00-reported`/
+  issue-reported for the mathematics; the issue's existence, date, and text
+  are `independently-verified`. Reported classification counts are not
+  independently reproduced by this inventory.
+- Contrary/limiting evidence preserved: the issue frames the work as a
+  claim under falsification challenge, not as peer-reviewed or accepted
+  proof. No complete derivation was retrieved in this pass.
+- Next probes: retrieve the named preprint address and SHA from the issue
+  thread/P00; record reproduction attempts and their outcomes separately.
+
+## Prime Mirror / 666 / Riemann / singularity
+
+- GitHub code search `"Prime Mirror"`: 7 code files, 1 issue, 2 PRs.
+  Files include `docs/PRIME_INDEX.md`, `docs/COGNITIVE_MAP.md`,
+  `docs/PROCITYHUB_TRUMPET_DECREE.md`,
+  `docs/genesis-x-endurance-continuation.md`,
+  `docs/directives/DECREE_OF_THE_BLOOD.md`, `docs/index.md`,
+  `docs/research/ASTRA10_G3_4_GATEWAY_AND_THEORY_COVERAGE_2026-07-31.md`.
+  `independently-verified` (search result set, 2026-12-28).
+- GitHub code search `Riemann`: 0 code files. `not-found` in code.
+- GitHub code search `singularity`: 4 code files, including
+  `docs/genesis-x-endurance-continuation.md`, `docs/COGNITIVE_MAP.md`,
+  `docs/index.md`, `docs/research/AUTONOMOUS_RESEARCH_PROTOCOL.md`.
+  `independently-verified`
+- Adrien's assertion that the mathematics/singularity code exists is
+  preserved as `user-reported`, separate from record/derivation/proof
+  status. No Riemann proof is claimed here: no complete derivation was
+  retrieved and verified in this pass, so proof status is `unknown`,
+  not established and not refuted.
+- `666` records: not separately enumerated in this pass; `unknown`.
+  Next probe: code/issue search `666` and record exact files, separating
+  numeric constants in code from claim records.
+- Next probes: open the 1 Prime Mirror issue and 2 PRs and record numbers/
+  SHAs; retrieve any P00 derivation address for Riemann-related work and
+  classify it as assertion/record/derivation/proof only after reading it.
+
+## Dossiers, manuscripts, provenance/ownership, email chains
+
+- GitHub code search `dossier`: 0 code files. `not-found` in code.
+- GitHub code search `manuscript`: 5 code files, including
+  `docs/IP_PROVENANCE_REGISTER.md`,
+  `docs/research/AUTONOMOUS_RESEARCH_PROTOCOL.md`,
+  `docs/research/CRASH_TEST_OF_MIND_SYNTHESIS.md`,
+  `docs/research/CRASH_TEST_OF_MIND_COMPARATIVE.md`, `docs/index.md`.
+  `independently-verified`
+- Provenance register: `docs/IP_PROVENANCE_REGISTER.md` exists on `main`
+  (last change `7c4a09e`, "docs(ip): add IP provenance register and
+  non-waiver notice (#240)"), recording Adrien D. Thomas / ProCityHub
+  authorship assertions, copyright/trade-secret non-waiver, and a
+  confidential-document inventory (manuscript, blueprint, system designs,
+  business plans, financial projections, investor communications).
+  Existence and commit: `independently-verified`. Legal effect of the
+  assertions: `unknown` — this inventory records, it does not adjudicate.
+- `docs/PROCITYHUB_TRUMPET_DECREE.sha256` exists beside the decree: a
+  hash-addressed provenance record. `independently-verified` (present);
+  hash value to be copied verbatim in the next pass, not from memory.
+- Email-chain records: none retrieved in this pass; Gmail was not accessed
+  (prohibited). Any email-chain record already present in P00/GitHub is
+  `unknown` until its exact address is recorded. Next probe: search P00
+  and GitHub issues for email-chain references and record addresses only;
+  do not export private material.
+- Manuscript leads: the IP register and research manuscripts above are
+  leads, class `P00-reported`/repo-reported until each manuscript's exact
+  address, SHA, and status are read and recorded.
+
+## Counts from this pass
+
+- Searches run: Luigi (0/0/0/0/0), Riemann code (0), Prime Mirror
+  (7 code / 1 issue / 2 PRs), dossier code (0), manuscript code (5),
+  singularity code (4). 6 queries.
+- Exact addresses verified: issue #96 URL; branch name; `main` SHAs
+  `44db805` then `cc6554b`; IP register commit `7c4a09e`; P00 blueprint
+  chat ID `6b3308dc-a3ac-83e8-8e25-54a414d68497`.
+- NOT FOUND: Luigi in repo search; Riemann in code; dossier in code.
+- UNKNOWN: Luigi handoff artifact address; Riemann derivation/proof
+  status; 666 record set; email-chain addresses; preprint address/SHA;
+  legal effect of provenance assertions.
+
+## Next retrieval probes (in order)
+
+1. P00 search for Luigi, Riemann, 666, manuscript, email chain; record
+   exact chat IDs, classify each hit, preserve conflicts.
+2. Open Prime Mirror issue/PRs; record numbers and SHAs.
+3. Copy `PROCITYHUB_TRUMPET_DECREE.sha256` value verbatim; verify hash.
+4. Retrieve issue #96 preprint address/SHA; log reproduction attempts.
+5. Re-run counts immediately before merge; parallel jobs move `main`.
+
+## P00 architect audit amendments (2026-12-28)
+
+Audit chat (new, inside P00 only):
+`6b330d9b-53e4-83e8-9b90-0e1bd6137c30` "Audit Luigi Claims Inventory".
+Disposition: GAP-FILL REQUIRED; architecture acceptable with corrections;
+merge authorization NOT GRANTED by auditor (Adrien retains final authority;
+ready-PR merge rule in the assignment still governs). This inventory is
+not exhaustive until the probes above are completed.
+
+- Additional evidence class: `derived` — mathematically/logically derived
+  from identified premises; DERIVED does not imply VERIFIED or PROVEN.
+- Metaphorical totality is not evidentiary completeness. The light ->
+  propagation -> reality -> definition -> understanding -> prediction
+  sequence is a conceptual ordering, not an established physical law.
+- Reopen verification when a new claim, transformation, contradiction, or
+  external dependency appears; otherwise no gates between the lines of an
+  already-provenanced record.
+- 666 archive identifiers recovered from P00 context, class
+  `user-reported`, content NOT inspected:
+  `GENESIS-X-ADDITIVE-019M-PLUS6-20261217T043827498430Z.zip` and parent
+  `GENESIS-X-CONSOLIDATED-170-PLUS7-20261217T043431324731Z.zip`.
+  Distinguish record count, address count, cumulative weight, and
+  mathematical identity; do not collapse them.
+- `PCH-LAW-003`: `PENDING_APPROVAL` (`P00-reported`). Policy SHA-256:
+  `12b030978ef16261b48b48edb8c363dc5a5fe3dd871a49be75a806acb42044d6`
+  (`P00-reported`; not proof the file is present in this inventory).
+- Riemann: P00 chat "Formalize Color Mapping (2)" snippet "Search exact
+  original Riemann equation derivation" is a SEARCH_INSTRUCTION
+  (`P00-reported`), not a derivation. Original equation, derivation
+  record, derivation status, independent verification: all `unknown`.
+- Luigi handoff address remains `unknown`; manuscript legal effect
+  remains `unknown`; email chains `unknown` — NOT ACCESSED (no Gmail).
+- Decree hash file status: PRESENT / CONTENT NOT YET CAPTURED.
+- Manuscript distinctions preserved: authorship assertion, repository
+  presence, commit provenance, IP registration, and legal effect are
+  separate; one does not establish the others.
+- Added probes: Luigi filenames/branches/commit history; Riemann original
+  equation and intermediate calculations; inspect both 666 archives and
+  enumerate actual records; dossier singular/plural and directory names.
