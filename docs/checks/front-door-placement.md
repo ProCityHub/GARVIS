@@ -340,3 +340,8 @@ Per-file diff cc6554b...main (PR #249 checkout v4 to v7): 10 active workflow fil
 ## Research batch (2026-12-28, A3/B3 provisional)
 
 #222: step1 docs merged #235 f409c79 evidence-only; step2 notification design ready not implemented, exceeds A3, Adrien decision needed. #240: PSP-009 #236 run 52200685121, PSP-010 #237 run 52207608901, PSP-011 #239 run 52213393654, all closed unmerged; sensors report-only #260; values UNKNOWN. A PR272 b77e1bb, B PR275 beb7a30, no issuers/bindings, mapping/handoff UNKNOWN. Dependabot action-bump PRs are re-audit trigger if merged. CI runs queued Tests #1194 Core #578 Advisory #739 Guard #1029 CodeQL #949. Merge held.
+
+
+## DeepSeek v3 toppings C01-C07 carryover (2026-12-28)
+
+C01 registry: 13 entries classified, no invented gates. C02 placement: front-door/leaving only, internal propagation undisturbed, no between-lines check. C03 required identity: 8 required checks mapped tests.yml 7 jobs + guard. C04 sensors/advisory: PSP-009/010/coverage report-only, independent-authority advisory, B3 provisional. C05 #222: A3 evidence-only provisional, step2 design not implemented. C06 passport/read-back: UNKNOWN, no issuers/bindings, read-back proposed only. C07 integration: FD mapping/handoff UNKNOWN, CI queued, DeepSeek fallback receipt, P00 audit pending, Adrien final, merge held.
