@@ -677,3 +677,11 @@ Supporting: at commit cf41a71, docs/PROCITYHUB_TRUMPET_DECREE.md bytes 7161, sha
 Contrary/drift: current main bytes 7163, sha256 7db0ead6cf93d326ba998215941bab1600864819b14534d9f42e1ac1e483b34d — mismatch with recorded digest; file has drifted (+2 bytes) since cf41a71; recorded .sha256 no longer describes current main. Cause of drift UNKNOWN.
 
 Identity only: match/mismatch speak to content identity, not authorship or truth. Supporting/contrary separate. Luigi paused. Merge held.
+
+## Decree drift cause (2026-12-28, via GitHub commits)
+
+Supporting: cf41a71cb3f2e2906b52148c99a9069123139624 (2026-09-16) added the decree; recorded digest matched that content (7161 bytes).
+
+Contrary/drift cause: 50fcf105b2c0cc1809c7579ed2fe4183edc1beea (2026-09-23, PR #119, Creator terminology hypothesis only) modified the decree +2 bytes (7163 bytes, sha256 7db0ead6cf93d326ba998215941bab1600864819b14534d9f42e1ac1e483b34d); docs/PROCITYHUB_TRUMPET_DECREE.sha256 was not updated, so it no longer describes current main. Supersedes earlier cause UNKNOWN.
+
+Owner decision required: update the .sha256 to the current decree digest, or restore the cf41a71 decree content. Job D records only; decree/.sha256 are outside owned files and were not modified here. Identity only, not authorship/truth. Luigi paused. Merge held.
