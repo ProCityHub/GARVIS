@@ -386,3 +386,36 @@ def test_binding_reuse_does_not_carry_to_unauthorized_destination():
 def test_inside_respected_destructive_action_still_stops_without_scope():
     ctx = door(boundary=Boundary.INSIDE_RESPECTED, action="delete")
     assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+# --- Contrary tests round 2 (main 59fe549, A first) ---
+
+def test_whitespace_is_not_normalized_away():
+    assert check(passport(scope=(" propagate",))).decision is Decision.PROTECTIVE_STOP
+    assert check(ctx=door(destination=" " + DEST)).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(issuer_id=ISSUER + " ")).decision is Decision.PROTECTIVE_STOP
+
+
+def test_reference_case_mismatch_is_unverified():
+    verdict = check(passport(authority_refs=("AUTH:1",)))
+    assert verdict.decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_duplicate_scope_and_destination_entries_still_pass():
+    p = passport(scope=("propagate", "propagate"), authorized_destinations=(DEST, DEST))
+    assert check(p).decision is Decision.ALLOW_CHECKED
+
+
+def test_private_classification_flows_inside_but_not_leaving():
+    p = passport(classification="private")
+    inside = door(boundary=Boundary.INSIDE_RESPECTED)
+    assert check(p, ctx=inside).decision is Decision.ALLOW_FLOW
+    leaving = door(boundary=Boundary.LEAVING_RESPECTED)
+    assert check(p, ctx=leaving).decision is Decision.PROTECTIVE_STOP
+
+
+def test_bool_shared_version_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["shared_version"] = True
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
