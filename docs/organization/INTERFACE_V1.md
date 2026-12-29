@@ -36,3 +36,5 @@ Job B proposal namespace owner/name/version exact collision UNKNOWN stop boundar
 Grammar namespace=owner/name@version; owner/name lowercase [a-z0-9-], version v[0-9]+; invalid UNKNOWN boundary. Attestation issuer/subject/head/base/date/scope/evidence_refs/status; authority UNKNOWN. Revocation append issuer/date/reason/supersedes, prior retained, authority UNKNOWN. Schema required namespace/owner/version/evidence_refs; evidence_refs list objects source/head/date/provenance. Tests valid, invalid grammar, collision, empty, duplicate, ordering, stale, revoked: expected preserve/stop boundary, execution UNKNOWN.
 Correction destination UNKNOWN until handoff, recovery proof UNKNOWN. Superseded receipt historical not current. Typed receipt date ISO, rejected list, deferred list. Destination/recovery/handoff UNKNOWN.
 
+
+Examples job-a/interface@v1 valid; JobA/Interface@v1 invalid; evidence_refs=[] explicit reason UNKNOWN; duplicate exact dedupe count. Validator pseudocode parse namespace, required fields, exact head/base, status enum, preserve mismatch. Execution UNKNOWN.
