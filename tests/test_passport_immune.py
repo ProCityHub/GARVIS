@@ -291,3 +291,13 @@ def test_integration_unknowns_recorded_not_invented():
     assert any("trusted issuer" in item for item in INTEGRATION_UNKNOWNS)
     assert any("binding issuance" in item for item in INTEGRATION_UNKNOWNS)
     assert any("revocation" in item for item in INTEGRATION_UNKNOWNS)
+
+
+def test_adapter_datetime_path_still_strictly_validates():
+    shared = SimpleNamespace(passport_id="passport:shared-1", object_kind="engine", evidence_refs=("evidence:test-1",), content_sha256="a" * 64, version=3, status="VERIFIED")
+    grant = passport().to_dict()
+    grant["issued_at"] = NOW - timedelta(hours=1)
+    grant["expires_at"] = NOW + timedelta(hours=1)
+    grant["scope"] = "propagate"  # malformed: string, not list; substring must not authorize
+    with pytest.raises(ValueError):
+        from_front_door_passport(shared, grant)
