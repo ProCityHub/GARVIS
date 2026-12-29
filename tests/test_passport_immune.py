@@ -604,3 +604,22 @@ def test_unknown_subject_is_unresolved_not_trusted():
 def test_empty_destination_leaving_is_unresolved_or_stopped():
     verdict = check(ctx=door(boundary=Boundary.LEAVING_RESPECTED, destination=""))
     assert verdict.decision in (Decision.UNRESOLVED_UNKNOWN, Decision.PROTECTIVE_STOP)
+
+
+# --- Contrary round 9: protective stops inside respected bounds ---
+
+def test_contradictions_stop_even_inside():
+    ctx = door(boundary=Boundary.INSIDE_RESPECTED)
+    p = passport(contradictions=("status:conflict",))
+    assert check(p, ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+def test_revoked_stops_even_inside():
+    ctx = door(boundary=Boundary.INSIDE_RESPECTED)
+    assert check(passport(revoked=True), ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+def test_contradicted_shared_status_stops_even_inside():
+    ctx = door(boundary=Boundary.INSIDE_RESPECTED)
+    p = passport(shared_status="CONTRADICTED")
+    assert check(p, ctx=ctx).decision is Decision.PROTECTIVE_STOP
