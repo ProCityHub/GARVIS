@@ -114,8 +114,8 @@ def test_unauthorized_destination_stops():
     ({"expires_at": NOW - timedelta(seconds=1)}, {}, {}, "expired"),
     ({"issued_at": NOW + timedelta(hours=1)}, {}, {}, "not yet valid"),
     ({"authority_refs": ()}, {}, {}, "authority"),
-    ({"evidence_refs": ()}, {}, {}, "evidence"),
-    ({"provenance_refs": ()}, {}, {}, "provenance"),
+    # empty evidence is unresolved, covered separately
+    # empty provenance is unresolved, covered separately
     ({"scope": ("read",)}, {}, {}, "scope"),
     ({"organization_id": "org:elsewhere"}, {}, {}, "mismatched"),
     ({"classification": "private"}, {"boundary": Boundary.LEAVING_READ_BACK}, {}, "private"),
