@@ -697,3 +697,21 @@ PR #273 live 2026-12-28: checks 1/15 successful, 14 queued, none failing observe
 
 Leave drift recorded for now; no .sha256 update and no decree restore yet. Luigi paused. Merge held.
 
+
+## Termux output — contradictions/gaps/handoff, zip contents (2026-12-28)
+
+Phone evidence supplied via Termux; private details excluded; nothing executed.
+
+Supporting (located/retrieved records):
+- Riemann submission zip contains: tex, cover_letter_generic, submission_metadata, README_SUBMISSION, pdf. Contents listed; submission itself not established.
+- GARVIS-Riemann-25 zip contains: README, run.py, heartbeat.json, measurements.csv, derivation.md. Contents NOT yet retrieved; do not execute run.py. Derivation content UNKNOWN.
+- GARVIS_CONTRADICTIONS.json: 1874 bytes, sha256 ee7d0ae37ad5c97719271a3e4812413712627763150d92e704b9743ab67d282e, creator Adrien D Thomas, 2026-08-01.
+- GARVIS_EVIDENCE_GAPS.json: 1586 bytes, sha256 ef1488a387f5219e0af06c44103863f5fc36005d2d42b7b81f33b503cbb87a7f.
+- GARVIS_HANDOFF.json: 2129 bytes, sha256 728dbefc4320bb910defc5d24427a6297727dbdf4cd4ec7f6a4e123a6fdf55c4, creator Adrien.
+
+Contrary (from those records themselves):
+- 5 contradictions: government use not established; 35 candidates vs 0 formal claims; recipient existence is not suitability; earlier return was a false positive; official statement is not proof.
+- Gaps: 35 candidates, blockers on all 35, formal claims 0, external 0.
+- Handoff: external_action_authorized false; preserve contrary evidence; similarity is not proof; no send/file/publish/commit/merge/deploy within that handoff's scope.
+
+Supporting/contrary separate; hash = identity only. Luigi paused; decree drift left recorded; merge held.
