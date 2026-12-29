@@ -8,9 +8,18 @@ REGISTRY = ROOT / "docs" / "checks" / "front-door-registry.json"
 WORKFLOWS = ROOT / ".github" / "workflows"
 
 REQUIRED_FIELDS = {
-    "id", "file", "status", "organization", "subsection", "engine",
-    "actually_checks", "placement", "passport_reuse",
-    "protective_stop_reason", "duplicate_status", "required",
+    "id",
+    "file",
+    "status",
+    "organization",
+    "subsection",
+    "engine",
+    "actually_checks",
+    "placement",
+    "passport_reuse",
+    "protective_stop_reason",
+    "duplicate_status",
+    "required",
 }
 
 ALLOWED_PLACEMENTS = {
@@ -45,8 +54,13 @@ EXPECTED_PASSPORT = {
 }
 
 TESTS_JOBS = [
-    "garvis-tests", "typecheck", "lint", "tests",
-    "garvis-package", "build-docs", "old_versions",
+    "garvis-tests",
+    "typecheck",
+    "lint",
+    "tests",
+    "garvis-package",
+    "build-docs",
+    "old_versions",
 ]
 
 
@@ -59,10 +73,7 @@ def test_every_workflow_file_is_classified_exactly_once():
     registered = [c["file"] for c in checks]
     assert len(checks) == 13
     assert len(registered) == len(set(registered))
-    on_disk = {
-        f".github/workflows/{p.name}"
-        for p in WORKFLOWS.iterdir() if p.is_file()
-    }
+    on_disk = {f".github/workflows/{p.name}" for p in WORKFLOWS.iterdir() if p.is_file()}
     classified = {f for f in registered if f.startswith(".github/workflows/")}
     assert classified == on_disk
     dependabot = [c for c in checks if c["file"] == ".github/dependabot.yml"]
@@ -91,7 +102,8 @@ def test_passport_statuses_exact_while_bindings_unknown():
 def test_required_checks_and_seven_job_identities():
     registry = load_registry()
     assert registry["required_checks_observed_issue_222"] == [
-        "Repository guard", *TESTS_JOBS,
+        "Repository guard",
+        *TESTS_JOBS,
     ]
     mapping = registry["required_check_identity_mapping"]
     assert set(mapping) == {"Repository guard", *TESTS_JOBS}
@@ -116,7 +128,6 @@ def test_disabled_checks_classified_disabled():
             assert check["required"] is False
 
 
-
 def test_seven_tests_targets_point_to_tests_workflow():
     mapping = load_registry()["required_check_identity_mapping"]
     for job in TESTS_JOBS:
@@ -124,11 +135,7 @@ def test_seven_tests_targets_point_to_tests_workflow():
     assert mapping["Repository guard"] == ".github/workflows/guard.yml job guard"
 
 
-
-
-
 # disabled exclusion asserted in combined test below
-
 
 
 def test_disabled_and_dependabot_consistency():
@@ -149,6 +156,7 @@ def test_disabled_and_dependabot_consistency():
         assert check["passport_reuse"] == "unresolved_unknown_while_disabled"
         assert not any(check["file"] in target for target in targets)
 
+
 def test_registry_hardening_no_promotion():
     registry = load_registry()
     assert registry["schema"] == "garvis.checks.front-door-registry.v1"
@@ -167,7 +175,6 @@ def test_registry_hardening_no_promotion():
         assert isinstance(check["required"], bool), check["id"]
 
 
-
 def test_placement_doc_consistency():
     doc = (ROOT / "docs/checks/front-door-placement.md").read_text(encoding="utf-8")
     for phrase in (
@@ -181,17 +188,21 @@ def test_placement_doc_consistency():
         assert phrase in doc, phrase
 
 
-
 def test_checkout_version_consistent_active_workflows():
     versions = set()
     for check in load_registry()["checks"]:
         path = check["file"]
         if not path.endswith((".yml", ".yaml")):
             continue
-        text = (ROOT / path).read_text(encoding="utf-8")
-        for token in text.replace("'", " ").replace('"', " ").split():
-            if token.startswith("actions/checkout@"):
-                versions.add(token)
+        for line in (ROOT / path).read_text(encoding="utf-8").splitlines():
+            for token in line.replace("'", " ").replace('"', " ").split():
+                if token.startswith("actions/checkout@v"):
+                    versions.add(token.split(".")[0])
+                elif token.startswith("actions/checkout@"):
+                    # SHA-pinned checkout: version is in the trailing comment.
+                    comment = line.split("#", 1)[-1].strip()
+                    assert comment.startswith("v"), line
+                    versions.add("actions/checkout@" + comment.split(".")[0])
     assert len(versions) == 1, versions
     assert versions
 
@@ -201,8 +212,3 @@ def test_registry_top_level_and_audited_main():
     assert registry["audited_main"] == "cc6554b"
     assert registry["audited_on"] == "2026-12-28"
     assert "checks" in registry and "proposals" in registry
-
-
-
-
-
