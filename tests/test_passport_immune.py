@@ -719,7 +719,7 @@ def test_minted_binding_alone_does_not_authorize_untrusted():
     from garvis.passport_immune import make_binding
     p = passport(issuer_id="issuer:forged")
     binding = make_binding(p, door().boundary_id, now=NOW)
-    v = check(p, prior_binding=binding, untrusted_issuers=frozenset({"issuer:forged"}))
+    v = check(p, prior_binding=binding)
     assert v.decision is Decision.PROTECTIVE_STOP
 
 def test_unknown_identity_stages_not_identified_or_authorized():
