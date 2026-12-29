@@ -660,3 +660,12 @@ Correction to any earlier unscoped NOT FOUND wording for
 GENESIS-X-CONSOLIDATED: GitHub code search 0 files, pull
 requests 3 (main-indexed scope). Archive content/access
 UNKNOWN. Supporting/contrary separate. Merge held.
+
+
+## Decree recomputation criteria + #96 preprint search (2026-12-28)
+
+Decree: recorded digest 565127a189cce65045246e04cd305962e5ba9af25087ca0449f858cabf89f407 for PROCITYHUB_TRUMPET_DECREE.md (docs/PROCITYHUB_TRUMPET_DECREE.sha256, commit cf41a71). Recomputation criteria: exact byte content of docs/PROCITYHUB_TRUMPET_DECREE.md at a named commit, SHA-256 over raw bytes (no newline normalization), compare to recorded digest, record tool/environment/date; match = content identity only, not authorship or truth. Status: NOT PERFORMED (no terminal in browser; no export to online hash tool; no spend); verification UNKNOWN.
+
+Issue #96 preprint search (GitHub repo:ProCityHub/GARVIS, main-indexed): "Genesis X v1.1.0" 0 code/0 issues/0 PRs/0 discussions; Astra-10 1 code file (genesis-x/TRACEABILITY.md line 49, falsification skeleton recorded on the issue), 1 issue, 1 PR. No preprint address/SHA found; preprint address/SHA UNKNOWN. Supporting/contrary separate; Luigi paused, UNKNOWN preserved.
+
+PR #273 live: all 6 CodeRabbit threads resolved (last resolved 2026-12-28 after c0e2911 correction); checks 0/15 OK so far, 1 in progress, 14 queued, none failing observed; branch out-of-date with main, merging blocked pending required checks. Merge held.
