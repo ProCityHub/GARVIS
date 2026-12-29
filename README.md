@@ -8,11 +8,10 @@
 [![Kaggle Model](https://img.shields.io/badge/Kaggle-GARVIS%20Abaddon-20BEFF)](https://www.kaggle.com/models/adrienthomas/garvis-abaddon)
 [![Kaggle Benchmark](https://img.shields.io/badge/Kaggle-Benchmark%201.0-20BEFF)](https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation)
 [![Tests](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml/badge.svg)](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml)
-
-
 [![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
 [![License](https://img.shields.io/github/license/ProCityHub/GARVIS)](LICENSE)
 [![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
+
 
 Origin: **Adrien D. Thomas / ProCityHub**. GARVIS is research under
 investigation, presented with its evidence and its failures side by side.
@@ -62,7 +61,7 @@ define, calculate, observe, then name.
 - **Retracted:** scalar `C = (O×A×B)×φ` (R-003) must not be used.
 - **Status:** Lattice Law is a hypothesis under investigation.
   φ/666 identities are verified arithmetic; they do not by themselves
-establish AGI, consciousness, or new physics.
+  establish AGI, consciousness, or new physics.
 
 No gates on existence or naming; an honest ledger beside propagation.
 Describe what propagated, carrying what, and where it stopped.
