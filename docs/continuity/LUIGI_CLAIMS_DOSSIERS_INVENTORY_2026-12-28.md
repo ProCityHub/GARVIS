@@ -838,3 +838,7 @@ PROVENANCE.md main 61 lines commit d735f78. Creator position subject documented 
 ## Ownership batch (2026-12-28)
 
 OWNERSHIP.md main 51 lines commit 1d3ed5c. Creator-originated position internal subject third-party rights/licences/contracts/law. Upstream/dependencies retain rights, no revocation existing grants, tool/platform no ownership by use/hosting/inference/dependency/processing unless independent contribution. Evidence Git/hashes/dated records/drafts/agreements primary. Notice/attribution preserved, licence choice explicit authorization, public posting/absence not unrestricted permission. Internal governance not court determination/agreement change. Assertion vs legal determination UNKNOWN separate. Merge held.
+
+## Notice batch (2026-12-28)
+
+NOTICE-GARVIS main 18 lines commit 418c634 PR #63, NOTICE-GARVIS.md NOT FOUND path correction. GARVIS-specific architecture/memory/identity credited Adrien D Thomas/ProCityHub assertion. Unregistered trademark claim not government registration. Official implementations preserve config/garvis_core_memory.json integrity. Upstream OpenAI Agents SDK MIT retained. Attribution removable, removal fails official provenance check. Assertion vs registration/legal UNKNOWN separate. Merge held.
