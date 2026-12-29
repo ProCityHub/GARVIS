@@ -268,6 +268,8 @@ def check_passport(
     identity = (passport.passport_id, passport.subject_id, passport.organization_id, passport.subsection_id, passport.issuer_id)
     if any(not value or value == UNKNOWN for value in identity):
         return verdict(Decision.UNRESOLVED_UNKNOWN, "identity/issuer UNKNOWN: unresolved, not authorized")
+    if not trusted_issuers:
+        return verdict(Decision.UNRESOLVED_UNKNOWN, "issuer trust unresolved: no caller-trusted issuers (hash alone is not authorization)")
     if passport.issuer_id not in trusted_issuers:
         return verdict(Decision.PROTECTIVE_STOP, "unauthorized: issuer is not a caller-trusted issuer (hash alone is not authorization)")
     for label, refs, verified in (
