@@ -477,3 +477,38 @@ def test_duplicate_verified_references_still_pass():
 
 def test_empty_authority_references_stop():
     assert check(passport(authority_refs=())).decision is Decision.PROTECTIVE_STOP
+
+
+# --- Contrary round 5: measurement, schema, binding identity ---
+
+def test_measurement_tripped_flag_distinguishes_allow_from_stop():
+    assert check().measurement["tripped"] is False
+    stopped = check(passport(scope=("other",)))
+    assert stopped.measurement["tripped"] is True
+
+
+def test_stages_authorized_only_on_allow():
+    assert check().measurement["stages"]["authorized"] is True
+    unresolved = check(passport(evidence_refs=("evidence:other",)))
+    assert unresolved.measurement["stages"]["authorized"] is False
+
+
+def test_schema_version_tamper_rejected():
+    data = passport().to_dict()
+    data["schema_version"] = "passport-immune/999"
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
+
+
+def test_naive_datetime_string_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["issued_at"] = "2026-12-28T00:00:00"
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
+
+
+def test_binding_fingerprint_changes_with_scope():
+    first = check()
+    second = check(passport(scope=("propagate", "read")))
+    assert first.binding is not None and second.binding is not None
+    assert first.binding.fingerprint != second.binding.fingerprint
