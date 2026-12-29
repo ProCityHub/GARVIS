@@ -205,3 +205,25 @@ FD06 boundaries, FD07 dependencies, FD08 entry, FD09 passport reference
 
 Candidate division is a hypothesis for A/Adrien confirmation, not an
 assignment. No entry is assigned until A supplies exact division + FD refs.
+
+
+### A division/FD refs as available; evidenced dependencies
+
+A source files (PR #272 branch): docs/organization/README.md (front door,
+D020), INTERFACE_V1.md (FD01–FD11 receipt), PROGRAM_DIRECTORY.md,
+REPOSITORY_DIRECTORY.md, FUNCTIONAL_OWNERSHIP.md, SOURCE_REGISTER.md.
+Functional ownership (proposed, observed GARVIS paths only): Checks/CI =
+.github workflows observed in PR checks, owner Checks/CI job, PENDING
+HANDOFF; Passport/front-door draft = src/garvis/front_door.py PR #271,
+owner Passport/Immune job, PENDING HANDOFF, not Job A; Luigi/Claims and
+Queue PENDING HANDOFF. Cross-repository dependencies UNKNOWN unless evidence
+supplied; other 35 repositories UNKNOWN/NOT INSPECTED.
+
+Evidenced dependencies only: (1) C passport reuse decisions depend on B
+VerifiedBinding + trusted issuer evidence — absent, UNKNOWN. (2) C boundary
+identity depends on A exact division/FD assignment per entry — absent,
+UNKNOWN; candidate table above is hypothesis. (3) C validator depends on
+registry JSON + workflow files on disk — evidenced in-repo. (4) Required
+check status depends on branch-protection settings — not changed/inspected
+here, UNKNOWN beyond issue #222 list. No other dependency inferred from
+workstream labels; parallel per D020.
