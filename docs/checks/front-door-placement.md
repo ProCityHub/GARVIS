@@ -244,3 +244,26 @@ PSP-009/010/coverage sensors); no pass/failure established. UNKNOWN preserved.
 
 
 A update bd72216/c002c11: FD individual pass criteria now defined (FD01 named record retrieved; FD02 exact identity compare; FD03 purpose source or UNKNOWN; FD04 index destination/link verified; FD05 identifiable owner/evidence; FD06 observable boundaries; FD07 dependencies source/UNKNOWN; FD08 usable entry route; FD09 source-owned opaque passport reference non-gating or absent stated; FD10 recovery route/UNKNOWN; FD11 expected vs observed mismatch preserved). Criteria exist; per-entry C mapping against them remains UNKNOWN/PENDING, not passed. PR #274 head 6f53d5c raw CI 14 queued.
+
+
+### Per-entry FD01–FD11 evidence (individually evidenced, UNKNOWN preserved)
+
+Legend: E=evidenced in-repo (file/registry/workflow observed), P=partial,
+U=UNKNOWN/not evidenced, N/A=not applicable. No cell is a pass claim;
+execution evidence = CI run state queued unless stated.
+
+| Entry | FD01 exist | FD02 identity | FD03 purpose | FD04 index | FD05 owner | FD06 bounds | FD07 deps | FD08 entry | FD09 passport | FD10 recovery | FD11 read-back | Execution |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| tests x7 jobs | E | E per job | E | P registry | U pending | E entering main | P in-repo | E PR | U absent | U | U | queued |
+| guard | E | E | E | P | U pending | E | P | E PR | U absent | U | U | queued |
+| core-quality-observe | E | E | E sensors | P | U pending | E non-gating | P | E PR | U absent | U | U | queued sensors |
+| independent-authority | E | E | E advisory | P | U pending | E non-gating | P | E PR | U absent | U | U | queued advisory |
+| ci-fix-bot | E | E | E evidence automation | P | U pending | E after door | U downstream | E workflow_run | N/A U | U | U | not evidenced |
+| docs | E | E | E publication | P | U pending | E leaving | P | E dispatch | U absent | U | U proposal | manual, not run |
+| genesis-endurance | E | E | P experiment | P | U pending | P | U | P | U absent | U | P artifact | not evidenced |
+| heartbeat-propagation | E | E | P experiment | P | U pending | P | U | E path PR | U absent | U | P artifact | not evidenced |
+| issues | E | E | E automation | P | U pending | E intake | U | E events | N/A U | U | U | not evidenced |
+| town-square | E | E | P automation | P | U pending | P | U | P | N/A U | U | U | not evidenced |
+| publish.disabled | E file | E | P disabled | P | U pending | E inactive | U | N/A disabled | U absent | U | U | none, disabled |
+| update-docs.disabled | E file | E | P disabled | P | U pending | E inactive | U | N/A disabled | U absent | U | U | none, disabled |
+| dependabot | E | E | E intake | P | U pending | E intake | P | E schedule | N/A U | U | U | not evidenced |
