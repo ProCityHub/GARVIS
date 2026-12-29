@@ -68,3 +68,24 @@ or policy changes.
 - `src/garvis/passport_immune.py` — schema, validation, binding reuse
 - `tests/test_passport_immune.py` — front door, flow, reuse, stops
 - `docs/passport/PASSPORT_IMMUNE_FRONT_DOOR.md` — this spec
+
+## Shared interface (Job A) and P00 audit adjustments
+
+- Job A (PR #272, `docs/organization/README.md`) publishes identity /
+  version / relationship / opaque passport-reference; FD09: passport
+  policy belongs to this Job B. B reuses that contract and the parallel
+  `FrontDoorPassport`/`FrontDoorRegistry` artifact (draft PR #271) via
+  `from_front_door_passport` — no competing registry or silent schema
+  replacement. Formal proposal: shared passport gains optional
+  issuer/authority/scope/validity/classification/revocation/policy/
+  destination fields, or B's grant remains a separate record referencing
+  `passport_id` + `version` + `content_sha256`. Integration A → B → C;
+  dependent integration/merge held until A reconciles and ChatGPT audits.
+- P00 audit (ADJUST, applied): authorized destination required when
+  leaving/at destination; exact scope only (no wildcard);
+  authority/evidence/provenance references must be caller-verified or
+  `unresolved_unknown`; binding fingerprint covers issued_at, revoked,
+  contradictions, destinations; strict schema validation; explicit
+  `Boundary` state (omission = `unresolved_unknown`, never inferred);
+  every verdict carries a measurement record (observed / tripped /
+  boundary_permits / propagation_preserved).
