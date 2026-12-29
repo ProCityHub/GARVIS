@@ -104,3 +104,40 @@ def test_disabled_checks_are_classified_disabled():
         if check["file"].endswith(".disabled"):
             assert check["status"] == "disabled"
             assert check["required"] is False
+
+
+ALLOWED_PLACEMENTS.add("advisory_authority_pilot_not_a_gate")
+
+
+def test_dependabot_and_total_inventory():
+    checks = load_registry()["checks"]
+    assert len(checks) == 13
+    dependabot = [c for c in checks if c["file"] == ".github/dependabot.yml"]
+    assert len(dependabot) == 1
+    assert dependabot[0]["placement"] == "front_door_dependency_intake"
+    assert (ROOT / ".github" / "dependabot.yml").is_file()
+
+
+def test_required_check_identity_mapping():
+    mapping = load_registry()["required_check_identity_mapping"]
+    assert set(mapping) == {
+        "Repository guard", "garvis-tests", "typecheck", "lint",
+        "tests", "garvis-package", "build-docs", "old_versions",
+    }
+    for identity, target in mapping.items():
+        path, _, job = target.partition(" job ")
+        text = (ROOT / path).read_text(encoding="utf-8")
+        assert f"{job}:" in text, (identity, target)
+
+
+def test_passport_unknown_without_job_b_evidence():
+    for check in load_registry()["checks"]:
+        assert "unresolved_unknown" in check["passport_reuse"], check["id"]
+        assert "eligible" not in check["passport_reuse"], check["id"]
+    by_id = {c["id"]: c for c in load_registry()["checks"]}
+    assert by_id["dependabot"]["passport_reuse"].startswith("not_applicable")
+    assert "report_only" in by_id["core-quality-observe"]["passport_reuse"]
+    assert by_id["publish-disabled"]["status"] == "disabled"
+    authority = by_id["independent-authority"]
+    assert authority["required"] is False
+    assert authority["placement"] == "advisory_authority_pilot_not_a_gate"
