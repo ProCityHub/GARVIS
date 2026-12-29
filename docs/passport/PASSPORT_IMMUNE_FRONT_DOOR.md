@@ -134,3 +134,25 @@ storage (shared fields vs separate signed record); destination registry
 source. Until decided, callers supply trusted issuers and verified
 reference sets, and bindings are in-memory only.
 Snapshot refresh (P00 audit): A PR #272 had advanced to head bd7bdbc, 18 commits, at audit time; #271 (garvis.front_door implementation) is the direct code dependency, #272 is organization documentation/interface. Adapter strict validation now applies on every construction path.
+
+## Design options for Adrien decision (no production keys/registry invented)
+
+### Trusted issuer source
+
+| Option | Shape | Trade-off |
+|---|---|---|
+| T1 Caller allowlist (current) | Caller supplies `trusted_issuers` set per check | Simplest, no registry; trust quality is caller's problem, rotation is config |
+| T2 Signed issuer record | Issuer record referencing shared passport_id+version, verified by caller-supplied verifier | Portable evidence; needs signing/key custody decision |
+| T3 Job A organization registry | A owns issuer identity in front-door registry; B only consumes | Single source of truth; B blocked on A interface, no B registry |
+
+Recommendation: T1 now, T3 as target if A accepts ownership; T2 only with an explicit key-custody decision. Decision needed: who may name a trusted issuer, and how rotation/revocation propagates.
+
+### Binding issuance
+
+| Option | Shape | Trade-off |
+|---|---|---|
+| B1 In-memory binding (current) | `check_passport` returns VerifiedBinding snapshot | No persistence risk; reuse only within process/caller custody |
+| B2 Signed binding record | Binding serialized + signed by issuance authority | Cross-process reuse; needs signing/key custody + replay rules |
+| B3 Append-only binding store | Bindings persisted by an owner (not B registry) with revocation feed | Audit/recovery; storage, freshness, privacy decisions |
+
+Recommendation: B1 until issuance authority is decided; B2/B3 only with replay, expiry, revocation-freshness, and custody rules. Contrary cases tested: forged/untrusted issuer, issuer rotation removing trust, binding replay at another boundary, expired binding reuse, tampered binding snapshot.
