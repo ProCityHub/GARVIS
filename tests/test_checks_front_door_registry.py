@@ -122,3 +122,22 @@ def test_seven_tests_targets_point_to_tests_workflow():
     for job in TESTS_JOBS:
         assert mapping[job] == f".github/workflows/tests.yml job {job}", job
     assert mapping["Repository guard"] == ".github/workflows/guard.yml job guard"
+
+
+
+def test_registry_hardening_no_promotion():
+    registry = load_registry()
+    assert registry["schema"] == "checks-front-door-registry/1"
+    assert registry["blueprint"] == "PCH-ORG-009"
+    checks = registry["checks"]
+    assert len({c["id"] for c in checks}) == len(checks) == 13
+    assert len({c["file"] for c in checks}) == 13
+    required = registry["required_checks_observed_issue_222"]
+    assert len(required) == len(set(required)) == 8
+    mapping = registry["required_check_identity_mapping"]
+    assert set(mapping) == set(required)
+    assert len(set(mapping.values())) == 8
+    assert registry["passport_evidence_state"].startswith("UNKNOWN")
+    assert registry["proposals_only"]
+    for check in checks:
+        assert isinstance(check["required"], bool), check["id"]
