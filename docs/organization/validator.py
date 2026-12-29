@@ -32,7 +32,7 @@ def validate(r,head=None,base=None,prior=None,prior_sequence=None,now=None,trust
   if not isinstance(prior,str) or prior not in TRANS or status not in TRANS.get(prior,set()):reasons.append('transition')
  elif status in {'revoked','superseded'}:reasons.append('prior-required')
  seq_ok=isinstance(r['sequence'],int) and not isinstance(r['sequence'],bool) and r['sequence']>=0
- if not seq_ok:reasons.append('sequence')
+ if not seq_ok:reasons.append('sequence');reasons.append('missing-prior-sequence') if prior_sequence is None and not(status=='open' and r['sequence']==0) else None
  if prior_sequence is not None and (not isinstance(prior_sequence,int) or isinstance(prior_sequence,bool) or not seq_ok or r['sequence']<=prior_sequence):reasons.append('sequence-monotonic')
  issued,expires,current=_dt(r['issued_at']),_dt(r['expires_at']),_dt(now)
  if not issued:reasons.append('issued_at')
@@ -60,7 +60,7 @@ def validate(r,head=None,base=None,prior=None,prior_sequence=None,now=None,trust
  if signature_verifier is None:reasons.append('crypto-unknown')
  else:
   try:
-   if not signature_verifier(r):reasons.append('signature')
+   if signature_verifier(r) is not True:reasons.append('signature')
   except Exception:reasons.append('verifier-error')
  return('pass' if not reasons else 'unknown',sorted(set(reasons)))
 def resolve_status(records):
@@ -72,7 +72,7 @@ def resolve_status(records):
  if len({r['status'] for r in winners})!=1:return('unknown',['sequence-tie'])
  return(winners[0]['status'],[])
 def validate_receipt(r):
- req=['directive','status','result','evidence','deviation','open_items','next_action','date','rejected','deferred']
+ req=['directive','status','result','evidence','deviation','open_items','next_action','date','rejected','deferred','expected','observed']
  if not isinstance(r,dict):return('unknown',['type:receipt'])
  reasons=['missing:'+k for k in req if k not in r]
  if reasons:return('unknown',reasons)
