@@ -412,3 +412,17 @@ modified 2025-04-12,
 `https://drive.google.com/file/d/14wQ8YvjaTkLlMNtbekqGiee7OFzIbFH2/view?usp=drivesdk`
 LOCATED != RETRIEVED != VERIFIED. Handoff generic code/docs only,
 no Luigi handoff found in Drive name search.
+
+
+## Drive live verification (2026-12-28)
+
+All six replacement P00 IDs above: 404 NOT FOUND, INVALID
+(negative evidence, append-only, do not use). Real Drive name-search
+LOCATED != RETRIEVED != VERIFIED:
+- Quantum Bible: `https://docs.google.com/document/d/1l-fC24Rng84u91ZsUDNdUQhRoOXXJ_IYt6RckZ4WRqw/edit?usp=drivesdk`
+- GARVIS-main.zip: `https://drive.google.com/file/d/19tVdVGvAYX4KzTSNkiXLqf4IiqUxcjpt/view?usp=drivesdk`
+- Grok folder: `https://drive.google.com/drive/folders/1krQjrCKvvdWq-SgYJ3UVLj1Fv_Cye4_y`
+- grok-1: `https://drive.google.com/drive/folders/1coF2Q-Jd2haXr0krilN-l2eEnVDdsTkv`
+- Claim ledger: `https://docs.google.com/document/d/1is_5swypzrMISE_x8KDWPxojndZeRV10Y-kqg3yuhtM/edit?usp=drivesdk`
+- Evidence archive: name search 0, `not-found` in Drive names.
+- Seed manifest: `https://docs.google.com/document/d/1oEi9khQdYBbTcKLHc2JVMvJxjOAlTRopavnsgs0kWgI/edit?usp=drivesdk`
