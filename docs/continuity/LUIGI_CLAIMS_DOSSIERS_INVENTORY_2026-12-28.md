@@ -826,3 +826,7 @@ RESEARCH_POLICY.md main 79 lines commit 50fcf10. Classifications VERIFIED/HYPOTH
 ## Retractions batch (2026-12-28)
 
 RETRACTIONS.md main 84 lines commit 1144d3c, append-only permanent, PASS/FAIL software vs SUPPORTED/NOT_SUPPORTED preregistered empirical never mixed guard enforced. R-001 V16 gate cannot fail retracted, superseded job.status; R-002 hypercubeheartbeat public replication retracted repo deleted, PREREGISTRATION restored P-004, ibm_fez_history evidence; R-003 scalar Lattice retracted superseded exponent form guard fails reintroduction. GARVIS retractions none recorded in that ledger snapshot. Contrary preserved. Merge held.
+
+## Governance batch (2026-12-28)
+
+GOVERNANCE.md main 175 lines commit d14fb37. Article XIX math-first proposed downstream adoption, definitions/domains/assumptions/derivations/proof-or-unverified before language, Lattice hypothesis not established physical law, hashes integrity not truth, runtime/tests outstanding. Creator/ownership law internal governance, third-party rights preserved, existing licences not revoked, evidence/legal boundary provenance/dated records/hashes/contracts, stage gate Adrien approval each stage capability not authorization. Articles XVII/XVIII, PCH-IP-002 internal only runtime/enforcement authorized steps. Supporting assertion vs legal/runtime UNKNOWN separate. Merge held.
