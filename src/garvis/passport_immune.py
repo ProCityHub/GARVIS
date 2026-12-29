@@ -36,7 +36,7 @@ import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
-from typing import Any, Mapping
+from types import MappingProxyType; from typing import Any, Mapping
 
 UNKNOWN = "UNKNOWN"
 SCHEMA_VERSION = "passport-immune/1"
@@ -240,8 +240,8 @@ def binding_fingerprint(passport: Passport) -> str:
     return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
-def make_binding(passport: Passport, boundary_id: str, *, now: datetime) -> VerifiedBinding:
-    return VerifiedBinding(passport.passport_id, boundary_id, binding_fingerprint(passport), _snapshot(passport), now)
+def make_binding(passport: Passport, boundary_id: str, *, now: datetime) -> VerifiedBinding:  # B1 in-memory only; not issuance authority, reuse revalidates fully
+    return VerifiedBinding(passport.passport_id, boundary_id, binding_fingerprint(passport), MappingProxyType(_snapshot(passport)), now)
 
 
 def check_passport(
@@ -276,7 +276,7 @@ def check_passport(
             "identity": {"subject_id": passport.subject_id, "issuer_id": passport.issuer_id, "passport_id": passport.passport_id, "shared_version": passport.shared_version, "contract_version": passport.contract_version, "binding_fingerprint": binding.fingerprint if binding else None},
             "stages": {"identified": passport.subject_id not in ("", UNKNOWN) and passport.passport_id not in ("", UNKNOWN), "recognized": passport.issuer_id in trusted_issuers, "valid": not passport.revoked and not passport.contradictions and passport.shared_status in SHARED_STATUS_PASS and passport.issued_at <= moment < passport.expires_at, "bound": binding is not None, "scope": context.action in passport.scope, "authorized": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED)},
         }
-        return PassportVerdict(decision, (reason,), changed, binding, measurement)
+        return PassportVerdict(decision, (reason,), changed, binding, MappingProxyType(measurement))
 
     if context.boundary is None:
         return verdict(Decision.UNRESOLVED_UNKNOWN, "boundary state UNKNOWN: caller must state it explicitly")
@@ -297,7 +297,7 @@ def check_passport(
     if context.boundary is Boundary.INSIDE_RESPECTED and not (context.destructive or context.recovery):
         return verdict(Decision.ALLOW_FLOW, "inside respected bounds; flow undisturbed")
 
-    identity = (passport.passport_id, passport.subject_id, passport.organization_id, passport.subsection_id, passport.issuer_id)
+    identity = (passport.passport_id, passport.subject_id, passport.subject_type, passport.organization_id, passport.subsection_id, passport.issuer_id)
     if any(not value or value == UNKNOWN for value in identity):
         return verdict(Decision.UNRESOLVED_UNKNOWN, "identity/issuer UNKNOWN: unresolved, not authorized")
     if passport.shared_status == "CONTRADICTED":
@@ -331,7 +331,7 @@ def check_passport(
         return verdict(Decision.RECHECK_REQUIRED, "policy version changed", ("policy_version",))
     if not context.action or context.action == UNKNOWN or context.action not in passport.scope:  # exact scope only; no wildcard
         return verdict(Decision.PROTECTIVE_STOP, f"unauthorized: scope does not cover action {context.action!r}")
-    leaving = context.boundary in (Boundary.LEAVING_RESPECTED, Boundary.LEAVING_READ_BACK, Boundary.DESTINATION)
+    leaving = context.boundary in (Boundary.LEAVING_RESPECTED, Boundary.LEAVING_READ_BACK, Boundary.DESTINATION) or (context.boundary is Boundary.FRONT_DOOR and context.destination not in (None, "", UNKNOWN))  # concrete front-door destination must be authorized
     if leaving:
         if not context.destination or context.destination == UNKNOWN:
             return verdict(Decision.UNRESOLVED_UNKNOWN, "destination UNKNOWN: unresolved, not authorized")
