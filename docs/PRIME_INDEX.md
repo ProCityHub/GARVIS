@@ -41,9 +41,7 @@ call) · **Not supported** (tested, failed, kept) · **Hypothesis**
 - Markers: 0.0 origin, 0.6 six-wall (≠ α), 1.0 signal, 1.6 additive
   coupling (≠ φ). 666 = symbolic master code; ProSync 911 =
   recognition phrase. Neither authenticates or grants access.
-- Open definition: **B = Bridge** (most directives) vs
-  **Background/environment** (one GARVIS version) — **Decision**,
-  unresolved until Adrien unifies it.
+- Canonical OAB (Adrien decision 2026-12-28): **O = Observer**, **A = Actor**, **B = Bridge**; C = O * A^alpha * B^beta. Never prediction/observation/confidence nor mass/volume/overlap in canonical contexts. Earlier B = Background/environment and other variants are superseded/contextual historical records.
 
 ## 2. GitHub — GARVIS (https://github.com/ProCityHub/GARVIS)
 
@@ -182,3 +180,30 @@ its evidence path.*
 ## 10. Directive Library register
 
 Canonical register: [DIRECTIVE_LIBRARY.md](DIRECTIVE_LIBRARY.md) (merged PR #227, 2026-12-27). Master directive first files: [directives/MASTER_DIRECTIVE.md](directives/MASTER_DIRECTIVE.md) (PR #228, proposed). This index remains the one index; the register points to original directive sources, it does not replace them.
+
+## 11. Cascade 2026-12-28
+
+- PR #243 merged `f64de27`; PR #244 merged `28a018d` (preserved, not rewritten).
+- PR #248 workspace config merged `b3d66c8` after required checks green
+  (head `2ff8a86`, branch updated `10a6511`).
+- Evidence integrity (#170 reinspection): PR #259 merged `e819599` — atomic
+  filing, rollback, re-entrancy guard, concurrency tests.
+- Sensors not gates: PR #260 merged `e02f5e4` — PSP-009 lint (E741 excluded
+  for the canonical O = Observer role in OAB math (O = Observer, A = Actor, B = Bridge; Adrien decision 2026-12-28; earlier definitions superseded/contextual, see TRACEABILITY.md)), PSP-010 typecheck, and coverage as
+  separate report-only jobs (#240).
+- CODEOWNERS and issue/PR templates verified present in `.github/`; not
+  recreated.
+- Genesis X traceability: [`../genesis-x/TRACEABILITY.md`](../genesis-x/TRACEABILITY.md).
+  No `GX-44`/`GX44`/`genesis-x/44` identifier exists in-repo.
+- Issue #96 remains open for falsification; no claim upgraded.
+
+## 12. Cascade continuation 2026-12-28
+
+- PR #262 merged `3f69e68` — traceability/indexes (recorded here for the first time).
+- PR #266 merged `2ba0a99` — canonical OAB decision O = Observer, A = Actor, B = Bridge.
+- PR #267 merged `08da466` — two-layer OAB founder decision (roles above; measured quantities below).
+- PR #268 merged `28cab58` — executable traceability checks in `tests/garvis/test_traceability.py`.
+- PR #269 merged `bc16c2a` — root module homes inventory in `docs/ROOT_MODULES.md` (no silent moves).
+- Sensors verified dedicated: `.github/core-mypy.ini` (PSP-010) and `.github/core-coverage.ini` (coverage) over `src/garvis`; all sensor jobs remain report-only.
+- Issue #222: step 1 merged (`f409c79`, PR #235); step 2 notification design recorded on the issue, no permission change without Adrien.
+- Issue #96 remains open for falsification; no claim upgraded.

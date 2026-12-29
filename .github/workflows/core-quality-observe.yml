@@ -1,4 +1,7 @@
 # Informational baseline only. Never used to claim GARVIS core is clean.
+# Sensors, not gates (PSP-009 lint, PSP-010 typecheck, coverage): each sensor
+# is its own job so a failure, timeout, or slow run in one cannot mask or
+# delay the others. Every job is report-only (continue-on-error).
 name: GARVIS Core Quality Baseline
 on:
   pull_request:
@@ -8,29 +11,67 @@ permissions:
   contents: read
 
 jobs:
-  report-only:
-    name: GARVIS core quality (report only)
+  lint-sensor:
+    name: PSP-009 lint sensor (report only)
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 15
+    continue-on-error: true
     steps:
       - name: Checkout for measurement
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - name: Setup uv
-        uses: astral-sh/setup-uv@887a942a15af3a7626099df99e897a18d9e5ab3a # v5.4.0
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v5.4.0
         with:
           python-version: "3.13"
       - name: Install dependencies
         run: make sync
+      # E741 is excluded deliberately: O is the canonical Observer role in
+      # OAB mathematics (O = Observer, A = Actor, B = Bridge;
+      # C = O * A^alpha * B^beta, Adrien decision 2026-12-28), not an ambiguous
+      # variable name. Canonical math names are never renamed to satisfy lint.
       - name: Measure GARVIS lint (nonblocking)
         continue-on-error: true
-        run: uv run ruff check --isolated src/garvis
+        run: uv run ruff check --isolated --extend-ignore E741 src/garvis
+  typecheck-sensor:
+    name: PSP-010 typecheck sensor (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Checkout for measurement
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v5.4.0
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: make sync
       - name: Measure GARVIS types (nonblocking)
         continue-on-error: true
         run: uv run mypy --config-file .github/core-mypy.ini src/garvis
+  coverage-sensor:
+    name: Coverage sensor (report only)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout for measurement
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Setup uv
+        uses: astral-sh/setup-uv@37802adc94f370d6bfd71619e3f0bf239e1f3b78 # v5.4.0
+        with:
+          python-version: "3.13"
+      - name: Install dependencies
+        run: make sync
       - name: Measure GARVIS test coverage (nonblocking)
         continue-on-error: true
         run: |
           uv run coverage run --rcfile=.github/core-coverage.ini -m pytest tests/garvis -q
           uv run coverage report --rcfile=.github/core-coverage.ini
+# Governance change authorized by Adrien cascade 2026-12-28; see commit.
