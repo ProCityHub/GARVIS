@@ -38,3 +38,5 @@ Correction destination UNKNOWN until handoff, recovery proof UNKNOWN. Superseded
 
 
 Examples job-a/interface@v1 valid; JobA/Interface@v1 invalid; evidence_refs=[] explicit reason UNKNOWN; duplicate exact dedupe count. Validator pseudocode parse namespace, required fields, exact head/base, status enum, preserve mismatch. Execution UNKNOWN.
+
+DeepSeek fallback corrections: exact version pinned no range normalization reject mixed case; attestation required issuer subject head base scope evidence_refs status authority types string/list enum open closed revoked UNKNOWN; binding exact head/base structural cryptographic UNKNOWN; revocation sequence monotonic tie UNKNOWN status precedence revocation latest; evidence item source/head/date/provenance unique empty explicit; tests named grammar collision empty duplicate ordering stale revoked execution UNKNOWN; checks Guard Tests Core Independent queued owner UNKNOWN.
