@@ -155,3 +155,17 @@ def test_placement_doc_consistency():
         "13 entries",
     ):
         assert phrase in doc, phrase
+
+
+
+def test_checkout_version_consistent_active_workflows():
+    versions = set()
+    for check in load_registry()["checks"]:
+        path = check["file"]
+        if not path.endswith((".yml", ".yaml")):
+            continue
+        text = (ROOT / path).read_text(encoding="utf-8")
+        for token in text.replace("'", " ").replace('"', " ").split():
+            if token.startswith("actions/checkout@"):
+                versions.add(token)
+    assert len(versions) == 1, versions
