@@ -814,3 +814,7 @@ docs/IP_PROVENANCE_REGISTER.md main 54 lines commit adbf567 PR #166, review 2026
 ## Prime Index batch (2026-12-28)
 
 docs/PRIME_INDEX.md main 209 lines commit 736fa0b snapshot 2026-12-24 verify live. Canonical math Lattice Law hypothesis empirical, scalar retracted, heartbeat, RSI only after verification, seedling 666 aggregate wall transfer undefined, markers neither authenticate nor grant access, canonical OAB Observer/Actor/Bridge 2026-12-28. Cascade #243-#269 merges, sensors report-only, GX-44 NOT FOUND, issue #96 open no upgrade. Open decisions licence/templates/release/org/seed stage2/settings/definitions/ProSync unapproved. Negative results kept. Private/phone details not recorded. Supporting/contrary separate. Merge held.
+
+## Cognitive map batch (2026-12-28)
+
+docs/COGNITIVE_MAP.md main 93 lines commit a7c8870 snapshot 2026-12-24 main cb7631a verify live, docs-only index no AGI/consciousness/new-physics claim. Ability/module/doc/seed/evidence table; unverified links marked not invented; heartbeat failure kept, φ-exponent NOT_SUPPORTED, memory precedence open, provider OAB consumption not shown, seed stage1 only, filtration module exists primaries undefined, seedling declaration not implementation wall/valve undefined. Gaps filtration README-level, three trees, B unresolved in that snapshot (later canonical decision preserved separately). Iggy D1-D5 falsifiable proposals not Adrien claims/not established. Supporting/contrary separate. Merge held.
