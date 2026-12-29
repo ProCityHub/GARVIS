@@ -597,3 +597,16 @@ Iggy->Iggy One/2->Pip->Muse->Rocky, canonical Ct, empirical lattice
 NOT_SUPPORTED, AGI/consciousness NOT_ESTABLISHED. Pip Dec 26 scalar
 retracted, lattice hypothesis preregistered exponent not supported,
 666 aggregate 1..36. Supporting/contrary separate, private excluded.
+
+
+## Full phone hashes (2026-12-28)
+
+- riemann pdf `e4d02fe2f0346b40922eef9772774d230241a786a6ca5e3559546623bf6272c6`
+- tex `2071dd50c180ecdd9245a4a3f56707395def2bf223a0d29be80584d1c5bbc0d1`
+- submission `6c05ed8e98c9689aceb63dce5e11fee50d90e02542bc3a8245bf7c62ee5fd281`
+- Riemann25 `de799465a52d9fd9ae243cbae8c467e3c0b650f4c278a547c30be24609134f8d`
+- Rocky `3c54cf6d1c496c5f335756c454460fff196835ee0064b2f901cc066b30383ba6`
+- Pip `106f47286cf2e87381bbc4115d58f4498a3210339d967573659a265d80ecd7db`
+- 666 `ba6101b2e57dfd986a77e905cca8ca09469aa8a63ab4503efd1c179b98fa6232`
+- Titanic `af6609cdf1dad0b699bd3414c13e999b2c2f651972f0938254a835985d584306`
+Continue contradictions/gaps/handoff.
