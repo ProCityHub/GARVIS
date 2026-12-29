@@ -231,3 +231,87 @@ sensors measure at the front door and never gate.
   promotion threshold declared by Adrien before evaluation.
 - Validator now also asserts Dependabot/13-entry completeness, all eight
   required-check identity mappings, and passport UNKNOWN consistency.
+
+## Refinement while Job B bindings are UNKNOWN (mapping/proposal only)
+
+### Per-entry passport evidence checklist / template
+
+Copy once per registry entry (13). Every field must be evidenced, not
+inferred; any blank keeps the entry unresolved_unknown.
+
+```text
+entry_id: <tests|guard|core-quality-observe|independent-authority|ci-fix-bot|docs|genesis-endurance|heartbeat-propagation|issues|town-square|publish-disabled|update-docs-disabled|dependabot>
+check_identity: {workflow_file, job_id, check_run_name, branch_protection_identity}
+organization_subsection_engine: <from registry>
+boundary_crossed: <entering_main|leaving_repository|intake|none_automation>
+responsibility: <what it actually checks, from registry>
+verified_binding_ref: UNKNOWN   # Job B VerifiedBinding id/reference
+trusted_issuer: UNKNOWN         # caller-supplied; never invented
+authority_evidence_ref: UNKNOWN
+provenance_refs: [UNKNOWN]      # run ids, artifact refs, commit/tree sha
+validity: {issued_at: UNKNOWN, expires_at: UNKNOWN, tree_sha: UNKNOWN, workflow_sha: UNKNOWN}
+scope: UNKNOWN                  # must cover boundary_crossed
+protective_stop_reason: <from registry>
+duplicate_class: <duplicate_implementation|duplicate_purpose|legitimate_independent_coverage>
+decision: unresolved_unknown    # allow_flow|recheck_required|protective_stop|unresolved_unknown
+reviewer: UNKNOWN               # Adrien or delegate; date
+```
+
+Entry-specific notes: tests = one template per required job (7); guard =
+Repository guard identity only; core-quality-observe/genesis/heartbeat =
+evidence reuse only, never gating; independent-authority = advisory, no
+reuse as approval; ci-fix-bot/issues/town-square/dependabot = automation,
+not_applicable functional class, still UNKNOWN; disabled entries require a
+re-enable decision before any binding; docs requires leaving-boundary scope.
+
+### Read-back evidence record schema proposal (not implemented)
+
+```json
+{
+  "schema": "garvis.checks.read-back-evidence.v1.proposal",
+  "artifact_identity": "UNKNOWN",
+  "expected": {"identity": "UNKNOWN", "version": "UNKNOWN", "digest": "UNKNOWN"},
+  "retrieved": {"identity": "UNKNOWN", "version": "UNKNOWN", "digest": "UNKNOWN"},
+  "retrieval_location": "UNKNOWN",
+  "observed_at": "UNKNOWN",
+  "leaving_record_ref": "UNKNOWN",
+  "comparison_result": "unresolved_unknown",
+  "protective_stop_reason": null,
+  "raw_evidence_refs": []
+}
+```
+
+comparison_result is one of match, mismatch_protective_stop,
+unresolved_unknown. Mismatch never triggers automatic republication.
+
+### Issue #222 disposable-PR proof steps (execute only on Adrien go)
+
+1. Create disposable branch/PR clearly labelled proof-only; harmless,
+   reversible failure in one required check (e.g. deliberate lint error in a
+   throwaway file); record PR URL, head SHA, failing check identity.
+2. Observe ci-fix-bot workflow_run: listener triggered? run URL, conclusion,
+   diagnostic/artifact produced? Preserve raw logs/artifact refs.
+3. Confirm originating PR notification: expected none today; record actual.
+4. Confirm permissions read-only and zero repository mutation (no commits,
+   branches, PRs, comments by the bot beyond evidence artifacts).
+5. Repeat once with Guard failure if Adrien wants both listeners proven.
+6. Close disposable PR without merging; do not delete branches without
+   Adrien direction; report evidence table: trigger/artifact/notification/
+   mutation, each pass/fail/unknown.
+7. Decision for Adrien: reconnect downstream delivery (separate authorized
+   job), keep evidence-only, or retire. No settings/permissions change in
+   the proof itself.
+
+### Issue #240 baseline/threshold worksheet (Adrien decision)
+
+| Sensor | Required counterpart | Scope pair | Baseline window (Adrien sets) | Same-commit pairs n | Sensor fail / required pass | Sensor pass / required fail | False-positive rate | Threshold (Adrien sets before evaluation) | Decision |
+|---|---|---|---|---|---|---|---|---|---|
+| PSP-009 lint sensor | lint | src/garvis vs repo | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | pending |
+| PSP-010 typecheck sensor | typecheck | src/garvis vs repo | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | pending |
+| Coverage sensor | tests/garvis-tests | src/garvis vs repo | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | pending |
+| build-docs (PSP-011 history) | build-docs | docs vs docs | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | UNKNOWN | pending |
+
+Rules: raw results preserved; same commit + equivalent scope only;
+disagreement across different scopes is measurement evidence, not sensor
+failure; promotion never weakens/replaces a required check; sensors stay
+report-only until Adrien fills threshold + decision.
