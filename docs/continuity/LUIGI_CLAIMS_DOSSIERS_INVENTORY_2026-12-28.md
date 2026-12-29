@@ -692,3 +692,8 @@ Owner decision required: update the .sha256 to the current decree digest, or res
 2. Original manuscripts.pdf: identity is third-party Four Hebrew Scripts (Steve Rudd 2017), not an established Adrien/Riemann manuscript; Adrien's assertion that the phone corpus is his Adrien D Thomas material, with that PDF one third-party file inside it, is preserved separately. Assertion and record remain distinct.
 
 PR #273 live 2026-12-28: checks 1/15 successful, 14 queued, none failing observed; branch out-of-date; 2 new CodeRabbit minor threads addressed by this section. Supporting/contrary separate. Luigi paused. Merge held.
+
+## Adrien decision — decree drift (2026-12-28)
+
+Leave drift recorded for now; no .sha256 update and no decree restore yet. Luigi paused. Merge held.
+
