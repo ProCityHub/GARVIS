@@ -328,3 +328,11 @@ def test_tampered_binding_snapshot_rechecks():
     verdict = check(prior_binding=tampered)
     assert verdict.decision is Decision.RECHECK_REQUIRED
     assert "scope" in verdict.changed_fields
+
+
+def test_fingerprint_only_tamper_rechecks():
+    first = check()
+    tampered = replace(first.binding, fingerprint="0" * 64)
+    verdict = check(prior_binding=tampered)
+    assert verdict.decision is Decision.RECHECK_REQUIRED
+    assert "fingerprint" in verdict.reasons[0]
