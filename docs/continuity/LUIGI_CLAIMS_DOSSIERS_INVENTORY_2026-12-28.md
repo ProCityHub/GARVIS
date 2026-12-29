@@ -473,3 +473,15 @@ RETRIEVED metadata only, content verification separate `unknown`:
   md5 `384bf586b1db360bb9d15a01dfdc2a28`,
   `https://drive.google.com/file/d/14wQ8YvjaTkLlMNtbekqGiee7OFzIbFH2/view?usp=drivesdk`
 Queue metadata complete; content verification separate next.
+
+
+## Content verification plan (2026-12-28)
+
+Per record separately; content `unknown`, verification NOT TESTED
+until criteria met: Quantum Bible headings/first pages vs title/date;
+GARVIS-main.zip entry listing + hash recompute, no execute;
+Grok/grok-1 enumerate children names/IDs first; claim ledger entries
+cross-check addresses; seed manifest cross-check IDs; Original
+manuscripts.pdf page count/title/hash/sample pages. Handoff,
+correspondence, validation discovery continues `unknown`.
+P00 plan audit sent.
