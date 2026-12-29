@@ -205,3 +205,29 @@ whole repo) with duplicate-purpose vs independent-coverage stated, (d)
 protective-stop reason named, and (e) Adrien's explicit promotion decision.
 Promotion never weakens or replaces an existing required check; until then
 sensors measure at the front door and never gate.
+
+## P00 audit corrections (supersede earlier wording where they conflict)
+
+- Registry JSON now matches this document: all 13 entries unresolved_unknown
+  for passport reuse (automation retains not_applicable functional class;
+  sensors report-only evidence; disabled UNKNOWN). No eligibility claims.
+- #222 corrected diagnosis: upstream failure detection exists (listeners:
+  Tests, Guard, Deploy docs, Publish to PyPI, Issue Management); the bot is
+  read-only, diagnoses and preserves repair evidence, cannot commit/push/
+  branch/create PRs, and has no automatic PR notification path. Downstream
+  repair delivery is disconnected. Proof plan tests: harmless failure on a
+  disposable PR, listener triggers, diagnostic/artifact produced, originating
+  PR notification (currently should not occur), permissions stay read-only,
+  no repository mutation. Branch/PR creation is not a success criterion.
+- independent-authority is an advisory authority-boundary pilot only:
+  PR-controlled workflow definition, not independent approval, not a trusted
+  or required gate, not an established protective control.
+- Read-back evidence record fields: published artifact identity, expected
+  identity/version, retrieved identity/version, expected/observed digest,
+  retrieval location, observation timestamp, comparison result. Mismatch is
+  a recorded protective stop; never automatic republication.
+- #240 refinement: compare sensors and required checks on the same commit
+  and equivalent scope (core sensors src/garvis vs broader required scope);
+  promotion threshold declared by Adrien before evaluation.
+- Validator now also asserts Dependabot/13-entry completeness, all eight
+  required-check identity mappings, and passport UNKNOWN consistency.
