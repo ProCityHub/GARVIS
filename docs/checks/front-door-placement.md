@@ -140,3 +140,35 @@ A defines boundary (PR #272, FD01–FD11), B passport interface (PR #275),
 C maps/tests placement. Integration A→B→C; merge held until interfaces
 reconcile and P00 audits. Out of scope: organization foundation (A),
 passport logic (B), claims inventory (D), PR queue (E). Files disjoint.
+
+
+## A→B→C reconciliation matrix (preparation, unknowns explicit)
+
+Sources as available 2026-12-28: A PR #272 Interface v1 (frozen for reuse,
+not merged/canonical until audit + live-ready checks + Adrien authority;
+docs/organization/*, FD01–FD11, respected section = named division with
+identity/purpose/index/ownership/boundaries/dependencies/entry/recovery/
+read-back; entry/exit; one canonical identity/version model, no duplicate
+registry); B PR #275 passport-immune/1 (draft, no trusted issuers or CI
+VerifiedBindings issued); C this PR #274 (13-entry registry + validator).
+No gates/settings changed by this matrix.
+
+| Interface point | A (#272 v1) | B (#275) | C (#274) | State |
+|---|---|---|---|---|
+| Boundary identity | respected section/division, entry/exit/read-back | scope on passport record | placement per entry | aligned, division-per-check mapping UNKNOWN |
+| Ownership | A docs/organization/*; B/C/D/E disjoint | src/garvis/passport_immune.py + docs | docs/checks/* + validator test | disjoint, aligned |
+| Identity/version | one canonical model, no duplicate registry | identity+provenance fields | workflow/job/check-run identity, 7 tests records | canonical version binding UNKNOWN |
+| Passport reference | A does not define/validate; B defines reference | VerifiedBinding, trusted_issuers caller-supplied | template + UNKNOWN statuses | UNKNOWN, no issuers/bindings |
+| Entry check | front door only, inside flows undisturbed | allow_flow/recheck/protective_stop/unresolved | required front-door jobs mapped | aligned in principle, not integrated |
+| Exit/leaving | exit + read-back defined | scope must cover boundary | docs/publish leaving; read-back proposal | read-back not implemented |
+| Protective stop | unauthorized/private/destructive/corrupt/recovery; reason preserved | protective_stop decision | stop reason per entry; advisory authority excluded | aligned |
+| Failure semantics | tripped = measurement evidence | unresolved_unknown distinct | raw results preserved, queued ≠ pass | aligned |
+| Duplicate control | no duplicate registry | single binding basis | duplicate class per entry, no new registry beyond C map | aligned, A/C registry overlap review UNKNOWN |
+| Sequencing | org interface → passport → checks where dependent | B depends on A boundary | C depends on A+B | merge held A→B→C |
+| Verification | contract-to-test traceability invariants | B tests in PR #275 | validator assertions exact | CI evidence pending |
+| Authority | Adrien final; no global authority | no invented issuers | independent-authority advisory only | aligned |
+
+Unknowns blocking reconciliation: A canonical merged state; FD division
+assignment per C entry; canonical identity/version values; B trusted issuers;
+CI VerifiedBindings (7 tests + guard minimum); read-back implementation;
+CI completion on all three PRs; Adrien merge authorization.
