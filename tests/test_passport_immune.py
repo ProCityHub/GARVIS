@@ -819,7 +819,7 @@ def _shared_passport(front_door, **overrides):
     kind = next(iter(front_door.ObjectKind))
     status = next((s for s in front_door.PassportStatus if str(getattr(s, "value", s)).upper() == "VERIFIED"), next(iter(front_door.PassportStatus)))
     values = {"passport_id": "subject:test-1", "object_kind": kind, "version": 1, "status": status, "evidence_refs": ("evidence:test-1",), "content_sha256": "a" * 64, "parent_id": None, "name": "test", "address": "subject:test-1", "source": "test", "purpose": "test", "owner": "test"}
-    values.update(overrides)
+    unknown = set(overrides) - set(values); assert not unknown, unknown; values.update(overrides)
     params = inspect.signature(front_door.FrontDoorPassport).parameters
     return front_door.FrontDoorPassport(**{k: v for k, v in values.items() if k in params})
 
@@ -860,3 +860,32 @@ def test_shared_contract_scope_order_changes_binding():
     from garvis.passport_immune import binding_fingerprint; a = passport(scope=("propagate", "read"))
     b = passport(scope=("read", "propagate"))
     assert binding_fingerprint(a) != binding_fingerprint(b)
+
+
+# --- DeepSeek filing 05 ADJUST closure assertions ---
+
+def test_shared_helper_rejects_unexpected_fields():
+    front_door = pytest.importorskip("garvis.front_door")
+    with pytest.raises(AssertionError):
+        _shared_passport(front_door, authority="forged")
+
+def test_scope_order_intent_both_directions():
+    # Scope order is significant for binding identity, not for authorization.
+    a = passport(scope=("propagate", "read"))
+    b = passport(scope=("read", "propagate"))
+    assert binding_fingerprint(a) != binding_fingerprint(b)
+    assert check(a).decision is check(b).decision is Decision.ALLOW_CHECKED
+
+def test_duplicate_scope_no_extra_authority():
+    p = passport(scope=("propagate", "propagate"))
+    assert check(p).decision is Decision.ALLOW_CHECKED
+    assert check(p, ctx=door(action="destroy")).decision is Decision.PROTECTIVE_STOP
+
+def test_adapter_negative_preservation():
+    front_door = pytest.importorskip("garvis.front_door")
+    bad_digest = _shared_passport(front_door, content_sha256="sha256:" + "a" * 64)
+    adapted = from_front_door_passport(bad_digest, passport().to_dict())
+    assert adapted.artifact_digest == "sha256:" + "a" * 64  # no double prefix
+    string_refs = _shared_passport(front_door, evidence_refs="evidence:test-1")
+    with pytest.raises(TypeError):
+        from_front_door_passport(string_refs, passport().to_dict())
