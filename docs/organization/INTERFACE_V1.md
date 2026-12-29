@@ -10,3 +10,5 @@ Traceability boundary diff/read-back inside no-gate entry/exit FD system raw-che
 2026-12-28 root corrected 1c08b83. Merge not cleared.
 
 Job C answers: FD05 Organization/Programs/Repositories/Interface/Functional Job A evidence PR272 files; Passport/Immune Passport job, Checks/CI Checks job, Luigi/Claims Luigi job, Queue Queue job evidence PENDING HANDOFF. Seven-job mapping UNKNOWN beyond five named. FD09 no passport reference/issuer in Job A, explicit absence. FD10 recovery route receipt/read-back/revert PR branch, proof UNKNOWN not tested. FD11 expected head/files/checks vs observed mismatch preserved. Mapping confirm Job A entries, correct sequencing parallel, reject internal gate/passport/global. Handoff evidence absent, Adrien acceptance not yet.
+
+Registry decision 2026-12-28 Adrien: T1/B1 now, T3 Job A registry later proposal only; no competing B registry; one authoritative identity/version; evidence/handoffs UNKNOWN; acceptance explicit source ownership audit checks conversations dependency Adrien.
