@@ -623,3 +623,20 @@ def test_contradicted_shared_status_stops_even_inside():
     ctx = door(boundary=Boundary.INSIDE_RESPECTED)
     p = passport(shared_status="CONTRADICTED")
     assert check(p, ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+# --- Contrary round 10: boundary-specific destinations ---
+
+def test_destination_boundary_requires_authorized_destination():
+    ctx = door(boundary=Boundary.DESTINATION, destination="org:other")
+    assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+def test_read_back_boundary_requires_authorized_destination():
+    ctx = door(boundary=Boundary.LEAVING_READ_BACK, destination="org:other")
+    assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+def test_destination_boundary_passes_with_authorized_destination():
+    ctx = door(boundary=Boundary.DESTINATION, destination=DEST)
+    assert check(ctx=ctx).decision is Decision.ALLOW_CHECKED
