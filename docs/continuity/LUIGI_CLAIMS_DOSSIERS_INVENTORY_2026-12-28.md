@@ -313,3 +313,13 @@ superseded by the exact P00 audit records below; conflict preserved.
   equivalence; record it as derivation-of-equivalence present, not only
   requested. Independent validation and proof of RH remain `unknown`;
   no proof claimed.
+
+
+## Fourth probe (2026-12-28)
+
+All 5 CodeRabbit threads on PR #273 resolved and verified after reload
+(head `eb0b0db`). P00 fourth audit: no new exact addresses/SHAs/chat IDs;
+Luigi, manuscript current address, 666 current availability/records,
+email content/relationships all `unknown`; Riemann validation NOT
+PERFORMED. Merge authorization NOT GRANTED; live-ready + clearance +
+Adrien explicit acceptance all required.
