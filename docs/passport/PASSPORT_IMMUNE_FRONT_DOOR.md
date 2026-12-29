@@ -175,3 +175,22 @@ OPEN ITEMS: ____  NEXT ACTION: ____
 ```
 
 No option is implemented beyond T1/B1 until this receipt is decided.
+
+## Decision receipt — Adrien, 2026-12-28
+
+```text
+DIRECTIVE: Job B trusted issuer / binding issuance decision
+DECISION: T3 Job A registry later; T1 caller allowlist + B1 in-memory now
+DECIDED BY: Adrien  DATE: 2026-12-28  PR: #275 (draft, merge held A→B)
+TRUSTED ISSUER SOURCE: caller allowlist now; Job A registry later
+ROTATION/REVOCATION: UNKNOWN until T3 interface
+BINDING ISSUANCE AUTHORITY: in-memory check_passport binding now
+SIGNING/KEY CUSTODY: none — no production keys invented
+REPLAY / EXPIRY / FRESHNESS RULES: boundary-bound reuse, expiry stops,
+fingerprint/snapshot and verified_at sanity verified before reuse
+GRANT STORAGE: UNKNOWN  DESTINATION REGISTRY SOURCE: UNKNOWN
+EVIDENCE: PR #275 receipts, P00 source-level pass
+DEVIATION FROM T1/B1: none now; T3 is target, not implemented
+OPEN ITEMS: A registry ownership/interface, rebase, unskipped test, CI
+NEXT ACTION: keep T1/B1 provisional; A merges → rebase → integrate T3 when A exposes it
+```
