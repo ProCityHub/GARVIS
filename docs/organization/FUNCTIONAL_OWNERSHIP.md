@@ -25,3 +25,4 @@ Cross-repository dependencies UNKNOWN unless evidence supplied. Rejected: intern
 Invariant evidence: boundary PR diff/read-back; inside no-gate contract text/audit; entry/exit FD record; measurement failure raw check conclusion; propagation failure separate evidence or UNKNOWN; contract FD/audit. Handoff must reference INTERFACE_V1 and carry identity/version/relationship/ownership/dependencies/receipt fields, PENDING HANDOFF not complete. Root formatting pending, threads unresolved.
 
 Evidence types: documented route, executable test, UNKNOWN. No executable propagation test claimed; measurement executable check conclusion when returned, propagation UNKNOWN. Handoffs pending, acceptance not demonstrated, threads unresolved, root stale pending.
+Dated correction 2026-12-28: root/thread status above superseded by exact-head PR/audit receipt; current status UNKNOWN until re-verified, no stale pending claim.
