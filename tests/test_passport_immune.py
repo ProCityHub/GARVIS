@@ -192,7 +192,7 @@ def test_schema_round_trip_and_strictness():
 def test_adapter_reuses_job_a_shared_identity():
     shared = SimpleNamespace(passport_id="passport:shared-1", object_kind="engine", evidence_refs=("evidence:test-1",), content_sha256="a" * 64, version=3, status="VERIFIED")
     grant = passport().to_dict()
-    adapted = from_front_door_passport(shared, grant)
+    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, grant)
     assert adapted.passport_id == adapted.subject_id == "passport:shared-1"
     assert adapted.subject_type == "engine"
     assert adapted.artifact_digest == "sha256:" + "a" * 64
@@ -208,7 +208,7 @@ def test_shared_front_door_contract_when_job_a_present():
         parent_id=None, purpose="compatibility", owner="test",
         evidence_refs=("evidence:test-1",), content_sha256="a" * 64,
     )
-    adapted = from_front_door_passport(shared, passport().to_dict())
+    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
     assert check(adapted).decision is Decision.ALLOW_CHECKED
     with pytest.raises(TypeError):
         from_front_door_passport(SimpleNamespace(), passport().to_dict())
@@ -810,3 +810,53 @@ def test_stages_monotonic_on_pass_and_recheck():
 def test_stages_bound_false_on_stop():
     s = check(passport(revoked=True)).measurement["stages"]
     assert s["bound"] is False and s["authorized"] is False
+
+# --- Unskipped shared-contract assertions (DeepSeek filing 04 ADJUST) ---
+# These run unskipped once Job A merges; until then importorskip keeps them pending.
+
+def _shared_passport(front_door, **overrides):
+    import inspect
+    kind = next(iter(front_door.ObjectKind))
+    status = next((s for s in front_door.PassportStatus if str(getattr(s, "value", s)).upper() == "VERIFIED"), next(iter(front_door.PassportStatus)))
+    values = {"passport_id": "subject:test-1", "object_kind": kind, "version": 1, "status": status, "evidence_refs": ("evidence:test-1",), "content_sha256": "a" * 64, "parent_id": None}
+    values.update(overrides)
+    params = inspect.signature(front_door.FrontDoorPassport).parameters
+    return front_door.FrontDoorPassport(**{k: v for k, v in values.items() if k in params})
+
+def test_shared_contract_adapter_identity_and_type():
+    front_door = pytest.importorskip("garvis.front_door")
+    shared = _shared_passport(front_door)
+    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+    assert adapted.subject_id == shared.passport_id
+    assert adapted.subject_type == str(getattr(shared.object_kind, "value", shared.object_kind))
+    assert adapted.shared_version == shared.version
+    assert adapted.artifact_digest == "sha256:" + "a" * 64
+    assert adapted.evidence_refs == tuple(shared.evidence_refs)
+
+def test_shared_contract_status_policy_pinned():
+    front_door = pytest.importorskip("garvis.front_door")
+    for status in front_door.PassportStatus:
+        shared = _shared_passport(front_door, status=status)
+        from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+        decision = check(adapted).decision
+        name = str(getattr(status, "value", status)).upper()
+        if name in ("VERIFIED", "DEFINED"):
+            assert decision is Decision.ALLOW_CHECKED, name
+        elif name == "CONTRADICTED":
+            assert decision is Decision.PROTECTIVE_STOP, name
+        else:
+            assert decision is Decision.UNRESOLVED_UNKNOWN, name
+
+def test_shared_contract_duplicate_refs_no_extra_authority():
+    front_door = pytest.importorskip("garvis.front_door")
+    shared = _shared_passport(front_door, evidence_refs=("evidence:test-1", "evidence:test-1"))
+    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+    assert check(adapted).decision is Decision.ALLOW_CHECKED
+    unverified = _shared_passport(front_door, evidence_refs=("evidence:test-1", "evidence:other"))
+    adapted2 = from_front_door_passport(unverified, passport().to_dict())
+    assert check(adapted2).decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_shared_contract_scope_order_changes_binding():
+    from garvis.passport_immune import binding_fingerprint; a = passport(scope=("propagate", "read"))
+    b = passport(scope=("read", "propagate"))
+    assert binding_fingerprint(a) != binding_fingerprint(b)
