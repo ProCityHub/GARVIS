@@ -29,3 +29,5 @@ Traceability: boundary/inside/entry-exit -> diff/read-back; system vs propagatio
 Root badge/indentation pending deviation. Merge not cleared.
 
 Canonical FD pass conditions: [Interface v1](INTERFACE_V1.md). Functional invariant mapping: [Functional ownership](FUNCTIONAL_OWNERSHIP.md). Receipt proposed/executed check/audit rejected/deferred UNKNOWN preserved. Acceptance evidence PR head/files/check conclusions/conversations/audit. Root formatting pending, threads unresolved outdated not resolved by age. Merge not cleared.
+
+2026-12-28 reconciliation: root badge/indentation corrected 1c08b83, earlier pending statement superseded. Opening order means observe propagation/reality before definition/understanding/prediction. Source files preserved append-only. Handoffs pending, acceptance not demonstrated, threads unresolved outdated.
