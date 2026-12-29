@@ -12,7 +12,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - uses: astral-sh/setup-uv@v7
@@ -23,7 +23,7 @@ jobs:
         run: uv run python prototypes/cloud_server/model_worker.py --root heartbeat-experiment --cycles 12 --interval 1
       - name: Preserve experiment records
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: heartbeat-experiment
           path: heartbeat-experiment/

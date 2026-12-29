@@ -7,28 +7,28 @@ issue #96 remains open for falsification.
 
 ## Canonical OAB decision (Adrien, 2026-12-28)
 
-Adrien's decision is canonical in every canonical context:
+Adrien chose option 3 — both layers, together:
 
-- **O = Observer**
-- **A = Actor**
-- **B = Bridge**
-- **C = O · A^α · B^β**, with α = 1/φ and β = 1/φ² (α + β = 1 exactly).
+- **Role layer (above):** O = Observer, A = Actor, B = Bridge.
+- **Measurement layer (below):** O read as overlap, A/B as intensities —
+  the measured quantities entering `C = O · A^α · B^β`, with α = 1/φ and
+  β = 1/φ² (α + β = 1 exactly).
 
-O, A, and B are never prediction, observation, or confidence, and never mass,
-volume, or overlap, in canonical contexts. Earlier definitions are preserved
-below only as superseded/contextual historical records; they do not compete
-with this decision and must not be used to interpret canonical formulas:
+Neither layer replaces the other: roles name who/what participates;
+overlap/intensities are what is measured. O, A, and B are never prediction,
+observation, or confidence in canonical contexts. Earlier definitions are
+preserved as historical/contextual records, not erased:
 
 - Article XIX contextual definitions (A = total mass, B = total volume,
-  O = overlap density): superseded for canonical OAB naming; the article's
-  mathematics-first derivation remains a historical/contextual record.
-- Cascade shorthand (O = overlap, A/B = intensities): superseded.
+  O = overlap density): historical/contextual derivation; distinct from
+  the measurement-layer shorthand above.
+- Cascade shorthand (O = overlap, A/B = intensities): retained as the
+  measurement layer of this decision, not superseded.
 - Issue #96 wording (O = Observation/evidence, A = Actor/action/capability,
   B = Bridge/homeostasis/contextual relationship): superseded in canonical
-  contexts by O = Observer, A = Actor, B = Bridge; the issue's falsification
-  status is unchanged.
-- README/AGENTS variants (B = Background/context): superseded in canonical
-  contexts by B = Bridge.
+  contexts by the role layer; the issue's falsification status is unchanged.
+- README/AGENTS variants (B = Background/context): historical context for
+  the Bridge role.
 
 Note on "GX 44": no `GX-44`, `GX44`, or `genesis-x/44` identifier exists in this
 repository (verified 2026-12-28). This file is the traceability record for that
@@ -40,7 +40,7 @@ checks is tracked as a next priority below.
 
 | Item | Claim / scope | Implementation | Evidence / tests | Record |
 | --- | --- | --- | --- | --- |
-| Canonical OAB math | O = Observer, A = Actor, B = Bridge; C = O · A^α · B^β (Adrien decision 2026-12-28); names never renamed for lint | `src/garvis/article_xix_math.py`, `src/garvis/article_xix_learning.py`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` (historical/contextual definitions superseded for canonical naming) | PSP-009 lint sensor excludes E741 for the O (Observer) role | PR #260, merge `e02f5e4` |
+| Canonical O/A/B math | Two-layer naming decided by founder Adrien D. Thomas 2026-12-28: roles above (O = Observer, A = Actor, B = Bridge, `GOVERNANCE.md` Art. XVIII, `README.md`), measured quantities below (O as overlap, A/B as intensities); earlier B = Background/context preserved as historical context, not erased; no claim upgraded | `src/garvis/article_xix_math.py`, `src/garvis/article_xix_learning.py`, `ARTICLE_XIX_MATHEMATICS_FIRST.md` | PSP-009 lint sensor excludes E741 for the O role | PR #260, merge `e02f5e4` |
 | Evidence integrity | Frozen evidence files atomically; exact-address retrieval only | `src/garvis/evidence_memory_trace.py` | `tests/garvis/test_evidence_memory_trace.py` (failed-commit rollback, gated duplicate race, distinct concurrent filings, re-entrancy) | PR #170; reinspection PR #259, merge `e819599` |
 | Sensor separation | PSP-009 lint, PSP-010 typecheck, and coverage are separate report-only jobs, never gates | `.github/workflows/core-quality-observe.yml`, `.github/core-mypy.ini`, `.github/core-coverage.ini` | Sensor jobs pass independently on PR #260 | Issue #240; PR #260, merge `e02f5e4` |
 | Workspace config | Valid VS Code settings/launch/tasks and devcontainer uv bootstrap | `.vscode/`, `.devcontainer/` | Required checks green before merge | PR #248, merge `b3d66c8` (head `2ff8a86`, updated `10a6511`) |
@@ -71,3 +71,11 @@ checks is tracked as a next priority below.
 - Evidence bytes, provenance strings, addresses, and merge SHAs are preserved
   exactly; corrections are new commits, never history rewrites.
 - A claim moves only when its row gains implementation and test evidence.
+
+- Two-layer OAB decision reference: PR #267 (founder option 3, 2026-12-28); PR #266 merged as `2ba0a99`.
+
+
+- Cascade continuation merges: PR #266 `2ba0a99`; PR #267 `08da466`; PR #268 `28cab58`; PR #269 `bc16c2a`.
+- Root module homes: `docs/ROOT_MODULES.md` (PR #269).
+- Executable traceability checks: `tests/garvis/test_traceability.py` (PR #268).
+- Issue #222 step 1 merged `f409c79` (PR #235); step 2 remains a design on the issue, no permission change without Adrien.
