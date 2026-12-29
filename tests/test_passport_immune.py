@@ -32,13 +32,22 @@ DEST = "org:destination/subsection:passport"
 
 def passport(**overrides):
     base = Passport(
-        passport_id="passport:test-1", subject_id="subject:test-1", subject_type="engine",
-        organization_id="org:respected", subsection_id="subsection:passport",
-        issuer_id="issuer:test-fixture", authority_refs=("authority:test-1",),
-        evidence_refs=("evidence:test-1",), provenance_refs=("provenance:test-1",),
-        scope=("propagate",), authorized_destinations=(DEST,),
-        artifact_digest="sha256:" + "b" * 64, shared_status="VERIFIED", issued_at=NOW - timedelta(hours=1),
-        expires_at=NOW + timedelta(hours=1), policy_version="policy/1",
+        passport_id="passport:test-1",
+        subject_id="subject:test-1",
+        subject_type="engine",
+        organization_id="org:respected",
+        subsection_id="subsection:passport",
+        issuer_id="issuer:test-fixture",
+        authority_refs=("authority:test-1",),
+        evidence_refs=("evidence:test-1",),
+        provenance_refs=("provenance:test-1",),
+        scope=("propagate",),
+        authorized_destinations=(DEST,),
+        artifact_digest="sha256:" + "b" * 64,
+        shared_status="VERIFIED",
+        issued_at=NOW - timedelta(hours=1),
+        expires_at=NOW + timedelta(hours=1),
+        policy_version="policy/1",
     )
     return replace(base, **overrides)
 
@@ -46,8 +55,11 @@ def passport(**overrides):
 def door(**overrides):
     base = FrontDoorContext(
         boundary_id="front-door:org:respected/subsection:passport",
-        organization_id="org:respected", subsection_id="subsection:passport",
-        action="propagate", boundary=Boundary.FRONT_DOOR, destination=DEST,
+        organization_id="org:respected",
+        subsection_id="subsection:passport",
+        action="propagate",
+        boundary=Boundary.FRONT_DOOR,
+        destination=DEST,
     )
     return replace(base, **overrides)
 
@@ -68,7 +80,9 @@ def test_front_door_passes_and_issues_binding():
 
 
 def test_inside_respected_bounds_flows_undisturbed():
-    verdict = check_passport(passport(issuer_id="issuer:other"), door(boundary=Boundary.INSIDE_RESPECTED), now=NOW)
+    verdict = check_passport(
+        passport(issuer_id="issuer:other"), door(boundary=Boundary.INSIDE_RESPECTED), now=NOW
+    )
     assert verdict.decision is Decision.ALLOW_FLOW
 
 
@@ -80,7 +94,9 @@ def test_omitted_boundary_is_unresolved_not_inferred():
 
 
 def test_hash_alone_is_not_authorization():
-    verdict = check(ctx=door(expected_artifact_digest="sha256:" + "b" * 64), trusted_issuers=frozenset())
+    verdict = check(
+        ctx=door(expected_artifact_digest="sha256:" + "b" * 64), trusted_issuers=frozenset()
+    )
     assert verdict.decision is Decision.UNRESOLVED_UNKNOWN
     assert "hash alone" in verdict.reasons[0]
 
@@ -106,22 +122,25 @@ def test_unauthorized_destination_stops():
     assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
 
 
-@pytest.mark.parametrize("overrides,ctx_overrides,kw,fragment", [
-    ({"revoked": True}, {}, {}, "revoked"),
-    ({}, {}, {"revoked_passport_ids": frozenset({"passport:test-1"})}, "revoked"),
-    ({"contradictions": ("identity conflict",)}, {}, {}, "contradiction"),
-    ({}, {"expected_artifact_digest": "sha256:other"}, {}, "mismatched"),
-    ({"expires_at": NOW - timedelta(seconds=1)}, {}, {}, "expired"),
-    ({"issued_at": NOW + timedelta(hours=1)}, {}, {}, "not yet valid"),
-    ({"authority_refs": ()}, {}, {}, "authority"),
-    # empty evidence is unresolved, covered separately
-    # empty provenance is unresolved, covered separately
-    ({"scope": ("read",)}, {}, {}, "scope"),
-    ({"organization_id": "org:elsewhere"}, {}, {}, "mismatched"),
-    ({"classification": "private"}, {"boundary": Boundary.LEAVING_READ_BACK}, {}, "private"),
-    ({}, {"destructive": True}, {}, "destructive"),
-    ({}, {"recovery": True}, {}, "recovery"),
-])
+@pytest.mark.parametrize(
+    "overrides,ctx_overrides,kw,fragment",
+    [
+        ({"revoked": True}, {}, {}, "revoked"),
+        ({}, {}, {"revoked_passport_ids": frozenset({"passport:test-1"})}, "revoked"),
+        ({"contradictions": ("identity conflict",)}, {}, {}, "contradiction"),
+        ({}, {"expected_artifact_digest": "sha256:other"}, {}, "mismatched"),
+        ({"expires_at": NOW - timedelta(seconds=1)}, {}, {}, "expired"),
+        ({"issued_at": NOW + timedelta(hours=1)}, {}, {}, "not yet valid"),
+        ({"authority_refs": ()}, {}, {}, "authority"),
+        # empty evidence is unresolved, covered separately
+        # empty provenance is unresolved, covered separately
+        ({"scope": ("read",)}, {}, {}, "scope"),
+        ({"organization_id": "org:elsewhere"}, {}, {}, "mismatched"),
+        ({"classification": "private"}, {"boundary": Boundary.LEAVING_READ_BACK}, {}, "private"),
+        ({}, {"destructive": True}, {}, "destructive"),
+        ({}, {"recovery": True}, {}, "recovery"),
+    ],
+)
 def test_protective_stops_preserve_good_reason(overrides, ctx_overrides, kw, fragment):
     verdict = check(passport(**overrides), door(**ctx_overrides), **kw)
     assert verdict.decision is Decision.PROTECTIVE_STOP
@@ -130,7 +149,10 @@ def test_protective_stops_preserve_good_reason(overrides, ctx_overrides, kw, fra
 
 
 def test_private_destructive_recovery_pass_with_explicit_scope():
-    p = passport(classification="private", scope=("propagate", "private:export", "destructive:propagate", "recovery"))
+    p = passport(
+        classification="private",
+        scope=("propagate", "private:export", "destructive:propagate", "recovery"),
+    )
     ctx = door(boundary=Boundary.LEAVING_RESPECTED, destructive=True, recovery=True)
     assert check(p, ctx).decision is Decision.ALLOW_CHECKED
 
@@ -142,16 +164,19 @@ def test_unchanged_verified_binding_is_reused():
     assert second.binding is first.binding
 
 
-@pytest.mark.parametrize("overrides,changed", [
-    ({"subject_id": "subject:test-2"}, "subject_id"),
-    ({"authority_refs": ("authority:test-2",)}, "authority_refs"),
-    ({"artifact_digest": "sha256:" + "c" * 64}, "artifact_digest"),
-    ({"scope": ("propagate", "read")}, "scope"),
-    ({"authorized_destinations": (DEST, "org:other/x")}, "authorized_destinations"),
-    ({"issued_at": NOW - timedelta(hours=2)}, "issued_at"),
-    ({"expires_at": NOW + timedelta(hours=2)}, "expires_at"),
-    ({"policy_version": "policy/2"}, "policy_version"),
-])
+@pytest.mark.parametrize(
+    "overrides,changed",
+    [
+        ({"subject_id": "subject:test-2"}, "subject_id"),
+        ({"authority_refs": ("authority:test-2",)}, "authority_refs"),
+        ({"artifact_digest": "sha256:" + "c" * 64}, "artifact_digest"),
+        ({"scope": ("propagate", "read")}, "scope"),
+        ({"authorized_destinations": (DEST, "org:other/x")}, "authorized_destinations"),
+        ({"issued_at": NOW - timedelta(hours=2)}, "issued_at"),
+        ({"expires_at": NOW + timedelta(hours=2)}, "expires_at"),
+        ({"policy_version": "policy/2"}, "policy_version"),
+    ],
+)
 def test_changed_binding_forces_recheck(overrides, changed):
     first = check()
     kw = {}
@@ -164,8 +189,14 @@ def test_changed_binding_forces_recheck(overrides, changed):
 
 def test_revoked_or_contradicted_binding_never_reused():
     first = check()
-    assert check(passport(revoked=True), prior_binding=first.binding).decision is Decision.PROTECTIVE_STOP
-    assert check(passport(contradictions=("x",)), prior_binding=first.binding).decision is Decision.PROTECTIVE_STOP
+    assert (
+        check(passport(revoked=True), prior_binding=first.binding).decision
+        is Decision.PROTECTIVE_STOP
+    )
+    assert (
+        check(passport(contradictions=("x",)), prior_binding=first.binding).decision
+        is Decision.PROTECTIVE_STOP
+    )
 
 
 def test_policy_version_mismatch_rechecks():
@@ -190,9 +221,18 @@ def test_schema_round_trip_and_strictness():
 
 
 def test_adapter_reuses_job_a_shared_identity():
-    shared = SimpleNamespace(passport_id="passport:shared-1", object_kind="engine", evidence_refs=("evidence:test-1",), content_sha256="a" * 64, version=3, status="VERIFIED")
+    shared = SimpleNamespace(
+        passport_id="passport:shared-1",
+        object_kind="engine",
+        evidence_refs=("evidence:test-1",),
+        content_sha256="a" * 64,
+        version=3,
+        status="VERIFIED",
+    )
     grant = passport().to_dict()
-    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, grant)
+    from garvis.passport_immune import from_front_door_passport
+
+    adapted = from_front_door_passport(shared, grant)
     assert adapted.passport_id == adapted.subject_id == "passport:shared-1"
     assert adapted.subject_type == "engine"
     assert adapted.artifact_digest == "sha256:" + "a" * 64
@@ -201,32 +241,49 @@ def test_adapter_reuses_job_a_shared_identity():
 
 
 def test_shared_front_door_contract_when_job_a_present():
-    front_door = pytest.importorskip("garvis.front_door", reason="Job A not merged yet; A -> B integration")
-    shared = front_door.FrontDoorPassport(
-        passport_id="passport:shared-1", object_kind=front_door.ObjectKind.ENGINE, name="fixture",
-        address="UNKNOWN", source="test", version=3, status=front_door.PassportStatus.VERIFIED,
-        parent_id=None, purpose="compatibility", owner="test",
-        evidence_refs=("evidence:test-1",), content_sha256="a" * 64,
+    front_door = pytest.importorskip(
+        "garvis.front_door", reason="Job A not merged yet; A -> B integration"
     )
-    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+    shared = front_door.FrontDoorPassport(
+        passport_id="passport:shared-1",
+        object_kind=front_door.ObjectKind.ENGINE,
+        name="fixture",
+        address="UNKNOWN",
+        source="test",
+        version=3,
+        status=front_door.PassportStatus.VERIFIED,
+        parent_id=None,
+        purpose="compatibility",
+        owner="test",
+        evidence_refs=("evidence:test-1",),
+        content_sha256="a" * 64,
+    )
+    from garvis.passport_immune import from_front_door_passport
+
+    adapted = from_front_door_passport(shared, passport().to_dict())
     assert check(adapted).decision is Decision.ALLOW_CHECKED
     with pytest.raises(TypeError):
         from_front_door_passport(SimpleNamespace(), passport().to_dict())
 
 
-@pytest.mark.parametrize("status,decision", [
-    ("UNKNOWN", Decision.UNRESOLVED_UNKNOWN),
-    ("NOT_FOUND", Decision.UNRESOLVED_UNKNOWN),
-    ("NOT_INSPECTED", Decision.UNRESOLVED_UNKNOWN),
-    ("CONTRADICTED", Decision.PROTECTIVE_STOP),
-])
+@pytest.mark.parametrize(
+    "status,decision",
+    [
+        ("UNKNOWN", Decision.UNRESOLVED_UNKNOWN),
+        ("NOT_FOUND", Decision.UNRESOLVED_UNKNOWN),
+        ("NOT_INSPECTED", Decision.UNRESOLVED_UNKNOWN),
+        ("CONTRADICTED", Decision.PROTECTIVE_STOP),
+    ],
+)
 def test_shared_status_unknown_and_contradicted(status, decision):
     assert check(passport(shared_status=status)).decision is decision
 
 
 def test_shared_version_change_forces_recheck():
     first = check(passport(shared_version=3, shared_status="VERIFIED"))
-    verdict = check(passport(shared_version=4, shared_status="VERIFIED"), prior_binding=first.binding)
+    verdict = check(
+        passport(shared_version=4, shared_status="VERIFIED"), prior_binding=first.binding
+    )
     assert verdict.decision is Decision.RECHECK_REQUIRED
     assert verdict.changed_fields == ("shared_version",)
 
@@ -238,7 +295,14 @@ def test_positively_untrusted_issuer_stops():
 
 def test_stages_distinguish_identified_recognized_valid_bound_scope_authorized():
     verdict = check()
-    assert verdict.measurement["stages"] == {"identified": True, "recognized": True, "valid": True, "bound": True, "scope": True, "authorized": True}
+    assert verdict.measurement["stages"] == {
+        "identified": True,
+        "recognized": True,
+        "valid": True,
+        "bound": True,
+        "scope": True,
+        "authorized": True,
+    }
     identity = verdict.measurement["identity"]
     assert identity["subject_id"] != identity["issuer_id"]
     assert identity["contract_version"] == "passport-immune/1"
@@ -263,10 +327,14 @@ def test_valid_is_not_unrestricted():
 def test_contract_version_change_forces_recheck():
     first = check()
     verdict = check(passport(contract_version="passport-immune/2"), prior_binding=first.binding)
-    assert verdict.decision is Decision.UNRESOLVED_UNKNOWN  # unknown contract gate fires before reuse
+    assert (
+        verdict.decision is Decision.UNRESOLVED_UNKNOWN
+    )  # unknown contract gate fires before reuse
 
 
-@pytest.mark.parametrize("status", ["DISCOVERED", "OBSERVED", "PROPOSED", "FILED", "PROPAGATED", "NOT_SHARED", "BOGUS"])
+@pytest.mark.parametrize(
+    "status", ["DISCOVERED", "OBSERVED", "PROPOSED", "FILED", "PROPAGATED", "NOT_SHARED", "BOGUS"]
+)
 def test_non_passing_shared_status_is_unresolved(status):
     assert check(passport(shared_status=status)).decision is Decision.UNRESOLVED_UNKNOWN
 
@@ -293,7 +361,14 @@ def test_integration_unknowns_recorded_not_invented():
 
 
 def test_adapter_datetime_path_still_strictly_validates():
-    shared = SimpleNamespace(passport_id="passport:shared-1", object_kind="engine", evidence_refs=("evidence:test-1",), content_sha256="a" * 64, version=3, status="VERIFIED")
+    shared = SimpleNamespace(
+        passport_id="passport:shared-1",
+        object_kind="engine",
+        evidence_refs=("evidence:test-1",),
+        content_sha256="a" * 64,
+        version=3,
+        status="VERIFIED",
+    )
     grant = passport().to_dict()
     grant["issued_at"] = NOW - timedelta(hours=1)
     grant["expires_at"] = NOW + timedelta(hours=1)
@@ -317,13 +392,22 @@ def test_binding_replay_at_other_boundary_rechecks():
 
 def test_expired_binding_reuse_stops():
     first = check()
-    verdict = check_passport(passport(), door(), now=NOW + timedelta(hours=2), trusted_issuers=TRUSTED, prior_binding=first.binding, **VERIFIED)
+    verdict = check_passport(
+        passport(),
+        door(),
+        now=NOW + timedelta(hours=2),
+        trusted_issuers=TRUSTED,
+        prior_binding=first.binding,
+        **VERIFIED,
+    )
     assert verdict.decision is Decision.PROTECTIVE_STOP
 
 
 def test_tampered_binding_snapshot_rechecks():
     first = check()
-    tampered = replace(first.binding, snapshot={**first.binding.snapshot, "scope": ["propagate", "admin"]})
+    tampered = replace(
+        first.binding, snapshot={**first.binding.snapshot, "scope": ["propagate", "admin"]}
+    )
     verdict = check(prior_binding=tampered)
     assert verdict.decision is Decision.RECHECK_REQUIRED
     assert "scope" in verdict.changed_fields
@@ -358,6 +442,7 @@ def test_destination_substring_does_not_authorize():
 
 # --- Rebase-prep contrary tests (T1/B1 now, T3 later) ---
 
+
 def test_scope_and_destination_are_exact_not_case_or_slash_insensitive():
     assert check(passport(scope=("Propagate",))).decision is Decision.PROTECTIVE_STOP
     assert check(ctx=door(destination=DEST + "/")).decision is Decision.PROTECTIVE_STOP
@@ -388,6 +473,7 @@ def test_inside_respected_destructive_action_still_stops_without_scope():
 
 
 # --- Contrary tests round 2 (main 59fe549, A first) ---
+
 
 def test_whitespace_is_not_normalized_away():
     assert check(passport(scope=(" propagate",))).decision is Decision.PROTECTIVE_STOP
@@ -422,6 +508,7 @@ def test_bool_shared_version_rejected_by_strict_schema():
 
 # --- Contrary tests round 3 (A head reconcile) ---
 
+
 def test_destination_suffixes_do_not_authorize():
     assert check(ctx=door(destination=DEST + "?x=1")).decision is Decision.PROTECTIVE_STOP
     assert check(ctx=door(destination=DEST + "#frag")).decision is Decision.PROTECTIVE_STOP
@@ -453,10 +540,18 @@ def test_zero_shared_version_rejected_by_strict_schema():
 
 # --- Contrary round 4: reference contract preparation ---
 
+
 def test_reference_namespaces_do_not_cross_verify():
-    assert check(passport(authority_refs=("evidence:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
-    assert check(passport(evidence_refs=("authority:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
-    assert check(passport(provenance_refs=("evidence:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert (
+        check(passport(authority_refs=("evidence:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    )
+    assert (
+        check(passport(evidence_refs=("authority:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    )
+    assert (
+        check(passport(provenance_refs=("evidence:test-1",))).decision
+        is Decision.UNRESOLVED_UNKNOWN
+    )
 
 
 def test_one_unverified_reference_among_verified_is_unresolved():
@@ -465,7 +560,10 @@ def test_one_unverified_reference_among_verified_is_unresolved():
 
 
 def test_whitespace_and_unknown_references_are_unverified():
-    assert check(passport(authority_refs=(" authority:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert (
+        check(passport(authority_refs=(" authority:test-1",))).decision
+        is Decision.UNRESOLVED_UNKNOWN
+    )
     assert check(passport(evidence_refs=("UNKNOWN",))).decision is Decision.UNRESOLVED_UNKNOWN
 
 
@@ -479,6 +577,7 @@ def test_empty_authority_references_stop():
 
 
 # --- Contrary round 5: measurement, schema, binding identity ---
+
 
 def test_measurement_tripped_flag_distinguishes_allow_from_stop():
     assert check().measurement["tripped"] is False
@@ -515,9 +614,16 @@ def test_binding_fingerprint_changes_with_scope():
 
 # --- A reference proposal unverified (0/5): contrary tests ---
 
+
 def test_version_or_date_suffixed_references_are_unverified():
-    assert check(passport(authority_refs=("authority:test-1:v2",))).decision is Decision.UNRESOLVED_UNKNOWN
-    assert check(passport(evidence_refs=("evidence:test-1@2026-12-28",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert (
+        check(passport(authority_refs=("authority:test-1:v2",))).decision
+        is Decision.UNRESOLVED_UNKNOWN
+    )
+    assert (
+        check(passport(evidence_refs=("evidence:test-1@2026-12-28",))).decision
+        is Decision.UNRESOLVED_UNKNOWN
+    )
 
 
 def test_absent_reference_field_distinct_from_empty_list():
@@ -538,6 +644,7 @@ def test_duplicate_references_not_deduped_in_binding_yet():
 
 
 # --- Contrary round 6: ordering and strict types ---
+
 
 def test_scope_order_changes_binding_fingerprint():
     # Stable-order/dedupe proposal unverified: order currently matters.
@@ -570,10 +677,17 @@ def test_unknown_classification_rejected_by_strict_schema():
 
 # --- Contrary round 7: digest format and validity window ---
 
+
 def test_digest_format_variants_stop():
-    assert check(passport(artifact_digest="sha256:" + "A" * 64)).decision is Decision.PROTECTIVE_STOP
-    assert check(passport(artifact_digest="sha256:" + "a" * 63)).decision is Decision.PROTECTIVE_STOP
-    assert check(passport(artifact_digest="sha512:" + "a" * 64)).decision is Decision.PROTECTIVE_STOP
+    assert (
+        check(passport(artifact_digest="sha256:" + "A" * 64)).decision is Decision.PROTECTIVE_STOP
+    )
+    assert (
+        check(passport(artifact_digest="sha256:" + "a" * 63)).decision is Decision.PROTECTIVE_STOP
+    )
+    assert (
+        check(passport(artifact_digest="sha512:" + "a" * 64)).decision is Decision.PROTECTIVE_STOP
+    )
 
 
 def test_expires_before_issued_stops():
@@ -589,6 +703,7 @@ def test_negative_shared_version_rejected_by_strict_schema():
 
 
 # --- Contrary round 8: empty and unknown identities ---
+
 
 def test_empty_identity_fields_are_unresolved():
     assert check(passport(passport_id="")).decision is Decision.UNRESOLVED_UNKNOWN
@@ -606,6 +721,7 @@ def test_empty_destination_leaving_is_unresolved_or_stopped():
 
 
 # --- Contrary round 9: protective stops inside respected bounds ---
+
 
 def test_contradictions_stop_even_inside():
     ctx = door(boundary=Boundary.INSIDE_RESPECTED)
@@ -626,6 +742,7 @@ def test_contradicted_shared_status_stops_even_inside():
 
 # --- Contrary round 10: boundary-specific destinations ---
 
+
 def test_destination_boundary_requires_authorized_destination():
     ctx = door(boundary=Boundary.DESTINATION, destination="org:other")
     assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
@@ -642,6 +759,7 @@ def test_destination_boundary_passes_with_authorized_destination():
 
 
 # --- Fix batch regression items 1-3, 5 ---
+
 
 def test_all_authority_references_must_verify():
     p = passport(authority_refs=("authority:test-1", "authority:other"))
@@ -667,28 +785,37 @@ def test_unknown_contract_version_unresolved():
 
 # --- Fix batch regression items 1-4 (deeper code read) ---
 
+
 def test_empty_reference_not_caller_verifiable():
     p = passport(evidence_refs=("",))
     v = check(p, verified_evidence_refs=frozenset({""}))
     assert v.decision is Decision.UNRESOLVED_UNKNOWN
+
 
 def test_unknown_reference_not_caller_verifiable():
     p = passport(authority_refs=("UNKNOWN",))
     v = check(p, verified_authority_refs=frozenset({"UNKNOWN"}))
     assert v.decision is Decision.UNRESOLVED_UNKNOWN
 
+
 def test_empty_action_scope_stops():
     p = passport(scope=("",))
     assert check(p, ctx=door(action="")).decision is Decision.PROTECTIVE_STOP
 
+
 def test_schema_list_items_require_nonempty():
     from garvis.passport_immune import PASSPORT_SCHEMA
+
     assert PASSPORT_SCHEMA["properties"]["evidence_refs"]["items"]["minLength"] == 1
+
 
 def test_adapter_rejects_string_evidence_refs():
     from types import SimpleNamespace
+
     import pytest
+
     from garvis.passport_immune import from_front_door_passport
+
     shared = SimpleNamespace(evidence_refs="evidence:test-1", content_sha256="a" * 64)
     with pytest.raises(TypeError):
         from_front_door_passport(shared, {})
@@ -696,15 +823,19 @@ def test_adapter_rejects_string_evidence_refs():
 
 # --- Items 5-10 safe fixes / decisions ---
 
+
 def test_unknown_subject_type_unresolved():
     assert check(passport(subject_type="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
     assert check(passport(subject_type="")).decision is Decision.UNRESOLVED_UNKNOWN
 
+
 def test_front_door_concrete_unauthorized_destination_stops():
     assert check(ctx=door(destination="org:other")).decision is Decision.PROTECTIVE_STOP
 
+
 def test_front_door_absent_destination_still_passes():
     assert check(ctx=door(destination=None)).decision is Decision.ALLOW_CHECKED
+
 
 def test_binding_snapshot_and_measurement_frozen():
     v = check()
@@ -714,12 +845,15 @@ def test_binding_snapshot_and_measurement_frozen():
     with pytest.raises(TypeError):
         v.measurement["tripped"] = False
 
+
 def test_minted_binding_alone_does_not_authorize_untrusted():
     from garvis.passport_immune import _make_binding
+
     p = passport(issuer_id="issuer:forged")
     binding = _make_binding(p, door().boundary_id, now=NOW)
     v = check(p, prior_binding=binding)
     assert v.decision is Decision.PROTECTIVE_STOP
+
 
 def test_unknown_identity_stages_not_identified_or_authorized():
     v = check(passport(subject_id="UNKNOWN"))
@@ -729,25 +863,31 @@ def test_unknown_identity_stages_not_identified_or_authorized():
 
 # --- DeepSeek architect fallback adjustments ---
 
+
 def test_binding_max_age_forces_recheck():
     v = check()
     old = replace(v.binding, verified_at=NOW - timedelta(hours=2))
     r = check(prior_binding=old, max_binding_age=timedelta(hours=1))
     assert r.decision is Decision.RECHECK_REQUIRED
 
+
 def test_destination_state_recorded():
     assert check(ctx=door(destination=None)).measurement["destination_state"] == "absent"
     assert check().measurement["destination_state"] == "concrete"
+
 
 def test_snapshot_nested_values_deep_frozen():
     v = check()
     assert isinstance(v.binding.snapshot["scope"], tuple)
 
+
 # --- Per-gate stage evidence (DeepSeek ADJUST item 10) ---
+
 
 def test_stages_all_true_on_front_door_pass():
     s = check().measurement["stages"]
     assert all(s.values())
+
 
 def test_stages_stop_at_failed_gate_untrusted_issuer():
     s = check(passport(issuer_id="issuer:forged")).measurement["stages"]
@@ -757,11 +897,13 @@ def test_stages_stop_at_failed_gate_untrusted_issuer():
     assert s["scope"] is False
     assert s["authorized"] is False
 
+
 def test_stages_scope_failure_keeps_earlier_evidence():
     s = check(ctx=door(action="destroy")).measurement["stages"]
     assert s["identified"] and s["recognized"] and s["valid"]
     assert s["scope"] is False
     assert s["authorized"] is False
+
 
 def test_stages_inside_flow_not_measured():
     v = check(ctx=door(boundary=Boundary.INSIDE_RESPECTED))
@@ -770,27 +912,33 @@ def test_stages_inside_flow_not_measured():
     assert s["identified"] is False
     assert s["authorized"] is True
 
+
 # --- Contrary per-gate stage tests ---
+
 
 def test_stages_revoked_inside_all_unmeasured():
     v = check(passport(revoked=True), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
     assert v.decision is Decision.PROTECTIVE_STOP
     assert not any(v.measurement["stages"].values())
 
+
 def test_stages_expired_not_valid():
     s = check(passport(expires_at=NOW - timedelta(minutes=1))).measurement["stages"]
     assert s["identified"] and s["recognized"]
     assert s["valid"] is False and s["authorized"] is False
+
 
 def test_stages_unverified_refs_not_valid():
     s = check(verified_evidence_refs=frozenset()).measurement["stages"]
     assert s["recognized"] is True
     assert s["valid"] is False and s["scope"] is False
 
+
 def test_stages_unauthorized_destination_scope_false():
     s = check(ctx=door(destination="org:other")).measurement["stages"]
     assert s["valid"] is True
     assert s["scope"] is False and s["authorized"] is False
+
 
 def test_stages_unknown_contract_unmeasured():
     s = check(passport(contract_version="passport-immune/999")).measurement["stages"]
@@ -798,6 +946,7 @@ def test_stages_unknown_contract_unmeasured():
 
 
 # --- Stage monotonicity contrary tests ---
+
 
 def test_stages_monotonic_on_pass_and_recheck():
     first = check()
@@ -807,37 +956,65 @@ def test_stages_monotonic_on_pass_and_recheck():
     assert changed.decision is Decision.RECHECK_REQUIRED
     assert changed.measurement["stages"]["authorized"] is False
 
+
 def test_stages_bound_false_on_stop():
     s = check(passport(revoked=True)).measurement["stages"]
     assert s["bound"] is False and s["authorized"] is False
 
+
 # --- Unskipped shared-contract assertions (DeepSeek filing 04 ADJUST) ---
 # These run unskipped once Job A merges; until then importorskip keeps them pending.
 
+
 def _shared_passport(front_door, **overrides):
     import inspect
+
     kind = next(iter(front_door.ObjectKind))
-    status = next((s for s in front_door.PassportStatus if str(getattr(s, "value", s)).upper() == "VERIFIED"), next(iter(front_door.PassportStatus)))
-    values = {"passport_id": "subject:test-1", "object_kind": kind, "version": 1, "status": status, "evidence_refs": ("evidence:test-1",), "content_sha256": "a" * 64, "parent_id": None, "name": "test", "address": "subject:test-1", "source": "test", "purpose": "test", "owner": "test"}
-    unknown = set(overrides) - set(values); assert not unknown, unknown; values.update(overrides)
+    status = next(
+        (s for s in front_door.PassportStatus if str(getattr(s, "value", s)).upper() == "VERIFIED"),
+        next(iter(front_door.PassportStatus)),
+    )
+    values = {
+        "passport_id": "subject:test-1",
+        "object_kind": kind,
+        "version": 1,
+        "status": status,
+        "evidence_refs": ("evidence:test-1",),
+        "content_sha256": "a" * 64,
+        "parent_id": None,
+        "name": "test",
+        "address": "subject:test-1",
+        "source": "test",
+        "purpose": "test",
+        "owner": "test",
+    }
+    unknown = set(overrides) - set(values)
+    assert not unknown, unknown
+    values.update(overrides)
     params = inspect.signature(front_door.FrontDoorPassport).parameters
     return front_door.FrontDoorPassport(**{k: v for k, v in values.items() if k in params})
+
 
 def test_shared_contract_adapter_identity_and_type():
     front_door = pytest.importorskip("garvis.front_door")
     shared = _shared_passport(front_door)
-    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+    from garvis.passport_immune import from_front_door_passport
+
+    adapted = from_front_door_passport(shared, passport().to_dict())
     assert adapted.subject_id == shared.passport_id
     assert adapted.subject_type == str(getattr(shared.object_kind, "value", shared.object_kind))
     assert adapted.shared_version == shared.version
     assert adapted.artifact_digest == "sha256:" + "a" * 64
     assert adapted.evidence_refs == tuple(shared.evidence_refs)
 
+
 def test_shared_contract_status_policy_pinned():
     front_door = pytest.importorskip("garvis.front_door")
     for status in front_door.PassportStatus:
         shared = _shared_passport(front_door, status=status)
-        from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+        from garvis.passport_immune import from_front_door_passport
+
+        adapted = from_front_door_passport(shared, passport().to_dict())
         decision = check(adapted).decision
         name = str(getattr(status, "value", status)).upper()
         if name in ("VERIFIED", "DEFINED"):
@@ -847,27 +1024,35 @@ def test_shared_contract_status_policy_pinned():
         else:
             assert decision is Decision.UNRESOLVED_UNKNOWN, name
 
+
 def test_shared_contract_duplicate_refs_no_extra_authority():
     front_door = pytest.importorskip("garvis.front_door")
     shared = _shared_passport(front_door, evidence_refs=("evidence:test-1", "evidence:test-1"))
-    from garvis.passport_immune import from_front_door_passport; adapted = from_front_door_passport(shared, passport().to_dict())
+    from garvis.passport_immune import from_front_door_passport
+
+    adapted = from_front_door_passport(shared, passport().to_dict())
     assert check(adapted).decision is Decision.ALLOW_CHECKED
     unverified = _shared_passport(front_door, evidence_refs=("evidence:test-1", "evidence:other"))
     adapted2 = from_front_door_passport(unverified, passport().to_dict())
     assert check(adapted2).decision is Decision.UNRESOLVED_UNKNOWN
 
+
 def test_shared_contract_scope_order_changes_binding():
-    from garvis.passport_immune import binding_fingerprint; a = passport(scope=("propagate", "read"))
+    from garvis.passport_immune import binding_fingerprint
+
+    a = passport(scope=("propagate", "read"))
     b = passport(scope=("read", "propagate"))
     assert binding_fingerprint(a) != binding_fingerprint(b)
 
 
 # --- DeepSeek filing 05 ADJUST closure assertions ---
 
+
 def test_shared_helper_rejects_unexpected_fields():
     front_door = pytest.importorskip("garvis.front_door")
     with pytest.raises(AssertionError):
         _shared_passport(front_door, authority="forged")
+
 
 def test_scope_order_intent_both_directions():
     # Scope order is significant for binding identity, not for authorization.
@@ -876,10 +1061,12 @@ def test_scope_order_intent_both_directions():
     assert binding_fingerprint(a) != binding_fingerprint(b)
     assert check(a).decision is check(b).decision is Decision.ALLOW_CHECKED
 
+
 def test_duplicate_scope_no_extra_authority():
     p = passport(scope=("propagate", "propagate"))
     assert check(p).decision is Decision.ALLOW_CHECKED
     assert check(p, ctx=door(action="destroy")).decision is Decision.PROTECTIVE_STOP
+
 
 def test_adapter_negative_preservation():
     front_door = pytest.importorskip("garvis.front_door")
@@ -890,7 +1077,9 @@ def test_adapter_negative_preservation():
     with pytest.raises(TypeError):
         from_front_door_passport(string_refs, passport().to_dict())
 
+
 # --- DeepSeek Revised v2 toppings: code + security ---
+
 
 def test_destination_absent_vs_unknown_parity():
     absent = check(ctx=door(destination=None))
@@ -898,21 +1087,27 @@ def test_destination_absent_vs_unknown_parity():
     assert absent.measurement["destination_state"] == "absent"
     assert unknown.measurement["destination_state"] == "unknown"
 
+
 def test_binding_fingerprint_determinism():
     assert binding_fingerprint(passport()) == binding_fingerprint(passport())
 
+
 def test_binding_lifetime_none_recorded():
     assert check().measurement["binding_lifetime"] == "no expiry declared"
+
 
 def test_duplicate_ref_adjacency_separation_same():
     adjacent = passport(evidence_refs=("evidence:test-1", "evidence:test-1", "evidence:other"))
     separated = passport(evidence_refs=("evidence:test-1", "evidence:other", "evidence:test-1"))
     assert check(adjacent).decision is check(separated).decision is Decision.UNRESOLVED_UNKNOWN
 
+
 def test_make_binding_not_publicly_exported():
     import garvis.passport_immune as module
+
     assert "make_binding" not in module.__all__
     assert not hasattr(module, "make_binding")
+
 
 def test_mixed_evidence_ref_types_rejected():
     front_door = pytest.importorskip("garvis.front_door")
@@ -920,36 +1115,49 @@ def test_mixed_evidence_ref_types_rejected():
     with pytest.raises((TypeError, ValueError)):
         from_front_door_passport(mixed, passport().to_dict())
 
+
 def test_frozen_snapshot_nested_tamper_fails():
     v = check()
     with pytest.raises(TypeError):
         v.binding.snapshot["scope"][0] = "destroy"
 
+
 def test_corrupt_classification_inside_before_flow():
     v = check(passport(classification="Private"), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
     assert v.decision is Decision.PROTECTIVE_STOP
+
 
 def test_no_authority_from_hash_or_binding_alone():
     p = passport(issuer_id="issuer:forged")
     assert check(p).decision is Decision.PROTECTIVE_STOP
 
+
 # --- DeepSeek v3 toppings B01-B07 ---
+
 
 def test_b01_binding_lifetime_read_back():
     assert check().measurement["binding_lifetime"] == "no expiry declared"
     explicit = check(max_binding_age=timedelta(hours=1))
     assert explicit.measurement["binding_lifetime"] == str(timedelta(hours=1))
 
+
 def test_b02_gate_order_before_allow_flow():
-    corrupt = check(passport(classification="Private"), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
-    unknown_contract = check(passport(contract_version="passport-immune/999"), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
+    corrupt = check(
+        passport(classification="Private"), ctx=door(boundary=Boundary.INSIDE_RESPECTED)
+    )
+    unknown_contract = check(
+        passport(contract_version="passport-immune/999"),
+        ctx=door(boundary=Boundary.INSIDE_RESPECTED),
+    )
     assert corrupt.decision is Decision.PROTECTIVE_STOP
     assert unknown_contract.decision is Decision.UNRESOLVED_UNKNOWN
+
 
 def test_b03_absent_unknown_cross_field_parity():
     assert check(ctx=door(destination=None)).measurement["destination_state"] == "absent"
     assert check(ctx=door(destination="UNKNOWN")).measurement["destination_state"] == "unknown"
     assert check(passport(subject_type="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
+
 
 def test_b04_doctrine_lock_behaviour():
     # B.1.2 hash alone / B.1.3 destination / B.1.5 lifetime behaviour locks
@@ -957,10 +1165,13 @@ def test_b04_doctrine_lock_behaviour():
     assert check(ctx=door(destination=None)).decision is Decision.ALLOW_CHECKED
     assert check().measurement["binding_lifetime"] == "no expiry declared"
 
+
 def test_b05_private_factory_authority_sweep():
     import garvis.passport_immune as module
+
     assert not hasattr(module, "make_binding")
     assert check(passport(issuer_id="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
+
 
 def test_b06_snapshot_tamper_all_surfaces():
     v = check()
@@ -968,6 +1179,7 @@ def test_b06_snapshot_tamper_all_surfaces():
         v.binding.snapshot["scope"] = ()
     with pytest.raises(TypeError):
         v.measurement["stages"] = {}
+
 
 def test_b07_carryover_gate_documented():
     # Integration gate: unskipped run must report skip=0, collected=expected,
