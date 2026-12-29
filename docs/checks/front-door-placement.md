@@ -92,3 +92,25 @@ with evidence; promotion must never weaken an existing required check.
 
 Organization foundation (Job A), passport/immune logic (Job B), Luigi/claims
 inventory (Job D), PR queue (Job E). Files here are disjoint from theirs.
+
+## Categories distinguished (ChatGPT P00 audit adjustment, Job C)
+
+- Existing tests: the test suites themselves (garvis-tests, tests,
+  old_versions, experiment runs). They produce evidence; they are not
+  placement policy.
+- Front-door checks: required jobs that gate entering main (tests.yml jobs,
+  Repository guard, independent-authority). Sensors at the front door
+  (core-quality-observe) measure without gating.
+- Leaving/read-back checks: docs.yml publication path and the disabled
+  publish workflow — acts when something leaves the repository. Read-back
+  verification after leaving is proposed, not implemented here.
+- Protective controls: guard/independent-authority stops for mismatched or
+  unauthorized entry; reasons preserved, never a bypass.
+- Branch protection/settings: the 8 required checks in #222 live in
+  repository settings. This job changes no settings, permissions, secrets,
+  or required reviews, and adds no intermediate workflow gates.
+
+Integration order is A (boundary) → B (passport interface) → C (this mapping
+and its placement tests). Dependent implementation and merge are held until
+A/B interfaces reconcile and ChatGPT audits in P00. Internal propagation
+stays free; there are no between-the-lines checks.
