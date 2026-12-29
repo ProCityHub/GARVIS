@@ -1,0 +1,70 @@
+# Passport / immune front-door check
+
+Job B of 5 — the passport/immune section only. Organization foundation, CI
+classification, claims inventory, and queue merges belong to the parallel
+jobs and are not built here.
+
+Authority: Adrien is final authority. ChatGPT (P00) is architect/auditor.
+BeBeChow is builder/general contractor in VS Code/GitHub.
+
+## Metaphor, in totality
+
+Organ, blood, immune, DNA, fuse, valve, corner node, capacitor, and front
+door are metaphors in totality — not literal biology, and not an unlimited
+bypass. Order of thought: light → propagation → reality → definition →
+understanding → prediction. Do not map, predict, or gate first.
+
+## The rule
+
+- Allowed propagation inside a respected organization/subsection flows
+  undisturbed. No check or measurement between the lines.
+- The respected check sits only at the front door of a respected
+  organization/organ/subsection/engine, at the destination, or when
+  leaving a respected organization/repository/subsection.
+- If something is stopped, preserve the good reason. Protective stops
+  remain for unauthorized, private, destructive, corrupt/mismatched, and
+  recovery cases.
+- A tripped/failing check is system/measurement evidence, not automatically
+  failure of what propagates. Checks gate merges/boundaries, not
+  construction.
+
+## Passport
+
+A passport is **identity + authority + evidence + provenance + validity +
+scope**. A hash/digest alone is never authorization: it shows an artifact
+matches, never who may do what.
+
+Schema: `PASSPORT_SCHEMA` (`passport-immune/1`) in
+`src/garvis/passport_immune.py`; strict round-trip via
+`Passport.to_dict()` / `Passport.from_dict()`.
+
+No production keys or trusted issuers are invented: trust is supplied by
+the caller (`trusted_issuers`), and with none named nothing is authorized
+by default. The 19 historical passports are **not** claimed recovered;
+identities/addresses remain `UNKNOWN` unless live evidence proves them,
+and an `UNKNOWN` identity protectively stops at the front door.
+
+## Reuse and recheck
+
+A passed front-door check issues a `VerifiedBinding` (fingerprint over the
+whole binding, for change detection only). An unchanged verified binding
+is reused (`allow_reused`) without rechecking every internal step.
+Recheck (`recheck_required`, naming the changed fields) only when
+identity, authority, artifact, scope, expiry, revocation, contradiction,
+or policy changes.
+
+## Decisions
+
+| Decision | Meaning |
+|---|---|
+| `allow_flow` | Inside respected bounds; flow undisturbed |
+| `allow_checked` | Passed the front-door check; binding issued |
+| `allow_reused` | Unchanged verified binding reused |
+| `recheck_required` | Binding/policy changed; recheck named fields |
+| `protective_stop` | Unauthorized/private/destructive/corrupt/mismatched/recovery; reason preserved |
+
+## Files (disjoint from parallel jobs)
+
+- `src/garvis/passport_immune.py` — schema, validation, binding reuse
+- `tests/test_passport_immune.py` — front door, flow, reuse, stops
+- `docs/passport/PASSPORT_IMMUNE_FRONT_DOOR.md` — this spec
