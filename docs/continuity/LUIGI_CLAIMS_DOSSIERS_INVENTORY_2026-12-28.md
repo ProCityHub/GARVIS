@@ -617,3 +617,8 @@ Continue contradictions/gaps/handoff.
 GitHub code search ledger ID prefix 0, seed ID prefix 0 in
 main-indexed search (inventory branch not indexed). Contradictions/
 gaps/handoff pending Termux output. Merge held.
+
+
+Drive ledger/seed addresses/IDs cross-checked consistent with
+metadata/content records above; contrary/supporting separate.
+Termux contradictions pending. Merge held.
