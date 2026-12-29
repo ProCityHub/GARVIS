@@ -342,6 +342,8 @@ def check_passport(
     if prior_binding is not None:
         if prior_binding.passport_id != passport.passport_id or prior_binding.boundary_id != context.boundary_id:
             return verdict(Decision.RECHECK_REQUIRED, "binding belongs to another passport/boundary")
+        if prior_binding.verified_at.tzinfo is None or prior_binding.verified_at > moment:
+            return verdict(Decision.RECHECK_REQUIRED, "binding verified_at is naive or in the future")
         if prior_binding.fingerprint != hashlib.sha256(json.dumps(dict(prior_binding.snapshot), sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest():
             return verdict(Decision.RECHECK_REQUIRED, "binding fingerprint does not match snapshot")
         snapshot = _snapshot(passport)
