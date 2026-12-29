@@ -194,3 +194,15 @@ def test_checkout_version_consistent_active_workflows():
                 versions.add(token)
     assert len(versions) == 1, versions
     assert True  # body below in dependabot test covers disabled exclusion
+
+
+def test_registry_top_level_and_audited_main():
+    registry = load_registry()
+    assert registry["audited_main"] == "cc6554b"
+    assert registry["audited_on"] == "2026-12-28"
+    assert "checks" in registry and "proposals" in registry
+
+
+
+
+
