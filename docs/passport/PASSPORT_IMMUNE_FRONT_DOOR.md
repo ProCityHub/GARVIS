@@ -199,3 +199,8 @@ NEXT ACTION: keep T1/B1 provisional; A merges → rebase → integrate T3 when A
 ## Binding snapshot recheck clarification (P00 audit)
 
 Any change to any entry in the complete binding snapshot (`BINDING_FIELDS`) requires recheck before reuse — not only identity/authority/artifact/scope/expiry/revocation/contradiction/policy. The full snapshot covers passport and subject identity, issuer, shared version and shared status, authority/evidence/provenance references, scope, authorized destinations, artifact digest, issued/expiry timestamps, policy version, contract version, classification, revoked flag, and contradictions. Destination, classification, issuer, shared status/version, and timestamp changes therefore also force `RECHECK_REQUIRED`.
+
+
+## Rebase preparation — main moved (2026-12-28)
+
+Live check: B base `cc6554b`; current main `59fe549` (merge PR #249, actions/checkout 4→7). Main is 5 commits / 11 files ahead of B base: 10 `.github/workflows/*.yml` checkout bumps plus `docs/audit-exceptions/PR249.md`. None overlaps B's 3 files (`src/garvis/passport_immune.py`, `tests/test_passport_immune.py`, this spec), so rebasing onto current main is expected conflict-free. Do not use GitHub "Update branch" merge commit; rebase at integration after Job A merges (A→B order), then run the shared-contract test unskipped, full B tests, and completed CI on the exact rebased head. T1 caller allowlist + B1 in-memory remain current; T3 Job A registry remains later target, not implemented.
