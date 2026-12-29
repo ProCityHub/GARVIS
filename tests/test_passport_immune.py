@@ -716,9 +716,9 @@ def test_binding_snapshot_and_measurement_frozen():
         v.measurement["tripped"] = False
 
 def test_minted_binding_alone_does_not_authorize_untrusted():
-    from garvis.passport_immune import make_binding
+    from garvis.passport_immune import _make_binding
     p = passport(issuer_id="issuer:forged")
-    binding = make_binding(p, door().boundary_id, now=NOW)
+    binding = _make_binding(p, door().boundary_id, now=NOW)
     v = check(p, prior_binding=binding)
     assert v.decision is Decision.PROTECTIVE_STOP
 
@@ -726,3 +726,20 @@ def test_unknown_identity_stages_not_identified_or_authorized():
     v = check(passport(subject_id="UNKNOWN"))
     assert v.measurement["stages"]["identified"] is False
     assert v.measurement["stages"]["authorized"] is False
+
+
+# --- DeepSeek architect fallback adjustments ---
+
+def test_binding_max_age_forces_recheck():
+    v = check()
+    old = replace(v.binding, verified_at=NOW - timedelta(hours=2))
+    r = check(prior_binding=old, max_binding_age=timedelta(hours=1))
+    assert r.decision is Decision.RECHECK_REQUIRED
+
+def test_destination_state_recorded():
+    assert check(ctx=door(destination=None)).measurement["destination_state"] == "absent"
+    assert check().measurement["destination_state"] == "concrete"
+
+def test_snapshot_nested_values_deep_frozen():
+    v = check()
+    assert isinstance(v.binding.snapshot["scope"], tuple)
