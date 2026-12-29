@@ -114,3 +114,11 @@ def test_disabled_checks_classified_disabled():
         if check["file"].endswith(".disabled"):
             assert check["status"] == "disabled"
             assert check["required"] is False
+
+
+
+def test_seven_tests_targets_point_to_tests_workflow():
+    mapping = load_registry()["required_check_identity_mapping"]
+    for job in TESTS_JOBS:
+        assert mapping[job] == f".github/workflows/tests.yml job {job}", job
+    assert mapping["Repository guard"] == ".github/workflows/guard.yml job guard"
