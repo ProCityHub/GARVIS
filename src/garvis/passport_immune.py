@@ -355,3 +355,18 @@ __all__ = [
     "VerifiedBinding", "PassportVerdict", "binding_fingerprint",
     "make_binding", "check_passport", "from_front_door_passport",
 ]
+
+# --- Integration preparation (A -> B), design unknowns recorded, not invented ---
+# Trusted-issuer source, binding issuance authority, signing/key custody,
+# revocation feed, and binding persistence are UNKNOWN until Adrien/Job A
+# decide them.  Callers supply trusted_issuers and verified reference sets;
+# check_passport issues an in-memory VerifiedBinding only.  No production
+# issuer, key, or registry is created here.
+INTEGRATION_UNKNOWNS = (
+    "trusted issuer source and rotation",
+    "binding issuance authority and signing/key custody",
+    "revocation feed and freshness bound",
+    "binding persistence and cross-process reuse",
+    "grant record storage: shared passport fields vs separate signed record",
+    "destination registry source for authorized_destinations",
+)
