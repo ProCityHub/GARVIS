@@ -527,3 +527,25 @@ iron claim exact attribution. Seed manifest 2938 bytes, 61 lines,
 title/date match, organ map 00-12/99, governance no move/delete/merge,
 seed created true, moved/deleted false, sync false. Content retrieved,
 identity match, claims not verified. P00 audit sent. Manuscript next.
+
+
+## Contrary evidence (2026-12-28)
+
+Supporting and contrary preserved separately, no inflation.
+- Manuscript: Original manuscripts.pdf retrieved 16426632 bytes,
+  md5 matches, sha256
+  `241b7e2c2787f8b6e1ac2b270e8a2db2d550e26e4c0c7b113854cf50fea0836e`,
+  25 pages, PDF title Four Hebrew Scripts, creator Safari iOS,
+  creation 2024-08-11, first pages Steve Rudd 2017 Four Hebrew Bible
+  Scripts. Identity third-party Hebrew scripts document, NOT
+  established Adrien/Riemann manuscript. Authorship/date conflict
+  with manuscript claim recorded.
+- Phone message search Luigi/Riemann/manuscript/GARVIS: 0 messages
+  in window (negative evidence, scope-limited).
+- GitHub falsification architecture present; scalar C=(O×A×B)×φ
+  RETRACTED R-003 (AGENTS.md, RETRACTIONS.md); four preregistered
+  φ-exponent runs NOT_SUPPORTED; diagonal/optics not supported;
+  AGI/consciousness/new physics not established (docs/BENCHMARKS.md).
+- Luigi/Riemann/manuscript NOT FOUND in earlier GitHub/Drive/phone
+  scopes remains negative evidence, not nonexistence.
+P00 contrary audit sent.
