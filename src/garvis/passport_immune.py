@@ -46,7 +46,7 @@ BINDING_FIELDS = (
     "subsection_id", "issuer_id", "authority_refs", "evidence_refs",
     "provenance_refs", "scope", "authorized_destinations",
     "artifact_digest", "issued_at", "expires_at", "policy_version",
-    "classification", "revoked", "contradictions",
+    "classification", "revoked", "contradictions", "contract_version",
 )
 _LIST_FIELDS = ("authority_refs", "evidence_refs", "provenance_refs", "scope", "authorized_destinations", "contradictions")
 _STR_FIELDS = tuple(f for f in BINDING_FIELDS if f not in _LIST_FIELDS and f not in ("issued_at", "expires_at", "revoked", "shared_version"))
@@ -110,6 +110,7 @@ class Passport:
     contradictions: tuple[str, ...] = ()
     shared_version: int = 1
     shared_status: str = "NOT_SHARED"
+    contract_version: str = SCHEMA_VERSION
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -261,6 +262,8 @@ def check_passport(
             "boundary": context.boundary.value if context.boundary else UNKNOWN,
             "passport_id": passport.passport_id,
             "artifact_digest": passport.artifact_digest,
+            "identity": {"subject_id": passport.subject_id, "issuer_id": passport.issuer_id, "passport_id": passport.passport_id, "shared_version": passport.shared_version, "contract_version": passport.contract_version, "binding_fingerprint": binding.fingerprint if binding else None},
+            "stages": {"identified": passport.subject_id not in ("", UNKNOWN) and passport.passport_id not in ("", UNKNOWN), "recognized": passport.issuer_id in trusted_issuers, "valid": not passport.revoked and not passport.contradictions and passport.shared_status not in ("UNKNOWN", "NOT_FOUND", "NOT_INSPECTED", "CONTRADICTED") and passport.issued_at <= moment < passport.expires_at, "bound": binding is not None, "scope": context.action in passport.scope, "authorized": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED)},
         }
         return PassportVerdict(decision, (reason,), changed, binding, measurement)
 
