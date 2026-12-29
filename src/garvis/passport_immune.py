@@ -10,7 +10,7 @@ stays isolated until A reconciles and merges.  Formal contract-change
 proposal (for A/ChatGPT audit, not silently adopted): the shared passport
 gains optional issuer/authority/scope/validity/classification/revocation/
 policy/destination fields, or B's grant stays a separate signed record
-referencing ``passport_id`` + ``version`` + ``content_sha256``.
+referencing ``passport_id`` + ``version`` + ``content_sha256``. Semantics verified against PR #271/#272: A's ``passport_id`` is the observed object's identity (address = passport_id + version), so B's subject_id = passport_id is the object subject, not a separate credential identity; shared_version/shared_status carry version/status continuity into the binding.
 
 Metaphor, in totality: organ/blood/immune/DNA/fuse/front door are
 metaphors, not literal biology or an unlimited bypass.  Allowed
@@ -42,14 +42,14 @@ SCHEMA_VERSION = "passport-immune/1"
 CLASSIFICATIONS = ("public", "internal", "private")
 
 BINDING_FIELDS = (
-    "passport_id", "subject_id", "subject_type", "organization_id",
+    "passport_id", "shared_version", "shared_status", "subject_id", "subject_type", "organization_id",
     "subsection_id", "issuer_id", "authority_refs", "evidence_refs",
     "provenance_refs", "scope", "authorized_destinations",
     "artifact_digest", "issued_at", "expires_at", "policy_version",
     "classification", "revoked", "contradictions",
 )
 _LIST_FIELDS = ("authority_refs", "evidence_refs", "provenance_refs", "scope", "authorized_destinations", "contradictions")
-_STR_FIELDS = tuple(f for f in BINDING_FIELDS if f not in _LIST_FIELDS and f not in ("issued_at", "expires_at", "revoked"))
+_STR_FIELDS = tuple(f for f in BINDING_FIELDS if f not in _LIST_FIELDS and f not in ("issued_at", "expires_at", "revoked", "shared_version"))
 
 PASSPORT_SCHEMA: dict[str, Any] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -64,7 +64,7 @@ PASSPORT_SCHEMA: dict[str, Any] = {
         "classification": {"enum": list(CLASSIFICATIONS)},
         "issued_at": {"type": "string", "format": "date-time"},
         "expires_at": {"type": "string", "format": "date-time"},
-        "revoked": {"type": "boolean"},
+        "revoked": {"type": "boolean"}, "shared_version": {"type": "integer", "minimum": 1},
     },
 }
 
@@ -108,6 +108,8 @@ class Passport:
     classification: str = "internal"
     revoked: bool = False
     contradictions: tuple[str, ...] = ()
+    shared_version: int = 1
+    shared_status: str = "NOT_SHARED"
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
@@ -140,6 +142,9 @@ class Passport:
         if not isinstance(data["revoked"], bool):
             raise ValueError("revoked must be a boolean")
         values["revoked"] = data["revoked"]
+        if type(data["shared_version"]) is not int or data["shared_version"] < 1:
+            raise ValueError("shared_version must be a positive integer")
+        values["shared_version"] = data["shared_version"]
         for name in ("issued_at", "expires_at"):
             try:
                 parsed = datetime.fromisoformat(str(data[name]).replace("Z", "+00:00"))
@@ -168,9 +173,11 @@ def from_front_door_passport(shared: Any, grant: Mapping[str, Any]) -> Passport:
     data.update(
         passport_id=shared.passport_id,
         subject_id=shared.passport_id,
-        subject_type=shared.object_kind,
+        subject_type=getattr(shared.object_kind, "value", shared.object_kind),
+        shared_version=getattr(shared, "version", 1),
+        shared_status=getattr(getattr(shared, "status", "UNKNOWN"), "value", getattr(shared, "status", "UNKNOWN")),
         evidence_refs=tuple(shared.evidence_refs),
-        artifact_digest=shared.content_sha256 or UNKNOWN,
+        artifact_digest=(f"sha256:{shared.content_sha256}" if shared.content_sha256 else UNKNOWN),
     )
     return Passport.from_dict(data) if isinstance(data.get("issued_at"), str) else Passport(**data)
 
@@ -274,6 +281,10 @@ def check_passport(
     identity = (passport.passport_id, passport.subject_id, passport.organization_id, passport.subsection_id, passport.issuer_id)
     if any(not value or value == UNKNOWN for value in identity):
         return verdict(Decision.UNRESOLVED_UNKNOWN, "identity/issuer UNKNOWN: unresolved, not authorized")
+    if passport.shared_status == "CONTRADICTED":
+        return verdict(Decision.PROTECTIVE_STOP, "contradiction preserved: shared passport status CONTRADICTED")
+    if passport.shared_status in ("UNKNOWN", "NOT_FOUND", "NOT_INSPECTED"):
+        return verdict(Decision.UNRESOLVED_UNKNOWN, f"shared passport status {passport.shared_status}: unresolved, not authorized")
     if not trusted_issuers:
         return verdict(Decision.UNRESOLVED_UNKNOWN, "issuer trust unresolved: no caller-trusted issuers (hash alone is not authorization)")
     if passport.issuer_id not in trusted_issuers:
