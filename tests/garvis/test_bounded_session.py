@@ -101,6 +101,31 @@ async def test_default_factory_returns_bounded(tmp_path, monkeypatch):
     assert isinstance(s, BoundedSession)
 
 
+def test_zero_bounds_rejected_not_silently_defaulted():
+    # CAND03: 0 previously fell through `0 or default` to env/default.
+    with pytest.raises(ValueError):
+        BoundedSession(FakeInner(), max_items=0)
+    with pytest.raises(ValueError):
+        BoundedSession(FakeInner(), max_chars=0)
+    with pytest.raises(ValueError):
+        BoundedSession(FakeInner(), max_chars=-5)
+
+
+def test_non_integer_bounds_rejected():
+    for bad in (True, 1.5, "10"):
+        with pytest.raises(ValueError):
+            BoundedSession(FakeInner(), max_items=bad)  # type: ignore[arg-type]
+        with pytest.raises(ValueError):
+            BoundedSession(FakeInner(), max_chars=bad)  # type: ignore[arg-type]
+
+
+def test_explicit_positive_bounds_kept_and_none_uses_default(monkeypatch):
+    monkeypatch.delenv("GARVIS_MAX_HISTORY_ITEMS", raising=False)
+    monkeypatch.delenv("GARVIS_MAX_HISTORY_CHARS", raising=False)
+    s = BoundedSession(FakeInner(), max_items=1, max_chars=1)
+    assert s.max_items == 1 and s.max_chars == 1
+    d = BoundedSession(FakeInner())
+    assert d.max_items == 40 and d.max_chars == 120_000
 @pytest.mark.asyncio
 async def test_sqlite_cold_start_recovers_bounded_window_full_history_intact(tmp_path):
     """CAND02: write via BoundedSession(NativeSQLiteSession), drop every
