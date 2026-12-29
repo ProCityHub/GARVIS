@@ -217,3 +217,12 @@ Job A reconciliation (2026-12-28): earlier observation #272 open, 32 commits, he
 Empty-reference contract (P00 round 3 ADJUST): empty or missing evidence/provenance references remain `UNRESOLVED_UNKNOWN` — never interpreted as verified, and not silently converted to a protective stop. Confirm the reference contract with Job A at integration.
 
 Job A reconciliation update (2026-12-28): #272 open, 35 commits, head `7461787` (merge main into A branch), superseding `76125f8`/32 and `b89f6b3`/34 snapshots. Re-verify live at integration.
+
+
+## Reference contract preparation for Job A integration
+
+B current contract (round 4 tests): authority/evidence/provenance references are separate namespaces and do not cross-verify; every listed reference must be caller-verified (one unverified among verified is unresolved); exact matching only (whitespace, case, `UNKNOWN`, and empty strings are unverified); duplicates are redundant and grant nothing; empty authority references stop; empty/missing evidence or provenance references remain unresolved, never verified.
+
+Confirm with Job A at integration: reference format and namespace ownership; how shared `evidence_refs` map to authority/provenance (adapter currently reuses evidence only); who verifies each namespace and freshness/revocation source; whether empty evidence/provenance is ever legitimate; duplicate and ordering semantics in the shared record. Until confirmed, B keeps caller-verified sets (T1) and invents no registry.
+
+Job A reconciliation update (2026-12-28): #272 open, 37 commits, head `74545df`, superseding `7461787`/35. Re-verify live at integration.
