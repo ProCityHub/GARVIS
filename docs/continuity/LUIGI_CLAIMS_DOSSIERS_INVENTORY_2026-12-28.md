@@ -652,3 +652,11 @@ contrary/supporting separate. Merge held.
 
 
 
+
+
+## Review correction — 666 archive scope (2026-12-28)
+
+Correction to any earlier unscoped NOT FOUND wording for
+GENESIS-X-CONSOLIDATED: GitHub code search 0 files, pull
+requests 3 (main-indexed scope). Archive content/access
+UNKNOWN. Supporting/contrary separate. Merge held.
