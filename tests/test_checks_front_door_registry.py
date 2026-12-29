@@ -141,3 +141,17 @@ def test_registry_hardening_no_promotion():
     assert registry["proposals_only"]
     for check in checks:
         assert isinstance(check["required"], bool), check["id"]
+
+
+
+def test_placement_doc_consistency():
+    doc = (ROOT / "docs/checks/front-door-placement.md").read_text(encoding="utf-8")
+    for phrase in (
+        "PCH-ORG-009",
+        "Merge held",
+        "UNKNOWN",
+        "#222",
+        "#240",
+        "13 entries",
+    ):
+        assert phrase in doc, phrase
