@@ -632,3 +632,23 @@ Record query/scope/date/count, exact path/ID/hash, author/date,
 context lines; filename hit != content hit != handoff acceptance.
 Exclude password/secret contents. Negative = scope-limited.
 Termux contradictions pending. Merge held.
+
+
+## Luigi criteria execution — GitHub/Drive (2026-12-28)
+
+GitHub code search (repo:ProCityHub/GARVIS, main-indexed): Luigi 0,
+LUIGI-TASK-001 0, P00-LUIGI-001 0, Rocky 0; BeBeChow 1 file
+(docs/audit-exceptions/PR249.md — builder reference, not a Luigi
+handoff). Drive name search: Luigi 0 (recorded earlier). Phone
+content search pending Termux output. Negative results are
+scope-limited: NOT FOUND in searched scopes ≠ nonexistent.
+Contrary/supporting separate. Merge held.
+
+## Luigi search paused (Adrien, 2026-12-28)
+
+Forget Luigi for now: Luigi search paused, UNKNOWN preserved.
+Focus shifts to claims/math/contradictions/gaps/handoff,
+contrary/supporting separate. Merge held.
+
+
+
