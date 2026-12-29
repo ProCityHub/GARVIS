@@ -36,3 +36,5 @@ def test_malformed_monotonic_verifier():
  assert 'sequence-monotonic' in validate(BASE,**{**KW,'prior_sequence':1})[1]
  def boom(r):raise ValueError('x')
  assert 'verifier-error' in validate(BASE,**{**KW,'signature_verifier':boom})[1]
+def test_missing_prior_sequence():assert 'missing-prior-sequence' in validate(BASE,**{k:v for k,v in KW.items() if k!='prior_sequence'})[1]
+
