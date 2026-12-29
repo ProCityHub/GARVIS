@@ -830,3 +830,7 @@ RETRACTIONS.md main 84 lines commit 1144d3c, append-only permanent, PASS/FAIL so
 ## Governance batch (2026-12-28)
 
 GOVERNANCE.md main 175 lines commit d14fb37. Article XIX math-first proposed downstream adoption, definitions/domains/assumptions/derivations/proof-or-unverified before language, Lattice hypothesis not established physical law, hashes integrity not truth, runtime/tests outstanding. Creator/ownership law internal governance, third-party rights preserved, existing licences not revoked, evidence/legal boundary provenance/dated records/hashes/contracts, stage gate Adrien approval each stage capability not authorization. Articles XVII/XVIII, PCH-IP-002 internal only runtime/enforcement authorized steps. Supporting assertion vs legal/runtime UNKNOWN separate. Merge held.
+
+## Provenance policy batch (2026-12-28)
+
+PROVENANCE.md main 61 lines commit d735f78. Creator position subject documented provenance/third-party rights/licences/contracts/law. No automatic co-ownership tool use/inference/hosting/dependency not ownership. Third-party rights/licences preserved, existing grants not revoked, ownership vs licence primary evidence. Evidence dated source/Git/hashes/records. CODEOWNERS not ownership. Migration truthful attribution replacement before removal. Contribution requires primary evidence, priority/authorship dated records/hashes/drafts/Git. TOOL USE != CONTRIBUTION != AUTHORSHIP != OWNERSHIP. Assertion vs legal determination UNKNOWN separate. Merge held.
