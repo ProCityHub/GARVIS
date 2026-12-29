@@ -239,3 +239,14 @@ Recorded 2026-12-28 as proposal only; **0 of 5 implementation-verified**. Do not
 5. Duplicates: dedupe with stable order proposed; conflict behaviour UNKNOWN.
 
 B keeps T1 caller-verified exact matching meanwhile; version/date-suffixed references are unverified until the contract lands.
+
+## Integration preparation snapshot — 2026-12-28 (live-verified)
+
+Division: Job B passport/immune PR #275; ChatGPT P00 audit; DeepSeek fallback architect; BeBeChow GC; Adrien final authority. Merge held A first.
+
+- Job A PR #272: open, 52 commits, head a9e9fc0, 8 files, latest-head checks 0/15 OK. Executable namespace validator added; P00 interface audit pending. Note: validator may make reference grammar (owner/name@version) implementation-verifiable at integration — re-verify against merged code, do not assume.
+- Job A PR #271: draft, 3 commits, head d671721, 12/15 checks OK, 3 failing required checks (garvis-tests, old_versions, tests). FrontDoorPassport/Registry code dependency not merge-ready.
+- Job B PR #275: draft, head 96724ad, 67 commits, base cc6554b, 3 disjoint files, CI queued not verified.
+- Reference proposal remains 0/5 implementation-verified until merged Job A code/tests prove each item.
+- Integration sequence unchanged: A merges → fetch post-A main → rebase B (no merge commit, no Update branch) → verify 5 reference items against merged A → run shared-contract test unskipped → full B suite → exact-SHA CI → P00 final audit → Adrien merge decision.
+- Contrary integration risks: A validator grammar may reject B fixture references (authority:test-1 style) at the shared boundary; adapter subject_type from object_kind must match A enum values; shared_status VERIFIED/DEFINED policy must reconcile with A PassportStatus; duplicate/order semantics still proposal.
