@@ -34,7 +34,7 @@ import hashlib
 import json
 import re
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from enum import Enum
 from types import MappingProxyType; from typing import Any, Mapping
 
@@ -232,7 +232,7 @@ class PassportVerdict:
 
 def _snapshot(passport: Passport) -> dict[str, Any]:
     data = passport.to_dict()
-    return {name: data[name] for name in BINDING_FIELDS}
+    return {name: (tuple(data[name]) if isinstance(data[name], list) else data[name]) for name in BINDING_FIELDS}
 
 
 def binding_fingerprint(passport: Passport) -> str:
@@ -240,7 +240,7 @@ def binding_fingerprint(passport: Passport) -> str:
     return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
-def make_binding(passport: Passport, boundary_id: str, *, now: datetime) -> VerifiedBinding:  # B1 in-memory only; not issuance authority, reuse revalidates fully
+def _make_binding(passport: Passport, boundary_id: str, *, now: datetime) -> VerifiedBinding:  # B1 in-memory only; not issuance authority, reuse revalidates fully
     return VerifiedBinding(passport.passport_id, boundary_id, binding_fingerprint(passport), MappingProxyType(_snapshot(passport)), now)
 
 
@@ -254,7 +254,7 @@ def check_passport(
     verified_evidence_refs: frozenset[str] = frozenset(),
     verified_provenance_refs: frozenset[str] = frozenset(),
     revoked_passport_ids: frozenset[str] = frozenset(),
-    prior_binding: VerifiedBinding | None = None,
+    prior_binding: VerifiedBinding | None = None, max_binding_age: timedelta | None = None,
 ) -> PassportVerdict:
     """Immune check at front door/destination/leaving only.
 
@@ -267,7 +267,7 @@ def check_passport(
     def verdict(decision: Decision, reason: str, changed: tuple[str, ...] = (), binding: VerifiedBinding | None = None) -> PassportVerdict:
         measurement = {
             "observed": reason,
-            "tripped": decision in (Decision.PROTECTIVE_STOP, Decision.RECHECK_REQUIRED, Decision.UNRESOLVED_UNKNOWN),
+            "destination_state": ("absent" if context.destination is None else "unknown" if context.destination in ("", UNKNOWN) else "concrete"), "tripped": decision in (Decision.PROTECTIVE_STOP, Decision.RECHECK_REQUIRED, Decision.UNRESOLVED_UNKNOWN),
             "boundary_permits": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED),
             "propagation_preserved": True,
             "boundary": context.boundary.value if context.boundary else UNKNOWN,
@@ -347,17 +347,17 @@ def check_passport(
     if prior_binding is not None:
         if prior_binding.passport_id != passport.passport_id or prior_binding.boundary_id != context.boundary_id:
             return verdict(Decision.RECHECK_REQUIRED, "binding belongs to another passport/boundary")
-        if prior_binding.verified_at.tzinfo is None or prior_binding.verified_at > moment:
+        if prior_binding.verified_at.tzinfo is None or prior_binding.verified_at > moment or (max_binding_age is not None and moment - prior_binding.verified_at > max_binding_age):
             return verdict(Decision.RECHECK_REQUIRED, "binding verified_at is naive or in the future")
         if prior_binding.fingerprint != hashlib.sha256(json.dumps(dict(prior_binding.snapshot), sort_keys=True, separators=(',', ':')).encode('utf-8')).hexdigest():
             return verdict(Decision.RECHECK_REQUIRED, "binding fingerprint does not match snapshot")
         snapshot = _snapshot(passport)
-        changed = tuple(name for name in BINDING_FIELDS if prior_binding.snapshot.get(name) != snapshot[name])
+        changed = tuple(name for name in BINDING_FIELDS if (list(prior_binding.snapshot.get(name)) if isinstance(prior_binding.snapshot.get(name), tuple) else prior_binding.snapshot.get(name)) != (list(snapshot[name]) if isinstance(snapshot[name], tuple) else snapshot[name]))
         if changed:
             return verdict(Decision.RECHECK_REQUIRED, "verified binding changed", changed)
         return verdict(Decision.ALLOW_REUSED, "unchanged verified binding reused", (), prior_binding)
 
-    binding = make_binding(passport, context.boundary_id, now=moment)
+    binding = _make_binding(passport, context.boundary_id, now=moment)
     return verdict(Decision.ALLOW_CHECKED, "front-door check passed", (), binding)
 
 
@@ -365,7 +365,7 @@ __all__ = [
     "UNKNOWN", "SCHEMA_VERSION", "BINDING_FIELDS", "PASSPORT_SCHEMA",
     "Decision", "Boundary", "Passport", "FrontDoorContext",
     "VerifiedBinding", "PassportVerdict", "binding_fingerprint",
-    "make_binding", "check_passport", "from_front_door_passport",
+     "check_passport", "from_front_door_passport",
 ]
 
 # --- Integration preparation (A -> B), design unknowns recorded, not invented ---
