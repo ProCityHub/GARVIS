@@ -721,3 +721,7 @@ Supporting/contrary separate; hash = identity only. Luigi paused; decree drift l
 PR #273 head 71ace63 checks live: CodeRabbit in progress, 14 queued (CodeQL, sensors, Guard, Tests, advisory pilot), none failing/tripping observed. Derivation pending Termux (Riemann-25 derivation.md contents not retrieved, no execute).
 
 GitHub code search derivation (repo:ProCityHub/GARVIS, main-indexed): 10 files — RESEARCH_POLICY.md, GOVERNANCE.md, genesis-x/TRACEABILITY.md, docs/IP_PROVENANCE_REGISTER.md, docs/PROCITYHUB_TRUMPET_DECREE.md, docs/research/ECOSYSTEM_PROPAGATION_AUDIT_20261222.md, docs/OPERATIVE_SYSTEM_DIRECTIVE_LOOP_V1.md, research/quantum/prime_oab/genesis_x_bridge/README.md, ARTICLE_XIX_MATHEMATICS_FIRST.md, tests/garvis/test_issue96_canonical_math.py (test_r_derivation_at_two_two_two). Policy/governance/traceability/test records; no Riemann derivation/proof record in this result. Supporting/contrary separate. Luigi paused; decree left; merge held.
+
+## GitHub-only status (2026-12-28, ChatGPT rate-limited)
+
+PR #273 head 373d805 checks: CodeRabbit in progress, 14 queued, none failing observed. GitHub code search measurements: 45 code files, 0 issues, 18 PRs, 6 commits — generic measurement code/docs (raw_observation, evidence_envelope, article-xix checkpoint); no Riemann-25 measurements record in first results. Derivation/measurements contents pending Termux. Supporting/contrary separate. Luigi paused; decree left; merge held.
