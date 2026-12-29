@@ -133,3 +133,4 @@ revocation feed/freshness; binding persistence/cross-process reuse; grant
 storage (shared fields vs separate signed record); destination registry
 source. Until decided, callers supply trusted issuers and verified
 reference sets, and bindings are in-memory only.
+Snapshot refresh (P00 audit): A PR #272 had advanced to head bd7bdbc, 18 commits, at audit time; #271 (garvis.front_door implementation) is the direct code dependency, #272 is organization documentation/interface. Adapter strict validation now applies on every construction path.
