@@ -264,3 +264,23 @@ Record each item verified/unverified with exact merged Job A commit at integrati
 | 5 | Duplicates dedupe stable order, conflict behaviour | UNVERIFIED | Merged A duplicate/order test; B duplicate-no-extra-authority and scope-order binding tests prepared |
 
 Prepared unskipped assertions (importorskip until A merges): adapter identity/subject_type/shared_version/digest/evidence preservation; shared_status policy pinned for every PassportStatus; duplicate evidence refs grant no extra authority and one unverified ref stays unresolved; scope order changes binding fingerprint.
+
+## Doctrine subsections (DeepSeek Revised v2 toppings)
+
+### B.1.1 Front-door scope
+Passport validation applies at the front door, destination, leaving, and read-back only. Internal propagation inside a respected organization flows undisturbed (ALLOW_FLOW). Protective classification/contract integrity gates may fire inside; they are passport-field integrity checks, not internal-hop re-checks.
+
+### B.1.2 Authority and evidence
+Hash alone is not authorization. Empty authority stops; empty evidence/provenance stays unresolved. _make_binding is private to B1 and never issuance authority.
+
+### B.1.3 Destination states
+Absent destination is allowed and recorded explicitly as absent; UNKNOWN is unresolved and never collapses to absent or trusted. destination_state preserves the distinction.
+
+### B.1.4 Measurement provenance
+Stage evidence is per-gate; decision output is an aggregate view only and is never the source of stage evidence.
+
+### B.1.5 Binding lifetime
+max_binding_age is optional; None means "no expiry declared" and is recorded as such in binding_lifetime, not as infinite trust or UNKNOWN. B1 binding reuse always revalidates fully.
+
+### Carryover
+Job A merge precondition; per-ref 5/5 recording at rebased head; skip=0/collected-count evidence; exact-SHA CI; P00 re-audit; loop toppings deferred non-blocking.
