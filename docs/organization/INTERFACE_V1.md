@@ -14,3 +14,4 @@ Job C answers: FD05 Organization/Programs/Repositories/Interface/Functional Job 
 Registry decision 2026-12-28 Adrien: T1/B1 now, T3 Job A registry later proposal only; no competing B registry; one authoritative identity/version; evidence/handoffs UNKNOWN; acceptance explicit source ownership audit checks conversations dependency Adrien.
 
 Operational proposal: T1 per-check trusted caller allowlist empty/unlisted issuer stops source/owner UNKNOWN; B1 process-local binding reuse no durable cross-process authority lifecycle UNKNOWN; T3 deferred conditional Job A ownership/interface; current identity authority UNKNOWN; tests/handoffs UNKNOWN.
+Contract detail: relationship UNKNOWN preserved not inferred; compatibility non-breaking additions, breaking new version; corrections append-only supersede dated; internal measurement permitted evidence, internal approval gate prohibited; receipt directive/status/result/evidence/deviation/open/next expected-observed.
