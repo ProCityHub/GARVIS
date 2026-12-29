@@ -50,3 +50,13 @@ FD01 existence; FD02 identity; FD03 purpose; FD04 index; FD05 ownership; FD06 bo
 ## Acceptance
 
 Architect audit in P00, live required checks passing, conversations resolved, dependency clearance, Adrien final authority. No force merge or bypass.
+
+
+## Direct navigation and D019 receipt
+
+- [Program directory](PROGRAM_DIRECTORY.md)
+- [Repository directory](REPOSITORY_DIRECTORY.md)
+- [Interface v1](INTERFACE_V1.md)
+- [Functional ownership](FUNCTIONAL_OWNERSHIP.md)
+
+Sequencing reconciliation: parallel workstreams remain parallel; no integration order imposed without explicit evidenced dependency. Organization interface publication is a dependency only where a workstream actually consumes it. Root A2-16–A2-18 formatting remains deviation until precise replacement verified. Checks queued, merge not cleared.
