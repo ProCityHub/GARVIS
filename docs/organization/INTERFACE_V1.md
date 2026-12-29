@@ -22,3 +22,6 @@ NEXT ACTION: ChatGPT P00 re-audit, fix in-scope tripping tests, continue Job A s
 
 
 CURRENT RECEIPT 2026-12-28: head before this receipt 0d64b73; FUNCTIONAL_OWNERSHIP added; REPOSITORY_DIRECTORY exact 36; org README A2-12-15 applied. Invariants A2-01-08: boundary vs inside vs entry/exit; system/measurement failure distinct propagation failure; contract-to-test traceability each invariant to diff/audit/check evidence; no internal gate/passport/global authority. Root A2-16-18 still pending deviation. Checks queued/in progress, no pass claimed. Rejected internal gate/passport/global authority. Deferred root correction, other-repo functions, merge until live-ready+clearance.
+
+
+D020 CORRECTION: Sequencing superseded: parallel workstreams, no integration order without explicit evidenced dependency. FD pass: FD01 exists, FD02 identity exact, FD03 purpose evidenced/UNKNOWN, FD04 index linked, FD05 owner named, FD06 boundaries, FD07 dependencies evidenced/UNKNOWN, FD08 entry route, FD09 opaque non-gating passport reference if defined by Passport/Immune, FD10 recovery/reason, FD11 read-back head/files/checks. Versioning v1 fields identity/version/relationship/ownership/dependencies/receipts; append-only receipt, breaking new version. Evidence routes diff/audit/live checks, unavailable UNKNOWN. Root A2-16-18 pending. Merge not cleared.
