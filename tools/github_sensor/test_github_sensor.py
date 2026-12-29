@@ -68,3 +68,41 @@ def test_sha_validation():
     assert g.is_sha("a" * 40)
     assert not g.is_sha("not-a-sha")
     assert not g.is_sha(None)
+
+
+def test_bool_check_id_not_reported():
+    for bad in (True, False):
+        s = g.classify({"name": "x", "status": "completed",
+                        "conclusion": "success", "id": bad})
+        assert s["reporting"] == "NOT_REPORTED"
+
+
+def test_bool_check_suite_id_not_reported():
+    for bad in (True, False):
+        s = g.classify({"name": "x", "status": "completed",
+                        "conclusion": "success", "id": 1,
+                        "check_suite": {"id": bad}})
+        assert s["reporting"] == "NOT_REPORTED"
+
+
+def test_bool_pr_issue_numbers_not_complete(monkeypatch):
+    sha = "a" * 40
+    monkeypatch.setattr(g, "api", lambda p: (
+        (200, {"default_branch": "main"}, {}) if p.endswith("/repos/x/y")
+        else (200, {"name": "main", "commit": {"sha": sha}}, {})
+        if "/branches/" in p else (200, {"sha": sha}, {})))
+
+    def fake_all(path, key=None):
+        if "/pulls" in path:
+            return True, [{"number": True, "title": "t", "draft": False,
+                           "head": {"sha": sha}, "base": {"sha": sha},
+                           "html_url": "u"}]
+        if "/issues" in path:
+            return True, [{"number": False}]
+        return True, []
+
+    monkeypatch.setattr(g, "api_all", fake_all)
+    post = g.observe("x/y")["heartbeat"]["RAW_POST"]
+    assert post["open_prs_complete"] is False
+    assert post["open_issues_complete"] is False
+    assert post["open_issues"] == []
