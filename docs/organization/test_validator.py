@@ -34,6 +34,10 @@ def test_malformed_monotonic_verifier():
  assert resolve_status([{'issuer_id':'a','sequence':'2','status':[]}])[0]=='unknown'
  assert validate({**BASE,'status':[]},**KW)[0]=='unknown'
  assert 'sequence-monotonic' in validate(BASE,**{**KW,'prior_sequence':1})[1]
+def test_genesis_and_receipt_bypass():
+ assert 'genesis-sequence' in validate({**BASE,'status':'open','sequence':1},**{**KW,'prior':None})[1]
+ r={'directive':'d','status':'open','result':'r','evidence':[],'deviation':'none','open_items':[],'next_action':'n','date':'2026-12-28','rejected':[],'deferred':[],'expected':{},'observed':{}}
+ assert 'expected-observed' in validate_receipt(r)[1]
  def boom(r):raise ValueError('x')
  assert 'verifier-error' in validate(BASE,**{**KW,'signature_verifier':boom})[1]
 def test_missing_prior_sequence():assert 'missing-prior-sequence' in validate(BASE,**{k:v for k,v in KW.items() if k!='prior_sequence'})[1]
