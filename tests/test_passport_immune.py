@@ -450,3 +450,30 @@ def test_zero_shared_version_rejected_by_strict_schema():
     data["shared_version"] = 0
     with pytest.raises(ValueError):
         Passport.from_dict(data)
+
+
+# --- Contrary round 4: reference contract preparation ---
+
+def test_reference_namespaces_do_not_cross_verify():
+    assert check(passport(authority_refs=("evidence:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(evidence_refs=("authority:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(provenance_refs=("evidence:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_one_unverified_reference_among_verified_is_unresolved():
+    p = passport(evidence_refs=("evidence:test-1", "evidence:other"))
+    assert check(p).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_whitespace_and_unknown_references_are_unverified():
+    assert check(passport(authority_refs=(" authority:test-1",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(evidence_refs=("UNKNOWN",))).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_duplicate_verified_references_still_pass():
+    p = passport(authority_refs=("authority:test-1", "authority:test-1"))
+    assert check(p).decision is Decision.ALLOW_CHECKED
+
+
+def test_empty_authority_references_stop():
+    assert check(passport(authority_refs=())).decision is Decision.PROTECTIVE_STOP
