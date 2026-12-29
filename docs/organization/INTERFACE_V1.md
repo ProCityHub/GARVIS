@@ -19,3 +19,6 @@ DEVIATION: Earlier A/B/C wording and root link placement corrected append-only; 
 OPEN ITEMS: Architect re-audit revised diff; live checks; parallel front-door paths; repository purpose/function verification; merge readiness.
 
 NEXT ACTION: ChatGPT P00 re-audit, fix in-scope tripping tests, continue Job A source-backed directory, merge only live-ready with audit/dependency clearance.
+
+
+CURRENT RECEIPT 2026-12-28: head before this receipt 0d64b73; FUNCTIONAL_OWNERSHIP added; REPOSITORY_DIRECTORY exact 36; org README A2-12-15 applied. Invariants A2-01-08: boundary vs inside vs entry/exit; system/measurement failure distinct propagation failure; contract-to-test traceability each invariant to diff/audit/check evidence; no internal gate/passport/global authority. Root A2-16-18 still pending deviation. Checks queued/in progress, no pass claimed. Rejected internal gate/passport/global authority. Deferred root correction, other-repo functions, merge until live-ready+clearance.
