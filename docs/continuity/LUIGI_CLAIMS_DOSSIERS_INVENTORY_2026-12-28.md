@@ -447,3 +447,12 @@ size 17635, owner Adrien Thomas,
 `https://docs.google.com/document/d/1l-fC24Rng84u91ZsUDNdUQhRoOXXJ_IYt6RckZ4WRqw/edit?usp=drivesdk`.
 Content verification separate, `unknown`. P00 audit sent.
 Continue queue: GARVIS-main.zip next.
+
+
+## GARVIS-main.zip retrieval (2026-12-28)
+
+RETRIEVED metadata only: created/modified 2025-09-21, size 1999722,
+md5 `b5f06456f4aefd937fe4d3f2466e1909`, owner Adrien Thomas,
+`https://drive.google.com/file/d/19tVdVGvAYX4KzTSNkiXLqf4IiqUxcjpt/view?usp=drivesdk`.
+Content verification separate, `unknown`. P00 audit sent.
+Continue queue: Grok folder next.
