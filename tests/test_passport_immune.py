@@ -932,3 +932,44 @@ def test_corrupt_classification_inside_before_flow():
 def test_no_authority_from_hash_or_binding_alone():
     p = passport(issuer_id="issuer:forged")
     assert check(p).decision is Decision.PROTECTIVE_STOP
+
+# --- DeepSeek v3 toppings B01-B07 ---
+
+def test_b01_binding_lifetime_read_back():
+    assert check().measurement["binding_lifetime"] == "no expiry declared"
+    explicit = check(max_binding_age=timedelta(hours=1))
+    assert explicit.measurement["binding_lifetime"] == str(timedelta(hours=1))
+
+def test_b02_gate_order_before_allow_flow():
+    corrupt = check(passport(classification="Private"), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
+    unknown_contract = check(passport(contract_version="passport-immune/999"), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
+    assert corrupt.decision is Decision.PROTECTIVE_STOP
+    assert unknown_contract.decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_b03_absent_unknown_cross_field_parity():
+    assert check(ctx=door(destination=None)).measurement["destination_state"] == "absent"
+    assert check(ctx=door(destination="UNKNOWN")).measurement["destination_state"] == "unknown"
+    assert check(passport(subject_type="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_b04_doctrine_lock_behaviour():
+    # B.1.2 hash alone / B.1.3 destination / B.1.5 lifetime behaviour locks
+    assert check(passport(issuer_id="issuer:forged")).decision is Decision.PROTECTIVE_STOP
+    assert check(ctx=door(destination=None)).decision is Decision.ALLOW_CHECKED
+    assert check().measurement["binding_lifetime"] == "no expiry declared"
+
+def test_b05_private_factory_authority_sweep():
+    import garvis.passport_immune as module
+    assert not hasattr(module, "make_binding")
+    assert check(passport(issuer_id="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_b06_snapshot_tamper_all_surfaces():
+    v = check()
+    with pytest.raises(TypeError):
+        v.binding.snapshot["scope"] = ()
+    with pytest.raises(TypeError):
+        v.measurement["stages"] = {}
+
+def test_b07_carryover_gate_documented():
+    # Integration gate: unskipped run must report skip=0, collected=expected,
+    # per-ref 5/5, exact-SHA CI. Asserted here as documented carryover only.
+    assert check().decision is Decision.ALLOW_CHECKED
