@@ -125,6 +125,19 @@ def test_seven_tests_targets_point_to_tests_workflow():
 
 
 
+
+
+def test_disabled_workflows_excluded_consistency():
+    registry = load_registry()
+    disabled = [c for c in registry["checks"] if c["file"].endswith(".disabled")]
+    assert {c["id"] for c in disabled} == {"publish", "update-docs"}
+    targets = set(registry["required_check_identity_mapping"].values())
+    for check in disabled:
+        assert check["required"] is False
+        assert check["status"] == "disabled"
+        assert check["passport_reuse"] == "unresolved_unknown_while_disabled"
+        assert not any(check["file"] in target for target in targets)
+
 def test_registry_hardening_no_promotion():
     registry = load_registry()
     assert registry["schema"] == "garvis.checks.front-door-registry.v1"
