@@ -587,3 +587,20 @@ def test_negative_shared_version_rejected_by_strict_schema():
     data["shared_version"] = -1
     with pytest.raises(ValueError):
         Passport.from_dict(data)
+
+
+# --- Contrary round 8: empty and unknown identities ---
+
+def test_empty_identity_fields_are_unresolved():
+    assert check(passport(passport_id="")).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(subject_id="")).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(issuer_id="")).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_unknown_subject_is_unresolved_not_trusted():
+    assert check(passport(subject_id="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_empty_destination_leaving_is_unresolved_or_stopped():
+    verdict = check(ctx=door(boundary=Boundary.LEAVING_RESPECTED, destination=""))
+    assert verdict.decision in (Decision.UNRESOLVED_UNKNOWN, Decision.PROTECTIVE_STOP)
