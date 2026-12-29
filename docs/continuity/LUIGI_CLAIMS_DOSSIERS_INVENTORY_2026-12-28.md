@@ -515,3 +515,15 @@ matches Drive metadata, sha256
 606 entries incl. `GARVIS-main/.github/workflows`, AGENTS.md, README,
 docs/agents/handoffs etc. Identity/hash verified, contents claims
 not verified. P00 audit sent. Continue Grok/ledger/seed/manuscript.
+
+
+## Grok/ledger/seed content retrieval (2026-12-28)
+
+Grok children enumerated incl. Proof_of_Work_Theories, GARVIS_THANOS
+pdf, 04_GARVIS_AGENTS_SOURCE, grok_report17/18, zips, config/run.py;
+grok-1 children enumerated. Claim ledger export 17727 bytes, 301
+lines, title match, private draft creator assertion not court/proof,
+iron claim exact attribution. Seed manifest 2938 bytes, 61 lines,
+title/date match, organ map 00-12/99, governance no move/delete/merge,
+seed created true, moved/deleted false, sync false. Content retrieved,
+identity match, claims not verified. P00 audit sent. Manuscript next.
