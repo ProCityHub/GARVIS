@@ -336,3 +336,22 @@ def test_fingerprint_only_tamper_rechecks():
     verdict = check(prior_binding=tampered)
     assert verdict.decision is Decision.RECHECK_REQUIRED
     assert "fingerprint" in verdict.reasons[0]
+
+
+def test_binding_future_or_naive_verified_at_rechecks():
+    first = check()
+    future = replace(first.binding, verified_at=NOW + timedelta(minutes=5))
+    assert check(prior_binding=future).decision is Decision.RECHECK_REQUIRED
+    naive = replace(first.binding, verified_at=NOW.replace(tzinfo=None))
+    assert check(prior_binding=naive).decision is Decision.RECHECK_REQUIRED
+
+
+def test_binding_for_other_passport_rechecks():
+    first = check()
+    other = replace(first.binding, passport_id="passport:other")
+    assert check(prior_binding=other).decision is Decision.RECHECK_REQUIRED
+
+
+def test_destination_substring_does_not_authorize():
+    ctx = door(boundary=Boundary.LEAVING_RESPECTED, destination="org:destination")
+    assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
