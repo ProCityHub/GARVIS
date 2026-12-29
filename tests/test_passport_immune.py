@@ -197,3 +197,17 @@ def test_adapter_reuses_job_a_shared_identity():
     assert adapted.subject_type == "engine"
     assert adapted.artifact_digest == "sha256:shared"
     assert check(adapted).decision is Decision.ALLOW_CHECKED
+
+
+def test_shared_front_door_contract_when_job_a_present():
+    front_door = pytest.importorskip("garvis.front_door", reason="Job A not merged yet; A -> B integration")
+    shared = front_door.FrontDoorPassport(
+        passport_id="passport:shared-1", object_kind="engine", name="fixture",
+        address="UNKNOWN", source="test", version="1", status="verified",
+        parent_id=None, purpose="compatibility", owner="test",
+        evidence_refs=("evidence:test-1",), content_sha256="sha256:shared",
+    )
+    adapted = from_front_door_passport(shared, passport().to_dict())
+    assert check(adapted).decision is Decision.ALLOW_CHECKED
+    with pytest.raises(TypeError):
+        from_front_door_passport(SimpleNamespace(), passport().to_dict())
