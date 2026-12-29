@@ -37,7 +37,7 @@ def passport(**overrides):
         issuer_id="issuer:test-fixture", authority_refs=("authority:test-1",),
         evidence_refs=("evidence:test-1",), provenance_refs=("provenance:test-1",),
         scope=("propagate",), authorized_destinations=(DEST,),
-        artifact_digest="sha256:fixture", issued_at=NOW - timedelta(hours=1),
+        artifact_digest="sha256:" + "b" * 64, shared_status="VERIFIED", issued_at=NOW - timedelta(hours=1),
         expires_at=NOW + timedelta(hours=1), policy_version="policy/1",
     )
     return replace(base, **overrides)
@@ -80,7 +80,7 @@ def test_omitted_boundary_is_unresolved_not_inferred():
 
 
 def test_hash_alone_is_not_authorization():
-    verdict = check(ctx=door(expected_artifact_digest="sha256:fixture"), trusted_issuers=frozenset())
+    verdict = check(ctx=door(expected_artifact_digest="sha256:" + "b" * 64), trusted_issuers=frozenset())
     assert verdict.decision is Decision.UNRESOLVED_UNKNOWN
     assert "hash alone" in verdict.reasons[0]
 
@@ -145,7 +145,7 @@ def test_unchanged_verified_binding_is_reused():
 @pytest.mark.parametrize("overrides,changed", [
     ({"subject_id": "subject:test-2"}, "subject_id"),
     ({"authority_refs": ("authority:test-2",)}, "authority_refs"),
-    ({"artifact_digest": "sha256:changed"}, "artifact_digest"),
+    ({"artifact_digest": "sha256:" + "c" * 64}, "artifact_digest"),
     ({"scope": ("propagate", "read")}, "scope"),
     ({"authorized_destinations": (DEST, "org:other/x")}, "authorized_destinations"),
     ({"issued_at": NOW - timedelta(hours=2)}, "issued_at"),
@@ -265,3 +265,21 @@ def test_contract_version_change_forces_recheck():
     verdict = check(passport(contract_version="passport-immune/2"), prior_binding=first.binding)
     assert verdict.decision is Decision.RECHECK_REQUIRED
     assert verdict.changed_fields == ("contract_version",)
+
+
+@pytest.mark.parametrize("status", ["DISCOVERED", "OBSERVED", "PROPOSED", "FILED", "PROPAGATED", "NOT_SHARED", "BOGUS"])
+def test_non_passing_shared_status_is_unresolved(status):
+    assert check(passport(shared_status=status)).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_defined_shared_status_passes():
+    assert check(passport(shared_status="DEFINED")).decision is Decision.ALLOW_CHECKED
+
+
+def test_malformed_digest_stops_and_unknown_digest_unresolved():
+    assert check(passport(artifact_digest="sha256:fixture")).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(artifact_digest=UNKNOWN)).decision is Decision.UNRESOLVED_UNKNOWN
+    bad = passport().to_dict()
+    bad["artifact_digest"] = "not-a-digest"
+    with pytest.raises(ValueError):
+        Passport.from_dict(bad)
