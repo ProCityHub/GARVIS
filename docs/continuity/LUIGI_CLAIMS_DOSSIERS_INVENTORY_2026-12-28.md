@@ -715,3 +715,9 @@ Contrary (from those records themselves):
 - Handoff: external_action_authorized false; preserve contrary evidence; similarity is not proof; no send/file/publish/commit/merge/deploy within that handoff's scope.
 
 Supporting/contrary separate; hash = identity only. Luigi paused; decree drift left recorded; merge held.
+
+## Checks/claims status (2026-12-28)
+
+PR #273 head 71ace63 checks live: CodeRabbit in progress, 14 queued (CodeQL, sensors, Guard, Tests, advisory pilot), none failing/tripping observed. Derivation pending Termux (Riemann-25 derivation.md contents not retrieved, no execute).
+
+GitHub code search derivation (repo:ProCityHub/GARVIS, main-indexed): 10 files — RESEARCH_POLICY.md, GOVERNANCE.md, genesis-x/TRACEABILITY.md, docs/IP_PROVENANCE_REGISTER.md, docs/PROCITYHUB_TRUMPET_DECREE.md, docs/research/ECOSYSTEM_PROPAGATION_AUDIT_20261222.md, docs/OPERATIVE_SYSTEM_DIRECTIVE_LOOP_V1.md, research/quantum/prime_oab/genesis_x_bridge/README.md, ARTICLE_XIX_MATHEMATICS_FIRST.md, tests/garvis/test_issue96_canonical_math.py (test_r_derivation_at_two_two_two). Policy/governance/traceability/test records; no Riemann derivation/proof record in this result. Supporting/contrary separate. Luigi paused; decree left; merge held.
