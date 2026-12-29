@@ -283,3 +283,11 @@ def test_malformed_digest_stops_and_unknown_digest_unresolved():
     bad["artifact_digest"] = "not-a-digest"
     with pytest.raises(ValueError):
         Passport.from_dict(bad)
+
+
+def test_integration_unknowns_recorded_not_invented():
+    from garvis.passport_immune import INTEGRATION_UNKNOWNS
+
+    assert any("trusted issuer" in item for item in INTEGRATION_UNKNOWNS)
+    assert any("binding issuance" in item for item in INTEGRATION_UNKNOWNS)
+    assert any("revocation" in item for item in INTEGRATION_UNKNOWNS)
