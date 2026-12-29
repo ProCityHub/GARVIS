@@ -190,24 +190,47 @@ def test_schema_round_trip_and_strictness():
 
 
 def test_adapter_reuses_job_a_shared_identity():
-    shared = SimpleNamespace(passport_id="passport:shared-1", object_kind="engine", evidence_refs=("evidence:test-1",), content_sha256="sha256:shared")
+    shared = SimpleNamespace(passport_id="passport:shared-1", object_kind="engine", evidence_refs=("evidence:test-1",), content_sha256="a" * 64, version=3, status="VERIFIED")
     grant = passport().to_dict()
     adapted = from_front_door_passport(shared, grant)
     assert adapted.passport_id == adapted.subject_id == "passport:shared-1"
     assert adapted.subject_type == "engine"
-    assert adapted.artifact_digest == "sha256:shared"
+    assert adapted.artifact_digest == "sha256:" + "a" * 64
+    assert adapted.shared_version == 3 and adapted.shared_status == "VERIFIED"
     assert check(adapted).decision is Decision.ALLOW_CHECKED
 
 
 def test_shared_front_door_contract_when_job_a_present():
     front_door = pytest.importorskip("garvis.front_door", reason="Job A not merged yet; A -> B integration")
     shared = front_door.FrontDoorPassport(
-        passport_id="passport:shared-1", object_kind="engine", name="fixture",
-        address="UNKNOWN", source="test", version="1", status="verified",
+        passport_id="passport:shared-1", object_kind=front_door.ObjectKind.ENGINE, name="fixture",
+        address="UNKNOWN", source="test", version=3, status=front_door.PassportStatus.VERIFIED,
         parent_id=None, purpose="compatibility", owner="test",
-        evidence_refs=("evidence:test-1",), content_sha256="sha256:shared",
+        evidence_refs=("evidence:test-1",), content_sha256="a" * 64,
     )
     adapted = from_front_door_passport(shared, passport().to_dict())
     assert check(adapted).decision is Decision.ALLOW_CHECKED
     with pytest.raises(TypeError):
         from_front_door_passport(SimpleNamespace(), passport().to_dict())
+
+
+@pytest.mark.parametrize("status,decision", [
+    ("UNKNOWN", Decision.UNRESOLVED_UNKNOWN),
+    ("NOT_FOUND", Decision.UNRESOLVED_UNKNOWN),
+    ("NOT_INSPECTED", Decision.UNRESOLVED_UNKNOWN),
+    ("CONTRADICTED", Decision.PROTECTIVE_STOP),
+])
+def test_shared_status_unknown_and_contradicted(status, decision):
+    assert check(passport(shared_status=status)).decision is decision
+
+
+def test_shared_version_change_forces_recheck():
+    first = check(passport(shared_version=3, shared_status="VERIFIED"))
+    verdict = check(passport(shared_version=4, shared_status="VERIFIED"), prior_binding=first.binding)
+    assert verdict.decision is Decision.RECHECK_REQUIRED
+    assert verdict.changed_fields == ("shared_version",)
+
+
+def test_positively_untrusted_issuer_stops():
+    verdict = check(trusted_issuers=frozenset({"issuer:someone-else"}))
+    assert verdict.decision is Decision.PROTECTIVE_STOP
