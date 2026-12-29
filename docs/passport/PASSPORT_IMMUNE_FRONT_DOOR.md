@@ -156,3 +156,22 @@ Recommendation: T1 now, T3 as target if A accepts ownership; T2 only with an exp
 | B3 Append-only binding store | Bindings persisted by an owner (not B registry) with revocation feed | Audit/recovery; storage, freshness, privacy decisions |
 
 Recommendation: B1 until issuance authority is decided; B2/B3 only with replay, expiry, revocation-freshness, and custody rules. Contrary cases tested: forged/untrusted issuer, issuer rotation removing trust, binding replay at another boundary, expired binding reuse, tampered binding snapshot.
+
+## Decision receipt template (Adrien)
+
+Provisional until decided: T1 caller allowlist + B1 in-memory binding.
+
+```text
+DIRECTIVE: Job B trusted issuer / binding issuance decision
+DECISION: T[1|2|3] + B[1|2|3]  (or keep T1/B1 provisional)
+DECIDED BY: Adrien  DATE: ____  PR: #275 head ____
+TRUSTED ISSUER SOURCE: ____  ROTATION/REVOCATION: ____
+BINDING ISSUANCE AUTHORITY: ____  SIGNING/KEY CUSTODY: ____ / none
+REPLAY / EXPIRY / FRESHNESS RULES: ____
+GRANT STORAGE: shared fields / separate signed record / UNKNOWN
+DESTINATION REGISTRY SOURCE: ____ / UNKNOWN
+EVIDENCE: ____  DEVIATION FROM T1/B1: ____
+OPEN ITEMS: ____  NEXT ACTION: ____
+```
+
+No option is implemented beyond T1/B1 until this receipt is decided.
