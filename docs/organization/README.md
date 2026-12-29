@@ -60,3 +60,6 @@ Architect audit in P00, live required checks passing, conversations resolved, de
 - [Functional ownership](FUNCTIONAL_OWNERSHIP.md)
 
 Sequencing reconciliation: parallel workstreams remain parallel; no integration order imposed without explicit evidenced dependency. Organization interface publication is a dependency only where a workstream actually consumes it. Root A2-16–A2-18 formatting remains deviation until precise replacement verified. Checks queued, merge not cleared.
+
+D020 COMPLETION SUPERSESSION: Earlier sequencing superseded, parallel no order without evidenced dependency. FD/version/acceptance/traceability INTERFACE D020, unavailable UNKNOWN. Root pending, merge not cleared.
+
