@@ -3,6 +3,7 @@ from dataclasses import replace
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from types import SimpleNamespace
+from typing import TypedDict
 
 import pytest
 
@@ -22,7 +23,15 @@ from garvis.passport_immune import (  # noqa: E402
 NOW = datetime(2026, 12, 28, 19, 30, tzinfo=timezone.utc)
 # Test fixtures only -- never production issuers or verified references.
 TRUSTED = frozenset({"issuer:test-fixture"})
-VERIFIED = {
+
+
+class _Verified(TypedDict):
+    verified_authority_refs: frozenset[str]
+    verified_evidence_refs: frozenset[str]
+    verified_provenance_refs: frozenset[str]
+
+
+VERIFIED: _Verified = {
     "verified_authority_refs": frozenset({"authority:test-1"}),
     "verified_evidence_refs": frozenset({"evidence:test-1"}),
     "verified_provenance_refs": frozenset({"provenance:test-1"}),
