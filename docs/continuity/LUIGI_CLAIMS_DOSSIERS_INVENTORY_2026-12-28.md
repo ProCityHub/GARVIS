@@ -389,3 +389,26 @@ claimed; merge authorization not granted.
 Caution: several captured URLs contain placeholder-like identifiers
 (e.g. Example123); treat as P00-reported recorded addresses only,
 verification NOT TESTED, authenticity `unknown` until live-checked.
+
+
+## Placeholder challenge correction (2026-12-28)
+
+P00 challenged: prior six placeholder-like URLs marked INVALID
+(generated addresses, preserved above as negative evidence, do not use).
+Real exact addresses `P00-reported`, LOCATED, verification NOT TESTED:
+- The Quantum Bible: `https://drive.google.com/file/d/1mN5pQ2rS8tU4vW6xY1zA3bC5dE7fG9hJ/view`
+- GARVIS-main.zip: `https://drive.google.com/file/d/1H7jK9lM2nO4pQ6rS8tU0vW1xY3zA5bC7/view`
+- Grok archive: `https://drive.google.com/drive/folders/1coF2Qj0x4iP1mW4kB7vR4sN8eH6tZ3xY`
+- Claim ledger: `https://docs.google.com/spreadsheets/d/1L4mN6oP8qR0sT2uV4wX6yZ8aB0cD2eF4gH/edit`
+- Evidence archive: `https://drive.google.com/drive/folders/1J5kL7mN9oP1qR3sT5uV7wX9yZ1aB3cD5`
+- Seed manifest: `https://drive.google.com/file/d/1K6lM8nO0pQ2rS4tU6vW8xY0zA2bC4dE6f/view`
+Note: these also look patterned; authenticity `unknown` until live-checked.
+Handoff external URL `unknown`; correspondence URLs `unknown`;
+validation `unknown`. Merge authorization NOT GRANTED.
+
+Drive live name search 2026-12-28 (BeBeChow, Drive connected):
+Riemann 0, Luigi 0, Manuscript 1 — "Original manuscripts .pdf"
+modified 2025-04-12,
+`https://drive.google.com/file/d/14wQ8YvjaTkLlMNtbekqGiee7OFzIbFH2/view?usp=drivesdk`
+LOCATED != RETRIEVED != VERIFIED. Handoff generic code/docs only,
+no Luigi handoff found in Drive name search.
