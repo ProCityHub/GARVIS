@@ -295,3 +295,23 @@ Checks/CI, and has Adrien accepted it? Date/reference?
 5. Update FD table execution column per entry; UNKNOWN where not run.
 6. P00 audit receipt; Adrien sole acceptance/merge authority; merge held.
 Raw CI at writing: head 140a7b3, 14 queued, no pass/failure.
+
+
+### CI completion capture template (steps 2–5, A answers pending)
+
+Head SHA: ____  Captured at: ____  Capturer: ____
+
+| Check | Workflow/job identity | Conclusion raw | Run URL | Logs/artifacts ref | Expected (registry) | Match? | FD execution update |
+|---|---|---|---|---|---|---|---|
+| Analyze (actions) | CodeQL | queued | UNKNOWN | UNKNOWN | informational | UNKNOWN | queued |
+| Analyze (python) | CodeQL | queued | UNKNOWN | UNKNOWN | informational | UNKNOWN | queued |
+| Repository guard | guard.yml job guard | queued | UNKNOWN | UNKNOWN | required pass | UNKNOWN | queued |
+| PSP-009 lint sensor | core-quality-observe | queued | UNKNOWN | UNKNOWN | report-only | UNKNOWN | queued |
+| PSP-010 typecheck sensor | core-quality-observe | queued | UNKNOWN | UNKNOWN | report-only | UNKNOWN | queued |
+| Coverage sensor | core-quality-observe | queued | UNKNOWN | UNKNOWN | report-only | UNKNOWN | queued |
+| lint/typecheck/tests/garvis-tests/garvis-package/build-docs/old_versions | tests.yml 7 jobs | queued each | UNKNOWN | UNKNOWN | required pass each | UNKNOWN | queued |
+| Independent authority | advisory pilot | queued | UNKNOWN | UNKNOWN | advisory only | UNKNOWN | queued |
+
+Step 3 compare, step 4 tripped=measurement evidence fix in-scope preserve
+raw, step 5 update FD execution column, step 6 P00 receipt + Adrien decision.
+A answers FD05/09/10/11/mapping/handoff: PENDING.
