@@ -8,6 +8,11 @@
 [![Kaggle Model](https://img.shields.io/badge/Kaggle-GARVIS%20Abaddon-20BEFF)](https://www.kaggle.com/models/adrienthomas/garvis-abaddon)
 [![Kaggle Benchmark](https://img.shields.io/badge/Kaggle-Benchmark%201.0-20BEFF)](https://www.kaggle.com/benchmarks/tasks/adrienthomas/garvis-abaddon-ambiguous-recovery-active-observation)
 [![Tests](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml/badge.svg)](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml)
+
+
+## Organization front door
+
+Start at [docs/organization/README.md](docs/organization/README.md) for respected divisions, FD01-FD11 front-door checks, shared identity interface version 1, and the [program and division directory](docs/organization/PROGRAM_DIRECTORY.md).
 [![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
 [![License](https://img.shields.io/github/license/ProCityHub/GARVIS)](LICENSE)
 [![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
