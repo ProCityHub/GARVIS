@@ -226,3 +226,16 @@ B current contract (round 4 tests): authority/evidence/provenance references are
 Confirm with Job A at integration: reference format and namespace ownership; how shared `evidence_refs` map to authority/provenance (adapter currently reuses evidence only); who verifies each namespace and freshness/revocation source; whether empty evidence/provenance is ever legitimate; duplicate and ordering semantics in the shared record. Until confirmed, B keeps caller-verified sets (T1) and invents no registry.
 
 Job A reconciliation update (2026-12-28): #272 open, 37 commits, head `74545df`, superseding `7461787`/35. Re-verify live at integration.
+
+
+## Job A reference answers — proposal, implementation unverified (0/5)
+
+Recorded 2026-12-28 as proposal only; **0 of 5 implementation-verified**. Do not treat any item as confirmed contract until verified against merged Job A code/tests:
+
+1. Authority reference: namespace owner/name/version — UNKNOWN.
+2. Evidence reference: source/head/date/owner — UNKNOWN.
+3. Verifier: exact head/base freshness and revocation — UNKNOWN.
+4. Empty list `[]` is distinct from absent; unknown does not pass.
+5. Duplicates: dedupe with stable order proposed; conflict behaviour UNKNOWN.
+
+B keeps T1 caller-verified exact matching meanwhile; version/date-suffixed references are unverified until the contract lands.
