@@ -267,7 +267,7 @@ def check_passport(
     def verdict(decision: Decision, reason: str, changed: tuple[str, ...] = (), binding: VerifiedBinding | None = None) -> PassportVerdict:
         measurement = {
             "observed": reason,
-            "destination_state": ("absent" if context.destination is None else "unknown" if context.destination in ("", UNKNOWN) else "concrete"), "tripped": decision in (Decision.PROTECTIVE_STOP, Decision.RECHECK_REQUIRED, Decision.UNRESOLVED_UNKNOWN),
+            "binding_lifetime": ("no expiry declared" if max_binding_age is None else str(max_binding_age)), "destination_state": ("absent" if context.destination is None else "unknown" if context.destination in ("", UNKNOWN) else "concrete"), "tripped": decision in (Decision.PROTECTIVE_STOP, Decision.RECHECK_REQUIRED, Decision.UNRESOLVED_UNKNOWN),
             "boundary_permits": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED),
             "propagation_preserved": True,
             "boundary": context.boundary.value if context.boundary else UNKNOWN,
