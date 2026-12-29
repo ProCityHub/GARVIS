@@ -793,3 +793,12 @@ TRACEABILITY: genesis-x/TRACEABILITY.md main 81 lines commit 4277663. Canonical 
 BENCHMARKS: docs/BENCHMARKS.md main 103 lines commit 94b0a13 snapshot 2026-12-24 verify live. Bounded passes kernel merges, zero direct runtime dependencies, 1548 tests passed 1 skipped at vendor cut, Kaggle bounded 1.0/120, filtration/containment/robotics H3/H4. Contrary heartbeat FAIL, Fibonacci no advantage, Name That LLM 0.263, harness blocked, robotics H1/H2/H5 not supported, φ-exponent NOT_SUPPORTED, scalar retracted, AGI/consciousness/new physics not established, timings reported not independently verified.
 
 Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
+
+## Review corrections (2026-12-28)
+
+1. Manuscript/IP register: register assertion that a manuscript asserting Adrien's rights exists is a record assertion, not independently verified existence/authorship; earliest-manuscript preservation remains open.
+2. R formula: issue #96 refresh wording R(O,A,B)=O·((O+A)/2)·((O+B)/2)/(A·B) gives R(2,2,2)=2, not 9/8; 9/8 follows from ((O+A)/2)·((O+B)/2)/(A·B) without leading O, or another normalization. Formula/value pair as recorded is inconsistent; correct normalization UNKNOWN pending source check. Do not cite 9/8 derivation as verified.
+3. Directive library commit 6f4ab2c is short SHA as observed; full SHA UNKNOWN in this inventory.
+4. OAB naming: TRACEABILITY canonical both-layers decision vs earlier O/A/B naming conflict unresolved in PR #262 record; both preserved, conflict not settled here. 666 arithmetic identity supported by TRACEABILITY/BENCHMARKS/epistemic_filing; ledger-path citations corrected earlier.
+
+Supporting/contrary separate. Luigi paused; decree left; derivation pending; DeepSeek architect pending; merge held.
