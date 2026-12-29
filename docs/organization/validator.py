@@ -30,7 +30,7 @@ def validate(r,head=None,base=None,prior=None,prior_sequence=None,now=None,trust
  if status not in TRANS:reasons.append('status')
  if prior is not None:
   if not isinstance(prior,str) or prior not in TRANS or status not in TRANS.get(prior,set()):reasons.append('transition')
- elif status!='open':reasons.append('prior-required')
+ reasons.append('prior-required') if prior is None and status!='open' else None;reasons.append('genesis-sequence') if status=='open' and r['sequence']!=0 else None
  seq_ok=isinstance(r['sequence'],int) and not isinstance(r['sequence'],bool) and r['sequence']>=0
  reasons.append('sequence') if not seq_ok else None;reasons.append('missing-prior-sequence') if prior_sequence is None and not(status=='open' and r['sequence']==0) else None
  if prior_sequence is not None and (not isinstance(prior_sequence,int) or isinstance(prior_sequence,bool) or not seq_ok or r['sequence']<=prior_sequence):reasons.append('sequence-monotonic')
@@ -84,5 +84,5 @@ def validate_receipt(r):
  if isinstance(r.get('evidence'),list):
   for x in r['evidence']:
    if isinstance(x,dict) and any(not isinstance(x.get(k),str) or not x[k].strip() for k in ('source','head','date','provenance')):reasons.append('evidence-item')
- if not _d(r['date']):reasons.append('date');reasons.append('expected-observed') if any(not isinstance(r[k],dict) or any(not isinstance(r[k].get(x),str) or not r[k][x].strip() for x in ('head','base','status')) for k in ('expected','observed')) else None
+ reasons.append('date') if not _d(r['date']) else None;reasons.append('expected-observed') if any(not isinstance(r[k],dict) or any(not isinstance(r[k].get(x),str) or not r[k][x].strip() for x in ('head','base','status')) for k in ('expected','observed')) else None
  return('pass' if not reasons else 'unknown',sorted(set(reasons)))
