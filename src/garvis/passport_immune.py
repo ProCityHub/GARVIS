@@ -262,7 +262,7 @@ def check_passport(
     measurement record separating what was observed, whether the boundary
     permits passage, and that the propagating artifact is preserved.
     """
-    moment = now or datetime.now(timezone.utc); stage_evidence = {"identified": False, "recognized": False, "valid": False, "bound": False, "scope": False, "authorized": False}  # per-gate evidence, set only as gates pass
+    moment = now or datetime.now(timezone.utc); stage_evidence = {"identified": False, "recognized": False, "valid": False, "bound": False, "scope": False, "authorized": False}  ; mark = lambda stage: stage_evidence.update({stage: True})  # per-gate evidence, set only as gates pass
 
     def verdict(decision: Decision, reason: str, changed: tuple[str, ...] = (), binding: VerifiedBinding | None = None) -> PassportVerdict:
         measurement = {
@@ -300,7 +300,7 @@ def check_passport(
     identity = (passport.passport_id, passport.subject_id, passport.subject_type, passport.organization_id, passport.subsection_id, passport.issuer_id)
     if any(not value or value == UNKNOWN for value in identity):
         return verdict(Decision.UNRESOLVED_UNKNOWN, "identity/issuer UNKNOWN: unresolved, not authorized")
-    if stage_evidence.update(identified=True) or passport.shared_status == "CONTRADICTED":
+    if mark("identified") or passport.shared_status == "CONTRADICTED":
         return verdict(Decision.PROTECTIVE_STOP, "contradiction preserved: shared passport status CONTRADICTED")
     if passport.shared_status not in SHARED_STATUS_PASS:
         return verdict(Decision.UNRESOLVED_UNKNOWN, f"shared passport status {passport.shared_status}: unresolved, not authorized")
@@ -310,7 +310,7 @@ def check_passport(
         return verdict(Decision.PROTECTIVE_STOP, "corrupt: artifact digest must be sha256:<64 lowercase hex>")
     if not trusted_issuers:
         return verdict(Decision.UNRESOLVED_UNKNOWN, "issuer trust unresolved: no caller-trusted issuers (hash alone is not authorization)")
-    if passport.issuer_id not in trusted_issuers or stage_evidence.update(recognized=True):
+    if passport.issuer_id not in trusted_issuers or mark("recognized"):
         return verdict(Decision.PROTECTIVE_STOP, "unauthorized: issuer is not a caller-trusted issuer (hash alone is not authorization)")
     for label, refs, verified in (
         ("authority", passport.authority_refs, verified_authority_refs),
@@ -329,7 +329,7 @@ def check_passport(
         return verdict(Decision.PROTECTIVE_STOP, "passport expired")
     if context.required_policy_version and passport.policy_version != context.required_policy_version:
         return verdict(Decision.RECHECK_REQUIRED, "policy version changed", ("policy_version",))
-    if stage_evidence.update(valid=True) or not context.action or context.action == UNKNOWN or context.action not in passport.scope:  # exact scope only; no wildcard
+    if mark("valid") or not context.action or context.action == UNKNOWN or context.action not in passport.scope:  # exact scope only; no wildcard
         return verdict(Decision.PROTECTIVE_STOP, f"unauthorized: scope does not cover action {context.action!r}")
     leaving = context.boundary in (Boundary.LEAVING_RESPECTED, Boundary.LEAVING_READ_BACK, Boundary.DESTINATION) or (context.boundary is Boundary.FRONT_DOOR and context.destination not in (None, "", UNKNOWN))  # concrete front-door destination must be authorized
     if leaving:
@@ -344,7 +344,7 @@ def check_passport(
     if context.recovery and "recovery" not in passport.scope:
         return verdict(Decision.PROTECTIVE_STOP, "recovery action without recovery scope")
 
-    if stage_evidence.update(scope=True) or prior_binding is not None:
+    if mark("scope") or prior_binding is not None:
         if prior_binding.passport_id != passport.passport_id or prior_binding.boundary_id != context.boundary_id:
             return verdict(Decision.RECHECK_REQUIRED, "binding belongs to another passport/boundary")
         if prior_binding.verified_at.tzinfo is None or prior_binding.verified_at > moment or (max_binding_age is not None and moment - prior_binding.verified_at > max_binding_age):
