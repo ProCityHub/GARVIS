@@ -10,9 +10,6 @@
 [![Tests](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml/badge.svg)](https://github.com/ProCityHub/GARVIS/actions/workflows/tests.yml)
 
 
-## Organization front door
-
-Start at [docs/organization/README.md](docs/organization/README.md) for respected divisions, FD01-FD11 front-door checks, shared identity interface version 1, and the [program and division directory](docs/organization/PROGRAM_DIRECTORY.md).
 [![Python](https://img.shields.io/badge/python-%3E%3D3.10-blue)](pyproject.toml)
 [![License](https://img.shields.io/github/license/ProCityHub/GARVIS)](LICENSE)
 [![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
@@ -65,7 +62,7 @@ define, calculate, observe, then name.
 - **Retracted:** scalar `C = (O×A×B)×φ` (R-003) must not be used.
 - **Status:** Lattice Law is a hypothesis under investigation.
   φ/666 identities are verified arithmetic; they do not by themselves
-  establish AGI, consciousness, or new physics.
+establish AGI, consciousness, or new physics.
 
 No gates on existence or naming; an honest ledger beside propagation.
 Describe what propagated, carrying what, and where it stopped.
@@ -115,3 +112,7 @@ authority and sole merge authority; AI output is a proposal, not an approval.
 - Cognitive map: [docs/COGNITIVE_MAP.md](docs/COGNITIVE_MAP.md)
 - Benchmarks: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 - Prime index: [docs/PRIME_INDEX.md](docs/PRIME_INDEX.md)
+
+## Organization front door
+
+Start at [docs/organization/README.md](docs/organization/README.md) for divisions, FD01-FD11 entry-boundary checks, shared organization interface version 1, and the [program and division directory](docs/organization/PROGRAM_DIRECTORY.md).
