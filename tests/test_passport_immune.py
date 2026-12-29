@@ -355,3 +355,34 @@ def test_binding_for_other_passport_rechecks():
 def test_destination_substring_does_not_authorize():
     ctx = door(boundary=Boundary.LEAVING_RESPECTED, destination="org:destination")
     assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+# --- Rebase-prep contrary tests (T1/B1 now, T3 later) ---
+
+def test_scope_and_destination_are_exact_not_case_or_slash_insensitive():
+    assert check(passport(scope=("Propagate",))).decision is Decision.PROTECTIVE_STOP
+    assert check(ctx=door(destination=DEST + "/")).decision is Decision.PROTECTIVE_STOP
+    assert check(ctx=door(destination=DEST.upper())).decision is Decision.PROTECTIVE_STOP
+
+
+def test_empty_scope_and_lowercase_shared_status_do_not_authorize():
+    assert check(passport(scope=())).decision is Decision.PROTECTIVE_STOP
+    verdict = check(passport(shared_status="verified"))
+    assert verdict.decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_validity_edges_issued_now_passes_expires_now_stops():
+    assert check(passport(issued_at=NOW)).decision is Decision.ALLOW_CHECKED
+    assert check(passport(expires_at=NOW)).decision is Decision.PROTECTIVE_STOP
+
+
+def test_binding_reuse_does_not_carry_to_unauthorized_destination():
+    first = check()
+    assert first.binding is not None
+    verdict = check(ctx=door(destination="org:other"), prior_binding=first.binding)
+    assert verdict.decision is Decision.PROTECTIVE_STOP
+
+
+def test_inside_respected_destructive_action_still_stops_without_scope():
+    ctx = door(boundary=Boundary.INSIDE_RESPECTED, action="delete")
+    assert check(ctx=ctx).decision is Decision.PROTECTIVE_STOP
