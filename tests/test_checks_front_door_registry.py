@@ -127,7 +127,7 @@ def test_seven_tests_targets_point_to_tests_workflow():
 
 def test_registry_hardening_no_promotion():
     registry = load_registry()
-    assert registry["schema"] == "checks-front-door-registry/1"
+    assert registry["schema"] == "garvis.checks.front-door-registry.v1"
     assert registry["blueprint"] == "PCH-ORG-009"
     checks = registry["checks"]
     assert len({c["id"] for c in checks}) == len(checks) == 13
@@ -138,7 +138,7 @@ def test_registry_hardening_no_promotion():
     assert set(mapping) == set(required)
     assert len(set(mapping.values())) == 8
     assert registry["passport_evidence_state"].startswith("UNKNOWN")
-    assert registry["proposals_only"]
+    assert registry["proposals"]
     for check in checks:
         assert isinstance(check["required"], bool), check["id"]
 
