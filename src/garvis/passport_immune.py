@@ -158,6 +158,12 @@ def from_front_door_passport(shared: Any, grant: Mapping[str, Any]) -> Passport:
     object_kind, evidence_refs, and content_sha256 come from A; authority,
     scope, validity, destination, and policy come from the grant.
     """
+    try:
+        from garvis.front_door import FrontDoorPassport as _SharedPassport
+    except ImportError:
+        _SharedPassport = None  # Job A not merged yet; duck-typed until A -> B
+    if _SharedPassport is not None and not isinstance(shared, _SharedPassport):
+        raise TypeError("shared passport must be Job A FrontDoorPassport")
     data = dict(grant)
     data.update(
         passport_id=shared.passport_id,
