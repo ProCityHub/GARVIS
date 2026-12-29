@@ -110,3 +110,26 @@ Decision addendum: `unresolved_unknown` = identity/destination/boundary/trust/re
 - Stages, recorded in every measurement: identified → recognized →
   valid → bound → scope → authorized. Unknown is not trusted; valid is
   not unrestricted; identified is not authorized.
+
+## Integration preparation (A → B, merge held)
+
+Live at preparation: A PR #272 open (16 commits, head ad5c7cc), A PR #271
+draft (3 commits, head d671721, 12/15 checks OK), B PR #275 draft based on
+main cc6554b. Rebase plan when A merges: (1) fetch merged main, rebase
+`feat/passport-immune-front-door-20261228` onto it — B files are disjoint
+from A files (`src/garvis/front_door.py`, `tests/garvis/test_front_door.py`,
+`docs/organization/*`), so conflicts are not expected; any conflict in B's
+3 files is resolved in B, never by editing A files. (2) Run
+`test_shared_front_door_contract_when_job_a_present` unskipped — it already
+constructs the real `FrontDoorPassport` with `ObjectKind`/`PassportStatus`
+enums, int version, and hex64 digest, and asserts the adapter rejects
+non-shared objects. (3) Re-run full B test file; fix only in-scope trips.
+(4) Update PR #275 receipt, P00 final audit, leave draft only when required
+checks pass and Adrien approves merge.
+
+Design unknowns (recorded in `INTEGRATION_UNKNOWNS`, not invented): trusted
+issuer source/rotation; binding issuance authority and signing/key custody;
+revocation feed/freshness; binding persistence/cross-process reuse; grant
+storage (shared fields vs separate signed record); destination registry
+source. Until decided, callers supply trusted issuers and verified
+reference sets, and bindings are in-memory only.
