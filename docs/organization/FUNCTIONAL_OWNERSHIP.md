@@ -26,3 +26,5 @@ Invariant evidence: boundary PR diff/read-back; inside no-gate contract text/aud
 
 Evidence types: documented route, executable test, UNKNOWN. No executable propagation test claimed; measurement executable check conclusion when returned, propagation UNKNOWN. Handoffs pending, acceptance not demonstrated, threads unresolved, root stale pending.
 Dated correction 2026-12-28: root/thread status above superseded by exact-head PR/audit receipt; current status UNKNOWN until re-verified, no stale pending claim.
+Current superseding status: base reconciled, threads 6/6 resolved, root link present; checks/handoffs/acceptance UNKNOWN pending exact receipt.
+
