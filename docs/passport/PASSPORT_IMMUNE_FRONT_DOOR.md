@@ -89,3 +89,5 @@ or policy changes.
   `Boundary` state (omission = `unresolved_unknown`, never inferred);
   every verdict carries a measurement record (observed / tripped /
   boundary_permits / propagation_preserved).
+
+Decision addendum: `unresolved_unknown` = identity/destination/boundary/trust/references not yet resolved (UNKNOWN preserved, not authorized, distinct from a protective stop); passport definition includes authorized destinations. Absent caller trust is unresolved; positively untrusted issuer is a protective stop.
