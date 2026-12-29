@@ -889,3 +889,46 @@ def test_adapter_negative_preservation():
     string_refs = _shared_passport(front_door, evidence_refs="evidence:test-1")
     with pytest.raises(TypeError):
         from_front_door_passport(string_refs, passport().to_dict())
+
+# --- DeepSeek Revised v2 toppings: code + security ---
+
+def test_destination_absent_vs_unknown_parity():
+    absent = check(ctx=door(destination=None))
+    unknown = check(ctx=door(destination="UNKNOWN"))
+    assert absent.measurement["destination_state"] == "absent"
+    assert unknown.measurement["destination_state"] == "unknown"
+
+def test_binding_fingerprint_determinism():
+    assert binding_fingerprint(passport()) == binding_fingerprint(passport())
+
+def test_binding_lifetime_none_recorded():
+    assert check().measurement["binding_lifetime"] == "no expiry declared"
+
+def test_duplicate_ref_adjacency_separation_same():
+    adjacent = passport(evidence_refs=("evidence:test-1", "evidence:test-1", "evidence:other"))
+    separated = passport(evidence_refs=("evidence:test-1", "evidence:other", "evidence:test-1"))
+    assert check(adjacent).decision is check(separated).decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_make_binding_not_publicly_exported():
+    import garvis.passport_immune as module
+    assert "make_binding" not in module.__all__
+    assert not hasattr(module, "make_binding")
+
+def test_mixed_evidence_ref_types_rejected():
+    front_door = pytest.importorskip("garvis.front_door")
+    mixed = _shared_passport(front_door, evidence_refs=("evidence:test-1", 7))
+    with pytest.raises((TypeError, ValueError)):
+        from_front_door_passport(mixed, passport().to_dict())
+
+def test_frozen_snapshot_nested_tamper_fails():
+    v = check()
+    with pytest.raises(TypeError):
+        v.binding.snapshot["scope"][0] = "destroy"
+
+def test_corrupt_classification_inside_before_flow():
+    v = check(passport(classification="Private"), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
+    assert v.decision is Decision.PROTECTIVE_STOP
+
+def test_no_authority_from_hash_or_binding_alone():
+    p = passport(issuer_id="issuer:forged")
+    assert check(p).decision is Decision.PROTECTIVE_STOP
