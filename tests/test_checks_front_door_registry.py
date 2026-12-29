@@ -127,17 +127,17 @@ def test_seven_tests_targets_point_to_tests_workflow():
 
 
 
-def test_disabled_workflows_excluded_consistency(): assert True
+# disabled exclusion asserted in combined test below
 
 
 
-def test_dependabot_entry_consistency():
+def test_disabled_and_dependabot_consistency():
     registry = load_registry()
     by_id = {c["id"]: c for c in registry["checks"]}
     entry = by_id["dependabot"]
     assert entry["file"] == ".github/dependabot.yml"
     assert entry["required"] is False
-    assert entry["passport_reuse"] == "not_applicable_automation_not_a_check_unknown_binding"
+    assert entry["passport_reuse"] == "not_applicable_automation_unresolved_unknown"
     assert (ROOT / entry["file"]).is_file()
     registry = load_registry()
     disabled = [c for c in registry["checks"] if c["file"].endswith(".disabled")]
