@@ -204,3 +204,6 @@ Any change to any entry in the complete binding snapshot (`BINDING_FIELDS`) requ
 ## Rebase preparation — main moved (2026-12-28)
 
 Live check: B base `cc6554b`; current main `59fe549` (merge PR #249, actions/checkout 4→7). Main is 5 commits / 11 files ahead of B base: 10 `.github/workflows/*.yml` checkout bumps plus `docs/audit-exceptions/PR249.md`. None overlaps B's 3 files (`src/garvis/passport_immune.py`, `tests/test_passport_immune.py`, this spec), so rebasing onto current main is expected conflict-free. Do not use GitHub "Update branch" merge commit; rebase at integration after Job A merges (A→B order), then run the shared-contract test unskipped, full B tests, and completed CI on the exact rebased head. T1 caller allowlist + B1 in-memory remain current; T3 Job A registry remains later target, not implemented.
+
+
+Job A snapshot freshness (P00 ADJUST, 2026-12-28): earlier #272 references in this spec (`ad5c7cc`, `bd7bdbc`) are historical audit snapshots, not current state. Latest live check 2026-12-28: PR #272 open, 29 commits, head `1761c4f`; PR #271 draft, 3 commits, head `d671721`. Re-verify live at integration; do not treat any snapshot here as current after that date.
