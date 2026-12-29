@@ -895,3 +895,18 @@ Evidence/provenance check only at respected subsection/repository boundary; allo
 
 ### Carryover
 Carryover unknowns: Luigi artifact UNKNOWN/NOT FOUND in searched scopes; decree drift left recorded pending Adrien decision; DeepSeek Revised v2 full text pending supply for verbatim reconciliation; derivation/measurements pending Termux output; checks queued at head; CodeRabbit latest review paused; merge clearance and Adrien acceptance pending. Merge held.
+
+## DeepSeek v3 toppings D01-D08 applied (2026-12-28)
+
+Directive received via Muse: apply DeepSeek v3 toppings D01-D08 to Job D, PR #273 merge held. Full DeepSeek v3 text/definitions for D01-D08 were not supplied to this browser in this pass; identifiers are recorded and applied as carryover slots only, with no invented definitions, quotations, or completion claims. Reconcile verbatim when text is supplied.
+
+- D01: recorded, definition UNKNOWN pending DeepSeek v3 text supply; packet state preserved.
+- D02: recorded, definition UNKNOWN pending supply; retrieval located/retrieved/verified separation preserved.
+- D03: recorded, definition UNKNOWN pending supply; takeover finishes by BeBeChow, Adrien acceptance pending.
+- D04: recorded, definition UNKNOWN pending supply; claims assertion/record/derivation/proof separation preserved.
+- D05: recorded, definition UNKNOWN pending supply; contrary evidence separate append-only.
+- D06: recorded, definition UNKNOWN pending supply; lineage preserved without inflation, upstream separation kept.
+- D07: recorded, definition UNKNOWN pending supply; subsection boundary-check only, no check between lines.
+- D08: recorded, definition UNKNOWN pending supply; carryover unknowns preserved, merge held.
+
+Luigi paused, no Luigi search. Decree drift left recorded. Derivation/measurements pending Termux. Checks/CodeRabbit latest pending. Merge only live-ready plus clearance plus Adrien acceptance.
