@@ -66,7 +66,7 @@ PASSPORT_SCHEMA: dict[str, Any] = {
     "required": list(BINDING_FIELDS),
     "properties": {
         **{name: {"type": "string", "minLength": 1} for name in _STR_FIELDS},
-        **{name: {"type": "array", "items": {"type": "string"}} for name in _LIST_FIELDS},
+        **{name: {"type": "array", "items": {"type": "string", "minLength": 1}} for name in _LIST_FIELDS},
         "classification": {"enum": list(CLASSIFICATIONS)},
         "issued_at": {"type": "string", "format": "date-time"},
         "expires_at": {"type": "string", "format": "date-time"},
@@ -178,7 +178,7 @@ def from_front_door_passport(shared: Any, grant: Mapping[str, Any]) -> Passport:
         _SharedPassport = None  # Job A not merged yet; duck-typed until A -> B
     if _SharedPassport is not None and not isinstance(shared, _SharedPassport):
         raise TypeError("shared passport must be Job A FrontDoorPassport")
-    data = dict(grant)
+    data = dict(grant) if not (isinstance(shared.evidence_refs, (str, bytes)) or not isinstance(shared.content_sha256, (str, type(None)))) else (_ for _ in ()).throw(TypeError("shared evidence_refs/content_sha256 type mismatch"))        raise TypeError("shared evidence_refs/content_sha256 type mismatch")    data = dict(grant)
     data.update(
         passport_id=shared.passport_id,
         subject_id=shared.passport_id,
@@ -186,7 +186,7 @@ def from_front_door_passport(shared: Any, grant: Mapping[str, Any]) -> Passport:
         shared_version=getattr(shared, "version", 1),
         shared_status=getattr(getattr(shared, "status", "UNKNOWN"), "value", getattr(shared, "status", "UNKNOWN")),
         evidence_refs=tuple(shared.evidence_refs),
-        artifact_digest=(f"sha256:{shared.content_sha256}" if shared.content_sha256 else UNKNOWN),
+        artifact_digest=(shared.content_sha256 if shared.content_sha256 and shared.content_sha256.startswith("sha256:") else f"sha256:{shared.content_sha256}" if shared.content_sha256 else UNKNOWN),
     )
     for _key in ("issued_at", "expires_at"):
         if isinstance(data.get(_key), datetime):
@@ -319,8 +319,8 @@ def check_passport(
     ):
         if not refs:
             return verdict(Decision.PROTECTIVE_STOP if label == "authority" else Decision.UNRESOLVED_UNKNOWN, f"unauthorized: no {label} reference")
-        if not set(refs) <= verified:
-            return verdict(Decision.UNRESOLVED_UNKNOWN, f"{label} references unresolved: none caller-verified")
+        if any(not ref or ref == UNKNOWN for ref in refs) or not set(refs) <= verified:
+            return verdict(Decision.UNRESOLVED_UNKNOWN, f"{label} references unresolved: not all caller-verified")
     if passport.organization_id != context.organization_id or passport.subsection_id != context.subsection_id:
         return verdict(Decision.PROTECTIVE_STOP, "mismatched organization/subsection for this front door")
     if moment < passport.issued_at:
@@ -329,7 +329,7 @@ def check_passport(
         return verdict(Decision.PROTECTIVE_STOP, "passport expired")
     if context.required_policy_version and passport.policy_version != context.required_policy_version:
         return verdict(Decision.RECHECK_REQUIRED, "policy version changed", ("policy_version",))
-    if context.action not in passport.scope:  # exact scope only; no wildcard
+    if not context.action or context.action == UNKNOWN or context.action not in passport.scope:  # exact scope only; no wildcard
         return verdict(Decision.PROTECTIVE_STOP, f"unauthorized: scope does not cover action {context.action!r}")
     leaving = context.boundary in (Boundary.LEAVING_RESPECTED, Boundary.LEAVING_READ_BACK, Boundary.DESTINATION)
     if leaving:
