@@ -622,3 +622,13 @@ gaps/handoff pending Termux output. Merge held.
 Drive ledger/seed addresses/IDs cross-checked consistent with
 metadata/content records above; contrary/supporting separate.
 Termux contradictions pending. Merge held.
+
+
+## Luigi content-search criteria (2026-12-28)
+
+Scopes phone/GitHub/Drive, contrary/supporting separate. Terms:
+Luigi, LUIGI-TASK-001, P00-LUIGI-001, Rocky handoff, BeBeChow.
+Record query/scope/date/count, exact path/ID/hash, author/date,
+context lines; filename hit != content hit != handoff acceptance.
+Exclude password/secret contents. Negative = scope-limited.
+Termux contradictions pending. Merge held.
