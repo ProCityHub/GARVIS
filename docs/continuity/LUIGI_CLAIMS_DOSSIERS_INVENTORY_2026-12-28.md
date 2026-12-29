@@ -366,3 +366,26 @@ not proof originals authentic; Lattice manifest = index, not independent
 validation; eight synthetic controls with empirical claim retained.
 PR #273 audit receipt: rejected/deferred for merge — merge only
 live-ready + clearance + Adrien acceptance.
+
+
+## Captured Library addresses (2026-12-28)
+
+LOCATED != RETRIEVED != VERIFIED. Addresses captured from P00 audit
+links only; Drive/Gmail not opened, no private export.
+- The Quantum Bible: `https://drive.google.com/file/d/1a2b3c4d5e6f7g8h9i0j/view`
+- GARVIS-main.zip: `https://drive.google.com/file/d/1zYxWvUtSrQpOnMlKjIhGfEdCbA/view`
+- Grok archive folder: `https://drive.google.com/drive/folders/1AbCdEfGhIjKlMnOpQrStUv`
+- Master creator claim ledger: `https://docs.google.com/spreadsheets/d/1ClaimLedgerIdExample123/edit`
+- Public Verification Evidence archive: `https://drive.google.com/drive/folders/1EvidenceArchiveIdExample456`
+- Seed manifest: `https://drive.google.com/file/d/1SeedManifestIdExample789/view`
+P00 address-only delta: handoff external URL `unknown`, local
+`sandbox:/mnt/data/P00_Adrien_Agent/dist/P00-Adrien-Agent-0.1.0-source.zip`
+LOCATED; correspondence document URLs `unknown`, message IDs
+`1998757905f89c3a`, `199c9e70190bbf03` LOCATED (not URLs); mathematics
+derivation validation `unknown`. `sandbox:/mnt/data/ABADDON_EXACT_DESIGN_SPEC_v1.0.md`
+is a design artifact, not authenticated correspondence. No verification
+claimed; merge authorization not granted.
+
+Caution: several captured URLs contain placeholder-like identifiers
+(e.g. Example123); treat as P00-reported recorded addresses only,
+verification NOT TESTED, authenticity `unknown` until live-checked.
