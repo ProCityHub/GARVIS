@@ -6,6 +6,11 @@ Definitions respected section identity/purpose/index/ownership/boundaries/depend
 FD01 record retrieved; FD02 exact identity; FD03 purpose source/UNKNOWN; FD04 index verified; FD05 owner evidence; FD06 boundaries observable; FD07 dependencies source/UNKNOWN; FD08 usable entry; FD09 opaque non-gating/absent; FD10 recovery/UNKNOWN; FD11 expected vs observed mismatch preserved.
 Version fields identity/version/relationship/ownership/dependencies/receipts; unknown UNKNOWN; non-breaking additions, breaking new version; receipt identity/date/expected-observed head/files/checks/deviation/rejected/deferred/next append-only.
 Acceptance source-backed responsibilities unambiguous ownership UNKNOWN source preservation audit required checks conversations dependency Adrien.
+
+
+## Fresh P00 audit (2026-12-28, from 58030ae)
+
+Carryover v3 toppings retained. Remaining gaps closed fail-closed: empty evidence never passes (a `no_evidence_reason` explains UNKNOWN, it does not attest) and is contradictory beside evidence; evidence head must equal record head and evidence date must not postdate issue; `expires_at` must follow `issued_at`; sequence must be the exact next value with a contiguous genesis chain, one issuer/identity, legal transitions, and exact-duplicate-only ties; `unknown -> attested` requires prior evidence plus new evidence; a string `trusted_issuers` is authority-UNKNOWN, never substring trust; receipt evidence must be non-empty typed provenance, `complete` cannot carry open items, and expected/observed mismatch is UNKNOWN. Merge held for Adrien final.
 Traceability boundary diff/read-back inside no-gate entry/exit FD system raw-check propagation separate/UNKNOWN contract FD/audit.
 2026-12-28 root corrected 1c08b83. Merge not cleared.
 
