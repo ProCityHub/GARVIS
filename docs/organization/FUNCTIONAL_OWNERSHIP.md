@@ -23,3 +23,5 @@ Boundary is entry/exit crossing; inside is established section where allowed pro
 Cross-repository dependencies UNKNOWN unless evidence supplied. Rejected: internal gates, passport logic, global authority. Deferred: other-repository functions until inspected with authority.
 
 Invariant evidence: boundary PR diff/read-back; inside no-gate contract text/audit; entry/exit FD record; measurement failure raw check conclusion; propagation failure separate evidence or UNKNOWN; contract FD/audit. Handoff must reference INTERFACE_V1 and carry identity/version/relationship/ownership/dependencies/receipt fields, PENDING HANDOFF not complete. Root formatting pending, threads unresolved.
+
+Evidence types: documented route, executable test, UNKNOWN. No executable propagation test claimed; measurement executable check conclusion when returned, propagation UNKNOWN. Handoffs pending, acceptance not demonstrated, threads unresolved, root stale pending.
