@@ -393,7 +393,7 @@ def test_inside_respected_destructive_action_still_stops_without_scope():
 def test_whitespace_is_not_normalized_away():
     assert check(passport(scope=(" propagate",))).decision is Decision.PROTECTIVE_STOP
     assert check(ctx=door(destination=" " + DEST)).decision is Decision.PROTECTIVE_STOP
-    assert check(passport(issuer_id=ISSUER + " ")).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(issuer_id="issuer:test-fixture ")).decision is Decision.PROTECTIVE_STOP
 
 
 def test_reference_case_mismatch_is_unverified():
@@ -664,3 +664,32 @@ def test_classification_case_bypass_stops():
 def test_unknown_contract_version_unresolved():
     p = passport(contract_version="passport-immune/999")
     assert check(p).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+# --- Fix batch regression items 1-4 (deeper code read) ---
+
+def test_empty_reference_not_caller_verifiable():
+    p = passport(evidence_refs=("",))
+    v = check(p, verified_evidence_refs=frozenset({""}))
+    assert v.decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_unknown_reference_not_caller_verifiable():
+    p = passport(authority_refs=("UNKNOWN",))
+    v = check(p, verified_authority_refs=frozenset({"UNKNOWN"}))
+    assert v.decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_empty_action_scope_stops():
+    p = passport(scope=("",))
+    assert check(p, ctx=door(action="")).decision is Decision.PROTECTIVE_STOP
+
+def test_schema_list_items_require_nonempty():
+    from garvis.passport_immune import PASSPORT_SCHEMA
+    assert PASSPORT_SCHEMA["properties"]["evidence_refs"]["items"]["minLength"] == 1
+
+def test_adapter_rejects_string_evidence_refs():
+    from types import SimpleNamespace
+    import pytest
+    from garvis.passport_immune import from_front_door_passport
+    shared = SimpleNamespace(evidence_refs="evidence:test-1", content_sha256="a" * 64)
+    with pytest.raises(TypeError):
+        from_front_door_passport(shared, {})
