@@ -573,3 +573,11 @@ GARVIS_CONTRADICTIONS.json, GARVIS_EVIDENCE_GAPS.json,
 GARVIS_HANDOFF.json, evidence dossiers/claim registry.
 No Luigi filename in visible output. Password file path seen;
 contents not accessed/recorded. Supporting/contrary separate.
+
+
+## Corpus correction (Adrien, 2026-12-28)
+
+Phone corpus is Adrien D Thomas material (user-reported assertion
+preserved); Steve Rudd PDF is one third-party file inside collection,
+not whole corpus. Assertion and record separate. Retrieve phone
+contradictions/gaps/handoff when Termux output arrives.
