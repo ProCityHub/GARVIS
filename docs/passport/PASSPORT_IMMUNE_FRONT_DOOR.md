@@ -212,3 +212,8 @@ Job A snapshot freshness (P00 ADJUST, 2026-12-28): earlier #272 references in th
 Duplicate-entry semantics (P00 ADJUST): duplicate scope or authorized-destination entries are accepted as redundant values; they grant no additional authority. Exact matching still applies — no trimming, case-folding, or slash normalization.
 
 Job A reconciliation (2026-12-28): earlier observation #272 open, 32 commits, head `76125f8`; later live observation #272 open, 34 commits, head `b89f6b3`. Both preserved; the later state supersedes as snapshot only — re-verify live at integration. CI accounting: PR page showed 2 queued / 8 expected checks at head `89f9b67`; P00 retrieved 4 queued workflow runs. Queued/expected is not completed CI.
+
+
+Empty-reference contract (P00 round 3 ADJUST): empty or missing evidence/provenance references remain `UNRESOLVED_UNKNOWN` — never interpreted as verified, and not silently converted to a protective stop. Confirm the reference contract with Job A at integration.
+
+Job A reconciliation update (2026-12-28): #272 open, 35 commits, head `7461787` (merge main into A branch), superseding `76125f8`/32 and `b89f6b3`/34 snapshots. Re-verify live at integration.
