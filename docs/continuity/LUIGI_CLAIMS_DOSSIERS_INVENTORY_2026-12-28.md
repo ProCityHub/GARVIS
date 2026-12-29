@@ -201,3 +201,58 @@ not exhaustive until the probes above are completed.
 - Added probes: Luigi filenames/branches/commit history; Riemann original
   equation and intermediate calculations; inspect both 666 archives and
   enumerate actual records; dossier singular/plural and directory names.
+
+
+## Next-probe results (2026-12-28, second pass)
+
+Corrections to first pass (contrary evidence preserved): issue #96 opened
+2026-08-15 (not 2026-07-25), labels documentation/help wanted/question,
+assignee ProCityHub, status In progress, 10 comments. Its body gives no
+preprint address; GitHub search `preprint`: 0 code/0 issues/0 PRs/
+0 commits/0 discussions. Preprint address/SHA: `unknown`.
+
+- Prime Mirror PRs `independently-verified`: #228 "docs(ip): add IP
+  provenance register and non-waiver notice" (merged 2026-12-24); #77
+  "docs: publish GARVIS Prime Index" (merged 2026-08-26); plus this
+  inventory PR #273. Prime Mirror issue: #96 itself. PR merge SHAs:
+  `unknown` (not captured this pass).
+- Decree hash captured verbatim `independently-verified`:
+  `565127a189cce65045246e04cd305962e5ba9af25087ca0449f858cabf89f407  docs/PROCITYHUB_TRUMPET_DECREE.md`
+  in `docs/PROCITYHUB_TRUMPET_DECREE.sha256`, commit `cf41a71`.
+  Recomputation NOT performed (no terminal in browser; content not
+  exported to an online hash tool): verification status `unknown`,
+  per P00 audit acceptable only with that status explicit.
+- 666: GitHub code search `666` = 38 files, 13 PRs (includes numeric
+  constants; not all are claim records). Archive filename search
+  `GENESIS-X-ADDITIVE-019M`: 0 in repo code. Historical paths
+  `P00-reported` (content not inspected):
+  `/data/data/com.termux/files/home/genesis_x_research/GENESIS-X-ADDITIVE-019M-PLUS6-20261217T043827498430Z.zip`
+  and parent in `.../genesis_x_release/`; Termux SHA-256 `c4c4f6d8...`
+  (full value `unknown`). Current location/access: `unknown`;
+  inaccessible without private export, so archive records NOT inspected.
+- Riemann: code 0, issues 0 `not-found`. Repository record now
+  live-verified: `docs/genesis-x-millennium-challenge.md` at commit
+  `7940641a3cfc06c17cd48952c870063de6e1b310` on branch
+  `research/genesis-x-millennium-challenge` (`P00-reported` branch name;
+  file/commit `independently-verified`). It is a research specification:
+  exact derivation of equivalence with the Riemann Hypothesis requested,
+  counterexample required to falsify, and it states no claimed Millennium
+  solution. That limiting statement is preserved: derivation of the
+  hypothesis itself and proof status remain `unknown`; no proof claimed.
+  Historical P00-reported: Riemann work in email sent to Terence Tao;
+  exact address/SHA `unknown`, Gmail not accessed.
+- Luigi: still 0 across GitHub search; handoff address `unknown`.
+  P00 audit recovered no Luigi address.
+- Manuscript historical paths `P00-reported`, content not inspected,
+  current existence `unknown`: `/storage/emulated/0/Download/ProCityHub_Manuscript_Living_Edition.pdf`,
+  `.../ProCityHub_Manuscript_HumanReadable.pdf`,
+  `.../The_ProCityHub_Story_v0.1.md`; also `docs/PCH-IP-001_INVENTION_PROVENANCE_RECORD.md`
+  `P00-reported` (not live-checked this pass). Legal effect `unknown`.
+- Email chain: GitHub code search `"email chain"` = 0 `not-found`.
+  Historical IDs `P00-reported` only: Gmail ID `198d7d1f26b8cf30`,
+  Thread ID `198d7d1f26b8cf30`, Message-ID
+  `CADN1U0E3pJc1Rz0H6qD0s5zFyH...@mail.gmail.com` (truncated, full value
+  `unknown`). Gmail NOT accessed; content `unknown`.
+- P00 second audit: same audit chat `6b330d9b-53e4-83e8-9b90-0e1bd6137c30`;
+  historical addresses above are `P00-reported`, not independently
+  verified, and do not establish current existence.
