@@ -339,3 +339,43 @@ report-only until Adrien fills threshold + decision.
   only. Sensor pass + required fail is a separate false-negative count.
   PSP-011/build-docs row is historical ablation evidence, not a promotion
   candidate. No threshold or sample count invented.
+
+## P00 improvement: placement matrix (classifications, not gates)
+
+Existence ≠ execution ≠ verification: a workflow file existing does not prove
+it ran; a run completing does not prove its result was verified; a verified
+result does not prove passport reuse. Each row states all three separately.
+This matrix classifies; it adds no gate, registry, or setting.
+
+| # | Entry | Classification | Placement | Exists | Executes | Verified | Passport |
+|---|---|---|---|---|---|---|---|
+| 1 | tests (7 jobs) | required front-door checks | entering main | yes | on PR | required status | UNKNOWN x7 bindings |
+| 2 | guard | required front-door check | entering main | yes | on PR | required status | UNKNOWN |
+| 3 | core-quality-observe | report-only sensors | front door, non-gating | yes | on PR | informational only | UNKNOWN evidence |
+| 4 | independent-authority | advisory pilot | authority boundary, non-gating | yes | on PR | advisory only | UNKNOWN |
+| 5 | ci-fix-bot | repair-evidence automation | after front door | yes | on workflow_run | downstream disconnected | n/a UNKNOWN |
+| 6 | docs | leaving-boundary publication | leaving repository | yes | manual dispatch | build-docs required separately | UNKNOWN |
+| 7 | genesis-endurance | experiment evidence | experiment boundary | yes | scheduled/manual | artifact evidence | UNKNOWN evidence |
+| 8 | heartbeat-propagation | experiment evidence | subsection boundary | yes | path-filtered PR | artifact evidence | UNKNOWN evidence |
+| 9 | issues | intake automation | issue front door | yes | issue events | not a code check | n/a UNKNOWN |
+| 10 | town-square | surface automation | subsection boundary | yes | surface events | not a merge check | n/a UNKNOWN |
+| 11 | publish.disabled | disabled leaving boundary | not active | file only | no | no | UNKNOWN disabled |
+| 12 | update-docs.disabled | disabled automation | not active | file only | no | no | UNKNOWN disabled |
+| 13 | dependabot | dependency-intake automation | intake front door | yes | scheduled | PRs verified by required checks | n/a UNKNOWN |
+
+### Read-back: proposed / actual / execution / report
+
+- Proposed: schema + leaving-boundary design in this document (proposal only).
+- Actual: no read-back mechanism exists in the repository today.
+- Execution: none; no workflow, gate, or setting added or run.
+- Report: any future execution must emit the evidence record; absence of a
+  record is unresolved_unknown, never match or mismatch.
+
+### Traceability #222 / #240
+
+| Item | Source | Classification here | Evidence state | Next decision owner |
+|---|---|---|---|---|
+| #222 ci-fix-bot | issue #222 + ci-fix-bot.yml | downstream repair delivery disconnected; read-only evidence automation | upstream listeners exist; notification/mutation unproven | Adrien: proof go, reconnect, evidence-only, or retire |
+| #240 PSP-009 lint | issue #240 + core-quality-observe | report-only sensor | baseline UNKNOWN | Adrien: window/threshold |
+| #240 PSP-010 typecheck | issue #240 + core-quality-observe | report-only sensor | baseline UNKNOWN | Adrien: window/threshold |
+| #240 PSP-011 build-docs | issue #240 history | historical ablation; build-docs required today | restored, zero-file diff | none; not a promotion candidate |
