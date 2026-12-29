@@ -267,3 +267,31 @@ execution evidence = CI run state queued unless stated.
 | publish.disabled | E file | E | P disabled | P | U pending | E inactive | U | N/A disabled | U absent | U | U | none, disabled |
 | update-docs.disabled | E file | E | P disabled | P | U pending | E inactive | U | N/A disabled | U absent | U | U | none, disabled |
 | dependabot | E | E | E intake | P | U pending | E intake | P | E schedule | N/A U | U | U | not evidenced |
+
+
+### Exact questions for A/Adrien (FD05/09/10/11 + mapping)
+
+FD05 owner: For each of the 13 entries (tests = 7 jobs separately), who is
+the identifiable owner and what is the ownership evidence reference?
+FD09 passport: For each entry, what is the source-owned opaque passport
+reference, or is absence explicitly stated? Who is the trusted issuer?
+FD10 recovery: For each entry, what is the recovery route when it fails,
+is disabled, or is disconnected, and what evidence proves the route?
+FD11 read-back: For each leaving/experiment entry, what expected identity/
+version/digest is compared against what observed retrieval, and where is
+the mismatch record preserved?
+Mapping: Which exact A division + FD refs apply per entry? Is candidate
+table confirmed, corrected, or rejected, entry by entry?
+Handoff: What inspectable evidence constitutes accepted handoff for
+Checks/CI, and has Adrien accepted it? Date/reference?
+
+### Execution verification plan
+
+1. Record head SHA; wait for all 14 checks to complete (no rerun to force).
+2. Capture per-job conclusion, run URL, logs/artifacts raw.
+3. Independent verification: compare conclusions vs registry expectations;
+   sensors report-only never gate; advisory never approval.
+4. Tripped check = measurement evidence; fix in-scope only, preserve raw.
+5. Update FD table execution column per entry; UNKNOWN where not run.
+6. P00 audit receipt; Adrien sole acceptance/merge authority; merge held.
+Raw CI at writing: head 140a7b3, 14 queued, no pass/failure.
