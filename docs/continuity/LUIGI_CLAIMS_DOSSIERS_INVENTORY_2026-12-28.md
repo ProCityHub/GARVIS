@@ -860,3 +860,8 @@ PREREGISTRATION.md main 63 lines commit d14fb37. No claim until evidence: pre-sp
 ## Agents guidance batch (2026-12-28)
 
 AGENTS.md main 16 lines commit d14fb37. Origin Adrien D Thomas/ProCityHub, governing/sole merge authority assertion. Canonical C, OAB two layers 2026-12-28, scalar R-003 retracted never use, RSI verified heartbeat only, heartbeat freeze predictions, Seedling 666. Propagation honest ledger, corrections carried never overwritten, copies not independent evidence. Branch+PR only, never merge/auto-merge in agent guidance. Merge held.
+
+
+## Core memory batch (2026-12-28)
+
+config/garvis_core_memory.json main 22 lines commit 418c634 PR #63. GARVIS Genesis X OAB Lattice, creator Adrien D Thomas ProCityHub assertion, 666 T36, OAB bridge 36/666, scalar C=(O x A x B) x phi present in this older core-memory record. Contrary: scalar R-003 retracted in later records; older scalar record preserved not current canonical. Canonical later C=O A^alpha B^beta. Identity/provenance marker not proof. Merge held.
