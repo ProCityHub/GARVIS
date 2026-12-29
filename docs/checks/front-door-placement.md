@@ -328,3 +328,8 @@ Head SHA: ____  Captured at: ____  Capturer: ____
 Step 3 compare, step 4 tripped=measurement evidence fix in-scope preserve
 raw, step 5 update FD execution column, step 6 P00 receipt + Adrien decision.
 A answers FD05/09/10/11/mapping/handoff: PENDING.
+
+
+## audited_main stale reconciliation (2026-12-28)
+
+Registry audited_main cc6554b is stale: main later reported 59fe549 (Job B). Workflow file set on main rechecked 2026-12-28: same 12 files (10 active, 2 disabled) plus Dependabot = 13 entries. File-set match is not content re-audit; per-file content diff since cc6554b UNKNOWN until individually evidenced. Do not promote audited_main without that evidence. Merge held.
