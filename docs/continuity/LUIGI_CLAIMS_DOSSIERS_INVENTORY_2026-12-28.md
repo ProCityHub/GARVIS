@@ -822,3 +822,7 @@ docs/COGNITIVE_MAP.md main 93 lines commit a7c8870 snapshot 2026-12-24 main cb76
 ## Research policy batch (2026-12-28)
 
 RESEARCH_POLICY.md main 79 lines commit 50fcf10. Classifications VERIFIED/HYPOTHESIS_UNDER_TEST/hypothesis only/NO_RESONANT_ESTIMATE; evidence separation records/identities/empirical/interpretive; math consistency and software PASS do not establish physical/empirical truth; benchmark leaves AGI beta hypothesis; heartbeat freeze predictions, contradictions retained; imagination/simulation not evidence; phi identity VERIFIED; Lattice Law HYPOTHESIS_UNDER_TEST hypothesis only, scalar retracted not canonical; analogy/metaphor/simulation/similarity not proof; capability is not authorization. Merge held.
+
+## Retractions batch (2026-12-28)
+
+RETRACTIONS.md main 84 lines commit 1144d3c, append-only permanent, PASS/FAIL software vs SUPPORTED/NOT_SUPPORTED preregistered empirical never mixed guard enforced. R-001 V16 gate cannot fail retracted, superseded job.status; R-002 hypercubeheartbeat public replication retracted repo deleted, PREREGISTRATION restored P-004, ibm_fez_history evidence; R-003 scalar Lattice retracted superseded exponent form guard fails reintroduction. GARVIS retractions none recorded in that ledger snapshot. Contrary preserved. Merge held.
