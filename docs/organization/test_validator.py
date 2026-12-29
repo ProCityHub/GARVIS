@@ -27,7 +27,7 @@ def test_resolve_tie_conflict():
  assert resolve_status([{'issuer_id':'a','sequence':2,'status':'revoked'},{'issuer_id':'a','sequence':2,'status':'attested'}])[0]=='unknown'
  assert resolve_status([{'issuer_id':'a','sequence':2,'status':'revoked'},{'issuer_id':'b','sequence':3,'status':'attested'}])[0]=='unknown'
 def test_receipt():
- r={'directive':'d','status':'open','result':'r','evidence':[],'deviation':'none','open_items':[],'next_action':'n','date':'2026-12-28','rejected':[],'deferred':[],'expected':{},'observed':{}}
+ r={'directive':'d','status':'open','result':'r','evidence':[],'deviation':'none','open_items':[],'next_action':'n','date':'2026-12-28','rejected':[],'deferred':[],'expected':{'head':'h','base':'b','status':'open'},'observed':{'head':'h','base':'b','status':'open'}}
  assert validate_receipt(r)==('pass',[])
  assert validate_receipt({k:v for k,v in r.items() if k!='date'})[0]=='unknown'
 def test_malformed_monotonic_verifier():
