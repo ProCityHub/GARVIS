@@ -795,3 +795,18 @@ def test_stages_unauthorized_destination_scope_false():
 def test_stages_unknown_contract_unmeasured():
     s = check(passport(contract_version="passport-immune/999")).measurement["stages"]
     assert not any(s.values())
+
+
+# --- Stage monotonicity contrary tests ---
+
+def test_stages_monotonic_on_pass_and_recheck():
+    first = check()
+    s = first.measurement["stages"]
+    assert s["scope"] and s["valid"] and s["recognized"] and s["identified"]
+    changed = check(passport(scope=("propagate", "read")), prior_binding=first.binding)
+    assert changed.decision is Decision.RECHECK_REQUIRED
+    assert changed.measurement["stages"]["authorized"] is False
+
+def test_stages_bound_false_on_stop():
+    s = check(passport(revoked=True)).measurement["stages"]
+    assert s["bound"] is False and s["authorized"] is False
