@@ -770,3 +770,29 @@ def test_stages_inside_flow_not_measured():
     assert v.decision is Decision.ALLOW_FLOW
     assert s["identified"] is False
     assert s["authorized"] is True
+
+# --- Contrary per-gate stage tests ---
+
+def test_stages_revoked_inside_all_unmeasured():
+    v = check(passport(revoked=True), ctx=door(boundary=Boundary.INSIDE_RESPECTED))
+    assert v.decision is Decision.PROTECTIVE_STOP
+    assert not any(v.measurement["stages"].values())
+
+def test_stages_expired_not_valid():
+    s = check(passport(expires_at=NOW - timedelta(minutes=1))).measurement["stages"]
+    assert s["identified"] and s["recognized"]
+    assert s["valid"] is False and s["authorized"] is False
+
+def test_stages_unverified_refs_not_valid():
+    s = check(verified_evidence_refs=frozenset()).measurement["stages"]
+    assert s["recognized"] is True
+    assert s["valid"] is False and s["scope"] is False
+
+def test_stages_unauthorized_destination_scope_false():
+    s = check(ctx=door(destination="org:other")).measurement["stages"]
+    assert s["valid"] is True
+    assert s["scope"] is False and s["authorized"] is False
+
+def test_stages_unknown_contract_unmeasured():
+    s = check(passport(contract_version="passport-immune/999")).measurement["stages"]
+    assert not any(s.values())
