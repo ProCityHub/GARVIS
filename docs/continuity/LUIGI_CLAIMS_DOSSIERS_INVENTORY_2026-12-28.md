@@ -865,3 +865,8 @@ AGENTS.md main 16 lines commit d14fb37. Origin Adrien D Thomas/ProCityHub, gover
 ## Core memory batch (2026-12-28)
 
 config/garvis_core_memory.json main 22 lines commit 418c634 PR #63. GARVIS Genesis X OAB Lattice, creator Adrien D Thomas ProCityHub assertion, 666 T36, OAB bridge 36/666, scalar C=(O x A x B) x phi present in this older core-memory record. Contrary: scalar R-003 retracted in later records; older scalar record preserved not current canonical. Canonical later C=O A^alpha B^beta. Identity/provenance marker not proof. Merge held.
+
+
+## Luigi handoff clarification (2026-12-28)
+
+Adrien clarification: Luigi handoff means handoff to agent — predecessor agent transfer packet: state, evidence, unknowns, next owner, acceptance. BeBeChow receives/finishes. No Luigi search. This inventory is the receiving transfer packet for Job D: state PR #273 open unmerged merge held; evidence supporting/contrary separate in sections above; unknowns Luigi artifact UNKNOWN/NOT FOUND in searched scopes, decree drift decision pending, DeepSeek filing content pending, derivation/measurements pending Termux, checks queued, merge clearance/Adrien acceptance pending; next owner BeBeChow finishing D, Adrien final acceptance. Handoff is not acceptance; acceptance requires Adrien. Merge held.
