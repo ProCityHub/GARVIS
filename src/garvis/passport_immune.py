@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
@@ -40,6 +41,11 @@ from typing import Any, Mapping
 UNKNOWN = "UNKNOWN"
 SCHEMA_VERSION = "passport-immune/1"
 CLASSIFICATIONS = ("public", "internal", "private")
+_DIGEST = re.compile(r"sha256:[0-9a-f]{64}")
+# Explicit shared-status policy: only VERIFIED/DEFINED may pass a front door;
+# every other Job A status (and NOT_SHARED/unrecognized) is unresolved,
+# except CONTRADICTED which protectively stops.
+SHARED_STATUS_PASS = frozenset({"VERIFIED", "DEFINED"})
 
 BINDING_FIELDS = (
     "passport_id", "shared_version", "shared_status", "subject_id", "subject_type", "organization_id",
@@ -146,6 +152,8 @@ class Passport:
         if type(data["shared_version"]) is not int or data["shared_version"] < 1:
             raise ValueError("shared_version must be a positive integer")
         values["shared_version"] = data["shared_version"]
+        if values["artifact_digest"] != UNKNOWN and not _DIGEST.fullmatch(values["artifact_digest"]):
+            raise ValueError("artifact_digest must be UNKNOWN or sha256:<64 lowercase hex>")
         for name in ("issued_at", "expires_at"):
             try:
                 parsed = datetime.fromisoformat(str(data[name]).replace("Z", "+00:00"))
@@ -263,7 +271,7 @@ def check_passport(
             "passport_id": passport.passport_id,
             "artifact_digest": passport.artifact_digest,
             "identity": {"subject_id": passport.subject_id, "issuer_id": passport.issuer_id, "passport_id": passport.passport_id, "shared_version": passport.shared_version, "contract_version": passport.contract_version, "binding_fingerprint": binding.fingerprint if binding else None},
-            "stages": {"identified": passport.subject_id not in ("", UNKNOWN) and passport.passport_id not in ("", UNKNOWN), "recognized": passport.issuer_id in trusted_issuers, "valid": not passport.revoked and not passport.contradictions and passport.shared_status not in ("UNKNOWN", "NOT_FOUND", "NOT_INSPECTED", "CONTRADICTED") and passport.issued_at <= moment < passport.expires_at, "bound": binding is not None, "scope": context.action in passport.scope, "authorized": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED)},
+            "stages": {"identified": passport.subject_id not in ("", UNKNOWN) and passport.passport_id not in ("", UNKNOWN), "recognized": passport.issuer_id in trusted_issuers, "valid": not passport.revoked and not passport.contradictions and passport.shared_status in SHARED_STATUS_PASS and passport.issued_at <= moment < passport.expires_at, "bound": binding is not None, "scope": context.action in passport.scope, "authorized": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED)},
         }
         return PassportVerdict(decision, (reason,), changed, binding, measurement)
 
@@ -286,8 +294,12 @@ def check_passport(
         return verdict(Decision.UNRESOLVED_UNKNOWN, "identity/issuer UNKNOWN: unresolved, not authorized")
     if passport.shared_status == "CONTRADICTED":
         return verdict(Decision.PROTECTIVE_STOP, "contradiction preserved: shared passport status CONTRADICTED")
-    if passport.shared_status in ("UNKNOWN", "NOT_FOUND", "NOT_INSPECTED"):
+    if passport.shared_status not in SHARED_STATUS_PASS:
         return verdict(Decision.UNRESOLVED_UNKNOWN, f"shared passport status {passport.shared_status}: unresolved, not authorized")
+    if passport.artifact_digest == UNKNOWN:
+        return verdict(Decision.UNRESOLVED_UNKNOWN, "artifact digest UNKNOWN: unresolved, not authorized")
+    if not _DIGEST.fullmatch(passport.artifact_digest):
+        return verdict(Decision.PROTECTIVE_STOP, "corrupt: artifact digest must be sha256:<64 lowercase hex>")
     if not trusted_issuers:
         return verdict(Decision.UNRESOLVED_UNKNOWN, "issuer trust unresolved: no caller-trusted issuers (hash alone is not authorization)")
     if passport.issuer_id not in trusted_issuers:
