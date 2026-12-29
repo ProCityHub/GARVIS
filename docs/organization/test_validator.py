@@ -30,3 +30,9 @@ def test_receipt():
  r={'directive':'d','status':'open','result':'r','evidence':[],'deviation':'none','open_items':[],'next_action':'n','date':'2026-12-28','rejected':[],'deferred':[]}
  assert validate_receipt(r)==('pass',[])
  assert validate_receipt({k:v for k,v in r.items() if k!='date'})[0]=='unknown'
+def test_malformed_monotonic_verifier():
+ assert resolve_status([{'issuer_id':'a','sequence':'2','status':[]}])[0]=='unknown'
+ assert validate({**BASE,'status':[]},**KW)[0]=='unknown'
+ assert 'sequence-monotonic' in validate(BASE,**{**KW,'prior_sequence':1})[1]
+ def boom(r):raise ValueError('x')
+ assert 'verifier-error' in validate(BASE,**{**KW,'signature_verifier':boom})[1]
