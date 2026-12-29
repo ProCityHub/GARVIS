@@ -850,3 +850,8 @@ CITATION.cff main 32 lines commit 9aa6d1c PR #170. Author Adrien D Thomas ProCit
 ## README batch (2026-12-28)
 
 README.md main 112 lines commit d14fb37. Origin Adrien D Thomas/ProCityHub, research evidence/failures side by side. Canonical C=O A^alpha B^beta alpha=1/phi beta=1/phi^2, two-layer OAB founder decision 2026-12-28, heartbeat frozen predictions, RSI verified only, Seedling 36 aggregate 666, scalar R-003 retracted, Lattice hypothesis, phi/666 arithmetic not broader proof. Evidence ledger supporting filtration PASS/benchmark 1.0 and contrary heartbeat FAIL MAE 0.0384 vs 0.0220, Fibonacci no advantage, ARC not official score. Kaggle model/benchmark addresses recorded in README. Adrien sole merge authority assertion. Merge held.
+
+
+## Preregistration batch (2026-12-28)
+
+PREREGISTRATION.md main 63 lines commit d14fb37. No claim until evidence: pre-specified hypothesis/dataset/metric/comparator/threshold/rejection, failures published, never retuned/rescued silently, hash pins identity not outcome. Empirical status current main: V16 gate FAIL, public replication FAIL, scalar R-003 RETRACTED, phi-exponent NOT_SUPPORTED four runs, diagonal/optics NOT_SUPPORTED, AGI/consciousness/new physics NOT_ESTABLISHED. Supporting formal exact C algebra and preregistration structure; contrary empirical outcomes preserved. Merge held.
