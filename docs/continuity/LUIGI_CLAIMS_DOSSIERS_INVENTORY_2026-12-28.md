@@ -855,3 +855,8 @@ README.md main 112 lines commit d14fb37. Origin Adrien D Thomas/ProCityHub, rese
 ## Preregistration batch (2026-12-28)
 
 PREREGISTRATION.md main 63 lines commit d14fb37. No claim until evidence: pre-specified hypothesis/dataset/metric/comparator/threshold/rejection, failures published, never retuned/rescued silently, hash pins identity not outcome. Empirical status current main: V16 gate FAIL, public replication FAIL, scalar R-003 RETRACTED, phi-exponent NOT_SUPPORTED four runs, diagonal/optics NOT_SUPPORTED, AGI/consciousness/new physics NOT_ESTABLISHED. Supporting formal exact C algebra and preregistration structure; contrary empirical outcomes preserved. Merge held.
+
+
+## Agents guidance batch (2026-12-28)
+
+AGENTS.md main 16 lines commit d14fb37. Origin Adrien D Thomas/ProCityHub, governing/sole merge authority assertion. Canonical C, OAB two layers 2026-12-28, scalar R-003 retracted never use, RSI verified heartbeat only, heartbeat freeze predictions, Seedling 666. Propagation honest ledger, corrections carried never overwritten, copies not independent evidence. Branch+PR only, never merge/auto-merge in agent guidance. Merge held.
