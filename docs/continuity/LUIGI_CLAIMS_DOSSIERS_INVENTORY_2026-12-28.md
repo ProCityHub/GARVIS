@@ -334,3 +334,35 @@ All `not-found` in main-indexed search; inventory branch not indexed.
 P00 fifth audit attempts (2) returned a spurious voting-systems refusal;
 audit result `unknown`, no new addresses recovered. Merge authorization
 remains NOT GRANTED.
+
+
+## Classification improvement (P00 neutral audit, 2026-12-28)
+
+New P00-only chat `6b3311dd-b718-83e8-9a10-23a151713800`
+"Audit classification rules": rules ACCEPT, address recovery PARTIAL.
+Spurious refusal in prior chat preserved as negative interaction record.
+
+Separate independent fields, never silently upgrading one another:
+- Claim status: PROPOSED / SUPPORTED / CONTRADICTED / RETRACTED /
+  UNRESOLVED.
+- Discovery status: NOT SEARCHED / SEARCHED-NOT FOUND / LOCATED /
+  RETRIEVED. Negative evidence append-only with query, scope, date.
+  NOT FOUND is restricted to searched location; NOT FOUND != nonexistent.
+- Verification status: NOT TESTED / PARTIALLY VERIFIED / VERIFIED /
+  FAILED. RETRIEVED != VERIFIED. Hash = content-integrity identifier,
+  not authorship proof (hash != authorship).
+
+Address recovery `P00-reported` (recorded addresses, not freshly
+live-verified; Drive/Gmail not opened): original manuscripts
+`https://drive.google.com/drive/folders/1wS0B1yL4f1l-QkHqFZx0L9rD4u5mI8tT`;
+Lattice Law manifest
+`https://docs.google.com/document/d/1ZLJWiUFJxKVqgMWhl0UnmkU7sUcwLFql/edit`;
+handoff Library copy `ProCityHub_Work_Mode_Handoff (1).txt` LOCATED,
+external URL `unknown`; Quantum Bible, GARVIS-main.zip, Grok archive
+LOCATED as Library links (URLs not captured); correspondence PARTIALLY
+LOCATED, document URLs `unknown`; mathematics derivation validation
+NOT IDENTIFIED, `unknown`. Dec 6 handoff = retrieved working record,
+not proof originals authentic; Lattice manifest = index, not independent
+validation; eight synthetic controls with empirical claim retained.
+PR #273 audit receipt: rejected/deferred for merge — merge only
+live-ready + clearance + Adrien acceptance.
