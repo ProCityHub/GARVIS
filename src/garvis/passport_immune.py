@@ -282,6 +282,11 @@ def check_passport(
         return verdict(Decision.UNRESOLVED_UNKNOWN, "boundary state UNKNOWN: caller must state it explicitly")
     if moment.tzinfo is None or passport.expires_at.tzinfo is None or passport.issued_at.tzinfo is None:
         return verdict(Decision.PROTECTIVE_STOP, "corrupt: timestamps must be timezone-aware")
+    
+        if passport.classification not in CLASSIFICATIONS:
+        return verdict(Decision.PROTECTIVE_STOP, "corrupt: unknown classification")
+    if passport.contract_version != SCHEMA_VERSION:
+        return verdict(Decision.UNRESOLVED_UNKNOWN, "unresolved: unknown contract version")
     if passport.revoked or passport.passport_id in revoked_passport_ids:
         return verdict(Decision.PROTECTIVE_STOP, "revoked passport")
     if passport.contradictions:
@@ -313,8 +318,8 @@ def check_passport(
         ("provenance", passport.provenance_refs, verified_provenance_refs),
     ):
         if not refs:
-            return verdict(Decision.PROTECTIVE_STOP, f"unauthorized: no {label} reference")
-        if not verified.intersection(refs):
+            return verdict(Decision.PROTECTIVE_STOP if label == "authority" else Decision.UNRESOLVED_UNKNOWN, f"unauthorized: no {label} reference")
+        if not set(refs) <= verified:
             return verdict(Decision.UNRESOLVED_UNKNOWN, f"{label} references unresolved: none caller-verified")
     if passport.organization_id != context.organization_id or passport.subsection_id != context.subsection_id:
         return verdict(Decision.PROTECTIVE_STOP, "mismatched organization/subsection for this front door")
