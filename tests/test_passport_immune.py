@@ -419,3 +419,34 @@ def test_bool_shared_version_rejected_by_strict_schema():
     data["shared_version"] = True
     with pytest.raises(ValueError):
         Passport.from_dict(data)
+
+
+# --- Contrary tests round 3 (A head reconcile) ---
+
+def test_destination_suffixes_do_not_authorize():
+    assert check(ctx=door(destination=DEST + "?x=1")).decision is Decision.PROTECTIVE_STOP
+    assert check(ctx=door(destination=DEST + "#frag")).decision is Decision.PROTECTIVE_STOP
+    assert check(ctx=door(destination=DEST + ":extra")).decision is Decision.PROTECTIVE_STOP
+
+
+def test_scope_prefix_and_suffix_do_not_authorize():
+    assert check(passport(scope=("propagate:extra",))).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(scope=("xpropagate",))).decision is Decision.PROTECTIVE_STOP
+    assert check(passport(scope=("propagat",))).decision is Decision.PROTECTIVE_STOP
+
+
+def test_empty_reference_strings_are_unverified():
+    assert check(passport(evidence_refs=("",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(provenance_refs=("",))).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_unicode_homoglyph_scope_does_not_authorize():
+    # Cyrillic small letter a (U+0430) in place of Latin a.
+    assert check(passport(scope=("propag\u0430te",))).decision is Decision.PROTECTIVE_STOP
+
+
+def test_zero_shared_version_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["shared_version"] = 0
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
