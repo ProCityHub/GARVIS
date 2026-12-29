@@ -581,3 +581,19 @@ Phone corpus is Adrien D Thomas material (user-reported assertion
 preserved); Steve Rudd PDF is one third-party file inside collection,
 not whole corpus. Assertion and record separate. Retrieve phone
 contradictions/gaps/handoff when Termux output arrives.
+
+
+## Phone key files retrieved (2026-12-28)
+
+Hash prefixes: riemann pdf `e4d02fe2...`, tex `2071dd50...`,
+submission zip `6c05ed8e...`, Riemann25 `de799465...`, Rocky mixdown
+`3c54cf6d...`, Pip directive `106f4728...`, 666 csv `ba6101b2...`,
+Titanic `af6609cd...` (full hashes unknown). Riemann tex author
+Adrien D Thomas Aug 21 2026; abstract no-go mirror magnitudes
+collapse, golden weighting no discriminating RH info, critical-line
+identity diagnostic not unique, falsifiable independent prime/zero
+observables Li criterion, no RH proof claimed. Rocky Dec 27 lineage
+Iggy->Iggy One/2->Pip->Muse->Rocky, canonical Ct, empirical lattice
+NOT_SUPPORTED, AGI/consciousness NOT_ESTABLISHED. Pip Dec 26 scalar
+retracted, lattice hypothesis preregistered exponent not supported,
+666 aggregate 1..36. Supporting/contrary separate, private excluded.
