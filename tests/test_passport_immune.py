@@ -693,3 +693,36 @@ def test_adapter_rejects_string_evidence_refs():
     shared = SimpleNamespace(evidence_refs="evidence:test-1", content_sha256="a" * 64)
     with pytest.raises(TypeError):
         from_front_door_passport(shared, {})
+
+
+# --- Items 5-10 safe fixes / decisions ---
+
+def test_unknown_subject_type_unresolved():
+    assert check(passport(subject_type="UNKNOWN")).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(subject_type="")).decision is Decision.UNRESOLVED_UNKNOWN
+
+def test_front_door_concrete_unauthorized_destination_stops():
+    assert check(ctx=door(destination="org:other")).decision is Decision.PROTECTIVE_STOP
+
+def test_front_door_absent_destination_still_passes():
+    assert check(ctx=door(destination=None)).decision is Decision.ALLOW_CHECKED
+
+def test_binding_snapshot_and_measurement_frozen():
+    v = check()
+    assert v.binding is not None
+    with pytest.raises(TypeError):
+        v.binding.snapshot["scope"] = []
+    with pytest.raises(TypeError):
+        v.measurement["tripped"] = False
+
+def test_minted_binding_alone_does_not_authorize_untrusted():
+    from garvis.passport_immune import make_binding
+    p = passport(issuer_id="issuer:forged")
+    binding = make_binding(p, door().boundary_id, now=NOW)
+    v = check(p, prior_binding=binding, untrusted_issuers=frozenset({"issuer:forged"}))
+    assert v.decision is Decision.PROTECTIVE_STOP
+
+def test_unknown_identity_stages_not_identified_or_authorized():
+    v = check(passport(subject_id="UNKNOWN"))
+    assert v.measurement["stages"]["identified"] is False
+    assert v.measurement["stages"]["authorized"] is False
