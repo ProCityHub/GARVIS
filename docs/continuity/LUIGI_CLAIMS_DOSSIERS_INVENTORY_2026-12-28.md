@@ -783,3 +783,13 @@ Directive library: docs/DIRECTIVE_LIBRARY.md commit 6f4ab2c, incomplete by desig
 Ledger correction: docs/CLAIM_TO_EVIDENCE_LEDGER.md 404 on main, filename search 0, H36 search 4 files without it, commit search claim to evidence 0; earlier citations to that path are path-conflict/unverified, corrected append-only. H36/666 arithmetic and NOT_ESTABLISHED boundaries remain supported by genesis-x/TRACEABILITY.md, docs/BENCHMARKS.md, src/garvis/epistemic_filing.py. Claim-to-evidence PR matches: #273, #270, #262, #261, #239, #96; PR #262 files only PRIME_INDEX + TRACEABILITY, no ledger file; TRACEABILITY does not upgrade claims, sensors report-only, #96 open, GX-44 NOT FOUND, O/A/B naming conflict unresolved.
 
 Supporting/contrary separate. Luigi paused UNKNOWN; decree drift left recorded; derivation pending Termux; merge held.
+
+## Traceability / benchmarks batch (2026-12-28, DeepSeek architect fallback)
+
+Adrien directed DeepSeek architect fallback; P00 not waited on (hourly limit, spurious refusals preserved). DeepSeek audit history pending to this browser; no DeepSeek result recorded here yet.
+
+TRACEABILITY: genesis-x/TRACEABILITY.md main 81 lines commit 4277663. Canonical OAB both layers: role Observer/Actor/Bridge; measurement overlap/intensities C=O·A^α·B^β α=1/φ β=1/φ²; earlier definitions historical not erased; GX-44 NOT FOUND. Matrix canonical math, evidence integrity #259 e819599, sensors #260 e02f5e4, workspace #248 b3d66c8, cascade #243/#244/#266-#269, ownership verified, issue #96 open. Rules merge only required green, sensors report-only, claim moves only implementation+test evidence.
+
+BENCHMARKS: docs/BENCHMARKS.md main 103 lines commit 94b0a13 snapshot 2026-12-24 verify live. Bounded passes kernel merges, zero direct runtime dependencies, 1548 tests passed 1 skipped at vendor cut, Kaggle bounded 1.0/120, filtration/containment/robotics H3/H4. Contrary heartbeat FAIL, Fibonacci no advantage, Name That LLM 0.263, harness blocked, robotics H1/H2/H5 not supported, φ-exponent NOT_SUPPORTED, scalar retracted, AGI/consciousness/new physics not established, timings reported not independently verified.
+
+Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
