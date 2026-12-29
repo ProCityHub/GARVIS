@@ -194,3 +194,8 @@ DEVIATION FROM T1/B1: none now; T3 is target, not implemented
 OPEN ITEMS: A registry ownership/interface, rebase, unskipped test, CI
 NEXT ACTION: keep T1/B1 provisional; A merges → rebase → integrate T3 when A exposes it
 ```
+
+
+## Binding snapshot recheck clarification (P00 audit)
+
+Any change to any entry in the complete binding snapshot (`BINDING_FIELDS`) requires recheck before reuse — not only identity/authority/artifact/scope/expiry/revocation/contradiction/policy. The full snapshot covers passport and subject identity, issuer, shared version and shared status, authority/evidence/provenance references, scope, authorized destinations, artifact digest, issued/expiry timestamps, policy version, contract version, classification, revoked flag, and contradictions. Destination, classification, issuer, shared status/version, and timestamp changes therefore also force `RECHECK_REQUIRED`.
