@@ -27,3 +27,5 @@ Acceptance: source-backed, unambiguous ownership, UNKNOWN preserved, architect a
 Traceability: boundary/inside/entry-exit -> diff/read-back; system vs propagation failure -> raw check result vs propagation evidence, unavailable UNKNOWN; contract -> FD evidence routes.
 
 Root badge/indentation pending deviation. Merge not cleared.
+
+Canonical FD pass conditions: [Interface v1](INTERFACE_V1.md). Functional invariant mapping: [Functional ownership](FUNCTIONAL_OWNERSHIP.md). Receipt proposed/executed check/audit rejected/deferred UNKNOWN preserved. Acceptance evidence PR head/files/check conclusions/conversations/audit. Root formatting pending, threads unresolved outdated not resolved by age. Merge not cleared.
