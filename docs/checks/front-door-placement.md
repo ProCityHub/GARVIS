@@ -335,3 +335,8 @@ A answers FD05/09/10/11/mapping/handoff: PENDING.
 Registry audited_main cc6554b is stale: main later reported 59fe549 (Job B). Workflow file set on main rechecked 2026-12-28: same 12 files (10 active, 2 disabled) plus Dependabot = 13 entries. File-set match is not content re-audit; per-file content diff since cc6554b UNKNOWN until individually evidenced. Do not promote audited_main without that evidence. Merge held.
 
 Per-file diff cc6554b...main (PR #249 checkout v4 to v7): 10 active workflow files changed only actions/checkout version (tests.yml 7 lines, core-quality-observe 3, ci-fix-bot/docs/genesis-endurance/guard/heartbeat-propagation/independent-authority/issues/town-square 1 each); publish.yml.disabled, update-docs.yml.disabled, dependabot.yml unchanged in diff. No trigger/job/placement change evidenced. Classification stands; audited_main promotion still requires Adrien/P00 acceptance. Merge held.
+
+
+## Research batch (2026-12-28, A3/B3 provisional)
+
+#222: step1 docs merged #235 f409c79 evidence-only; step2 notification design ready not implemented, exceeds A3, Adrien decision needed. #240: PSP-009 #236 run 52200685121, PSP-010 #237 run 52207608901, PSP-011 #239 run 52213393654, all closed unmerged; sensors report-only #260; values UNKNOWN. A PR272 b77e1bb, B PR275 beb7a30, no issuers/bindings, mapping/handoff UNKNOWN. Dependabot action-bump PRs are re-audit trigger if merged. CI runs queued Tests #1194 Core #578 Advisory #739 Guard #1029 CodeQL #949. Merge held.
