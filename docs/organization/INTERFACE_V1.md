@@ -20,3 +20,5 @@ Shared fields: identity stable exact name/address; version interface/record vers
 FD pass: FD01 retrieved record; FD02 exact identity; FD03 purpose source; FD04 index route works; FD05 owner evidence; FD06 boundary observable; FD07 dependencies listed/UNKNOWN; FD08 entry usable; FD09 reference or explicit absence; FD10 recovery route + proof/UNKNOWN; FD11 expected vs observed mismatch preserved. Failure preserves reason, no internal gate.
 
 Acceptance independently: source-backed, unambiguous owner, source preserved, UNKNOWN, exact-head audit, required checks pass, conversations resolved, dependency clearance, Adrien. Receipt expected/observed head files checks rejected/deferred mismatch open next.
+
+Schema required identity/version/owner/receipt; optional relationship/dependencies/passport-reference; missing required = UNKNOWN/not pass, mismatch preserved stop boundary only, superseded pointer required. FD evidence route/source/date/head or UNKNOWN. Acceptance evidence per condition exact. Invariant executable route UNKNOWN no test claimed; measurement vs propagation separate. Handoffs/T1/B1 UNKNOWN pending.
