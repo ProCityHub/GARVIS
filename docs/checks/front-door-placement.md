@@ -52,6 +52,19 @@ Per-entry organization/subsection/engine, what it actually checks,
 protective-stop reason, and duplicate class are in the registry JSON.
 Duplicates: no proven duplicate implementation; partial purpose overlap /
 legitimate independent coverage only. Categories: existing tests, front-door
+
+
+### Options for Adrien (no gates/settings changed)
+
+#222 proof options: A1 disposable PR harmless lint failure, observe
+trigger/artifact/notification/writes, close unmerged. A2 same with Guard
+failure. A3 evidence-only keep, no proof. A4 retire proposal. Recommendation
+recorded as option only; Adrien chooses go/no-go.
+#240 baseline options: B1 window = next N PRs (Adrien sets N), threshold
+Adrien sets before evaluation. B2 window = calendar period (Adrien sets).
+B3 keep report-only indefinitely. B4 promote one sensor only after worksheet
+meets threshold, never weakening required. All values UNKNOWN until Adrien.
+Raw CI head b6670cf 14 queued.
 checks, leaving/read-back, protective controls (guard + required jobs;
 independent-authority is advisory, not protective), branch
 protection/settings (unchanged).
