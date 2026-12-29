@@ -802,3 +802,7 @@ Supporting/contrary separate. Luigi paused; decree left; derivation pending; mer
 4. OAB naming: TRACEABILITY canonical both-layers decision vs earlier O/A/B naming conflict unresolved in PR #262 record; both preserved, conflict not settled here. 666 arithmetic identity supported by TRACEABILITY/BENCHMARKS/epistemic_filing; ledger-path citations corrected earlier.
 
 Supporting/contrary separate. Luigi paused; decree left; derivation pending; DeepSeek architect pending; merge held.
+
+## R derivation source verified (2026-12-28)
+
+tests/garvis/test_issue96_canonical_math.py main, 78 lines, commit b1195e2: phi=(1+sqrt5)/2, alpha=1/phi, beta=1/phi², C(O,A,B)=O·A^alpha·B^beta O,A,B>0; C(2,2,2)=4, R_t=1, R_next=4^alpha=2.3555565666607183, recorded 2.35555656666 at 11dp. Tests verify exact algebra only, not empirical weighting/broader/priority claims. Earlier inventory 9/8 formula was erroneous transcription; correction preserved above and superseded by this source. Supporting/contrary separate. Merge held.
