@@ -13,3 +13,5 @@ Version v1 fields identity/version/relationship/ownership/dependencies/receipts;
 Acceptance source-backed ownership UNKNOWN audit required checks conversations dependency Adrien.
 Traceability boundary diff/read-back, failure raw check vs propagation, contract FD evidence, unavailable UNKNOWN.
 Root badge/indentation pending. Merge not cleared.
+
+Contract restoration: identity exact name/path; version v1 compatibility non-breaking additions, breaking field meaning/removal new version; relationship evidenced or UNKNOWN carried; ownership named job/file; dependencies evidenced or UNKNOWN; receipts identity/date/expected-observed head/files/checks/deviation/rejected/deferred/next append-only prior referenced. Internal measurement permitted, no internal approval gate. FD pass observable evidence each check, FD03/FD07 evidenced or UNKNOWN, FD10 route or UNKNOWN, FD11 expected vs actual. Traceability invariant->specific diff/audit/check/read-back, unavailable UNKNOWN. Acceptance source-backed unambiguous UNKNOWN audit checks conversations dependency Adrien.
