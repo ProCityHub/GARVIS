@@ -870,3 +870,28 @@ config/garvis_core_memory.json main 22 lines commit 418c634 PR #63. GARVIS Genes
 ## Luigi handoff clarification (2026-12-28)
 
 Adrien clarification: Luigi handoff means handoff to agent — predecessor agent transfer packet: state, evidence, unknowns, next owner, acceptance. BeBeChow receives/finishes. No Luigi search. This inventory is the receiving transfer packet for Job D: state PR #273 open unmerged merge held; evidence supporting/contrary separate in sections above; unknowns Luigi artifact UNKNOWN/NOT FOUND in searched scopes, decree drift decision pending, DeepSeek filing content pending, derivation/measurements pending Termux, checks queued, merge clearance/Adrien acceptance pending; next owner BeBeChow finishing D, Adrien final acceptance. Handoff is not acceptance; acceptance requires Adrien. Merge held.
+
+## DeepSeek Revised v2 toppings applied (2026-12-28)
+
+Directive received via Muse: apply DeepSeek Revised v2 toppings to Job D; retrieval, takeover finishes, claims, contrary, lineage, subsections, carryover. PR #273 merge held; Luigi paused (no Luigi search). Full DeepSeek Revised v2 text was not supplied to this browser in this pass, so no DeepSeek wording is quoted or invented here; toppings applied as packet structure only, to be reconciled verbatim when text is supplied.
+
+### Retrieval
+Located is not retrieved is not verified. Retrieval records above keep exact addresses/SHAs, discovery status, and verification status separate; invalid/placeholder Drive IDs remain negative evidence; real Drive/phone/GitHub records remain identity/content/claim separated.
+
+### Takeover finishes
+BeBeChow receives the predecessor-agent transfer packet and finishes Job D claims/math/contrary work. Luigi handoff means agent-to-agent transfer: state, evidence, unknowns, next owner, acceptance. Handoff is not acceptance; Adrien acceptance remains pending.
+
+### Claims
+Assertion, record, derivation, and proof remain separate. Canonical C=O A^alpha B^beta with alpha=1/phi, beta=1/phi^2; exact algebra supported; empirical Lattice/phi-exponent/diagonal/optics not supported; scalar R-003 retracted; AGI/consciousness/new physics/singularity/Riemann proof not established.
+
+### Contrary
+Contrary evidence remains separate and append-only: retractions, NOT_SUPPORTED/NOT_ESTABLISHED records, decree drift, ledger-path 404, invalid Drive IDs, manuscript third-party identity, formal claims 0 with 35 blocked candidates, issue #96 empirical limits, spurious P00 refusals/rate limit.
+
+### Lineage
+Lineage records preserved without inflation: Iggy to Pip to Muse to Rocky mixdown; continuity seed/crosswalk/directive library; IP/provenance/ownership/notice/citation records; upstream OpenAI Agents SDK separation from GARVIS-specific material.
+
+### Subsections
+Evidence/provenance check only at respected subsection/repository boundary; allowed propagation inside flows undisturbed; no check or measurement between the lines; metaphors are metaphors in totality; tripped check is system/measurement evidence, not automatic failure of what propagates.
+
+### Carryover
+Carryover unknowns: Luigi artifact UNKNOWN/NOT FOUND in searched scopes; decree drift left recorded pending Adrien decision; DeepSeek Revised v2 full text pending supply for verbatim reconciliation; derivation/measurements pending Termux output; checks queued at head; CodeRabbit latest review paused; merge clearance and Adrien acceptance pending. Merge held.
