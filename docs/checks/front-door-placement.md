@@ -172,3 +172,36 @@ Unknowns blocking reconciliation: A canonical merged state; FD division
 assignment per C entry; canonical identity/version values; B trusted issuers;
 CI VerifiedBindings (7 tests + guard minimum); read-back implementation;
 CI completion on all three PRs; Adrien merge authorization.
+
+
+### Sequencing resolved against A D020; per-entry division unknowns
+
+D020 completion supersession (A docs/organization/README.md): earlier
+sequencing superseded; parallel workstreams remain parallel; no integration
+order imposed without explicit evidenced dependency; organization interface
+publication is a dependency only where a workstream actually consumes it.
+Therefore A→B→C in this document means dependency-where-evidenced only, not
+a general merge/build order. C's evidenced dependencies: B passport
+reference for reuse decisions, A division assignment for boundary identity.
+Independent C mapping proceeds in parallel; merge remains held.
+
+A divisions: Organization, Programs, Repositories, Folders and files,
+Engines, Passport and immune, Checks and CI, Luigi/Claims, Queue.
+FD01 existence, FD02 identity, FD03 purpose, FD04 index, FD05 ownership,
+FD06 boundaries, FD07 dependencies, FD08 entry, FD09 passport reference
+(non-gating in A), FD10 recovery, FD11 read-back.
+
+| C entry | Candidate A division | Exact FD/division assignment |
+|---|---|---|
+| tests, guard | Checks and CI / Repositories | UNKNOWN |
+| core-quality-observe | Checks and CI / Engines | UNKNOWN |
+| independent-authority | Passport and immune / Checks and CI | UNKNOWN |
+| ci-fix-bot | Checks and CI | UNKNOWN |
+| docs, update-docs.disabled | Folders and files / Repositories | UNKNOWN |
+| genesis-endurance, heartbeat-propagation | Engines / Programs | UNKNOWN |
+| issues, town-square | Queue / Programs | UNKNOWN |
+| publish.disabled | Repositories (leaving) | UNKNOWN |
+| dependabot | Repositories / Checks and CI | UNKNOWN |
+
+Candidate division is a hypothesis for A/Adrien confirmation, not an
+assignment. No entry is assigned until A supplies exact division + FD refs.
