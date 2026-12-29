@@ -512,3 +512,27 @@ def test_binding_fingerprint_changes_with_scope():
     second = check(passport(scope=("propagate", "read")))
     assert first.binding is not None and second.binding is not None
     assert first.binding.fingerprint != second.binding.fingerprint
+
+
+# --- A reference proposal unverified (0/5): contrary tests ---
+
+def test_version_or_date_suffixed_references_are_unverified():
+    assert check(passport(authority_refs=("authority:test-1:v2",))).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(evidence_refs=("evidence:test-1@2026-12-28",))).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_absent_reference_field_distinct_from_empty_list():
+    data = passport().to_dict()
+    del data["evidence_refs"]
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
+    assert check(passport(evidence_refs=())).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_duplicate_references_not_deduped_in_binding_yet():
+    # Proposal: dedupe stable order. Not implemented/verified (0/5):
+    # duplicate currently changes the binding fingerprint.
+    single = check()
+    duplicate = check(passport(authority_refs=("authority:test-1", "authority:test-1")))
+    assert single.binding is not None and duplicate.binding is not None
+    assert single.binding.fingerprint != duplicate.binding.fingerprint
