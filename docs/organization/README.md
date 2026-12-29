@@ -11,64 +11,42 @@ Metaphors are preserved in totality as metaphors: organ, blood, immune, fuse, va
 ## Respected divisions and named ownership
 
 | Division | Purpose | Front door | Ownership |
-| --- | --- | --- | --- |
-| Organization | Whole ProCityHub structure and boundaries | `docs/organization/README.md` | Job A |
-| Programs | Named programs and their homes | This index, expanded from observed inventory | Job A |
-| Repositories | Repository identity, purpose, and entry | This index and `docs/REPOSITORY_INVENTORY.md` | Job A |
+|---|---|---|---|
+| Organization | Whole ProCityHub structure and boundaries | `docs/organization/*` and root organization link | Job A |
+| Programs | Named programs and their homes | PROGRAM_DIRECTORY.md | Job A |
+| Repositories | Repository identity, purpose, and entry | REPOSITORY_DIRECTORY.md and `docs/REPOSITORY_INVENTORY.md` | Job A |
 | Folders and files | Classification by actual purpose | Repository tree | Job A |
 | Engines | Python and service engines and entry points | Owning repository index | Job A for placement only |
 | Passport and immune | Identity, provenance, immune controls, recovery | `PENDING HANDOFF` | Passport/Immune job |
 | Checks and CI | Check placement and classification | `PENDING HANDOFF` | Checks/CI job |
-| Claims inventory | Claims, dossiers, evidence chains | `PENDING HANDOFF` | Claims job |
-| Luigi | Orchestration and operational receipts | `PENDING HANDOFF` | Luigi job |
+| Luigi / Claims | Luigi orchestration, claims, dossiers, evidence chains | `PENDING HANDOFF` | Luigi/Claims job |
 | Queue | Existing PR and issue queue | `PENDING HANDOFF` | Queue job |
 
 Unknown divisions, programs, and relationships remain `UNKNOWN`, `NOT FOUND`, or `NOT INSPECTED`.
 
-## Organization directory and source register
+## Source register
 
 | Record | Exact source | Evidence state |
-| --- | --- | --- |
-| Repository inventory | `docs/REPOSITORY_INVENTORY.md` | Existing; reports 36/36 repositories enumerated, reconciled 2026-12-27. Enumeration is not verified purpose or function for every repository. |
-| GARVIS repository | `ProCityHub/GARVIS` | Existing; canonical implementation repository for this foundation. |
-| Organization front door | `docs/organization/README.md` | Proposed in Job A PR. |
-| Parallel-job front doors | `PENDING HANDOFF` | Exact paths not yet supplied; do not guess. |
-| Root README link | `README.md` | Not yet linked to this front door; next Job A correction. |
+|---|---|---|
+| Repository inventory | `docs/REPOSITORY_INVENTORY.md` | Existing; 36/36 enumerated, reconciled 2026-12-27; enumeration is not verified purpose/function |
+| GARVIS repository | `ProCityHub/GARVIS` | Existing canonical implementation repository |
+| Organization front door | `docs/organization/README.md` | Proposed in Job A PR #272 |
+| Interface v1 | `docs/organization/INTERFACE_V1.md` | Frozen for reuse, proposed |
+| Program directory | `docs/organization/PROGRAM_DIRECTORY.md` | Proposed |
+| Repository directory | `docs/organization/REPOSITORY_DIRECTORY.md` | Exact 36 inventory names/forks, purpose UNKNOWN |
+| Parallel front doors | `PENDING HANDOFF` | Exact paths not yet supplied |
+| Root README link | `README.md` | Linked after badge block |
 
-## Shared identity interface for parallel jobs
+## Shared organization interface
 
-Job A publishes only this interface contract for reuse; it does not implement a registry or passport.
+Location `docs/organization/INTERFACE_V1.md`, Job A interface version 1. Reused fields: organization identity, version, relationship, file ownership, dependencies, receipts. Passport references, if any, are defined by Passport/Immune; Job A does not require, issue, or validate passports. Draft PR #271 FrontDoorPassport/FrontDoorRegistry is parallel passport work; one canonical identity/version model, no duplicate registry.
 
-- Identity: stable organization, division, program, repository, folder, file, or engine identifier, distinct from nearby records.
-- Version: explicit version or commit SHA when a record changes; append-only history.
-- Relationship: parent, dependency, and handoff relationships named, or `UNKNOWN`.
-- Passport reference: opaque reference supplied by the Passport/Immune job. Job A does not require, issue, or validate passports, and a missing passport does not create a Job A gate.
-- File ownership: Job A owns `docs/organization/README.md` in this section. Parallel jobs own their disjoint files. No job silently changes another job's files or authority.
-- Dependencies: exact source paths above; unresolved dependencies remain `UNKNOWN`.
-- Branch and base: Job A branch `job-a-organization-front-door-20261228`, base `main`. Integration order is A, then B, then C; do not merge out of order or before architect audit and reconciliation.
-- Receipts: branch, base SHA, commit SHA, PR, changed files, tests, raw failures, deviations, and unresolved items.
+Sequencing: named parallel workstreams. Dependency order only: Organization interface first, then Passport/Immune integration, then Checks/CI integration where dependent. No general merge order for independent work.
 
-Draft PR #271 contains `FrontDoorPassport` and `FrontDoorRegistry` in `src/garvis/front_door.py`. That is a parallel passport-job artifact, not a Job A deliverable. There must be one canonical identity and version model and no duplicate registry; reconciliation belongs to the architect audit before B or C merges.
+## FD01-FD11 front-door checks
 
-## Front-door checks FD01-FD11
+FD01 existence; FD02 identity; FD03 purpose; FD04 index; FD05 ownership; FD06 boundaries; FD07 dependencies; FD08 entry; FD09 passport reference if Passport/Immune defines one, non-gating in Job A; FD10 recovery; FD11 read-back. Checks at front door/leaving/read-back only; inside allowed propagation undisturbed.
 
-- FD01 Existence: exists at the stated address.
-- FD02 Identity: stable identity distinct from nearby records.
-- FD03 Purpose: purpose stated in its own terms before classification.
-- FD04 Index: reachable from a front-door index.
-- FD05 Ownership: one accountable owner or job named.
-- FD06 Boundaries: owns and does-not-own explicit; parallel files disjoint.
-- FD07 Dependencies: named, or `UNKNOWN`.
-- FD08 Entry: respected entry point named.
-- FD09 Passport reference: opaque reference only; policy belongs to Passport/Immune job.
-- FD10 Recovery: recovery path named, or `UNKNOWN`.
-- FD11 Read-back: after change, read back and compare with reality.
+## Acceptance
 
-## Repository entry
-
-- `ProCityHub/GARVIS`: entry at repository root, `README.md`, `ARCHITECTURE.md`, `docs/REPOSITORY_INVENTORY.md`, and this front door.
-- Other repositories: enumerated in the inventory; functional classification is `NOT INSPECTED` in this section.
-
-## Handoffs and acceptance
-
-Jobs communicate through concise handoff records. Job A is acceptable when inspected programs and repositories have exact source locations, existing and proposed structures are distinguished, responsibilities are grounded in observed functions, ownership is unambiguous, cross-job overlap is zero, no passport, immune, CI, claims, Luigi, or queue implementation is included, missing information remains unknown, no source files are silently overwritten, and the front door makes the organization easier to navigate. Adrien is final authority.
+Architect audit in P00, live required checks passing, conversations resolved, dependency clearance, Adrien final authority. No force merge or bypass.
