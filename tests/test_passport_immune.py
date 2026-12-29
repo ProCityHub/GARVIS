@@ -234,3 +234,34 @@ def test_shared_version_change_forces_recheck():
 def test_positively_untrusted_issuer_stops():
     verdict = check(trusted_issuers=frozenset({"issuer:someone-else"}))
     assert verdict.decision is Decision.PROTECTIVE_STOP
+
+
+def test_stages_distinguish_identified_recognized_valid_bound_scope_authorized():
+    verdict = check()
+    assert verdict.measurement["stages"] == {"identified": True, "recognized": True, "valid": True, "bound": True, "scope": True, "authorized": True}
+    identity = verdict.measurement["identity"]
+    assert identity["subject_id"] != identity["issuer_id"]
+    assert identity["contract_version"] == "passport-immune/1"
+    assert identity["binding_fingerprint"] == verdict.binding.fingerprint
+
+
+def test_unknown_is_not_trusted():
+    verdict = check(passport(issuer_id=UNKNOWN))
+    assert verdict.decision is Decision.UNRESOLVED_UNKNOWN
+    assert verdict.measurement["stages"]["recognized"] is False
+    assert verdict.measurement["stages"]["authorized"] is False
+
+
+def test_valid_is_not_unrestricted():
+    verdict = check(ctx=door(action="delete-everything"))
+    assert verdict.decision is Decision.PROTECTIVE_STOP
+    assert verdict.measurement["stages"]["valid"] is True
+    assert verdict.measurement["stages"]["scope"] is False
+    assert verdict.measurement["stages"]["authorized"] is False
+
+
+def test_contract_version_change_forces_recheck():
+    first = check()
+    verdict = check(passport(contract_version="passport-immune/2"), prior_binding=first.binding)
+    assert verdict.decision is Decision.RECHECK_REQUIRED
+    assert verdict.changed_fields == ("contract_version",)
