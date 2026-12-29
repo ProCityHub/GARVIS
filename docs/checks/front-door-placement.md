@@ -138,3 +138,70 @@ stays free; there are no between-the-lines checks.
   shared identity/version/relationship/passport-reference interface. Job C
   maps checks against A boundaries and B's passport interface; no duplicate
   front-door checks or gates. Integration A → B → C; merge held.
+
+## Next section: passport-evidenced reuse mapping vs Job B (PR #275)
+
+Job B interface as currently available (PR #275, draft): passport-immune/1;
+a passport record carries identity, authority, evidence, provenance,
+validity, and scope; VerifiedBinding is the only reuse basis; decisions are
+allow_flow (checked or reused), recheck_required, protective_stop, and
+unresolved_unknown; trusted_issuers is caller-supplied and no issuers are
+invented; historical records stay UNKNOWN. Job B owns passport logic; Job C
+only maps checks against it. No new gates, settings, hidden checks, or
+duplicate validators are added here.
+
+Mapping rule: a registry entry may move from UNKNOWN to reuse-eligible only
+when Job B evidence exists for that exact entry: (1) a VerifiedBinding whose
+identity matches the check identity (workflow + job + check-run identity,
+not name similarity), (2) authority from a caller-supplied trusted issuer,
+(3) evidence/provenance references, (4) validity window covering the reuse
+moment, and (5) scope covering the boundary crossed (entering main, leaving
+repository, or intake). Changed tree, changed workflow, expired validity, or
+scope mismatch → recheck_required. Unauthorized/private/destructive/corrupt
+→ protective_stop with reason preserved. Anything else → unresolved_unknown.
+
+Current evidence state: Job B has issued no trusted issuers and no
+VerifiedBindings for CI checks, so every entry remains UNKNOWN:
+
+| Entry | B decision today | Evidence still needed |
+|---|---|---|
+| tests (7 required jobs) | unresolved_unknown | per-job VerifiedBinding + trusted issuer + validity/scope |
+| guard (Repository guard) | unresolved_unknown | binding for guard identity, not tests identity |
+| independent-authority | unresolved_unknown | binding; authority claims never reused on similarity |
+| core-quality-observe sensors | unresolved_unknown (evidence reuse only) | binding as measurement evidence; sensors never gate |
+| docs (leaving) | unresolved_unknown | binding scoped to leaving/publication boundary |
+| genesis-endurance, heartbeat-propagation | unresolved_unknown (evidence only) | binding as experiment evidence |
+| ci-fix-bot, issues, town-square, dependabot | not applicable / unresolved_unknown | automation, not checks; no reuse of check results |
+| publish.disabled, update-docs.disabled | unresolved_unknown while disabled | re-enable decision first; then binding |
+
+## Read-back verification proposal (proposal only, not implemented)
+
+When something leaves the repository (docs publication via docs.yml; package
+publication if publish is ever re-enabled by Adrien), a read-back step at the
+same leaving boundary would: fetch the published artifact, compare its
+identity/hash/version against the leaving record, and preserve the raw
+comparison as evidence. Mismatch → protective_stop reason recorded, no
+silent re-publish. This is a proposal for A/B/C integration review; no
+workflow, gate, or setting is added in this section.
+
+## Issue #222 reconnect-or-retire proof plan (plan only)
+
+1. Confirm current workflow names live (Tests, Guard) vs ci-fix-bot listener.
+2. On a throwaway test PR, introduce a known, harmless CI failure; observe
+   whether the bot triggers, what it changes, and its permissions used.
+3. Success criteria: triggers on the renamed workflows, proposes only
+   in-scope fixes on a branch/PR, never bypasses required checks, raw logs
+   preserved. Failure of any criterion → retire proposal to Adrien.
+4. No deletion, disabling, permission, or settings change until Adrien
+   decides on the proof evidence.
+
+## Issue #240 sensor promotion evidence criteria (criteria only)
+
+A report-only sensor (core-quality-observe lint/typecheck/coverage) may be
+proposed for promotion only with: (a) a stable baseline over an agreed
+window with raw results preserved, (b) false-positive rate measured against
+the corresponding required check, (c) scope identity mapped (src/garvis vs
+whole repo) with duplicate-purpose vs independent-coverage stated, (d)
+protective-stop reason named, and (e) Adrien's explicit promotion decision.
+Promotion never weakens or replaces an existing required check; until then
+sensors measure at the front door and never gate.
