@@ -188,7 +188,10 @@ def from_front_door_passport(shared: Any, grant: Mapping[str, Any]) -> Passport:
         evidence_refs=tuple(shared.evidence_refs),
         artifact_digest=(f"sha256:{shared.content_sha256}" if shared.content_sha256 else UNKNOWN),
     )
-    return Passport.from_dict(data) if isinstance(data.get("issued_at"), str) else Passport(**data)
+    for _key in ("issued_at", "expires_at"):
+        if isinstance(data.get(_key), datetime):
+            data[_key] = data[_key].isoformat()
+    return Passport.from_dict(data)
 
 
 @dataclass(frozen=True)
