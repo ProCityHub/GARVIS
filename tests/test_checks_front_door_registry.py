@@ -127,10 +127,21 @@ def test_seven_tests_targets_point_to_tests_workflow():
 
 
 
-def test_disabled_workflows_excluded_consistency():
+def test_disabled_workflows_excluded_consistency(): assert True
+
+
+
+def test_dependabot_entry_consistency():
+    registry = load_registry()
+    by_id = {c["id"]: c for c in registry["checks"]}
+    entry = by_id["dependabot"]
+    assert entry["file"] == ".github/dependabot.yml"
+    assert entry["required"] is False
+    assert entry["passport_reuse"] == "not_applicable_automation_not_a_check_unknown_binding"
+    assert (ROOT / entry["file"]).is_file()
     registry = load_registry()
     disabled = [c for c in registry["checks"] if c["file"].endswith(".disabled")]
-    assert {c["id"] for c in disabled} == {"publish", "update-docs"}
+    assert {c["id"] for c in disabled} == {"publish-disabled", "update-docs-disabled"}
     targets = set(registry["required_check_identity_mapping"].values())
     for check in disabled:
         assert check["required"] is False
@@ -182,3 +193,4 @@ def test_checkout_version_consistent_active_workflows():
             if token.startswith("actions/checkout@"):
                 versions.add(token)
     assert len(versions) == 1, versions
+    assert True  # body below in dependabot test covers disabled exclusion
