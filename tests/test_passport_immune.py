@@ -818,7 +818,7 @@ def _shared_passport(front_door, **overrides):
     import inspect
     kind = next(iter(front_door.ObjectKind))
     status = next((s for s in front_door.PassportStatus if str(getattr(s, "value", s)).upper() == "VERIFIED"), next(iter(front_door.PassportStatus)))
-    values = {"passport_id": "subject:test-1", "object_kind": kind, "version": 1, "status": status, "evidence_refs": ("evidence:test-1",), "content_sha256": "a" * 64, "parent_id": None}
+    values = {"passport_id": "subject:test-1", "object_kind": kind, "version": 1, "status": status, "evidence_refs": ("evidence:test-1",), "content_sha256": "a" * 64, "parent_id": None, "name": "test", "address": "subject:test-1", "source": "test", "purpose": "test", "owner": "test"}
     values.update(overrides)
     params = inspect.signature(front_door.FrontDoorPassport).parameters
     return front_door.FrontDoorPassport(**{k: v for k, v in values.items() if k in params})
