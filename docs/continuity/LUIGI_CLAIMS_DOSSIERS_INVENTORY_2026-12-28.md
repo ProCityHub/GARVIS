@@ -842,3 +842,7 @@ OWNERSHIP.md main 51 lines commit 1d3ed5c. Creator-originated position internal 
 ## Notice batch (2026-12-28)
 
 NOTICE-GARVIS main 18 lines commit 418c634 PR #63, NOTICE-GARVIS.md NOT FOUND path correction. GARVIS-specific architecture/memory/identity credited Adrien D Thomas/ProCityHub assertion. Unregistered trademark claim not government registration. Official implementations preserve config/garvis_core_memory.json integrity. Upstream OpenAI Agents SDK MIT retained. Attribution removable, removal fails official provenance check. Assertion vs registration/legal UNKNOWN separate. Merge held.
+
+## Citation batch (2026-12-28)
+
+CITATION.cff main 32 lines commit 9aa6d1c PR #170. Author Adrien D Thomas ProCityHub, GARVIS Genesis X OAB Lattice research software, version 1.1.0 date-released 2026-07-24 license MIT. Abstract claims OAB/Ct/canonical C/666/Lattice/Riemann diagnostics/Prime Mirror; citation metadata assertion not validation/proof/legal determination. Upstream OpenAI Agents SDK Shobhit Jain preferred-citation, preserve separation. Merge held.
