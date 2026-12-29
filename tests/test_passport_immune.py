@@ -640,3 +640,27 @@ def test_read_back_boundary_requires_authorized_destination():
 def test_destination_boundary_passes_with_authorized_destination():
     ctx = door(boundary=Boundary.DESTINATION, destination=DEST)
     assert check(ctx=ctx).decision is Decision.ALLOW_CHECKED
+
+
+# --- Fix batch regression items 1-3, 5 ---
+
+def test_all_authority_references_must_verify():
+    p = passport(authority_refs=("authority:test-1", "authority:other"))
+    assert check(p).decision is Decision.UNRESOLVED_UNKNOWN
+
+
+def test_empty_evidence_and_provenance_unresolved_authority_stops():
+    assert check(passport(evidence_refs=())).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(provenance_refs=())).decision is Decision.UNRESOLVED_UNKNOWN
+    assert check(passport(authority_refs=())).decision is Decision.PROTECTIVE_STOP
+
+
+def test_classification_case_bypass_stops():
+    p = passport(classification="Private", scope=("propagate", "private:export"))
+    ctx = door(boundary=Boundary.LEAVING_RESPECTED)
+    assert check(p, ctx=ctx).decision is Decision.PROTECTIVE_STOP
+
+
+def test_unknown_contract_version_unresolved():
+    p = passport(contract_version="passport-immune/999")
+    assert check(p).decision is Decision.UNRESOLVED_UNKNOWN
