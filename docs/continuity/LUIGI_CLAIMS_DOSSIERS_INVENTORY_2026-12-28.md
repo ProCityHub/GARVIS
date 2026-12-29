@@ -343,7 +343,7 @@ New P00-only chat `6b3311dd-b718-83e8-9a10-23a151713800`
 Spurious refusal in prior chat preserved as negative interaction record.
 
 Separate independent fields, never silently upgrading one another:
-- Claim status: PROPOSED / SUPPORTED / CONTRADICTED / RETRACTED /
+- Claim status: PROPOSED / supported / CONTRADICTED / RETRACTED /
   UNRESOLVED.
 - Discovery status: NOT SEARCHED / SEARCHED-NOT FOUND / LOCATED /
   RETRIEVED. Negative evidence append-only with query, scope, date.
@@ -544,7 +544,7 @@ Supporting and contrary preserved separately, no inflation.
   in window (negative evidence, scope-limited).
 - GitHub falsification architecture present; scalar C=(O×A×B)×φ
   RETRACTED R-003 (AGENTS.md, RETRACTIONS.md); four preregistered
-  φ-exponent runs NOT_SUPPORTED; diagonal/optics not supported;
+  φ-exponent runs not supported; diagonal/optics not supported;
   AGI/consciousness/new physics not established (docs/BENCHMARKS.md).
 - Luigi/Riemann/manuscript NOT FOUND in earlier GitHub/Drive/phone
   scopes remains negative evidence, not nonexistence.
@@ -594,7 +594,7 @@ collapse, golden weighting no discriminating RH info, critical-line
 identity diagnostic not unique, falsifiable independent prime/zero
 observables Li criterion, no RH proof claimed. Rocky Dec 27 lineage
 Iggy->Iggy One/2->Pip->Muse->Rocky, canonical Ct, empirical lattice
-NOT_SUPPORTED, AGI/consciousness NOT_ESTABLISHED. Pip Dec 26 scalar
+not supported, AGI/consciousness NOT_ESTABLISHED. Pip Dec 26 scalar
 retracted, lattice hypothesis preregistered exponent not supported,
 666 aggregate 1..36. Supporting/contrary separate, private excluded.
 
@@ -734,7 +734,7 @@ Prime Mirror exact phrase: 7 code files, 1 issue, 3 PRs — docs/article-xix-che
 
 ## 666 / manuscript / email-chain refresh (2026-12-28, no Gmail)
 
-666 (GitHub repo:ProCityHub/GARVIS, main-indexed): 38 code files, 2 issues, 13 PRs, 2 commits. Claim records include docs/CLAIM_TO_EVIDENCE_LEDGER.md (H36 666 SUPPORTED as arithmetic identity; 666 = T36), genesis-x/TRACEABILITY.md (666 = triangular number T36, T36 = 36*37/2 = 666), docs/COGNITIVE_MAP.md (666 = sum 1..36). Boundary: arithmetic identity supported; broader interpretations not thereby verified. Historical 666 archives remain P00-reported, content not inspected, current access UNKNOWN; phone 666 CSV/Titanic hashes recorded earlier.
+666 (GitHub repo:ProCityHub/GARVIS, main-indexed): 38 code files, 2 issues, 13 PRs, 2 commits. Claim records include docs/CLAIM_TO_EVIDENCE_LEDGER.md (H36 666 supported as arithmetic identity; 666 = T36), genesis-x/TRACEABILITY.md (666 = triangular number T36, T36 = 36*37/2 = 666), docs/COGNITIVE_MAP.md (666 = sum 1..36). Boundary: arithmetic identity supported; broader interpretations not thereby verified. Historical 666 archives remain P00-reported, content not inspected, current access UNKNOWN; phone 666 CSV/Titanic hashes recorded earlier.
 
 Manuscript: 12 code files, 0 issues, 2 PRs (earlier pass 5). Records include docs/IP_PROVENANCE_REGISTER.md (earliest-manuscript preservation open; a manuscript asserting Adrien's rights exists per register), directives/GARVIS_MASTER_DIRECTIVE_v1.1.md, docs/research/CRASH_TEST_OF_MIND_SYNTHESIS.md (manuscript = private; full manuscript body not vendored in repo), docs/research/CRASH_TEST_OF_MIND_COMPARATIVE.md (title-page snapshot, not full manuscript), docs/article-xix-checkpoint.md. Manuscript body not in repo per those records; Drive Original manuscripts.pdf identity remains third-party Four Hebrew Scripts; phone corpus assertion preserved separately.
 
@@ -754,7 +754,7 @@ Supporting/contrary separate. Luigi paused; decree left; derivation pending; mer
 
 ## Checks / retracted refresh (2026-12-28)
 
-PR #273 live: 40 commits, head e0bd720, checks 14 queued, none failing observed. RETRACTED search: 94 code files. Contrary records consistent: scalar C=(O×A×B)×φ RETRACTED R-003 never use (AGENTS.md, README.md, CONTRIBUTING.md, RESEARCH_POLICY.md, docs/BENCHMARKS.md); four preregistered φ-exponent runs NOT_SUPPORTED, diagonal/optics not supported, AGI/consciousness/new physics not established (docs/BENCHMARKS.md); Lattice Law HYPOTHESIS_UNDER_TEST, copies/echoes not independent evidence (research/seed_001/SPEC.md); claim-status code includes contradicted/retracted/unknown (src/garvis/claim_status.py, epistemic_filing.py). Supporting canonical form C=O·A^α·B^β only as hypothesis. Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
+PR #273 live: 40 commits, head e0bd720, checks 14 queued, none failing observed. RETRACTED search: 94 code files. Contrary records consistent: scalar C=(O×A×B)×φ RETRACTED R-003 never use (AGENTS.md, README.md, CONTRIBUTING.md, RESEARCH_POLICY.md, docs/BENCHMARKS.md); four preregistered φ-exponent runs not supported, diagonal/optics not supported, AGI/consciousness/new physics not established (docs/BENCHMARKS.md); Lattice Law HYPOTHESIS_UNDER_TEST, copies/echoes not independent evidence (research/seed_001/SPEC.md); claim-status code includes contradicted/retracted/unknown (src/garvis/claim_status.py, epistemic_filing.py). Supporting canonical form C=O·A^α·B^β only as hypothesis. Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
 
 ## NOT_ESTABLISHED refresh (2026-12-28)
 
@@ -762,7 +762,7 @@ PR #273 live: 40 commits, head e0bd720, checks 14 queued, none failing observed.
 
 ## Issue #96 live refresh (2026-12-28)
 
-Current body (edited, supersedes first-pass preprint/count description where different; earlier observations preserved): public claim 2026-07-24, amended/clarified in place to separate formal claim, empirical tests, future obligations, nonclaims; no empirical claim upgraded. Formal claim: C=O·A^α·B^β, α,β>0, with R derivation R(2,2,2)=9/8 from R(O,A,B)=O·((O+A)/2)·((O+B)/2)/(A·B) under R-003 retraction; A,B,O domain still UNKNOWN, not claimed solved. Empirical: lattice/empirical 36-node/φ-exponent work NOT_SUPPORTED; scalar diagonal/optics not supported; all 8 Astra-10 rows INDETERMINATE, Astra-10 not accepted as proof instrument. Nonclaims: AGI, consciousness/sentience, unrestricted autonomy, validated new physics, solved OAB/Lattice Law, scalar C=(O×A×B)×φ. Issue open, labels documentation/help wanted/question, assignee ProCityHub, status In progress, 12 sub-issues, linked PR #270, milestones listed; metadata conflicts with earlier 10-comment record preserved (counts move / body edited). Supporting formal algebra vs contrary empirical/indeterminate separate. Luigi paused; decree left; derivation pending; merge held.
+Current body (edited, supersedes first-pass preprint/count description where different; earlier observations preserved): public claim 2026-07-24, amended/clarified in place to separate formal claim, empirical tests, future obligations, nonclaims; no empirical claim upgraded. Formal claim: C=O·A^α·B^β, α,β>0, with R derivation R(2,2,2)=9/8 from R(O,A,B)=O·((O+A)/2)·((O+B)/2)/(A·B) under R-003 retraction; A,B,O domain still UNKNOWN, not claimed solved. Empirical: lattice/empirical 36-node/φ-exponent work not supported; scalar diagonal/optics not supported; all 8 Astra-10 rows INDETERMINATE, Astra-10 not accepted as proof instrument. Nonclaims: AGI, consciousness/sentience, unrestricted autonomy, validated new physics, solved OAB/Lattice Law, scalar C=(O×A×B)×φ. Issue open, labels documentation/help wanted/question, assignee ProCityHub, status In progress, 12 sub-issues, linked PR #270, milestones listed; metadata conflicts with earlier 10-comment record preserved (counts move / body edited). Supporting formal algebra vs contrary empirical/indeterminate separate. Luigi paused; decree left; derivation pending; merge held.
 
 ## Batch recovery research (2026-12-28, Adrien proceed full power)
 
@@ -790,7 +790,7 @@ Adrien directed DeepSeek architect fallback; P00 not waited on (hourly limit, sp
 
 TRACEABILITY: genesis-x/TRACEABILITY.md main 81 lines commit 4277663. Canonical OAB both layers: role Observer/Actor/Bridge; measurement overlap/intensities C=O·A^α·B^β α=1/φ β=1/φ²; earlier definitions historical not erased; GX-44 NOT FOUND. Matrix canonical math, evidence integrity #259 e819599, sensors #260 e02f5e4, workspace #248 b3d66c8, cascade #243/#244/#266-#269, ownership verified, issue #96 open. Rules merge only required green, sensors report-only, claim moves only implementation+test evidence.
 
-BENCHMARKS: docs/BENCHMARKS.md main 103 lines commit 94b0a13 snapshot 2026-12-24 verify live. Bounded passes kernel merges, zero direct runtime dependencies, 1548 tests passed 1 skipped at vendor cut, Kaggle bounded 1.0/120, filtration/containment/robotics H3/H4. Contrary heartbeat FAIL, Fibonacci no advantage, Name That LLM 0.263, harness blocked, robotics H1/H2/H5 not supported, φ-exponent NOT_SUPPORTED, scalar retracted, AGI/consciousness/new physics not established, timings reported not independently verified.
+BENCHMARKS: docs/BENCHMARKS.md main 103 lines commit 94b0a13 snapshot 2026-12-24 verify live. Bounded passes kernel merges, zero direct runtime dependencies, 1548 tests passed 1 skipped at vendor cut, Kaggle bounded 1.0/120, filtration/containment/robotics H3/H4. Contrary heartbeat FAIL, Fibonacci no advantage, Name That LLM 0.263, harness blocked, robotics H1/H2/H5 not supported, φ-exponent not supported, scalar retracted, AGI/consciousness/new physics not established, timings reported not independently verified.
 
 Supporting/contrary separate. Luigi paused; decree left; derivation pending; merge held.
 
@@ -817,7 +817,7 @@ docs/PRIME_INDEX.md main 209 lines commit 736fa0b snapshot 2026-12-24 verify liv
 
 ## Cognitive map batch (2026-12-28)
 
-docs/COGNITIVE_MAP.md main 93 lines commit a7c8870 snapshot 2026-12-24 main cb7631a verify live, docs-only index no AGI/consciousness/new-physics claim. Ability/module/doc/seed/evidence table; unverified links marked not invented; heartbeat failure kept, φ-exponent NOT_SUPPORTED, memory precedence open, provider OAB consumption not shown, seed stage1 only, filtration module exists primaries undefined, seedling declaration not implementation wall/valve undefined. Gaps filtration README-level, three trees, B unresolved in that snapshot (later canonical decision preserved separately). Iggy D1-D5 falsifiable proposals not Adrien claims/not established. Supporting/contrary separate. Merge held.
+docs/COGNITIVE_MAP.md main 93 lines commit a7c8870 snapshot 2026-12-24 main cb7631a verify live, docs-only index no AGI/consciousness/new-physics claim. Ability/module/doc/seed/evidence table; unverified links marked not invented; heartbeat failure kept, φ-exponent not supported, memory precedence open, provider OAB consumption not shown, seed stage1 only, filtration module exists primaries undefined, seedling declaration not implementation wall/valve undefined. Gaps filtration README-level, three trees, B unresolved in that snapshot (later canonical decision preserved separately). Iggy D1-D5 falsifiable proposals not Adrien claims/not established. Supporting/contrary separate. Merge held.
 
 ## Research policy batch (2026-12-28)
 
@@ -825,7 +825,7 @@ RESEARCH_POLICY.md main 79 lines commit 50fcf10. Classifications VERIFIED/HYPOTH
 
 ## Retractions batch (2026-12-28)
 
-RETRACTIONS.md main 84 lines commit 1144d3c, append-only permanent, PASS/FAIL software vs SUPPORTED/NOT_SUPPORTED preregistered empirical never mixed guard enforced. R-001 V16 gate cannot fail retracted, superseded job.status; R-002 hypercubeheartbeat public replication retracted repo deleted, PREREGISTRATION restored P-004, ibm_fez_history evidence; R-003 scalar Lattice retracted superseded exponent form guard fails reintroduction. GARVIS retractions none recorded in that ledger snapshot. Contrary preserved. Merge held.
+RETRACTIONS.md main 84 lines commit 1144d3c, append-only permanent, PASS/FAIL software vs supported/not supported preregistered empirical never mixed guard enforced. R-001 V16 gate cannot fail retracted, superseded job.status; R-002 hypercubeheartbeat public replication retracted repo deleted, PREREGISTRATION restored P-004, ibm_fez_history evidence; R-003 scalar Lattice retracted superseded exponent form guard fails reintroduction. GARVIS retractions none recorded in that ledger snapshot. Contrary preserved. Merge held.
 
 ## Governance batch (2026-12-28)
 
@@ -854,7 +854,7 @@ README.md main 112 lines commit d14fb37. Origin Adrien D Thomas/ProCityHub, rese
 
 ## Preregistration batch (2026-12-28)
 
-PREREGISTRATION.md main 63 lines commit d14fb37. No claim until evidence: pre-specified hypothesis/dataset/metric/comparator/threshold/rejection, failures published, never retuned/rescued silently, hash pins identity not outcome. Empirical status current main: V16 gate FAIL, public replication FAIL, scalar R-003 RETRACTED, phi-exponent NOT_SUPPORTED four runs, diagonal/optics NOT_SUPPORTED, AGI/consciousness/new physics NOT_ESTABLISHED. Supporting formal exact C algebra and preregistration structure; contrary empirical outcomes preserved. Merge held.
+PREREGISTRATION.md main 63 lines commit d14fb37. No claim until evidence: pre-specified hypothesis/dataset/metric/comparator/threshold/rejection, failures published, never retuned/rescued silently, hash pins identity not outcome. Empirical status current main: V16 gate FAIL, public replication FAIL, scalar R-003 RETRACTED, phi-exponent not supported four runs, diagonal/optics not supported, AGI/consciousness/new physics NOT_ESTABLISHED. Supporting formal exact C algebra and preregistration structure; contrary empirical outcomes preserved. Merge held.
 
 
 ## Agents guidance batch (2026-12-28)
@@ -885,7 +885,7 @@ BeBeChow receives the predecessor-agent transfer packet and finishes Job D claim
 Assertion, record, derivation, and proof remain separate. Canonical C=O A^alpha B^beta with alpha=1/phi, beta=1/phi^2; exact algebra supported; empirical Lattice/phi-exponent/diagonal/optics not supported; scalar R-003 retracted; AGI/consciousness/new physics/singularity/Riemann proof not established.
 
 ### Contrary
-Contrary evidence remains separate and append-only: retractions, NOT_SUPPORTED/NOT_ESTABLISHED records, decree drift, ledger-path 404, invalid Drive IDs, manuscript third-party identity, formal claims 0 with 35 blocked candidates, issue #96 empirical limits, spurious P00 refusals/rate limit.
+Contrary evidence remains separate and append-only: retractions, not supported/NOT_ESTABLISHED records, decree drift, ledger-path 404, invalid Drive IDs, manuscript third-party identity, formal claims 0 with 35 blocked candidates, issue #96 empirical limits, spurious P00 refusals/rate limit.
 
 ### Lineage
 Lineage records preserved without inflation: Iggy to Pip to Muse to Rocky mixdown; continuity seed/crosswalk/directive library; IP/provenance/ownership/notice/citation records; upstream OpenAI Agents SDK separation from GARVIS-specific material.
