@@ -296,3 +296,20 @@ superseded by the exact P00 audit records below; conflict preserved.
   Amii `1a29e762bf0956b4`, Amii thread `1a25326ade87b9ed`.
 - P00 third audit disposition: INCOMPLETE, Luigi unresolved, merge
   authorization not granted; Adrien retains final acceptance.
+
+
+## Review corrections (CodeRabbit, PR #273)
+
+- IP register last change per review: `adbf5672` "Document IP provenance
+  and ownership evidence (#166)"; supersedes first-pass `7c4a09e` (#240)
+  reference. Register contents description in first pass is disputed by
+  review (no stated non-waiver/confidential inventory in baseline);
+  treat that description as `unknown` until re-read.
+- Decree hash record verbatim path is `PROCITYHUB_TRUMPET_DECREE.md`
+  (no `docs/` prefix):
+  `565127a189cce65045246e04cd305962e5ba9af25087ca0449f858cabf89f407  PROCITYHUB_TRUMPET_DECREE.md`.
+- Riemann record contains an "Exact derivation" section (lines 44-60 at
+  commit `7940641a3cfc06c17cd48952c870063de6e1b310`) stating an
+  equivalence; record it as derivation-of-equivalence present, not only
+  requested. Independent validation and proof of RH remain `unknown`;
+  no proof claimed.
