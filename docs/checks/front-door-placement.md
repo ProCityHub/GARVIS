@@ -241,3 +241,6 @@ returned 0 files (default branch); A branch files inspected above contain
 no exact per-entry mapping/handoff. Raw CI PR #274 head 11557aa: 14 checks
 queued (CodeQL x2, Tests 7 jobs, advisory authority, Repository guard,
 PSP-009/010/coverage sensors); no pass/failure established. UNKNOWN preserved.
+
+
+A update bd72216/c002c11: FD individual pass criteria now defined (FD01 named record retrieved; FD02 exact identity compare; FD03 purpose source or UNKNOWN; FD04 index destination/link verified; FD05 identifiable owner/evidence; FD06 observable boundaries; FD07 dependencies source/UNKNOWN; FD08 usable entry route; FD09 source-owned opaque passport reference non-gating or absent stated; FD10 recovery route/UNKNOWN; FD11 expected vs observed mismatch preserved). Criteria exist; per-entry C mapping against them remains UNKNOWN/PENDING, not passed. PR #274 head 6f53d5c raw CI 14 queued.
