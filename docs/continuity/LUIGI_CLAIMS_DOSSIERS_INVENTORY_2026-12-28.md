@@ -456,3 +456,20 @@ md5 `b5f06456f4aefd937fe4d3f2466e1909`, owner Adrien Thomas,
 `https://drive.google.com/file/d/19tVdVGvAYX4KzTSNkiXLqf4IiqUxcjpt/view?usp=drivesdk`.
 Content verification separate, `unknown`. P00 audit sent.
 Continue queue: Grok folder next.
+
+
+## Batch metadata retrieval (2026-12-28)
+
+RETRIEVED metadata only, content verification separate `unknown`:
+- Grok folder created/modified 2026-12-09, owner Adrien,
+  `https://drive.google.com/drive/folders/1krQjrCKvvdWq-SgYJ3UVLj1Fv_Cye4_y`
+- grok-1 2025-11-06,
+  `https://drive.google.com/drive/folders/1coF2Q-Jd2haXr0krilN-l2eEnVDdsTkv`
+- Claim ledger created 2026-08-05, size 10011,
+  `https://docs.google.com/document/d/1is_5swypzrMISE_x8KDWPxojndZeRV10Y-kqg3yuhtM/edit?usp=drivesdk`
+- Seed manifest 2026-08-09, size 2893,
+  `https://docs.google.com/document/d/1oEi9khQdYBbTcKLHc2JVMvJxjOAlTRopavnsgs0kWgI/edit?usp=drivesdk`
+- Original manuscripts.pdf 2025-04-12, size 16426632,
+  md5 `384bf586b1db360bb9d15a01dfdc2a28`,
+  `https://drive.google.com/file/d/14wQ8YvjaTkLlMNtbekqGiee7OFzIbFH2/view?usp=drivesdk`
+Queue metadata complete; content verification separate next.
