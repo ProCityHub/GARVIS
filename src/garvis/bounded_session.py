@@ -52,6 +52,12 @@ def _item_size(item: Any) -> int:
         return len(str(item))
 
 
+def _validate_bound(name: str, value: Any) -> int:
+    if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+        raise ValueError(f"{name} must be a positive integer")
+    return value
+
+
 class BoundedSession:
     """Delegating session wrapper with bounded reads."""
 
@@ -64,12 +70,19 @@ class BoundedSession:
         if inner is None:
             raise ValueError("BoundedSession requires an inner session")
         self._inner = inner
-        self.max_items = max_items or _env_int(
-            "GARVIS_MAX_HISTORY_ITEMS", DEFAULT_MAX_ITEMS)
-        self.max_chars = max_chars or _env_int(
-            "GARVIS_MAX_HISTORY_CHARS", DEFAULT_MAX_CHARS)
-        if self.max_items <= 0 or self.max_chars <= 0:
-            raise ValueError("bounds must be positive")
+        # Explicit None means "use env/default". An explicit bound is
+        # validated as given: 0 must not silently fall back to the default
+        # (``0 or default``), and bool/float/str are not item/char counts.
+        self.max_items = (
+            _env_int("GARVIS_MAX_HISTORY_ITEMS", DEFAULT_MAX_ITEMS)
+            if max_items is None
+            else _validate_bound("max_items", max_items)
+        )
+        self.max_chars = (
+            _env_int("GARVIS_MAX_HISTORY_CHARS", DEFAULT_MAX_CHARS)
+            if max_chars is None
+            else _validate_bound("max_chars", max_chars)
+        )
 
     async def get_items(self, limit: Optional[int] = None) -> List[Any]:
         cap = self.max_items if limit is None else max(1, min(limit, self.max_items))
