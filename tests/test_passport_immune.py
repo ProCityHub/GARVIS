@@ -536,3 +536,34 @@ def test_duplicate_references_not_deduped_in_binding_yet():
     duplicate = check(passport(authority_refs=("authority:test-1", "authority:test-1")))
     assert single.binding is not None and duplicate.binding is not None
     assert single.binding.fingerprint != duplicate.binding.fingerprint
+
+
+# --- Contrary round 6: ordering and strict types ---
+
+def test_scope_order_changes_binding_fingerprint():
+    # Stable-order/dedupe proposal unverified: order currently matters.
+    first = check(passport(scope=("propagate", "read")))
+    second = check(passport(scope=("read", "propagate")))
+    assert first.binding is not None and second.binding is not None
+    assert first.binding.fingerprint != second.binding.fingerprint
+
+
+def test_revoked_string_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["revoked"] = "false"
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
+
+
+def test_scope_string_not_list_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["scope"] = "propagate"
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
+
+
+def test_unknown_classification_rejected_by_strict_schema():
+    data = passport().to_dict()
+    data["classification"] = "secret-ish"
+    with pytest.raises(ValueError):
+        Passport.from_dict(data)
