@@ -1,10 +1,10 @@
 from validator import validate,resolve_status,validate_receipt
 E={'source':'pr272','head':'h','date':'2026-12-28','provenance':'job-a'}
 BASE={'namespace':'job-a/interface@v1','issuer_id':'job-a','subject_id':'interface','head':'h','base':'b','scope':'docs','sequence':1,'status':'attested','evidence_refs':[E],'issued_at':'2026-12-28','expires_at':'2027-01-28'}
-KW=dict(head='h',base='b',prior='open',now='2026-12-28',trusted_issuers={'job-a'},signature_verifier=lambda r:True)
+KW=dict(head='h',base='b',prior='open',prior_sequence=0,now='2026-12-28',trusted_issuers={'job-a'},signature_verifier=lambda r:True)
 def test_valid():assert validate(BASE,**KW)==('pass',[])
 def test_authority_crypto_unknown():
- r=validate(BASE,head='h',base='b',prior='open',now='2026-12-28')
+ r=validate(BASE,head='h',base='b',prior='open',prior_sequence=0,now='2026-12-28')
  assert r[0]=='unknown' and 'authority-unknown' in r[1] and 'crypto-unknown' in r[1]
 def test_invalid_namespace_type():
  assert 'namespace' in validate({**BASE,'namespace':'JobA/interface@v1'},**KW)[1]
@@ -27,7 +27,7 @@ def test_resolve_tie_conflict():
  assert resolve_status([{'issuer_id':'a','sequence':2,'status':'revoked'},{'issuer_id':'a','sequence':2,'status':'attested'}])[0]=='unknown'
  assert resolve_status([{'issuer_id':'a','sequence':2,'status':'revoked'},{'issuer_id':'b','sequence':3,'status':'attested'}])[0]=='unknown'
 def test_receipt():
- r={'directive':'d','status':'open','result':'r','evidence':[],'deviation':'none','open_items':[],'next_action':'n','date':'2026-12-28','rejected':[],'deferred':[]}
+ r={'directive':'d','status':'open','result':'r','evidence':[],'deviation':'none','open_items':[],'next_action':'n','date':'2026-12-28','rejected':[],'deferred':[],'expected':{},'observed':{}}
  assert validate_receipt(r)==('pass',[])
  assert validate_receipt({k:v for k,v in r.items() if k!='date'})[0]=='unknown'
 def test_malformed_monotonic_verifier():
