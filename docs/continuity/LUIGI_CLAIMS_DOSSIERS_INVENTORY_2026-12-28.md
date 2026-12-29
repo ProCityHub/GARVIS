@@ -256,3 +256,43 @@ preprint address; GitHub search `preprint`: 0 code/0 issues/0 PRs/
 - P00 second audit: same audit chat `6b330d9b-53e4-83e8-9b90-0e1bd6137c30`;
   historical addresses above are `P00-reported`, not independently
   verified, and do not establish current existence.
+
+
+## Third-pass corrections (2026-12-28)
+
+Append-only; earlier observations preserved, superseded where noted.
+Second-pass historical variants came from truncated readings and are
+superseded by the exact P00 audit records below; conflict preserved.
+
+- PR #228 `independently-verified`: "docs(garvis): add master directive
+  first files", merged commit `56744e6`, 2026-12-27. Supersedes
+  second-pass IP-register/2026-12-24 description.
+- PR #77 `independently-verified`: "feat(research): add Prime-OAB
+  reciprocal Hypercube V13", merged commit `f74db0f`, 2026-08-15;
+  body boundary: no claim of singularity/Riemann solution. Supersedes
+  second-pass Prime Index/2026-08-26 description.
+- `docs/PCH-IP-001_INVENTION_PROVENANCE_RECORD.md` on `main`: 404
+  `not-found`; search `PCH-IP-001`: 0/0/0/0/0. Not merely pending.
+- Decree recomputation: NOT PERFORMED (no terminal in vscode.dev/GitHub
+  browser; no export to hash tool; Codespaces not used). Verification
+  `unknown`; recorded digest stands as CAPTURED.
+- Luigi `P00-reported` third audit: Rocky-to-Luigi handoff URL/title
+  UNKNOWN/NOT FOUND; Luigi Dec 27 audit UNKNOWN/NOT FOUND; Luigi dossier
+  chat design/specification only; repository artifact NOT ESTABLISHED;
+  commit/PR/receipt UNKNOWN. `LUIGI-TASK-001`, `P00-LUIGI-001`,
+  `P00-DEF-001` proposed design identifiers, not established records;
+  ten adversarial rounds design-level, not executed tests.
+- Exact historical records `P00-reported` (not current existence):
+  666 Termux `/data/data/com.termux/files/home/ProCityHub-Archives/GENESIS-X-ADDITIVE-019M-PLUS6-20261217T043827498430Z.zip`;
+  Android `/storage/emulated/0/Download/ProCityHub-Archives/GENESIS-X-ADDITIVE-019M-PLUS6-20261217T043827498430Z.zip`;
+  SHA-256 `1691f1692b3b0a44651b4ae7924a6c3f6f18b401fcd4bfe21f89ba27057b2f38`.
+  Riemann branch `research/genesis-x-millennium-dec01`, file SHA
+  `87421e7fd01842667c6c3f38d70290661d043982` (as reported; length is
+  40 hex, so SHA-256 label in audit is itself a conflict to resolve).
+  Manuscript: `sandbox:/mnt/data/riemann_resonance_note.pdf`,
+  `sandbox:/mnt/data/ProCityHub-Prime-Counting-Note-for-Review.md`,
+  `sandbox:/mnt/data/RIEMANN-SHA256SUMS.txt`.
+  Email IDs: Anthropic `1a29e75f5497fe7b`, CAISI `1a29e7623c1ab94f`,
+  Amii `1a29e762bf0956b4`, Amii thread `1a25326ade87b9ed`.
+- P00 third audit disposition: INCOMPLETE, Luigi unresolved, merge
+  authorization not granted; Adrien retains final acceptance.
