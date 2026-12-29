@@ -1,79 +1,91 @@
 """Passport / immune front-door check (Job B, PCH-ORG-009 section).
 
-Metaphor, in totality: an organ/subsection has a front door; blood/flow
-inside a respected organization is not measured between the lines; the
-immune response wakes only at the front door, at the destination, or when
-leaving a respected organization/repository/subsection/engine.  The words
-are metaphors, not literal biology and not an unlimited bypass.
+Shared contract: Job A owns identity/front-door/passport registration
+(``FrontDoorPassport`` / ``FrontDoorRegistry`` in ``garvis.front_door``,
+draft PR #271; integration order A -> B -> C).  This module does NOT
+duplicate that registry or silently replace its schema.  It is the immune
+layer over the shared identity: ``from_front_door_passport`` adapts a
+shared passport plus a caller-supplied authority grant, duck-typed so B
+stays isolated until A reconciles and merges.  Formal contract-change
+proposal (for A/ChatGPT audit, not silently adopted): the shared passport
+gains optional issuer/authority/scope/validity/classification/revocation/
+policy/destination fields, or B's grant stays a separate signed record
+referencing ``passport_id`` + ``version`` + ``content_sha256``.
+
+Metaphor, in totality: organ/blood/immune/DNA/fuse/front door are
+metaphors, not literal biology or an unlimited bypass.  Allowed
+propagation inside a respected organization/subsection flows undisturbed;
+no check between the lines.  The immune response wakes only at the front
+door, at the destination, or when leaving a respected organization/
+repository/subsection/engine (including leaving-read-back).
 
 A passport is identity + authority + evidence + provenance + validity +
-scope.  A hash/digest alone is never authorization: it can only show an
-artifact matches, never who may do what.  No production keys, trusted
-issuers, or historical passport identities are invented here -- trust is
-supplied by the caller, and unknown identities stay UNKNOWN.
-
-Order of thought (Adrien): light -> propagation -> reality -> definition
--> understanding -> prediction.  This module does not map, predict, or
-gate first; it only answers, at a boundary, whether a presented passport
-may pass, may be reused, must be rechecked, or must protectively stop.
+scope + destination.  A hash alone is never authorization.  No production
+keys, trusted issuers, or verified references are invented: trust and
+reference verification are caller-supplied, empty means unresolved.
+Unknown identities stay UNKNOWN and distinct from a protective stop.
+Order: light -> propagation -> reality -> definition -> understanding ->
+prediction; do not map, predict, or gate first.
 """
 
 from __future__ import annotations
 
 import hashlib
 import json
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from typing import Any, Mapping
 
 UNKNOWN = "UNKNOWN"
 SCHEMA_VERSION = "passport-immune/1"
+CLASSIFICATIONS = ("public", "internal", "private")
 
-# Fields whose change invalidates a previously verified binding and forces
-# a recheck at the next front door.  Anything else is internal flow.
 BINDING_FIELDS = (
     "passport_id", "subject_id", "subject_type", "organization_id",
     "subsection_id", "issuer_id", "authority_refs", "evidence_refs",
-    "provenance_refs", "scope", "artifact_digest", "expires_at",
-    "policy_version", "classification",
+    "provenance_refs", "scope", "authorized_destinations",
+    "artifact_digest", "issued_at", "expires_at", "policy_version",
+    "classification", "revoked", "contradictions",
 )
+_LIST_FIELDS = ("authority_refs", "evidence_refs", "provenance_refs", "scope", "authorized_destinations", "contradictions")
+_STR_FIELDS = tuple(f for f in BINDING_FIELDS if f not in _LIST_FIELDS and f not in ("issued_at", "expires_at", "revoked"))
 
 PASSPORT_SCHEMA: dict[str, Any] = {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "title": "GARVIS passport credential",
+    "title": "GARVIS passport immune grant (over Job A FrontDoorPassport)",
     "version": SCHEMA_VERSION,
     "type": "object",
     "additionalProperties": False,
-    "required": list(BINDING_FIELDS) + ["issued_at", "revoked", "contradictions"],
+    "required": list(BINDING_FIELDS),
     "properties": {
-        "passport_id": {"type": "string", "minLength": 1},
-        "subject_id": {"type": "string", "minLength": 1},
-        "subject_type": {"type": "string", "minLength": 1},
-        "organization_id": {"type": "string", "minLength": 1},
-        "subsection_id": {"type": "string", "minLength": 1},
-        "issuer_id": {"type": "string", "minLength": 1},
-        "authority_refs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "evidence_refs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "provenance_refs": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "scope": {"type": "array", "items": {"type": "string"}, "minItems": 1},
-        "artifact_digest": {"type": "string", "minLength": 1},
+        **{name: {"type": "string", "minLength": 1} for name in _STR_FIELDS},
+        **{name: {"type": "array", "items": {"type": "string"}} for name in _LIST_FIELDS},
+        "classification": {"enum": list(CLASSIFICATIONS)},
         "issued_at": {"type": "string", "format": "date-time"},
         "expires_at": {"type": "string", "format": "date-time"},
-        "policy_version": {"type": "string", "minLength": 1},
-        "classification": {"enum": ["public", "internal", "private"]},
         "revoked": {"type": "boolean"},
-        "contradictions": {"type": "array", "items": {"type": "string"}},
     },
 }
 
 
 class Decision(str, Enum):
-    ALLOW_FLOW = "allow_flow"            # inside respected bounds: undisturbed
-    ALLOW_CHECKED = "allow_checked"      # passed the front-door check
-    ALLOW_REUSED = "allow_reused"        # unchanged verified binding reused
+    ALLOW_FLOW = "allow_flow"
+    ALLOW_CHECKED = "allow_checked"
+    ALLOW_REUSED = "allow_reused"
     RECHECK_REQUIRED = "recheck_required"
+    UNRESOLVED_UNKNOWN = "unresolved_unknown"
     PROTECTIVE_STOP = "protective_stop"
+
+
+class Boundary(str, Enum):
+    """Explicit boundary state; omission is unresolved, never inferred."""
+
+    INSIDE_RESPECTED = "inside_respected"
+    FRONT_DOOR = "front_door"
+    DESTINATION = "destination"
+    LEAVING_RESPECTED = "leaving_respected"
+    LEAVING_READ_BACK = "leaving_read_back"
 
 
 @dataclass(frozen=True)
@@ -92,13 +104,14 @@ class Passport:
     issued_at: datetime
     expires_at: datetime
     policy_version: str
+    authorized_destinations: tuple[str, ...] = ()
     classification: str = "internal"
     revoked: bool = False
     contradictions: tuple[str, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         data = asdict(self)
-        for key in ("authority_refs", "evidence_refs", "provenance_refs", "scope", "contradictions"):
+        for key in _LIST_FIELDS:
             data[key] = list(data[key])
         data["issued_at"] = self.issued_at.isoformat()
         data["expires_at"] = self.expires_at.isoformat()
@@ -106,40 +119,68 @@ class Passport:
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> "Passport":
-        required = set(PASSPORT_SCHEMA["required"])
-        missing = sorted(required - set(data))
-        extra = sorted(set(data) - required)
+        if not isinstance(data, Mapping):
+            raise ValueError("passport must be an object")
+        required = set(BINDING_FIELDS)
+        missing, extra = sorted(required - set(data)), sorted(set(data) - required)
         if missing or extra:
             raise ValueError(f"passport schema mismatch missing={missing} extra={extra}")
-        values = dict(data)
-        for key in ("authority_refs", "evidence_refs", "provenance_refs", "scope", "contradictions"):
-            values[key] = tuple(values[key])
-        for key in ("issued_at", "expires_at"):
-            values[key] = datetime.fromisoformat(str(values[key]).replace("Z", "+00:00"))
+        values: dict[str, Any] = {}
+        for name in _STR_FIELDS:
+            if not isinstance(data[name], str) or not data[name]:
+                raise ValueError(f"{name} must be a non-empty string")
+            values[name] = data[name]
+        if values["classification"] not in CLASSIFICATIONS:
+            raise ValueError("classification must be public, internal, or private")
+        for name in _LIST_FIELDS:
+            raw = data[name]
+            if not isinstance(raw, (list, tuple)) or not all(isinstance(v, str) and v for v in raw):
+                raise ValueError(f"{name} must be a list of non-empty strings")
+            values[name] = tuple(raw)
+        if not isinstance(data["revoked"], bool):
+            raise ValueError("revoked must be a boolean")
+        values["revoked"] = data["revoked"]
+        for name in ("issued_at", "expires_at"):
+            try:
+                parsed = datetime.fromisoformat(str(data[name]).replace("Z", "+00:00"))
+            except ValueError as exc:
+                raise ValueError(f"{name} must be an ISO date-time") from exc
+            if parsed.tzinfo is None:
+                raise ValueError(f"{name} must be timezone-aware")
+            values[name] = parsed
         return cls(**values)
+
+
+def from_front_door_passport(shared: Any, grant: Mapping[str, Any]) -> Passport:
+    """Adapt Job A's FrontDoorPassport (duck-typed) + caller authority grant.
+
+    Shared identity is reused, never re-registered: passport_id,
+    object_kind, evidence_refs, and content_sha256 come from A; authority,
+    scope, validity, destination, and policy come from the grant.
+    """
+    data = dict(grant)
+    data.update(
+        passport_id=shared.passport_id,
+        subject_id=shared.passport_id,
+        subject_type=shared.object_kind,
+        evidence_refs=tuple(shared.evidence_refs),
+        artifact_digest=shared.content_sha256 or UNKNOWN,
+    )
+    return Passport.from_dict(data) if isinstance(data.get("issued_at"), str) else Passport(**data)
 
 
 @dataclass(frozen=True)
 class FrontDoorContext:
-    """Where the check sits.  No boundary => no check between the lines."""
-
     boundary_id: str
     organization_id: str
     subsection_id: str
     action: str
-    destination_organization_id: str | None = None
-    destination_subsection_id: str | None = None
-    at_front_door: bool = False
-    leaving_respected: bool = False
-    inside_respected: bool = False
+    boundary: Boundary | None = None
+    destination: str | None = None
     destructive: bool = False
     recovery: bool = False
     expected_artifact_digest: str | None = None
     required_policy_version: str | None = None
-
-    @property
-    def boundary_applies(self) -> bool:
-        return self.at_front_door or self.leaving_respected or not self.inside_respected
 
 
 @dataclass(frozen=True)
@@ -157,33 +198,25 @@ class PassportVerdict:
     reasons: tuple[str, ...] = ()
     changed_fields: tuple[str, ...] = ()
     binding: VerifiedBinding | None = None
+    measurement: Mapping[str, Any] = None  # type: ignore[assignment]
 
     @property
     def allowed(self) -> bool:
         return self.decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED)
 
 
-def _binding_snapshot(passport: Passport) -> dict[str, Any]:
+def _snapshot(passport: Passport) -> dict[str, Any]:
     data = passport.to_dict()
     return {name: data[name] for name in BINDING_FIELDS}
 
 
 def binding_fingerprint(passport: Passport) -> str:
-    """Digest of the whole binding -- for change detection, not authorization."""
-    canonical = json.dumps(_binding_snapshot(passport), sort_keys=True, separators=(',', ':'))
+    canonical = json.dumps(_snapshot(passport), sort_keys=True, separators=(',', ':'))
     return hashlib.sha256(canonical.encode('utf-8')).hexdigest()
 
 
 def make_binding(passport: Passport, boundary_id: str, *, now: datetime) -> VerifiedBinding:
-    return VerifiedBinding(passport.passport_id, boundary_id, binding_fingerprint(passport), _binding_snapshot(passport), now)
-
-
-def _stop(reason: str) -> PassportVerdict:
-    return PassportVerdict(Decision.PROTECTIVE_STOP, (reason,))
-
-
-def _scope_covers(scope: tuple[str, ...], needed: str) -> bool:
-    return needed in scope or "*" in scope
+    return VerifiedBinding(passport.passport_id, boundary_id, binding_fingerprint(passport), _snapshot(passport), now)
 
 
 def check_passport(
@@ -192,78 +225,99 @@ def check_passport(
     *,
     now: datetime | None = None,
     trusted_issuers: frozenset[str] = frozenset(),
+    verified_authority_refs: frozenset[str] = frozenset(),
+    verified_evidence_refs: frozenset[str] = frozenset(),
+    verified_provenance_refs: frozenset[str] = frozenset(),
     revoked_passport_ids: frozenset[str] = frozenset(),
     prior_binding: VerifiedBinding | None = None,
 ) -> PassportVerdict:
-    """Immune check at the front door / destination / exit only.
+    """Immune check at front door/destination/leaving only.
 
-    Inside a respected organization/subsection, allowed propagation flows
-    undisturbed (ALLOW_FLOW) and no internal step is re-measured.  At a
-    boundary, protective stops preserve their good reason.  An unchanged
-    verified binding is reused without rechecking every internal step;
-    only changed identity/authority/artifact/scope/expiry/revocation/
-    contradiction/policy forces a recheck.  Trust is caller-supplied:
-    with no trusted issuers named, nothing is authorized by default.
+    A tripped check is measurement evidence: every verdict carries a
+    measurement record separating what was observed, whether the boundary
+    permits passage, and that the propagating artifact is preserved.
     """
     moment = now or datetime.now(timezone.utc)
+
+    def verdict(decision: Decision, reason: str, changed: tuple[str, ...] = (), binding: VerifiedBinding | None = None) -> PassportVerdict:
+        measurement = {
+            "observed": reason,
+            "tripped": decision in (Decision.PROTECTIVE_STOP, Decision.RECHECK_REQUIRED, Decision.UNRESOLVED_UNKNOWN),
+            "boundary_permits": decision in (Decision.ALLOW_FLOW, Decision.ALLOW_CHECKED, Decision.ALLOW_REUSED),
+            "propagation_preserved": True,
+            "boundary": context.boundary.value if context.boundary else UNKNOWN,
+            "passport_id": passport.passport_id,
+            "artifact_digest": passport.artifact_digest,
+        }
+        return PassportVerdict(decision, (reason,), changed, binding, measurement)
+
+    if context.boundary is None:
+        return verdict(Decision.UNRESOLVED_UNKNOWN, "boundary state UNKNOWN: caller must state it explicitly")
     if moment.tzinfo is None or passport.expires_at.tzinfo is None or passport.issued_at.tzinfo is None:
-        return _stop("corrupt: timestamps must be timezone-aware")
-
-    # Protective stops that hold even mid-flow: corruption and revocation
-    # are not 'allowed propagation'.
+        return verdict(Decision.PROTECTIVE_STOP, "corrupt: timestamps must be timezone-aware")
     if passport.revoked or passport.passport_id in revoked_passport_ids:
-        return _stop("revoked passport")
+        return verdict(Decision.PROTECTIVE_STOP, "revoked passport")
     if passport.contradictions:
-        return _stop("contradiction: " + "; ".join(passport.contradictions))
+        return verdict(Decision.PROTECTIVE_STOP, "contradiction preserved: " + "; ".join(passport.contradictions))
     if context.expected_artifact_digest is not None and context.expected_artifact_digest != passport.artifact_digest:
-        return _stop("corrupt/mismatched artifact digest")
+        return verdict(Decision.PROTECTIVE_STOP, "corrupt/mismatched artifact digest")
 
-    if not context.boundary_applies and not (context.destructive or context.recovery):
-        return PassportVerdict(Decision.ALLOW_FLOW, ("inside respected bounds; flow undisturbed",))
+    if context.boundary is Boundary.INSIDE_RESPECTED and not (context.destructive or context.recovery):
+        return verdict(Decision.ALLOW_FLOW, "inside respected bounds; flow undisturbed")
 
-    # --- Front door / leaving / destination: the respected check. ---
     identity = (passport.passport_id, passport.subject_id, passport.organization_id, passport.subsection_id, passport.issuer_id)
     if any(not value or value == UNKNOWN for value in identity):
-        return _stop("unauthorized: identity/issuer UNKNOWN or missing")
+        return verdict(Decision.UNRESOLVED_UNKNOWN, "identity/issuer UNKNOWN: unresolved, not authorized")
     if passport.issuer_id not in trusted_issuers:
-        return _stop("unauthorized: issuer is not a caller-trusted issuer (hash alone is not authorization)")
-    if not passport.authority_refs:
-        return _stop("unauthorized: no authority reference")
-    if not passport.evidence_refs or not passport.provenance_refs:
-        return _stop("unauthorized: evidence and provenance are required")
+        return verdict(Decision.PROTECTIVE_STOP, "unauthorized: issuer is not a caller-trusted issuer (hash alone is not authorization)")
+    for label, refs, verified in (
+        ("authority", passport.authority_refs, verified_authority_refs),
+        ("evidence", passport.evidence_refs, verified_evidence_refs),
+        ("provenance", passport.provenance_refs, verified_provenance_refs),
+    ):
+        if not refs:
+            return verdict(Decision.PROTECTIVE_STOP, f"unauthorized: no {label} reference")
+        if not verified.intersection(refs):
+            return verdict(Decision.UNRESOLVED_UNKNOWN, f"{label} references unresolved: none caller-verified")
     if passport.organization_id != context.organization_id or passport.subsection_id != context.subsection_id:
-        return _stop("mismatched organization/subsection for this front door")
+        return verdict(Decision.PROTECTIVE_STOP, "mismatched organization/subsection for this front door")
     if moment < passport.issued_at:
-        return _stop("passport not yet valid")
+        return verdict(Decision.PROTECTIVE_STOP, "passport not yet valid")
     if moment >= passport.expires_at:
-        return _stop("passport expired")
+        return verdict(Decision.PROTECTIVE_STOP, "passport expired")
     if context.required_policy_version and passport.policy_version != context.required_policy_version:
-        return PassportVerdict(Decision.RECHECK_REQUIRED, ("policy version changed",), ("policy_version",))
-    if not _scope_covers(passport.scope, context.action):
-        return _stop(f"unauthorized: scope does not cover action {context.action!r}")
-    if context.leaving_respected and passport.classification == "private" and not _scope_covers(passport.scope, "private:export"):
-        return _stop("private: leaving a respected boundary without private:export scope")
-    if context.destructive and not _scope_covers(passport.scope, f"destructive:{context.action}"):
-        return _stop("destructive action without destructive scope")
-    if context.recovery and not _scope_covers(passport.scope, "recovery"):
-        return _stop("recovery action without recovery scope")
+        return verdict(Decision.RECHECK_REQUIRED, "policy version changed", ("policy_version",))
+    if context.action not in passport.scope:  # exact scope only; no wildcard
+        return verdict(Decision.PROTECTIVE_STOP, f"unauthorized: scope does not cover action {context.action!r}")
+    leaving = context.boundary in (Boundary.LEAVING_RESPECTED, Boundary.LEAVING_READ_BACK, Boundary.DESTINATION)
+    if leaving:
+        if not context.destination or context.destination == UNKNOWN:
+            return verdict(Decision.UNRESOLVED_UNKNOWN, "destination UNKNOWN: unresolved, not authorized")
+        if context.destination not in passport.authorized_destinations:
+            return verdict(Decision.PROTECTIVE_STOP, "unauthorized destination for this passport")
+    if leaving and passport.classification == "private" and "private:export" not in passport.scope:
+        return verdict(Decision.PROTECTIVE_STOP, "private: leaving a respected boundary without private:export scope")
+    if context.destructive and f"destructive:{context.action}" not in passport.scope:
+        return verdict(Decision.PROTECTIVE_STOP, "destructive action without destructive scope")
+    if context.recovery and "recovery" not in passport.scope:
+        return verdict(Decision.PROTECTIVE_STOP, "recovery action without recovery scope")
 
     if prior_binding is not None:
         if prior_binding.passport_id != passport.passport_id or prior_binding.boundary_id != context.boundary_id:
-            return PassportVerdict(Decision.RECHECK_REQUIRED, ("binding belongs to another passport/boundary",))
-        snapshot = _binding_snapshot(passport)
+            return verdict(Decision.RECHECK_REQUIRED, "binding belongs to another passport/boundary")
+        snapshot = _snapshot(passport)
         changed = tuple(name for name in BINDING_FIELDS if prior_binding.snapshot.get(name) != snapshot[name])
         if changed:
-            return PassportVerdict(Decision.RECHECK_REQUIRED, ("verified binding changed",), changed)
-        return PassportVerdict(Decision.ALLOW_REUSED, ("unchanged verified binding reused",), (), prior_binding)
+            return verdict(Decision.RECHECK_REQUIRED, "verified binding changed", changed)
+        return verdict(Decision.ALLOW_REUSED, "unchanged verified binding reused", (), prior_binding)
 
     binding = make_binding(passport, context.boundary_id, now=moment)
-    return PassportVerdict(Decision.ALLOW_CHECKED, ("front-door check passed",), (), binding)
+    return verdict(Decision.ALLOW_CHECKED, "front-door check passed", (), binding)
 
 
 __all__ = [
     "UNKNOWN", "SCHEMA_VERSION", "BINDING_FIELDS", "PASSPORT_SCHEMA",
-    "Decision", "Passport", "FrontDoorContext", "VerifiedBinding",
-    "PassportVerdict", "binding_fingerprint", "make_binding", "check_passport",
-    "replace",
+    "Decision", "Boundary", "Passport", "FrontDoorContext",
+    "VerifiedBinding", "PassportVerdict", "binding_fingerprint",
+    "make_binding", "check_passport", "from_front_door_passport",
 ]
