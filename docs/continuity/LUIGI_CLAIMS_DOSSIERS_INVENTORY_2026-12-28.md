@@ -834,3 +834,7 @@ GOVERNANCE.md main 175 lines commit d14fb37. Article XIX math-first proposed dow
 ## Provenance policy batch (2026-12-28)
 
 PROVENANCE.md main 61 lines commit d735f78. Creator position subject documented provenance/third-party rights/licences/contracts/law. No automatic co-ownership tool use/inference/hosting/dependency not ownership. Third-party rights/licences preserved, existing grants not revoked, ownership vs licence primary evidence. Evidence dated source/Git/hashes/records. CODEOWNERS not ownership. Migration truthful attribution replacement before removal. Contribution requires primary evidence, priority/authorship dated records/hashes/drafts/Git. TOOL USE != CONTRIBUTION != AUTHORSHIP != OWNERSHIP. Assertion vs legal determination UNKNOWN separate. Merge held.
+
+## Ownership batch (2026-12-28)
+
+OWNERSHIP.md main 51 lines commit 1d3ed5c. Creator-originated position internal subject third-party rights/licences/contracts/law. Upstream/dependencies retain rights, no revocation existing grants, tool/platform no ownership by use/hosting/inference/dependency/processing unless independent contribution. Evidence Git/hashes/dated records/drafts/agreements primary. Notice/attribution preserved, licence choice explicit authorization, public posting/absence not unrestricted permission. Internal governance not court determination/agreement change. Assertion vs legal determination UNKNOWN separate. Merge held.
