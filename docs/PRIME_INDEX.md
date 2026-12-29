@@ -196,3 +196,14 @@ Canonical register: [DIRECTIVE_LIBRARY.md](DIRECTIVE_LIBRARY.md) (merged PR #227
 - Genesis X traceability: [`../genesis-x/TRACEABILITY.md`](../genesis-x/TRACEABILITY.md).
   No `GX-44`/`GX44`/`genesis-x/44` identifier exists in-repo.
 - Issue #96 remains open for falsification; no claim upgraded.
+
+## 12. Cascade continuation 2026-12-28
+
+- PR #262 merged `3f69e68` — traceability/indexes (recorded here for the first time).
+- PR #266 merged `2ba0a99` — canonical OAB decision O = Observer, A = Actor, B = Bridge.
+- PR #267 merged `08da466` — two-layer OAB founder decision (roles above; measured quantities below).
+- PR #268 merged `28cab58` — executable traceability checks in `tests/garvis/test_traceability.py`.
+- PR #269 merged `bc16c2a` — root module homes inventory in `docs/ROOT_MODULES.md` (no silent moves).
+- Sensors verified dedicated: `.github/core-mypy.ini` (PSP-010) and `.github/core-coverage.ini` (coverage) over `src/garvis`; all sensor jobs remain report-only.
+- Issue #222: step 1 merged (`f409c79`, PR #235); step 2 notification design recorded on the issue, no permission change without Adrien.
+- Issue #96 remains open for falsification; no claim upgraded.

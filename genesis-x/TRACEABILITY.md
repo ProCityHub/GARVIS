@@ -74,3 +74,8 @@ checks is tracked as a next priority below.
 
 - Two-layer OAB decision reference: PR #267 (founder option 3, 2026-12-28); PR #266 merged as `2ba0a99`.
 
+
+- Cascade continuation merges: PR #266 `2ba0a99`; PR #267 `08da466`; PR #268 `28cab58`; PR #269 `bc16c2a`.
+- Root module homes: `docs/ROOT_MODULES.md` (PR #269).
+- Executable traceability checks: `tests/garvis/test_traceability.py` (PR #268).
+- Issue #222 step 1 merged `f409c79` (PR #235); step 2 remains a design on the issue, no permission change without Adrien.
