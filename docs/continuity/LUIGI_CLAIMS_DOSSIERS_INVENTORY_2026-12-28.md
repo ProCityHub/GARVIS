@@ -549,3 +549,27 @@ Supporting and contrary preserved separately, no inflation.
 - Luigi/Riemann/manuscript NOT FOUND in earlier GitHub/Drive/phone
   scopes remains negative evidence, not nonexistence.
 P00 contrary audit sent.
+
+
+## Contrary duplicates search (2026-12-28)
+
+GitHub `Steve Rudd` 0, `QUANTUM BIBLE` 0 in main-indexed search.
+Phone evidence pending Termux output from Adrien. Supporting and
+contrary preserved separately. P00 audit sent (spurious refusal on
+contrary wording preserved).
+
+
+## Phone Termux evidence (2026-12-28)
+
+Huge Download GARVIS corpus, LOCATED filenames only
+(located != retrieved != verified): riemann_resonance_note.pdf/.tex,
+riemann_resonance_submission_package.zip,
+GARVIS-Riemann-25-measurements.zip,
+genesis_x_core_logic_666_heartbeat_v1.csv,
+GENESIS_X_TITANIC_SUBMISSION_CORE666_V1.csv,
+ROCKY_MASTER_MIXDOWN_2026-12-27.md, Pip_ProCityHub_Directive.md,
+Iggy Daydream files, GARVIS_FINAL_CONSOLIDATED_RETURN.../
+GARVIS_CONTRADICTIONS.json, GARVIS_EVIDENCE_GAPS.json,
+GARVIS_HANDOFF.json, evidence dossiers/claim registry.
+No Luigi filename in visible output. Password file path seen;
+contents not accessed/recorded. Supporting/contrary separate.
