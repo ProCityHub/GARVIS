@@ -315,3 +315,27 @@ Rules: raw results preserved; same commit + equivalent scope only;
 disagreement across different scopes is measurement evidence, not sensor
 failure; promotion never weakens/replaces a required check; sensors stay
 report-only until Adrien fills threshold + decision.
+
+## Final P00 refinement corrections (retractions are explicit)
+
+- Binding granularity: 13 registry entries is not the binding count. The
+  tests workflow's seven required jobs need seven independently identifiable
+  passport bindings; one tests.yml binding never implies all seven. Same for
+  any multi-job workflow.
+- Retracted earlier statements: tests/guard are NOT eligible if unchanged
+  (UNKNOWN); independent-authority does NOT verify authority or protect
+  (advisory pilot); ci-fix-bot is NOT a renamed-listener fix attempter
+  (upstream detection exists, downstream delivery disconnected, read-only);
+  build-docs is NOT a current sensor (PSP-011 historical ablation;
+  build-docs remains required). Inventory protective-stop for
+  independent-authority is none/advisory, as in the registry JSON.
+- Read-back: unavailable/incomplete retrieval = unresolved_unknown; match =
+  all identity/version/digest comparisons match; mismatch_protective_stop =
+  observed contradiction. Missing evidence is never a match or mismatch.
+- #222 proof additionally records whether the bot initiated any write
+  operation; disposable PR stays unmerged; execution only on Adrien go.
+- #240 measurement definition: FPR = (sensor fail and required pass) /
+  (all required-pass observations), equivalent-scope paired observations
+  only. Sensor pass + required fail is a separate false-negative count.
+  PSP-011/build-docs row is historical ablation evidence, not a promotion
+  candidate. No threshold or sample count invented.
