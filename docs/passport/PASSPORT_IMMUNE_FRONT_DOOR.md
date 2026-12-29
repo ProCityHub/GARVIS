@@ -250,3 +250,17 @@ Division: Job B passport/immune PR #275; ChatGPT P00 audit; DeepSeek fallback ar
 - Reference proposal remains 0/5 implementation-verified until merged Job A code/tests prove each item.
 - Integration sequence unchanged: A merges → fetch post-A main → rebase B (no merge commit, no Update branch) → verify 5 reference items against merged A → run shared-contract test unskipped → full B suite → exact-SHA CI → P00 final audit → Adrien merge decision.
 - Contrary integration risks: A validator grammar may reject B fixture references (authority:test-1 style) at the shared boundary; adapter subject_type from object_kind must match A enum values; shared_status VERIFIED/DEFINED policy must reconcile with A PassportStatus; duplicate/order semantics still proposal.
+
+## Per-reference verification matrix (DeepSeek filing 04 ADJUST)
+
+Record each item verified/unverified with exact merged Job A commit at integration. All remain UNVERIFIED (0/5) until then.
+
+| # | Reference item | Status | Evidence required |
+|---|---|---|---|
+| 1 | Authority namespace owner/name/version | UNVERIFIED | Merged A validator accepts/rejects grammar in unskipped test |
+| 2 | Evidence source/head/date/owner | UNVERIFIED | Merged A evidence object shape in adapter test |
+| 3 | Verifier exact head/base freshness + revocation | UNVERIFIED | Merged A verifier behaviour, stale-head contrary test |
+| 4 | Empty [] distinct from absent, unknown not pass | UNVERIFIED | Merged A empty/absent semantics test |
+| 5 | Duplicates dedupe stable order, conflict behaviour | UNVERIFIED | Merged A duplicate/order test; B duplicate-no-extra-authority and scope-order binding tests prepared |
+
+Prepared unskipped assertions (importorskip until A merges): adapter identity/subject_type/shared_version/digest/evidence preservation; shared_status policy pinned for every PassportStatus; duplicate evidence refs grant no extra authority and one unverified ref stays unresolved; scope order changes binding fingerprint.
