@@ -172,6 +172,27 @@ def test_sha256sums_match_when_present() -> None:
         assert actual == digest, name
 
 
+def test_report_paths_are_repository_relative() -> None:
+    report = build_ledger(_REPO, rerun=False, fixtures_only=False)
+    for row in report["studies"]:
+        assert not str(row["path"]).startswith("/")
+        assert str(row["path"]).startswith("research/")
+        for detail in row["hash_details"]["details"]:
+            assert not str(detail["path"]).startswith("/")
+
+
+def test_cli_refuses_to_write_into_another_study() -> None:
+    target = _RESEARCH / "autonomous_objectives"
+    before = (target / "SUMMARY.txt").read_bytes()
+    try:
+        run_main(["--no-rerun", "--write", "--out-dir", str(target)])
+    except SystemExit as exc:
+        assert "another study" in str(exc)
+    else:
+        raise AssertionError("expected SystemExit")
+    assert (target / "SUMMARY.txt").read_bytes() == before
+
+
 def test_cli_fixtures_only_write(tmp_path: Path) -> None:
     code = run_main(
         [

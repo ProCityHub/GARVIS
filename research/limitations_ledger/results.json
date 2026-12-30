@@ -95,7 +95,7 @@
           {
             "checked": 7,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/autonomous_objectives/SHA256SUMS",
+            "path": "research/autonomous_objectives/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -105,7 +105,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/autonomous_objectives",
+      "path": "research/autonomous_objectives",
       "reproduce_details": {
         "abs_delta": 0.0,
         "committed_metric": 0.15638020833333333,
@@ -137,7 +137,7 @@
           {
             "checked": 6,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/cost_aware_routing/SHA256SUMS",
+            "path": "research/cost_aware_routing/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -147,7 +147,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/cost_aware_routing",
+      "path": "research/cost_aware_routing",
       "reproduce_details": {
         "abs_delta": 0.0,
         "committed_metric": 1.0,
@@ -174,7 +174,7 @@
           {
             "checked": 7,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/cross_domain_transfer/SHA256SUMS",
+            "path": "research/cross_domain_transfer/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -184,7 +184,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/cross_domain_transfer",
+      "path": "research/cross_domain_transfer",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -206,7 +206,7 @@
           {
             "checked": 8,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/dimensional_symbolic/SHA256SUMS",
+            "path": "research/dimensional_symbolic/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -216,7 +216,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/dimensional_symbolic",
+      "path": "research/dimensional_symbolic",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -243,7 +243,7 @@
           {
             "checked": 6,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/escalation_ablation/SHA256SUMS",
+            "path": "research/escalation_ablation/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -253,7 +253,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/escalation_ablation",
+      "path": "research/escalation_ablation",
       "reproduce_details": {
         "abs_delta": 0.0,
         "committed_metric": 0.3515384615384615,
@@ -285,7 +285,7 @@
           {
             "checked": 7,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/frequency_mode_selection/SHA256SUMS",
+            "path": "research/frequency_mode_selection/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -295,7 +295,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/frequency_mode_selection",
+      "path": "research/frequency_mode_selection",
       "reproduce_details": {
         "abs_delta": 0.0,
         "committed_metric": 0.96875,
@@ -322,7 +322,7 @@
           {
             "checked": 5,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/golden_weighting/SHA256SUMS",
+            "path": "research/golden_weighting/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -332,7 +332,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/golden_weighting",
+      "path": "research/golden_weighting",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -359,7 +359,7 @@
           {
             "checked": 6,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/independent_generalization/SHA256SUMS",
+            "path": "research/independent_generalization/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -369,7 +369,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/independent_generalization",
+      "path": "research/independent_generalization",
       "reproduce_details": {
         "abs_delta": 0.0,
         "committed_metric": 1.0,
@@ -396,7 +396,7 @@
           {
             "checked": 6,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/prediction_error_curve/SHA256SUMS",
+            "path": "research/prediction_error_curve/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -406,7 +406,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/prediction_error_curve",
+      "path": "research/prediction_error_curve",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -428,7 +428,7 @@
           {
             "checked": 5,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/quantum/prime_oab/genesis_x_bridge/SHA256SUMS",
+            "path": "research/quantum/prime_oab/genesis_x_bridge/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -438,7 +438,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/quantum",
+      "path": "research/quantum",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -460,7 +460,7 @@
           {
             "checked": 8,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/recursive_invention/SHA256SUMS",
+            "path": "research/recursive_invention/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -470,7 +470,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/recursive_invention",
+      "path": "research/recursive_invention",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -499,7 +499,7 @@
           {
             "checked": 9,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/robotics_opav/SHA256SUMS",
+            "path": "research/robotics_opav/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -509,7 +509,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/robotics_opav",
+      "path": "research/robotics_opav",
       "reproduce_details": {
         "abs_delta": 0.0,
         "committed_metric": 0.95,
@@ -537,7 +537,7 @@
         "sums_files": []
       },
       "hash_status": "HASH_ABSENT",
-      "path": "/agent/repos/GARVIS/research/seed_001",
+      "path": "research/seed_001",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"
@@ -559,7 +559,7 @@
           {
             "checked": 5,
             "mismatches": [],
-            "path": "/agent/repos/GARVIS/research/strategy_reliability/SHA256SUMS",
+            "path": "research/strategy_reliability/SHA256SUMS",
             "status": "PASS"
           }
         ],
@@ -569,7 +569,7 @@
         ]
       },
       "hash_status": "PASS",
-      "path": "/agent/repos/GARVIS/research/strategy_reliability",
+      "path": "research/strategy_reliability",
       "reproduce_details": {
         "reason": "study lacks committed results.json or a deterministic runner",
         "reproduce_status": "NOT_APPLICABLE"

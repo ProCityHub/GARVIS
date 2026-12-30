@@ -71,6 +71,11 @@ ADAPTERS: dict[str, dict[str, Any]] = {
             "uniform_random": ("h1", "vs_uniform_random", "cluster_adjusted"),
             "naive_hypothesis_volume": ("h1", "vs_naive_hypothesis_volume", "cluster_adjusted"),
         },
+        "required_win_contrasts": (
+            "fixed_round_robin",
+            "uniform_random",
+            "naive_hypothesis_volume",
+        ),
         "runner_module": "research.autonomous_objectives.run_experiment",
         "runner_args": ("--write",),
         "has_prereg_baseline": True,
@@ -109,6 +114,7 @@ ADAPTERS: dict[str, dict[str, Any]] = {
             "fixed_spectral": ("h2", "vs_spectral", "cluster_adjusted"),
             "fixed_temporal": ("h2", "vs_temporal", "cluster_adjusted"),
         },
+        "required_win_contrasts": ("fixed_spectral", "fixed_temporal"),
         "runner_module": "research.frequency_mode_selection.run_experiment",
         "runner_args": ("--out", "{results}", "--summary", "{summary}"),
         "has_prereg_baseline": True,
@@ -134,6 +140,10 @@ ADAPTERS: dict[str, dict[str, Any]] = {
             "fixed_nominal_gated": ("h1", "vs_nominal", "cluster_adjusted"),
             "fixed_conservative_gated": ("h1", "vs_conservative", "cluster_adjusted"),
         },
+        "required_win_contrasts": (
+            "fixed_nominal_gated",
+            "fixed_conservative_gated",
+        ),
         "runner_module": "research.robotics_opav.run_experiment",
         "runner_args": ("--out", "{results}", "--summary", "{summary}"),
         "has_prereg_baseline": True,
@@ -187,6 +197,13 @@ def repo_root_from(start: Path | None = None) -> Path:
     raise FileNotFoundError("repository root not found")
 
 
+def repo_relative(path: Path, repo: Path) -> str:
+    try:
+        return path.resolve().relative_to(repo.resolve()).as_posix()
+    except ValueError:
+        return path.as_posix()
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as handle:
@@ -236,15 +253,16 @@ def parse_sha256sums(text: str) -> list[tuple[str, str]]:
     return rows
 
 
-def verify_sha256sums_file(sums_path: Path) -> dict[str, Any]:
+def verify_sha256sums_file(sums_path: Path, repo: Path | None = None) -> dict[str, Any]:
     base = sums_path.parent
     mismatches: list[dict[str, str]] = []
     checked = 0
+    sums_label = repo_relative(sums_path, repo) if repo is not None else sums_path.as_posix()
     try:
         rows = parse_sha256sums(sums_path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, ValueError) as exc:
         return {
-            "path": sums_path.as_posix(),
+            "path": sums_label,
             "status": "FAIL",
             "checked": 0,
             "mismatches": [{"file": sums_path.name, "reason": str(exc)}],
@@ -255,7 +273,11 @@ def verify_sha256sums_file(sums_path: Path) -> dict[str, Any]:
         if not target.is_file():
             mismatches.append({"file": name, "reason": "missing"})
             continue
-        actual = sha256_file(target)
+        try:
+            actual = sha256_file(target)
+        except OSError as exc:
+            mismatches.append({"file": name, "reason": f"unreadable: {exc}"})
+            continue
         if actual != digest:
             mismatches.append(
                 {
@@ -267,14 +289,14 @@ def verify_sha256sums_file(sums_path: Path) -> dict[str, Any]:
             )
     status = "PASS" if not mismatches else "FAIL"
     return {
-        "path": sums_path.as_posix(),
+        "path": sums_label,
         "status": status,
         "checked": checked,
         "mismatches": mismatches,
     }
 
 
-def study_hash_status(study_dir: Path) -> dict[str, Any]:
+def study_hash_status(study_dir: Path, repo: Path | None = None) -> dict[str, Any]:
     sums_files = sorted(study_dir.rglob("SHA256SUMS"))
     if not sums_files:
         return {
@@ -282,7 +304,7 @@ def study_hash_status(study_dir: Path) -> dict[str, Any]:
             "sums_files": [],
             "details": [],
         }
-    details = [verify_sha256sums_file(path) for path in sums_files]
+    details = [verify_sha256sums_file(path, repo) for path in sums_files]
     failed = [item for item in details if item["status"] != "PASS"]
     return {
         "hash_status": "FAIL" if failed else "PASS",
@@ -522,6 +544,12 @@ def _mapped_claim(results: Mapping[str, Any], adapter: Mapping[str, Any]) -> dic
         higher_is_better=bool(adapter["higher_is_better"]),
         contrast_ci=contrast_ci,
     )
+    if status == "TREATMENT_WINS":
+        for required in adapter.get("required_win_contrasts") or ():
+            required_ci = _interval_from(_dig(results, contrast_keys.get(required, ())))
+            if required_ci is None or required_ci[0] <= 0.0:
+                status = "BASELINE_MATCHES_OR_BEATS"
+                break
     payload = {
         "claim_status": status,
         "treatment_name": treatment_name,
@@ -644,6 +672,9 @@ def _ig_claim(results: Mapping[str, Any], adapter: Mapping[str, Any]) -> dict[st
         higher_is_better=True,
         contrast_ci=contrast_ci,
     )
+    knn_ci = _interval_from(_dig(h1, ("knn_contrast", "cluster_adjusted")))
+    if status == "TREATMENT_WINS" and (knn_ci is None or knn_ci[0] <= 0.0):
+        status = "BASELINE_MATCHES_OR_BEATS"
     payload = {
         "claim_status": status,
         "treatment_name": str(adapter["treatment"]),
@@ -757,7 +788,7 @@ def rerun_study(
     study_name: str,
     study_dir: Path,
     *,
-    timeout_s: int = 1200,
+    timeout_s: int = 3600,
 ) -> dict[str, Any]:
     runner = find_runner(study_dir)
     results_path = study_dir / "results.json"
@@ -773,9 +804,19 @@ def rerun_study(
             module = None
         else:
             module = f"research.{study_name}.{runner.stem}"
-    committed = load_results(study_dir)
+    try:
+        committed = load_results(study_dir)
+    except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
+        return {
+            "reproduce_status": "FAIL",
+            "reason": "committed results.json is unreadable or not valid JSON",
+            "results_error_verbatim": str(exc),
+        }
     if committed is None:
-        return {"reproduce_status": "NOT_APPLICABLE", "reason": "results.json unreadable"}
+        return {
+            "reproduce_status": "FAIL",
+            "reason": "committed results.json is unreadable or not valid JSON",
+        }
     extracted = extract_h2_metric(study_name, committed, study_dir)
     if extracted is None:
         return {
@@ -791,6 +832,8 @@ def rerun_study(
             copied_study = dest / "research" / "limitations_ledger" / "fixtures" / study_name
         out_results = copied_study / "results.json"
         out_summary = copied_study / "SUMMARY.txt"
+        before_mtime_ns = out_results.stat().st_mtime_ns if out_results.is_file() else None
+        before_digest = sha256_file(out_results) if out_results.is_file() else None
         env = os.environ.copy()
         pythonpath = [str(dest), str(dest / "src")]
         if env.get("PYTHONPATH"):
@@ -842,7 +885,35 @@ def rerun_study(
                 "metric_name": metric_name,
                 "committed_metric": committed_value,
             }
-        rerun_payload = json.loads(out_results.read_text(encoding="utf-8"))
+        after_mtime_ns = out_results.stat().st_mtime_ns
+        after_digest = sha256_file(out_results)
+        wrote_output = before_mtime_ns is None or after_mtime_ns > before_mtime_ns
+        if before_digest is not None and after_digest != before_digest:
+            wrote_output = True
+        if not wrote_output:
+            return {
+                "reproduce_status": "FAIL",
+                "reason": "runner exited 0 but did not write a new results.json",
+                "metric_name": metric_name,
+                "committed_metric": committed_value,
+            }
+        try:
+            rerun_payload = json.loads(out_results.read_text(encoding="utf-8"))
+        except (OSError, UnicodeError, ValueError) as exc:
+            return {
+                "reproduce_status": "FAIL",
+                "reason": "re-run results.json is unreadable or not valid JSON",
+                "rerun_error_verbatim": str(exc),
+                "metric_name": metric_name,
+                "committed_metric": committed_value,
+            }
+        if not isinstance(rerun_payload, dict):
+            return {
+                "reproduce_status": "FAIL",
+                "reason": "re-run results.json is not a JSON object",
+                "metric_name": metric_name,
+                "committed_metric": committed_value,
+            }
         rerun_extracted = extract_h2_metric(study_name, rerun_payload, copied_study)
         if rerun_extracted is None:
             return {
@@ -875,16 +946,23 @@ def score_study(
     rerun: bool,
 ) -> dict[str, Any]:
     name = study_dir.name
-    hash_info = study_hash_status(study_dir)
+    hash_info = study_hash_status(study_dir, repo)
     results = None
     results_error = None
+    results_exist = (study_dir / "results.json").is_file()
     try:
         results = load_results(study_dir)
     except (OSError, UnicodeError, ValueError, json.JSONDecodeError) as exc:
         results_error = str(exc)
     claim = score_claim(name, study_dir, results)
     runner = find_runner(study_dir)
-    if rerun and results is not None and runner is not None:
+    if results_exist and runner is not None and (results_error or results is None):
+        reproduce = {
+            "reproduce_status": "FAIL",
+            "reason": "committed results.json is unreadable or not valid JSON",
+            "results_error_verbatim": results_error or "unreadable",
+        }
+    elif rerun and results is not None and runner is not None:
         reproduce = rerun_study(repo, name, study_dir)
     elif results is not None and runner is not None:
         reproduce = {
@@ -898,7 +976,7 @@ def score_study(
         }
     row: dict[str, Any] = {
         "study": name,
-        "path": study_dir.as_posix(),
+        "path": repo_relative(study_dir, repo),
         "hash_status": hash_info["hash_status"],
         "hash_details": hash_info,
         "reproduce_status": reproduce["reproduce_status"],

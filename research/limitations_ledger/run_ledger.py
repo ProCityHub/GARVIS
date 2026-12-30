@@ -14,6 +14,7 @@ from pathlib import Path
 from research.limitations_ledger.ledger import (
     build_ledger,
     canonical_json,
+    discover_real_studies,
     render_summary,
     repo_root_from,
     write_outputs,
@@ -48,7 +49,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         fixtures_only=args.fixtures_only,
     )
     if args.write:
-        write_outputs(report, args.out_dir or _DIRECTORY)
+        destination = (args.out_dir or _DIRECTORY).resolve()
+        repo = repo_root_from()
+        for study_dir in discover_real_studies(repo / "research"):
+            try:
+                destination.relative_to(study_dir.resolve())
+            except ValueError:
+                continue
+            raise SystemExit(f"refusing to write ledger outputs into another study: {destination}")
+        write_outputs(report, destination)
     else:
         print(canonical_json(report), end="")
         print(render_summary(report), end="")
