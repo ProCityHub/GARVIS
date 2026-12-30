@@ -62,6 +62,9 @@ class ClaimStatus(str, Enum):
     FAIL = "FAIL"
     NOT_MACHINE_CHECKABLE = "NOT_MACHINE_CHECKABLE"
     NOT_REQUESTED = "NOT_REQUESTED"
+    # Passport-immune continuity: no shared front-door status was carried in.
+    # Distinct from UNKNOWN and from the canonical research verdicts; unresolved.
+    NOT_SHARED = "NOT_SHARED"
 
     # Evidence, cycle, error, and operational strings emitted into *_status fields.
     USER_SUPPLIED = "user_supplied"
