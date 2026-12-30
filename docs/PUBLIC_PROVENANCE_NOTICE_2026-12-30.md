@@ -7,8 +7,8 @@ I, Adrien D. Thomas, founder of ProCityHub/GARVIS, give public notice of our dat
 Claims in this notice use the following labels. A label describes the evidence available for the claim; it does not upgrade an assertion into a verified fact.
 
 - **[Repository-verified]** — shown in this repository or its public GitHub record.
+- **[Certificate-verified]** — verified against the certificate identified in the claim.
 - **[Founder-asserted]** — asserted by the founder in this notice; supporting records are not reproduced here.
-- **[User-supplied; verification pending]** — supplied for this update, but not independently verified in this repository.
 - **[Draft — not in effect]** — proposed wording only; it does not change any current licence or right.
 - **[Hypothesis under test]** — not established and subject to the stated test status.
 - **[Not established]** — expressly not claimed as established.
@@ -22,15 +22,14 @@ Claims in this notice use the following labels. A label describes the evidence a
 - **[Not established]** Consciousness / AGI / singularity: `NOT_ESTABLISHED`.
 - **[Hypothesis under test]** Empirical Lattice Law: `HYPOTHESIS_UNDER_TEST / NOT_SUPPORTED`.
 
-## CIPO reference
+## CIPO copyright registration
 
-- **[User-supplied; verification pending]** CIPO reference: `1254039`, supplied on 2026-12-30 for inclusion in the ProCityHub/GARVIS provenance record.
-- **[Evidence limit]** This notice does not state the reference type, associated mark or subject matter, owner, status, filing or registration date, or goods and services for CIPO `1254039`, because those details were not verified in this repository for this update. No inference about them should be drawn from the number alone. This section should be revised with a primary-source citation once those details are verified.
+- **[VERIFIED — certificate verified 2026-12-30]** CIPO copyright registration `1254039` for **ABADDON**, a literary work, unpublished. Sole author and owner: **Adrien Thomas**.
 
 ## Licence scope and carve-out draft
 
 - **[Repository-verified]** The repository currently contains an MIT `LICENSE` (copyright 2025 Adrien D. Thomas / ProCityHub). Unless and until that file is changed by an authorized rights holder, the MIT licence applies as written to the material it covers. This notice does not amend, revoke, or add conditions to that licence, and it does not restrict rights already granted under it.
-- **[Draft — not in effect]** Proposed carve-out for future adoption in `LICENSE` and/or a `NOTICE` file, subject to rights-holder approval and legal review: any future licence grant for repository code would not, by itself, grant rights in (a) ProCityHub or GARVIS names, trademarks, trade dress, logos, or other brand identifiers, including any subject matter associated with CIPO reference `1254039` once verified; (b) this provenance notice or other provenance, attribution, and identity records, except as needed to preserve required notices; (c) private, unreleased, or separately licensed material not included in the repository; or (d) third-party material, which remains under its own terms.
+- **[Draft — not in effect]** Proposed carve-out for future adoption in `LICENSE` and/or a `NOTICE` file, subject to rights-holder approval and legal review: any future licence grant for repository code would not, by itself, grant rights in (a) ProCityHub or GARVIS names, trademarks, trade dress, logos, or other brand identifiers; (b) **ABADDON**, the unpublished literary work covered by CIPO copyright registration `1254039`, except for material expressly included in the repository under an applicable licence; (c) this provenance notice or other provenance, attribution, and identity records, except as needed to preserve required notices; (d) private, unreleased, or separately licensed material not included in the repository; or (e) third-party material, which remains under its own terms.
 - **[Draft — not in effect]** If adopted, the carve-out should state its effective date and the exact files or asset classes it covers, and should not be applied retroactively to copies or rights already granted under the MIT licence.
 - **[Request, not a licence condition]** Attribution is requested as: “ProCityHub/GARVIS — Adrien D. Thomas.” This request does not add a condition beyond the applicable licence unless a future adopted licence or notice expressly makes it one.
 
