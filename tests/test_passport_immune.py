@@ -230,13 +230,12 @@ def test_schema_round_trip_and_strictness():
 
 
 def test_adapter_reuses_job_a_shared_identity():
-    shared = SimpleNamespace(
+    front_door = pytest.importorskip("garvis.front_door")
+    shared = _shared_passport(
+        front_door,
         passport_id="passport:shared-1",
-        object_kind="engine",
-        evidence_refs=("evidence:test-1",),
-        content_sha256="a" * 64,
+        object_kind=front_door.ObjectKind.ENGINE,
         version=3,
-        status="VERIFIED",
     )
     grant = passport().to_dict()
     from garvis.passport_immune import from_front_door_passport
@@ -370,13 +369,12 @@ def test_integration_unknowns_recorded_not_invented():
 
 
 def test_adapter_datetime_path_still_strictly_validates():
-    shared = SimpleNamespace(
+    front_door = pytest.importorskip("garvis.front_door")
+    shared = _shared_passport(
+        front_door,
         passport_id="passport:shared-1",
-        object_kind="engine",
-        evidence_refs=("evidence:test-1",),
-        content_sha256="a" * 64,
+        object_kind=front_door.ObjectKind.ENGINE,
         version=3,
-        status="VERIFIED",
     )
     grant = passport().to_dict()
     grant["issued_at"] = NOW - timedelta(hours=1)
@@ -1079,11 +1077,14 @@ def test_duplicate_scope_no_extra_authority():
 
 def test_adapter_negative_preservation():
     front_door = pytest.importorskip("garvis.front_door")
-    bad_digest = _shared_passport(front_door, content_sha256="sha256:" + "a" * 64)
-    adapted = from_front_door_passport(bad_digest, passport().to_dict())
-    assert adapted.artifact_digest == "sha256:" + "a" * 64  # no double prefix
-    string_refs = _shared_passport(front_door, evidence_refs="evidence:test-1")
+    # FrontDoorPassport requires bare lowercase hex; a sha256: prefix is
+    # rejected at construction, before the adapter can double-prefix it.
+    with pytest.raises(ValueError):
+        _shared_passport(front_door, content_sha256="sha256:" + "a" * 64)
+    adapted = from_front_door_passport(_shared_passport(front_door), passport().to_dict())
+    assert adapted.artifact_digest == "sha256:" + "a" * 64  # single prefix added
     with pytest.raises(TypeError):
+        string_refs = _shared_passport(front_door, evidence_refs="evidence:test-1")
         from_front_door_passport(string_refs, passport().to_dict())
 
 
@@ -1120,8 +1121,8 @@ def test_make_binding_not_publicly_exported():
 
 def test_mixed_evidence_ref_types_rejected():
     front_door = pytest.importorskip("garvis.front_door")
-    mixed = _shared_passport(front_door, evidence_refs=("evidence:test-1", 7))
     with pytest.raises((TypeError, ValueError)):
+        mixed = _shared_passport(front_door, evidence_refs=("evidence:test-1", 7))
         from_front_door_passport(mixed, passport().to_dict())
 
 
