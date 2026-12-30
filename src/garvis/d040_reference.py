@@ -146,7 +146,7 @@ def rsi_update(r: float, c: float, *, verified: bool) -> float:
 
 
 # Steps 6,8 - adapter / brain socket contract
-class BrainStatus(Enum):
+class BrainOutcome(Enum):
     OK = "OK"
     NOT_IMPLEMENTED = "NOT_IMPLEMENTED"
     REFUSED = "REFUSED"
@@ -162,7 +162,7 @@ class BrainEnvelope:
 
 @dataclass(frozen=True)
 class BrainResult:
-    status: BrainStatus
+    outcome: BrainOutcome
     brain: str
     output: object | None
     provenance: str
@@ -182,14 +182,14 @@ def brain_socket_think(envelope: BrainEnvelope) -> BrainResult:
     REFUSED. No canned cognition, no authority inherited."""
     if not envelope.requested_capability:
         return BrainResult(
-            BrainStatus.REFUSED, "ABSENT", None, "empty capability refused"
+            BrainOutcome.REFUSED, "ABSENT", None, "empty capability refused"
         )
     if envelope.requested_capability not in CAPABILITY_TABLE:
         return BrainResult(
-            BrainStatus.REFUSED, "ABSENT", None, "unknown capability refused"
+            BrainOutcome.REFUSED, "ABSENT", None, "unknown capability refused"
         )
     return BrainResult(
-        BrainStatus.NOT_IMPLEMENTED,
+        BrainOutcome.NOT_IMPLEMENTED,
         "ABSENT",
         None,
         f"owner={CAPABILITY_TABLE[envelope.requested_capability]}; "

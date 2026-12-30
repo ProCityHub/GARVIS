@@ -9,7 +9,7 @@ from garvis.d040_reference import (
     BETA,
     PHI,
     BrainEnvelope,
-    BrainStatus,
+    BrainOutcome,
     DomainError,
     brain_socket_think,
     canonical_c_or_none,
@@ -133,13 +133,13 @@ class BrainSocket(unittest.TestCase):
 
     def test_absent_not_implemented(self) -> None:
         r = brain_socket_think(self.env("garvis_governed_reasoning"))
-        self.assertEqual(r.status, BrainStatus.NOT_IMPLEMENTED)
+        self.assertEqual(r.outcome, BrainOutcome.NOT_IMPLEMENTED)
         self.assertEqual(r.brain, "ABSENT")
         self.assertIsNone(r.output)
 
     def test_unknown_refused_no_canned_cognition(self) -> None:
         r = brain_socket_think(self.env("telepathy"))
-        self.assertEqual(r.status, BrainStatus.REFUSED)
+        self.assertEqual(r.outcome, BrainOutcome.REFUSED)
         self.assertIsNone(r.output)
 
 

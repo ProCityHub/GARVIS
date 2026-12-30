@@ -12,7 +12,7 @@ Checkpoint PARTIAL; units UNKNOWN; empirical NOT_SUPPORTED; policy held.
 | 3 Domain | canonical finite strictly positive only | DomainError tests | Adrien ruling vs zero-extension |
 | 4 Invalid | named layers: raise / None / null(AGI, recorded) / 0-extension; bool/str/None/NaN/inf rejected; overflow raises, never inf | DomainInvalid tests | Naming adoption |
 | 5 Stable RSI | log-domain R'=R^β·C^α verified-only, else R'=R exact; R=1,C=4→2.3555565666607183; 1e±300 finite | RsiStable tests | Verified-heartbeat definition |
-| 6 Adapter | envelope/status enum OK/NOT_IMPLEMENTED/REFUSED/ERROR, provenance | BrainSocket tests | Provider choice reserved |
+| 6 Adapter | envelope/outcome enum OK/NOT_IMPLEMENTED/REFUSED/ERROR, provenance | BrainSocket tests | Provider choice reserved |
 | 7 Degree/ratio | joint degree 2, (A,B) degree 1, C(7,14,21)/C(1,2,3)=49 exact in vectors | DegreeRatio tests | Correct degree-1 wording |
 | 8 Brain socket | ABSENT→NOT_IMPLEMENTED output None; unknown→REFUSED; capability table; no canned cognition | tests | Plug-in order Adrien |
 | 9 THUNDERBIRD | audit below | inventory inventory/workflows evidence | API contract approval |
@@ -26,7 +26,7 @@ FACT (prior measurement): 9 root entries, `thunderbird/` package + tests,
 Classification INTERFACE_DESIGN_DOCUMENTED. Gaps: API/UI contract,
 approval-flow tests, which GARVIS/hypercube surface it fronts, auth/
 authority boundary (interface must never inherit merge authority),
-error/refusal semantics matching step-6 status enum.
+error/refusal semantics matching step-6 outcome enum.
 Extension design PROPOSED: THUNDERBIRD = interface lane only; every
 action request carries envelope+SHA+destination; NOT_IMPLEMENTED/
 REFUSED surface verbatim, never rendered as success; approval UI shows
