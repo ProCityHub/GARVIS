@@ -442,6 +442,7 @@ def test_10_deterministic_replay_of_recorded_heartbeat(tmp_path: Path) -> None:
 
     predict_path = tmp_path / "episodes" / "replay-1" / "PREDICT.jsonl"
     original = predict_path.read_text(encoding="utf-8")
+    assert result.coherence is not None
     tampered = original.replace(str(result.coherence), str(float(result.coherence) + 1.0), 1)
     assert tampered != original
     predict_path.write_text(tampered, encoding="utf-8")

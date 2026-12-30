@@ -62,6 +62,9 @@ class ClaimStatus(str, Enum):
     FAIL = "FAIL"
     NOT_MACHINE_CHECKABLE = "NOT_MACHINE_CHECKABLE"
     NOT_REQUESTED = "NOT_REQUESTED"
+    # Passport-immune continuity: no shared front-door status was carried in.
+    # Distinct from UNKNOWN and from the canonical research verdicts; unresolved.
+    NOT_SHARED = "NOT_SHARED"
 
     # Evidence, cycle, error, and operational strings emitted into *_status fields.
     USER_SUPPLIED = "user_supplied"
@@ -98,6 +101,18 @@ class ClaimStatus(str, Enum):
     INTERRUPTED_NO_RESULT = "INTERRUPTED_NO_RESULT"
     CALLBACK_RAISED = "raised"
     CALLBACK_RETURNED = "returned"
+    # Front-door passport statuses (garvis.front_door.PassportStatus).
+    # Uppercase registry grades, distinct from lowercase epistemic grades.
+    PASSPORT_UNKNOWN = "UNKNOWN"
+    DISCOVERED = "DISCOVERED"
+    OBSERVED = "OBSERVED"
+    PASSPORT_DEFINED = "DEFINED"
+    PASSPORT_PROPOSED = "PROPOSED"
+    PASSPORT_CONTRADICTED = "CONTRADICTED"
+    NOT_FOUND = "NOT_FOUND"
+    NOT_INSPECTED = "NOT_INSPECTED"
+    FILED = "FILED"
+    PROPAGATED = "PROPAGATED"
 
 
 CANONICAL_CLAIM_STATUSES = (
