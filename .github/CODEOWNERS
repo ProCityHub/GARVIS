@@ -24,3 +24,5 @@
 /src/garvis/upgrade_cycle.py       @ProCityHub
 /src/garvis/upgrade_research.py    @ProCityHub
 /src/garvis/github_maintenance.py  @ProCityHub
+/governance/ @ProCityHub
+/tools/verify_authority.py @ProCityHub
