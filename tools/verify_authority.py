@@ -1,6 +1,7 @@
 """Read-only authority presence check. Does not adjudicate rights."""
-from pathlib import Path
+
 import sys
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = {
@@ -8,6 +9,7 @@ REQUIRED = {
     "governance/DIRECTIVES/P00-028.md": ["Adrien D. Thomas"],
     "AGENTS.md": ["Adrien", "sole merge authority"],
 }
+
 
 def main() -> int:
     missing = []
@@ -22,6 +24,7 @@ def main() -> int:
         return 1
     print("authority records present")
     return 0
+
 
 if __name__ == "__main__":
     sys.exit(main())
