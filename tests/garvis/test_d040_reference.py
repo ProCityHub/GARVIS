@@ -2,6 +2,7 @@ import json
 import math
 import pathlib
 import unittest
+from typing import Any
 
 from garvis.d040_reference import (
     ALPHA,
@@ -44,7 +45,7 @@ class ConstantsIdentities(unittest.TestCase):
 
 class DomainInvalid(unittest.TestCase):
     def test_positive_domain(self) -> None:
-        for bad in [
+        bad_cases: list[tuple[Any, Any, Any]] = [
             (0, 1, 1),
             (1, 0, 1),
             (1, 1, 0),
@@ -54,7 +55,8 @@ class DomainInvalid(unittest.TestCase):
             ("1", 1, 1),
             (True, 1, 1),
             (None, 1, 1),
-        ]:
+        ]
+        for bad in bad_cases:
             with self.assertRaises(DomainError, msg=str(bad)):
                 canonical_c_positive(*bad)
 
