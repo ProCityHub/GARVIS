@@ -1,0 +1,76 @@
+{
+  "layer": "canonical_c_positive",
+  "domain": "finite strictly positive",
+  "constants": {
+    "phi": 1.618033988749895,
+    "alpha": 0.6180339887498948,
+    "beta": 0.38196601125010515,
+    "alpha_plus_beta": 1.0
+  },
+  "canonical_c_positive": [
+    {
+      "input": [
+        2,
+        2,
+        2
+      ],
+      "expected": 3.9999999999999996
+    },
+    {
+      "input": [
+        1,
+        1,
+        1
+      ],
+      "expected": 1.0
+    },
+    {
+      "input": [
+        0.9,
+        0.5,
+        0.52
+      ],
+      "expected": 0.45679219051533726
+    },
+    {
+      "input": [
+        1,
+        2,
+        3
+      ],
+      "expected": 2.3350214341941076
+    },
+    {
+      "input": [
+        7,
+        14,
+        21
+      ],
+      "expected": 114.41605027551127
+    },
+    {
+      "input": [
+        0.3,
+        0.3,
+        0.3
+      ],
+      "expected": 0.09
+    }
+  ],
+  "invalid": {
+    "canonical_c_positive": "raise DomainError",
+    "zero_extension": "0.0 at zero, raise negative/nonfinite",
+    "or_none": "None outside positive domain",
+    "stabilized_c": "clamp [0,1], 0 below tau=0.3, discontinuity named"
+  },
+  "degree": {
+    "joint_OAB": 2,
+    "joint_AB": 1,
+    "ratio_C(7,14,21)/C(1,2,3)": 49.0
+  },
+  "rsi": {
+    "formula": "R'=R^beta*C^alpha verified only else R'=R",
+    "R1_C4": 2.3555565666607183
+  },
+  "status": "checkpoint PARTIAL, units UNKNOWN, empirical NOT_SUPPORTED"
+}
