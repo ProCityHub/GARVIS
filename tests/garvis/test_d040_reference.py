@@ -4,14 +4,26 @@ import pathlib
 import unittest
 
 from garvis.d040_reference import (
-    ALPHA, BETA, PHI, BrainEnvelope, BrainStatus, DomainError,
-    brain_socket_think, canonical_c_or_none, canonical_c_positive,
-    canonical_c_zero_extension, rsi_update, stabilized_c,
+    ALPHA,
+    BETA,
+    PHI,
+    BrainEnvelope,
+    BrainStatus,
+    DomainError,
+    brain_socket_think,
+    canonical_c_or_none,
+    canonical_c_positive,
+    canonical_c_zero_extension,
+    rsi_update,
+    stabilized_c,
     visibility_boundary,
 )
 
-VECTORS = json.loads((pathlib.Path(__file__).parent / "fixtures"
-                      / "d040-conformance-vectors.json").read_text())
+VECTORS = json.loads(
+    (
+        pathlib.Path(__file__).parent / "fixtures" / "d040-conformance-vectors.json"
+    ).read_text()
+)
 
 
 class ConstantsIdentities(unittest.TestCase):
@@ -25,15 +37,24 @@ class ConstantsIdentities(unittest.TestCase):
 
     def test_vectors(self):
         for v in VECTORS["canonical_c_positive"]:
-            self.assertAlmostEqual(canonical_c_positive(*v["input"]),
-                                   v["expected"], places=12, msg=str(v))
+            self.assertAlmostEqual(
+                canonical_c_positive(*v["input"]), v["expected"], places=12, msg=str(v)
+            )
 
 
 class DomainInvalid(unittest.TestCase):
     def test_positive_domain(self):
-        for bad in [(0, 1, 1), (1, 0, 1), (1, 1, 0), (-1, 1, 1),
-                    (float("nan"), 1, 1), (1, float("inf"), 1),
-                    ("1", 1, 1), (True, 1, 1), (None, 1, 1)]:
+        for bad in [
+            (0, 1, 1),
+            (1, 0, 1),
+            (1, 1, 0),
+            (-1, 1, 1),
+            (float("nan"), 1, 1),
+            (1, float("inf"), 1),
+            ("1", 1, 1),
+            (True, 1, 1),
+            (None, 1, 1),
+        ]:
             with self.assertRaises(DomainError, msg=str(bad)):
                 canonical_c_positive(*bad)
 
@@ -84,8 +105,9 @@ class StabilizedVisibility(unittest.TestCase):
 
 class RsiStable(unittest.TestCase):
     def test_verified_formula(self):
-        self.assertAlmostEqual(rsi_update(1.0, 4.0, verified=True),
-                               2.3555565666607183, places=12)
+        self.assertAlmostEqual(
+            rsi_update(1.0, 4.0, verified=True), 2.3555565666607183, places=12
+        )
 
     def test_unverified_freezes_exactly(self):
         self.assertEqual(rsi_update(3.25, 999.0, verified=False), 3.25)

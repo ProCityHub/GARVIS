@@ -13,6 +13,7 @@ Layers are named so semantics never collide:
   rsi_update                verified-heartbeat gate, log-domain stable
   brain_socket_think        body socket contract, NOT_IMPLEMENTED absent
 """
+
 from __future__ import annotations
 
 import math
@@ -105,8 +106,10 @@ def stabilized_c(o: float, a: float, b: float, tau: float = 0.3) -> float:
     tau = _finite_number("tau", tau)
     if not 0.0 < tau <= 1.0:
         raise DomainError(f"tau must be in (0,1], got {tau!r}")
-    axes = [min(1.0, max(0.0, _finite_number(n, x)))
-            for n, x in (("O", o), ("A", a), ("B", b))]
+    axes = [
+        min(1.0, max(0.0, _finite_number(n, x)))
+        for n, x in (("O", o), ("A", a), ("B", b))
+    ]
     if any(x < tau for x in axes):
         return 0.0
     return canonical_c_positive(*axes)
@@ -178,11 +181,17 @@ def brain_socket_think(envelope: BrainEnvelope) -> BrainResult:
     brain ABSENT -> NOT_IMPLEMENTED, output None. Unknown capability
     REFUSED. No canned cognition, no authority inherited."""
     if not envelope.requested_capability:
-        return BrainResult(BrainStatus.REFUSED, "ABSENT", None,
-                           "empty capability refused")
+        return BrainResult(
+            BrainStatus.REFUSED, "ABSENT", None, "empty capability refused"
+        )
     if envelope.requested_capability not in CAPABILITY_TABLE:
-        return BrainResult(BrainStatus.REFUSED, "ABSENT", None,
-                           "unknown capability refused")
-    return BrainResult(BrainStatus.NOT_IMPLEMENTED, "ABSENT", None,
-                       f"owner={CAPABILITY_TABLE[envelope.requested_capability]}; "
-                       "socket not plugged in")
+        return BrainResult(
+            BrainStatus.REFUSED, "ABSENT", None, "unknown capability refused"
+        )
+    return BrainResult(
+        BrainStatus.NOT_IMPLEMENTED,
+        "ABSENT",
+        None,
+        f"owner={CAPABILITY_TABLE[envelope.requested_capability]}; "
+        "socket not plugged in",
+    )
