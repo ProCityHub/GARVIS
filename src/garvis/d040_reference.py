@@ -106,10 +106,13 @@ def stabilized_c(o: float, a: float, b: float, tau: float = 0.3) -> float:
     tau = _finite_number("tau", tau)
     if not 0.0 < tau <= 1.0:
         raise DomainError(f"tau must be in (0,1], got {tau!r}")
-    axes = [
-        min(1.0, max(0.0, _finite_number(n, x)))
-        for n, x in (("O", o), ("A", a), ("B", b))
-    ]
+    axes: list[float] = []
+    for n, x in (("O", o), ("A", a), ("B", b)):
+        if isinstance(x, bool) or not isinstance(x, (int, float)):
+            raise DomainError(f"{n} must be a real number, got {type(x).__name__}")
+        if isinstance(x, float) and not math.isfinite(x):
+            raise DomainError(f"{n} must be finite, got {x!r}")
+        axes.append(1.0 if x >= 1 else 0.0 if x <= 0 else float(x))
     if any(x < tau for x in axes):
         return 0.0
     return canonical_c_positive(*axes)
