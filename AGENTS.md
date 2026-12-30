@@ -14,3 +14,5 @@ No gates on existence/naming; honest ledger beside propagation. Describe what pr
 
 ## Work rules
 Branch + PR only; never merge, never enable auto-merge. No secrets in repo. Preserve provenance and licences.
+
+Authority record: `governance/AUTHORITY.md` (Directive 028). Adrien D. Thomas sole final authority.

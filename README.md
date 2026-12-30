@@ -13,7 +13,7 @@
 [![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
 
 
-Origin: **Adrien D. Thomas / ProCityHub**. GARVIS is research under
+Origin: **Adrien D. Thomas / ProCityHub**, creator/architect and sole final authority. See `governance/AUTHORITY.md`. GARVIS is research under
 investigation, presented with its evidence and its failures side by side.
 
 ## Quick start

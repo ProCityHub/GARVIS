@@ -6,7 +6,9 @@
       "type": "shell",
       "command": "uv sync --locked",
       "group": "build",
-      "presentation": { "reveal": "always" },
+      "presentation": {
+        "reveal": "always"
+      },
       "problemMatcher": []
     },
     {
@@ -21,6 +23,16 @@
       "type": "shell",
       "command": "uv run pytest -q",
       "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "verify authority (read-only)",
+      "type": "shell",
+      "command": "python3 tools/verify_authority.py",
+      "group": "test",
+      "presentation": {
+        "reveal": "always"
+      },
       "problemMatcher": []
     }
   ]
