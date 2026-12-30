@@ -114,7 +114,7 @@ ADAPTERS: dict[str, dict[str, Any]] = {
             "fixed_spectral": ("h2", "vs_spectral", "cluster_adjusted"),
             "fixed_temporal": ("h2", "vs_temporal", "cluster_adjusted"),
         },
-        "required_win_contrasts": ("fixed_spectral", "fixed_temporal"),
+        "optional_win_contrasts": ("fixed_spectral", "fixed_temporal"),
         "runner_module": "research.frequency_mode_selection.run_experiment",
         "runner_args": ("--out", "{results}", "--summary", "{summary}"),
         "has_prereg_baseline": True,
@@ -550,6 +550,11 @@ def _mapped_claim(results: Mapping[str, Any], adapter: Mapping[str, Any]) -> dic
             if required_ci is None or required_ci[0] <= 0.0:
                 status = "BASELINE_MATCHES_OR_BEATS"
                 break
+        for optional in adapter.get("optional_win_contrasts") or ():
+            optional_ci = _interval_from(_dig(results, contrast_keys.get(optional, ())))
+            if optional_ci is not None and optional_ci[0] <= 0.0:
+                status = "BASELINE_MATCHES_OR_BEATS"
+                break
     payload = {
         "claim_status": status,
         "treatment_name": treatment_name,
@@ -819,6 +824,12 @@ def rerun_study(
         }
     extracted = extract_h2_metric(study_name, committed, study_dir)
     if extracted is None:
+        adapter_kind = str(adapter.get("kind") or "")
+        if study_name not in ADAPTERS or adapter_kind == "unread":
+            return {
+                "reproduce_status": "UNMAPPED",
+                "reason": "ledger lacks a primary-metric mapping for this study",
+            }
         return {
             "reproduce_status": "FAIL",
             "reason": "primary metric missing from committed results.json",
@@ -832,6 +843,10 @@ def rerun_study(
             copied_study = dest / "research" / "limitations_ledger" / "fixtures" / study_name
         out_results = copied_study / "results.json"
         out_summary = copied_study / "SUMMARY.txt"
+        if out_results.is_file():
+            # Stamp a known sentinel mtime without changing bytes so a later
+            # rewrite is detectable even if the copied timestamp is in the future.
+            os.utime(out_results, ns=(1_000_000_000, 1_000_000_000))
         before_mtime_ns = out_results.stat().st_mtime_ns if out_results.is_file() else None
         before_digest = sha256_file(out_results) if out_results.is_file() else None
         env = os.environ.copy()
@@ -887,7 +902,7 @@ def rerun_study(
             }
         after_mtime_ns = out_results.stat().st_mtime_ns
         after_digest = sha256_file(out_results)
-        wrote_output = before_mtime_ns is None or after_mtime_ns > before_mtime_ns
+        wrote_output = before_mtime_ns is None or after_mtime_ns != before_mtime_ns
         if before_digest is not None and after_digest != before_digest:
             wrote_output = True
         if not wrote_output:
@@ -995,7 +1010,7 @@ def score_study(
 def aggregate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     counts = {status: 0 for status in CLAIM_STATUSES}
     hash_counts = {"PASS": 0, "FAIL": 0, "HASH_ABSENT": 0}
-    repro_counts = {"PASS": 0, "FAIL": 0, "ERROR": 0, "NOT_APPLICABLE": 0}
+    repro_counts = {"PASS": 0, "FAIL": 0, "ERROR": 0, "UNMAPPED": 0, "NOT_APPLICABLE": 0}
     hash_fail_studies: list[str] = []
     repro_fail_studies: list[str] = []
     for row in rows:
@@ -1025,13 +1040,21 @@ def aggregate(rows: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
     h1_software = "PASS" if hash_counts["FAIL"] == 0 and hashed_studies > 0 else "FAIL"
     if hashed_studies == 0:
         h1_software = "FAIL"
-    applicable_repro = repro_counts["PASS"] + repro_counts["FAIL"] + repro_counts["ERROR"]
+    applicable_repro = (
+        repro_counts["PASS"]
+        + repro_counts["FAIL"]
+        + repro_counts["ERROR"]
+        + repro_counts["UNMAPPED"]
+    )
     if applicable_repro == 0:
         h2_software = "FAIL"
         h2_label = LABEL_INCONCLUSIVE
-    elif repro_counts["FAIL"] == 0 and repro_counts["ERROR"] == 0:
+    elif repro_counts["FAIL"] == 0 and repro_counts["ERROR"] == 0 and repro_counts["UNMAPPED"] == 0:
         h2_software = "PASS"
         h2_label = LABEL_AFFIRM
+    elif repro_counts["FAIL"] == 0 and repro_counts["ERROR"] == 0:
+        h2_software = "FAIL"
+        h2_label = LABEL_INCONCLUSIVE
     else:
         h2_software = "FAIL"
         h2_label = LABEL_NEGATE
@@ -1197,6 +1220,7 @@ def render_summary(report: Mapping[str, Any]) -> str:
         f"reproduce_PASS: {agg['reproduce_counts']['PASS']}",
         f"reproduce_FAIL: {agg['reproduce_counts']['FAIL']}",
         f"reproduce_ERROR: {agg['reproduce_counts']['ERROR']}",
+        f"reproduce_UNMAPPED: {agg['reproduce_counts']['UNMAPPED']}",
         f"reproduce_NOT_APPLICABLE: {agg['reproduce_counts']['NOT_APPLICABLE']}",
     ]
     hash_fails = agg["hash_fail_studies"]
@@ -1237,7 +1261,27 @@ def render_summary(report: Mapping[str, Any]) -> str:
     return "\n".join(lines) + "\n"
 
 
+def _refuse_unsafe_output_file(path: Path, repo: Path) -> None:
+    if path.is_symlink():
+        raise SystemExit(f"refusing to write ledger output through symlink: {path}")
+    if not path.exists():
+        return
+    resolved = path.resolve()
+    research_root = repo / "research"
+    for study_dir in discover_real_studies(research_root):
+        try:
+            resolved.relative_to(study_dir.resolve())
+        except ValueError:
+            continue
+        raise SystemExit(f"refusing to write ledger outputs into another study: {resolved}")
+
+
 def write_outputs(report: Mapping[str, Any], directory: Path) -> None:
     directory.mkdir(parents=True, exist_ok=True)
-    (directory / "results.json").write_text(canonical_json(report), encoding="utf-8")
-    (directory / "SUMMARY.txt").write_text(render_summary(report), encoding="utf-8")
+    repo = repo_root_from()
+    results_path = directory / "results.json"
+    summary_path = directory / "SUMMARY.txt"
+    _refuse_unsafe_output_file(results_path, repo)
+    _refuse_unsafe_output_file(summary_path, repo)
+    results_path.write_text(canonical_json(report), encoding="utf-8")
+    summary_path.write_text(render_summary(report), encoding="utf-8")

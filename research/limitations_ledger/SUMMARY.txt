@@ -31,6 +31,7 @@ hash_HASH_ABSENT: 1
 reproduce_PASS: 6
 reproduce_FAIL: 0
 reproduce_ERROR: 0
+reproduce_UNMAPPED: 0
 reproduce_NOT_APPLICABLE: 8
 hash_fail_studies_verbatim: none
 reproduce_fail_studies_verbatim: none

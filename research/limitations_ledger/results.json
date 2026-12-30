@@ -28,7 +28,8 @@
       "ERROR": 0,
       "FAIL": 0,
       "NOT_APPLICABLE": 8,
-      "PASS": 6
+      "PASS": 6,
+      "UNMAPPED": 0
     },
     "reproduce_fail_studies": []
   },

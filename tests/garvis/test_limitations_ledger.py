@@ -181,6 +181,21 @@ def test_report_paths_are_repository_relative() -> None:
             assert not str(detail["path"]).startswith("/")
 
 
+def test_cli_refuses_symlink_output_into_another_study(tmp_path: Path) -> None:
+    target = _RESEARCH / "autonomous_objectives" / "results.json"
+    before = target.read_bytes()
+    link = tmp_path / "results.json"
+    link.symlink_to(target)
+    (tmp_path / "SUMMARY.txt").write_text("placeholder\n", encoding="utf-8")
+    try:
+        run_main(["--no-rerun", "--write", "--out-dir", str(tmp_path)])
+    except SystemExit as exc:
+        assert "symlink" in str(exc) or "another study" in str(exc)
+    else:
+        raise AssertionError("expected SystemExit")
+    assert target.read_bytes() == before
+
+
 def test_cli_refuses_to_write_into_another_study() -> None:
     target = _RESEARCH / "autonomous_objectives"
     before = (target / "SUMMARY.txt").read_bytes()
