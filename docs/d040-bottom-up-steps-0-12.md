@@ -62,7 +62,7 @@ PARTIAL/units/empirical → held. S2 recovery/rights/D029/MIT → Adrien/
 legal gates. Count: 17, all OPEN with named next gate.
 
 ## Step 12 — Acceptance gates (measured before merge)
-1. Reference tests green (17/17 unittest, this pass) + vectors match.
+1. Reference tests green (18/18 unittest, this pass) + vectors match.
 2. ChatGPT verifies package against GitHub internally; DeepSeek gap
    check; Gemini invitation-only; Qwen math check; Claude guard.
 3. No status upgraded: PARTIAL stays PARTIAL, skipped/cancelled/
