@@ -94,6 +94,10 @@ class StabilizedVisibility(unittest.TestCase):
         self.assertEqual(stabilized_c(0.299999, 0.299999, 0.299999), 0.0)
         self.assertAlmostEqual(stabilized_c(0.3, 0.3, 0.3), 0.09, places=12)
 
+    def test_clamp_huge_ints(self) -> None:
+        self.assertEqual(stabilized_c(10**400, 1, 1), 1.0)
+        self.assertEqual(stabilized_c(-(10**400), 1, 1), 0.0)
+
     def test_clamp_not_canonical(self) -> None:
         self.assertAlmostEqual(stabilized_c(5, 5, 5), 1.0, places=12)
         self.assertNotAlmostEqual(canonical_c_positive(5, 5, 5), 1.0)
@@ -113,6 +117,7 @@ class RsiStable(unittest.TestCase):
 
     def test_unverified_freezes_exactly(self) -> None:
         self.assertEqual(rsi_update(3.25, 999.0, verified=False), 3.25)
+        self.assertEqual(rsi_update(2**53 + 1, 1, verified=False), 2**53 + 1)
 
     def test_log_domain_extremes(self) -> None:
         big = rsi_update(1e300, 1e300, verified=True)

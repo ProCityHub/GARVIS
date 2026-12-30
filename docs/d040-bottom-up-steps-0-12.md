@@ -18,7 +18,7 @@ Checkpoint PARTIAL; units UNKNOWN; empirical NOT_SUPPORTED; policy held.
 | 9 THUNDERBIRD | audit below | inventory inventory/workflows evidence | API contract approval |
 | 10 AGI audit | audit below | math/issues evidence | PR sequence/labels/merges Adrien |
 | 11 Defects 17 | disposition table below, none silently closed | defects register evidence | Per-defect gates |
-| 12 Acceptance | gates below; changeset manifest SHA-256 | this PR changeset | Adrien merge authority |
+| 12 Acceptance | gates below; changeset manifest SHA-256 | local staging manifest, not included in PR (location/status UNKNOWN to reviewer) | Adrien merge authority |
 
 ## Step 9 — THUNDERBIRD audit
 FACT (prior measurement): 9 root entries, `thunderbird/` package + tests,

@@ -133,14 +133,20 @@ def visibility_boundary(o: float, a: float, b: float) -> float:
 
 
 # Step 5 - stable RSI, verified gate
-def rsi_update(r: float, c: float, *, verified: bool) -> float:
+def rsi_update(r: float, c: float, *, verified: bool) -> float | int:
     """R' = R^beta * C^alpha only after verified contradiction-free
     heartbeat; otherwise R' = R exactly (failed/ambiguous freezes).
     Log-domain: stable for very large/small positive R and C.
     """
-    r = _positive("R", r)
     if not verified:
+        if isinstance(r, bool) or not isinstance(r, (int, float)):
+            raise DomainError(f"R must be a real number, got {type(r).__name__}")
+        if isinstance(r, float) and not math.isfinite(r):
+            raise DomainError(f"R must be finite, got {r!r}")
+        if r <= 0:
+            raise DomainError(f"R must be strictly positive, got {r!r}")
         return r
+    r = _positive("R", r)
     c = _positive("C", c)
     return _exp_checked(BETA * math.log(r) + ALPHA * math.log(c), "R'")
 
