@@ -12,6 +12,7 @@
 [![License](https://img.shields.io/github/license/ProCityHub/GARVIS)](LICENSE)
 [![Ledger](https://img.shields.io/badge/ledger-honest%20%C2%B7%20failures%20kept-green)](#evidence-ledger)
 
+
 Origin: **Adrien D. Thomas / ProCityHub**. GARVIS is research under
 investigation, presented with its evidence and its failures side by side.
 
@@ -110,3 +111,7 @@ authority and sole merge authority; AI output is a proposal, not an approval.
 - Cognitive map: [docs/COGNITIVE_MAP.md](docs/COGNITIVE_MAP.md)
 - Benchmarks: [docs/BENCHMARKS.md](docs/BENCHMARKS.md)
 - Prime index: [docs/PRIME_INDEX.md](docs/PRIME_INDEX.md)
+
+## Organization front door
+
+Start at [docs/organization/README.md](docs/organization/README.md) for divisions, FD01-FD11 entry-boundary checks, shared organization interface version 1, and the [program and division directory](docs/organization/PROGRAM_DIRECTORY.md).

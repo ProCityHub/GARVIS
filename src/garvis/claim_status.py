@@ -101,6 +101,18 @@ class ClaimStatus(str, Enum):
     INTERRUPTED_NO_RESULT = "INTERRUPTED_NO_RESULT"
     CALLBACK_RAISED = "raised"
     CALLBACK_RETURNED = "returned"
+    # Front-door passport statuses (garvis.front_door.PassportStatus).
+    # Uppercase registry grades, distinct from lowercase epistemic grades.
+    PASSPORT_UNKNOWN = "UNKNOWN"
+    DISCOVERED = "DISCOVERED"
+    OBSERVED = "OBSERVED"
+    PASSPORT_DEFINED = "DEFINED"
+    PASSPORT_PROPOSED = "PROPOSED"
+    PASSPORT_CONTRADICTED = "CONTRADICTED"
+    NOT_FOUND = "NOT_FOUND"
+    NOT_INSPECTED = "NOT_INSPECTED"
+    FILED = "FILED"
+    PROPAGATED = "PROPAGATED"
 
 
 CANONICAL_CLAIM_STATUSES = (
