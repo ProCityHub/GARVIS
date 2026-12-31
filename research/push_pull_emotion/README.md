@@ -10,8 +10,8 @@ measures the synthetic cost of filling a missing value with `0` rather
 than leaving it missing.
 
 The worlds, seeds, learner, shuffle, and hypothesis rules are frozen in
-`PREREGISTRATION.md`. Held-out numbers, when present, live in
-`results.json`. Every held-out miss lives in `failures.jsonl`.
+`PREREGISTRATION.md`. Held-out numbers live in `results.json`. Every
+held-out miss lives in `failures.jsonl`.
 
 ## Guardrails
 
@@ -21,15 +21,43 @@ The worlds, seeds, learner, shuffle, and hypothesis rules are frozen in
   and weights, the `0.6` defaults, RSI, and
   `src/garvis/memory_lifecycle.py` are unchanged.
 * The memory-lifecycle default that fills missing arousal with `0.0` is
-  measured only.
+  measured only. The committed run read that default as `0.0`.
 * Not an AGI claim. Not an emotion-recognition claim.
 * No consciousness claim. No physical-energy claim.
 * Synthetic success means only that a structure is recoverable in the
   frozen synthetic worlds.
 
+## Held-out outcomes
+
+Protocol integrity: PASS. Sanity: PASS. Shuffled null invalid: false.
+
+Numbers below are copied from `results.json`. Contrasts are paired
+bootstrap 95% intervals on 6,600 held-out MCAR rows, except H4, which
+uses the MNAR pool.
+
+* H1 SUPPORTED. W_H MCAR `log_loss(d_only) - log_loss(push_pull)` mean
+  `0.1007`, CI `[0.0907, 0.1096]`. Push-pull log-loss `0.6314`; D-only
+  `0.7322`.
+* H2 SUPPORTED. W_D MCAR same contrast mean `-0.0444`, CI
+  `[-0.0520, -0.0369]`. The interval favours D-only. Push-pull did not
+  beat D-only.
+* H3 SUPPORTED. W_ctx MCAR emotion-minus-context log-loss intervals all
+  lie above `0`: valence-arousal `[0.0043, 0.0062]`, D-only
+  `[0.0015, 0.0026]`, push-pull `[0.0040, 0.0058]`, shuffled
+  `[0.0055, 0.0073]`. No emotion arm beat context-only.
+* H4 NOT_SUPPORTED. MNAR primary `ECE(impute0) - ECE(missing-as-missing)`
+  mean `-0.0496`, CI `[-0.0558, -0.0406]`. Matched-set mean `-0.0350`,
+  CI `[-0.0409, -0.0260]`. Missing-as-missing ECE `0.1065` was higher
+  than impute0 ECE `0.0832`. Missing-as-missing abstention rate
+  `0.2060`, selective accuracy `0.8100`, coverage-adjusted accuracy
+  `0.6431`. Impute0 coverage-adjusted accuracy `0.6736`.
+
+The shuffled arm on W_H MCAR had log-loss `0.9869`, against intact
+push-pull `0.6314` and context-only `0.9747`.
+
 ## Run
 
-From the repository root, after the preregistration commit:
+From the repository root:
 
 ```
 python -m research.push_pull_emotion.run --sanity-only
