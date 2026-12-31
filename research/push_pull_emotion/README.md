@@ -65,9 +65,12 @@ stay as committed.
 
 * Primary H4 ECE uses every impute0 row and only committed
   missing-as-missing rows. The committed primary interval resampled
-  those two sets independently. The preregistration asked for paired
-  row resampling. The matched-set interval was paired and also lies
-  entirely below `0`, so the committed H4 label stays NOT_SUPPORTED.
+  those two sets independently and lies entirely below `0`. The
+  preregistration asked for paired row resampling. No paired primary
+  interval is reported. The matched-set interval was paired and lies
+  entirely below `0`. The protocol-compliant H4 label is unknown until
+  a paired primary interval is calculated. The committed label stays
+  NOT_SUPPORTED.
 * Shuffled-arm failure records stored the original row's `miss_p` and
   `miss_q`. The shuffled arm scored the permuted pair, so those flags
   can disagree with the inputs that produced the prediction. Scores
