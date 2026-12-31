@@ -2279,7 +2279,7 @@ name = "sqlalchemy"
 version = "2.0.43"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "greenlet", marker = "(python_full_version < '3.14' and platform_machine == 'AMD64') or (python_full_version < '3.14' and platform_machine == 'WIN32') or (python_full_version < '3.14' and platform_machine == 'aarch64') or (python_full_version < '3.14' and platform_machine == 'amd64') or (python_full_version < '3.14' and platform_machine == 'ppc64le') or (python_full_version < '3.14' and platform_machine == 'win32') or (python_full_version < '3.14' and platform_machine == 'x86_64')" },
+    { name = "greenlet", marker = "python_full_version < '3.14' and (platform_machine == 'AMD64' or platform_machine == 'WIN32' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'ppc64le' or platform_machine == 'win32' or platform_machine == 'x86_64')" },
     { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/d7/bc/d59b5d97d27229b0e009bd9098cd81af71c2fa5549c580a0a67b9bed0496/sqlalchemy-2.0.43.tar.gz", hash = "sha256:788bfcef6787a7764169cfe9859fe425bf44559619e1d9f56f5bddf2ebf6f417", size = 9762949, upload-time = "2025-08-11T14:24:58.438Z" }
@@ -2414,11 +2414,11 @@ wheels = [
 
 [[package]]
 name = "types-pynput"
-version = "1.8.1.20250809"
+version = "1.8.1.20261226"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/38/ae/9d630d3e164f7d7fc24dbb97a2d80cbd089c0c592cc93f698fe347428865/types_pynput-1.8.1.20250809.tar.gz", hash = "sha256:c315e4c3bae4c23a94a12b677f1e0bb5611c4a7b114ce09cc870d9b8335e95eb", size = 11683, upload-time = "2025-08-09T03:15:35.701Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/5d/ac/1ae7ea39844bfea3b8efcb0d2449e8af2f093b3e6d00f2d821aa3d43d2ea/types_pynput-1.8.1.20261226.tar.gz", hash = "sha256:1e65dcfd24e869156772349933febc944b5e7e7c7d3ca7d90b9b82499ef5311d", size = 12822, upload-time = "2026-12-26T07:55:35.991Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d8/dd/f00d30ee7aa0d117e5d0595d728f775c16bb2f8f7525b2c800ef549fe38e/types_pynput-1.8.1.20250809-py3-none-any.whl", hash = "sha256:ca0103244c726353e0da97bc21fa081cefc5dfea206995f6369a87854eff07a1", size = 12211, upload-time = "2025-08-09T03:15:34.979Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/75/f44e38913318cf17882034ef73a2ab7f089a98170b834e76db605ba86ce9/types_pynput-1.8.1.20261226-py3-none-any.whl", hash = "sha256:d3bd0a532e18fd3888ad001bc7c1ac6fe91053cfd18ac99a2f3e85455930e05e", size = 12366, upload-time = "2026-12-26T07:55:35.212Z" },
 ]
 
 [[package]]
