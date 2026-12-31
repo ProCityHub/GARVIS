@@ -47,13 +47,31 @@ uses the MNAR pool.
   `[0.0055, 0.0073]`. No emotion arm beat context-only.
 * H4 NOT_SUPPORTED. MNAR primary `ECE(impute0) - ECE(missing-as-missing)`
   mean `-0.0496`, CI `[-0.0558, -0.0406]`. Matched-set mean `-0.0350`,
-  CI `[-0.0409, -0.0260]`. Missing-as-missing ECE `0.1065` was higher
-  than impute0 ECE `0.0832`. Missing-as-missing abstention rate
-  `0.2060`, selective accuracy `0.8100`, coverage-adjusted accuracy
-  `0.6431`. Impute0 coverage-adjusted accuracy `0.6736`.
+  CI `[-0.0409, -0.0260]`. Impute0 ECE `0.0832`. The primary contrast
+  uses missing-as-missing committed-row ECE `0.1328`. The all-row
+  missing-as-missing ECE in `results.json` is `0.1065`. Missing-as-missing
+  abstention rate `0.2060`, selective accuracy `0.8100`,
+  coverage-adjusted accuracy `0.6431`. Impute0 coverage-adjusted
+  accuracy `0.6736`.
 
 The shuffled arm on W_H MCAR had log-loss `0.9869`, against intact
 push-pull `0.6314` and context-only `0.9747`.
+
+## Post-hoc review notes
+
+These notes do not rewrite `results.json` or `failures.jsonl`. The
+hashed harness that produced those files is unchanged. H1–H4 labels
+stay as committed.
+
+* Primary H4 ECE uses every impute0 row and only committed
+  missing-as-missing rows. The committed primary interval resampled
+  those two sets independently. The preregistration asked for paired
+  row resampling. The matched-set interval was paired and also lies
+  entirely below `0`, so the committed H4 label stays NOT_SUPPORTED.
+* Shuffled-arm failure records stored the original row's `miss_p` and
+  `miss_q`. The shuffled arm scored the permuted pair, so those flags
+  can disagree with the inputs that produced the prediction. Scores
+  and hypothesis labels do not use those flags.
 
 ## Run
 

@@ -168,8 +168,11 @@ def test_memory_lifecycle_missing_arousal_default_is_unchanged() -> None:
 def test_committed_results_if_present() -> None:
     results_path = _PKG / "results.json"
     failures_path = _PKG / "failures.jsonl"
-    if not results_path.exists() or not failures_path.exists():
+    results_exist = results_path.exists()
+    failures_exist = failures_path.exists()
+    if not results_exist and not failures_exist:
         return
+    assert results_exist and failures_exist
     report: dict[str, Any] = json.loads(results_path.read_text(encoding="utf-8"))
     blob = results_path.read_text(encoding="utf-8") + failures_path.read_text(encoding="utf-8")
     lowered = blob.lower()
