@@ -12,14 +12,13 @@ The README identifies **Adrien D. Thomas / ProCityHub** as the origin/creator an
 
 Origin, project governance, authorship, copyright ownership, and licence-grant authority are distinct questions. This notice records the current repository statements; it does not conclude that Adrien, ProCityHub, or OpenAI owns every file or component.
 
-## Reported branding references — not independently verified here
+## Owner-reported CIPO reference — bounded description
 
-The project owner has reported the following Canadian Intellectual Property Office (CIPO) branding registration references:
+The project owner reports that **1254039** is a Canadian Intellectual Property Office (CIPO) **copyright registration** for the unpublished literary work *ABADDON*, dated 2026-12-30. This is recorded as an owner-reported fact in this notice; the underlying official certificate has not been independently inspected as part of this pull request. It is not described here as a branding or trademark registration.
 
-- ABADDON — reported registration reference **1254039**, dated 2026-12-30.
-- GARVIS ABADDON Riemann Dossier — reported registration reference **1254052**, with reported confirmation **21053300** and filing **3143628**, dated 2026-12-31.
+The project owner has also supplied reference **1254052**, with reported confirmation **21053300** and filing **3143628**, dated 2026-12-31, for the *GARVIS ABADDON Riemann Dossier*. The registration category, legal effect, and precise scope of this second reference are **UNKNOWN** here unless and until the official record is inspected. No branding, trademark, or copyright characterization is asserted for it.
 
-These are recorded as owner-reported branding references only. They have not been independently verified by this repository change. They do not establish copyright ownership of source code, third-party components, or the repository as a whole. Reviewers should verify the official records and the precise goods/services and scope before relying on them.
+Neither reference establishes copyright ownership of source code, third-party components, or the repository as a whole. Reviewers should inspect the official records before relying on either reference.
 
 ## Third-party and upstream material
 
