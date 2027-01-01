@@ -54,7 +54,19 @@ The committed results were produced by
 `software_checks.hash_lock = "PASS"`. The locked report's PASS applies
 to the CLI path that wrote `results.json`.
 
-## A1.5  What this amendment does not change
+## A1.6  Outcome seal accepts any non-empty digest
+
+`HiddenOutcome.reveal` rejects an empty digest and otherwise returns the
+sealed outcome. It does not check that the digest belongs to a frozen
+prediction for that trial. Unrelated non-empty text can therefore open
+the seal if a caller supplies it.
+
+The committed scoring path freezes `PREDICT` first and passes that
+record's `sha256` into `reveal`. The locked H1–H4 numbers do not depend
+on an unbound reveal. `worlds.py` is hash-locked with the
+preregistration and is not rewritten here.
+
+## A1.7  What this amendment does not change
 
 H1 remains the recorded held-out label and numbers. H2 remains VALID.
 H4 remains PASS. Recovery time remains null on every held-out drift
