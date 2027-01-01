@@ -1,0 +1,21 @@
+{
+  "study_id": "FIXTURE-POSITIVE",
+  "primary_metric_name": "accuracy",
+  "higher_is_better": true,
+  "margin": 0.1,
+  "seed": 52052001,
+  "treatment": {
+    "name": "treatment",
+    "primary_metric": 0.95,
+    "ci_low": 0.93,
+    "ci_high": 0.97
+  },
+  "baselines": [
+    {
+      "name": "simple_baseline",
+      "primary_metric": 0.5,
+      "ci_low": 0.47,
+      "ci_high": 0.53
+    }
+  ]
+}
