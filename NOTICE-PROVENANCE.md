@@ -29,7 +29,7 @@ No rights are claimed here over third-party or upstream material. Applicable ups
 1. What work, files, or components does the existing OpenAI copyright notice cover?
 2. What is the documented provenance of each first-party and third-party component?
 3. Are additional notices or attribution files required by upstream licences or contributions?
-4. What, if any, legal effect do the reported CIPO branding registrations have for the names and classes covered, as distinct from software copyright?
+4. What, if any, legal effect do the two reported CIPO references have? Their categories and scope must be established from the official records; do not infer branding, trademark, or copyright rights beyond what those records show.
 5. Is any further notice required to accurately describe the relationship between project origin, governance, contributions, and licensing?
 
 Until those questions are resolved by appropriate review, preserve the existing MIT text and all existing notices exactly. Do not infer ownership from repository administration, branding, or a commit SHA.
