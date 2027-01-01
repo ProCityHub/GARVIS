@@ -15,7 +15,7 @@ h1_label: SUPPORTED
 h2_software: PASS
 h2_label: SUPPORTED
 h3_label: INCONCLUSIVE
-n_studies: 14
+n_studies: 15
 n_scored_for_r: 6
 n_baseline_matches_or_beats: 3
 r: 0.5
@@ -24,15 +24,15 @@ r_wilson_high: 0.8123836935173494
 claim_TREATMENT_WINS: 3
 claim_BASELINE_MATCHES_OR_BEATS: 3
 claim_NOT_RUN: 6
-claim_NO_PREREG_BASELINE: 2
-hash_PASS: 13
+claim_NO_PREREG_BASELINE: 3
+hash_PASS: 14
 hash_FAIL: 0
 hash_HASH_ABSENT: 1
 reproduce_PASS: 6
 reproduce_FAIL: 0
 reproduce_ERROR: 0
 reproduce_UNMAPPED: 0
-reproduce_NOT_APPLICABLE: 8
+reproduce_NOT_APPLICABLE: 9
 hash_fail_studies_verbatim: none
 reproduce_fail_studies_verbatim: none
 study_autonomous_objectives_hash_status: PASS
@@ -81,6 +81,10 @@ study_prediction_error_curve_hash_status: PASS
 study_prediction_error_curve_reproduce_status: NOT_APPLICABLE
 study_prediction_error_curve_claim_status: NOT_RUN
 study_prediction_error_curve_claim_reason_verbatim: no committed results.json
+study_push_pull_emotion_hash_status: PASS
+study_push_pull_emotion_reproduce_status: NOT_APPLICABLE
+study_push_pull_emotion_claim_status: NO_PREREG_BASELINE
+study_push_pull_emotion_claim_reason_verbatim: no frozen adapter for this study directory
 study_quantum_hash_status: PASS
 study_quantum_reproduce_status: NOT_APPLICABLE
 study_quantum_claim_status: NO_PREREG_BASELINE

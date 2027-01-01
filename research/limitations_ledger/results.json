@@ -3,7 +3,7 @@
     "claim_counts": {
       "BASELINE_MATCHES_OR_BEATS": 3,
       "NOT_RUN": 6,
-      "NO_PREREG_BASELINE": 2,
+      "NO_PREREG_BASELINE": 3,
       "TREATMENT_WINS": 3
     },
     "h1_label": "SUPPORTED",
@@ -15,19 +15,19 @@
     "hash_counts": {
       "FAIL": 0,
       "HASH_ABSENT": 1,
-      "PASS": 13
+      "PASS": 14
     },
     "hash_fail_studies": [],
     "n_baseline_matches_or_beats": 3,
     "n_scored_for_r": 6,
-    "n_studies": 14,
+    "n_studies": 15,
     "r": 0.5,
     "r_wilson_high": 0.8123836935173494,
     "r_wilson_low": 0.18761630648265054,
     "reproduce_counts": {
       "ERROR": 0,
       "FAIL": 0,
-      "NOT_APPLICABLE": 8,
+      "NOT_APPLICABLE": 9,
       "PASS": 6,
       "UNMAPPED": 0
     },
@@ -414,6 +414,38 @@
       },
       "reproduce_status": "NOT_APPLICABLE",
       "study": "prediction_error_curve"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NO_PREREG_BASELINE",
+        "reason": "no frozen adapter for this study directory"
+      },
+      "claim_status": "NO_PREREG_BASELINE",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": false,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 6,
+            "mismatches": [],
+            "path": "research/push_pull_emotion/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/push_pull_emotion",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "push_pull_emotion"
     },
     {
       "claim_details": {
