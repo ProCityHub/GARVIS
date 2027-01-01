@@ -1,0 +1,2 @@
+# ProCityHub Copilot Canonical Instructions
+Adrien D. Thomas final authority. Canonical math only: phi=(1+sqrt5)/2 alpha=1/phi beta=1/phi^2 alpha+beta=1 C=O*A^alpha*B^beta positive inputs. O Observer A Actor B Bridge. Scalar C=(O*A*B)*phi RETRACTED never use. No other agent/CodeRabbit math overrides. Outlook Copilot procitydrywall@outlook.com correlated identity, memories do not sync; this file is GitHub teaching. Evidence labels, unknown not zero, freeze predict verify, branch PR only never merge without Adrien. No secrets.
