@@ -296,6 +296,9 @@ def test_committed_outputs_have_no_forbidden_scores() -> None:
         blobs.append(summary_path.read_text(encoding="utf-8"))
     if readme_path.exists():
         blobs.append(readme_path.read_text(encoding="utf-8"))
+    amendment_path = _PKG / "AMENDMENT.md"
+    if amendment_path.exists():
+        blobs.append(amendment_path.read_text(encoding="utf-8"))
     for blob in blobs:
         assert _FORBIDDEN_OUTPUT.search(blob) is None
         lowered = blob.lower()
@@ -309,8 +312,4 @@ def test_full_harness_matches_committed_results_when_present() -> None:
         pytest.skip("held-out results are committed after the preregistration lock")
     report = build_report()
     committed = json.loads(results_path.read_text(encoding="utf-8"))
-    assert report["h1"]["outcome"] == committed["h1"]["outcome"]
-    assert report["h2"]["outcome"] == committed["h2"]["outcome"]
-    assert report["h3"]["check"] == committed["h3"]["check"]
-    assert report["h4"]["check"] == committed["h4"]["check"]
-    assert report["h1"]["mean"] == committed["h1"]["mean"]
+    assert report == committed
