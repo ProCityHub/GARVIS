@@ -10,9 +10,9 @@ The public canonical definition, where publication is authorized, is:
 
 `C_t = O_t · A_t^α · B_t^β`
 
-where O = Observer, A = Actor, B = Bridge, and all inputs are finite and positive. C_t is a mathematical score, not consciousness.
+where O = Observer, A = Actor, B = Bridge, and all inputs are finite and strictly positive. C_t is a mathematical score, not consciousness. The Lattice Law is a project modelling hypothesis (`HYPOTHESIS_UNDER_TEST`), not an established physical law.
 
-The heartbeat update is permitted only after a verified, contradiction-free heartbeat:
+The heartbeat update is permitted only after a verified heartbeat with no unresolved contradictions; contradictions resolved by evidence remain in the historical record:
 
 `R_(t+1) = R_t^β · C_t^α`
 
@@ -46,7 +46,7 @@ Before public publication, verify all of the following:
 3. Third-party notices and provider terms are respected.
 4. No secret, personal data, private repository content, or restricted implementation detail is included.
 5. Any unresolved ownership or publication question is escalated to Adrien.
-6. Adrien explicitly authorizes consequential publication.
+6. Adrien explicitly authorizes every publication.
 7. The diff and checks are reviewed; a passing check is not publication authorization.
 
 ## 5. Private inventory handling
