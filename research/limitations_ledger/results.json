@@ -8,8 +8,8 @@
     },
     "h1_label": "SUPPORTED",
     "h1_software": "PASS",
-    "h2_label": "SUPPORTED",
-    "h2_software": "PASS",
+    "h2_label": "INCONCLUSIVE",
+    "h2_software": "FAIL",
     "h3_label": "INCONCLUSIVE",
     "h3_threshold": 0.25,
     "hash_counts": {
@@ -27,9 +27,9 @@
     "reproduce_counts": {
       "ERROR": 0,
       "FAIL": 0,
-      "NOT_APPLICABLE": 9,
+      "NOT_APPLICABLE": 8,
       "PASS": 6,
-      "UNMAPPED": 0
+      "UNMAPPED": 1
     },
     "reproduce_fail_studies": []
   },
@@ -423,7 +423,7 @@
       "claim_status": "NO_PREREG_BASELINE",
       "has_preregistration": true,
       "has_results_json": true,
-      "has_runner": false,
+      "has_runner": true,
       "hash_details": {
         "details": [
           {
@@ -441,10 +441,10 @@
       "hash_status": "PASS",
       "path": "research/push_pull_emotion",
       "reproduce_details": {
-        "reason": "study lacks committed results.json or a deterministic runner",
-        "reproduce_status": "NOT_APPLICABLE"
+        "reason": "ledger lacks a primary-metric mapping for this study",
+        "reproduce_status": "UNMAPPED"
       },
-      "reproduce_status": "NOT_APPLICABLE",
+      "reproduce_status": "UNMAPPED",
       "study": "push_pull_emotion"
     },
     {

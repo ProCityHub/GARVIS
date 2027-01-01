@@ -33,6 +33,7 @@ RUNNER_NAMES = (
     "run_curve.py",
     "run_harness.py",
     "run_fixture.py",
+    "run.py",
 )
 CLAIM_STATUSES = (
     "TREATMENT_WINS",
