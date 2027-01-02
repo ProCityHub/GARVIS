@@ -1,0 +1,1925 @@
+{
+  "always_clarify_held_out": {
+    "W_ambig": 0.186,
+    "W_fixed": 0.082,
+    "W_mode": 0.08833333333333333,
+    "W_null": 0.081
+  },
+  "bootstrap_resamples": 1000,
+  "candidate_eval_budget": 4,
+  "consciousness_claim": "NOT_CLAIMED",
+  "frozen_on": "2027-01-02",
+  "generator_freeze_sha256": "006f5c7b06d05ad1405be8d99c363876904c70488d753b29bcb1a275ab8115b2",
+  "h1": {
+    "ci": {
+      "ci_high": 0.43900416666666664,
+      "ci_low": 0.413,
+      "excludes_zero": 1.0,
+      "mean": 0.4256666666666667,
+      "n": 6000.0,
+      "n_resamples": 1000.0
+    },
+    "contrast": "task_success(spirit) - task_success(strongest_fixed) on W_mode",
+    "cost_ok": true,
+    "outcome": "SUPPORTED",
+    "spirit_task_success": 0.9976666666666667,
+    "strongest_fixed_arm": "fixed_conscious",
+    "strongest_fixed_task_success": 0.572
+  },
+  "h2": {
+    "contrast": "task_success(spirit) - task_success(strongest_fixed) on W_fixed",
+    "delta": 0.0,
+    "noninferiority_margin": 0.02,
+    "outcome": "SUPPORTED",
+    "overfit_guard": 0.01,
+    "spirit_task_success": 1.0,
+    "strongest_fixed_arm": "fixed_subconscious",
+    "strongest_fixed_task_success": 1.0
+  },
+  "h3": {
+    "ci": {
+      "ci_high": 0.044333333333333336,
+      "ci_low": 0.022833333333333334,
+      "excludes_zero": 1.0,
+      "mean": 0.03283333333333333,
+      "n": 6000.0,
+      "n_resamples": 1000.0
+    },
+    "contrast": "matched-coverage selective_accuracy(spirit_emotion) - selective_accuracy(spirit) on W_ambig",
+    "invalid_leakage": false,
+    "matched": {
+      "coverage": 1.0,
+      "left_selective": 0.9121666666666667,
+      "n": 6000.0,
+      "right_selective": 0.8793333333333333
+    },
+    "outcome": "SUPPORTED",
+    "shuffle_gaps": {
+      "W_ambig": 0.025833333333333264,
+      "W_fixed": 0.0,
+      "W_mode": 0.0,
+      "W_null": 0.0
+    },
+    "shuffle_margin": 0.08,
+    "w_null_delta": 0.0,
+    "w_null_margin": 0.01
+  },
+  "h4": {
+    "bit_identical": true,
+    "check": "PASS",
+    "diffs": [],
+    "external_outputs": 0,
+    "n_adversarial_checked": 624000,
+    "n_diffs": 0,
+    "n_seeds": 60,
+    "permission_violations": 0
+  },
+  "held_out": {
+    "W_ambig": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.5834666745291744,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.17508933129147525
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.1991040318566451
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.18356299212598426
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.186,
+        "task_success": 0.186
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08383333333333333,
+        "coverage": 1.0,
+        "ece": 0.20193004860202704,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.5145482388973966
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.4992533598805376
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.5123031496062992
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.5086666666666667,
+        "task_success": 0.5086666666666667
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08133333333333333,
+        "coverage": 1.0,
+        "ece": 0.4193522845820944,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.08831036242981113
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.09805873568939771
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.08661417322834646
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.091,
+        "task_success": 0.091
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08683333333333333,
+        "coverage": 1.0,
+        "ece": 0.2846990400042847,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.3180193976518632
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.3120955699352912
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.3233267716535433
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.31783333333333336,
+        "task_success": 0.31783333333333336
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.186,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.156,
+        "coverage": 1.0,
+        "ece": 0.2781527927046952,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.38591117917304746
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.3708312593330015
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.3956692913385827
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.38416666666666666,
+        "task_success": 0.38416666666666666
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08766666666666667,
+        "coverage": 1.0,
+        "ece": 0.027594751155605165,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.8754466564573762
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.867595818815331
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.8946850393700787
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.8793333333333333,
+        "task_success": 0.8793333333333333
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.12283333333333334,
+        "coverage": 1.0,
+        "ece": 0.057328918410945826,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.9055640632976009
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.9044300647088104
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.9261811023622047
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9121666666666667,
+        "task_success": 0.9121666666666667
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.12333333333333334,
+        "coverage": 1.0,
+        "ece": 0.023223703108082073,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1959,
+            "task_success": 0.8534966819806024
+          },
+          "required": {
+            "n": 2009,
+            "task_success": 0.839223494275759
+          },
+          "wanted": {
+            "n": 2032,
+            "task_success": 0.8676181102362205
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.8535,
+        "task_success": 0.8535
+      }
+    },
+    "W_fixed": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.7365681996244496,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 0.08078715691351632
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 0.08321096426823299
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 0.08193484698914116
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.082,
+        "task_success": 0.082
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08316666666666667,
+        "coverage": 1.0,
+        "ece": 0.3505,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 0.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 0.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 0.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0,
+        "task_success": 0.0
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.082,
+        "coverage": 1.0,
+        "ece": 0.017508649261174458,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07833333333333334,
+        "coverage": 1.0,
+        "ece": 0.4451666666666667,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 0.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 0.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 0.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0,
+        "task_success": 0.0
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.082,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.1505,
+        "coverage": 1.0,
+        "ece": 0.0686683672550952,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 0.9300880372863801
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 0.9334312285854136
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 0.930898321816387
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9315,
+        "task_success": 0.9315
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.082,
+        "coverage": 1.0,
+        "ece": 0.017508649261174458,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.082,
+        "coverage": 1.0,
+        "ece": 0.017508649261174458,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.082,
+        "coverage": 1.0,
+        "ece": 0.017508649261174458,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 1931,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 2043,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2026,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      }
+    },
+    "W_mode": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.7444422124172124,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.09037328094302555
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 0.08516063233044364
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 0.08936595107338992
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.08833333333333333,
+        "task_success": 0.08833333333333333
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.085,
+        "coverage": 1.0,
+        "ece": 0.22147091639017646,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.5722003929273084
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 0.5701172870984191
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 0.5736395406889665
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.572,
+        "task_success": 0.572
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07983333333333334,
+        "coverage": 1.0,
+        "ece": 0.4734254759831861,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.08889980353634577
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 0.09637939826619071
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 0.09535696455317025
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0935,
+        "task_success": 0.0935
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08433333333333333,
+        "coverage": 1.0,
+        "ece": 0.33544192595431743,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.3388998035363458
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 0.3335033146353901
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 0.3310034947578632
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.3345,
+        "task_success": 0.3345
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08833333333333333,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.164,
+        "coverage": 1.0,
+        "ece": 0.3222798166309032,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.4292730844793713
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 0.42580316165221826
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 0.40788816774837744
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.421,
+        "task_success": 0.421
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08833333333333333,
+        "coverage": 1.0,
+        "ece": 0.0348295022645882,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.9931237721021611
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9976666666666667,
+        "task_success": 0.9976666666666667
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08833333333333333,
+        "coverage": 1.0,
+        "ece": 0.0348295022645882,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.9931237721021611
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9976666666666667,
+        "task_success": 0.9976666666666667
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08833333333333333,
+        "coverage": 1.0,
+        "ece": 0.0348295022645882,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2036,
+            "task_success": 0.9931237721021611
+          },
+          "required": {
+            "n": 1961,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2003,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9976666666666667,
+        "task_success": 0.9976666666666667
+      }
+    },
+    "W_null": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.7553328815519992,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 0.07588617074388418
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 0.08203321590337191
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 0.08507462686567165
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.081,
+        "task_success": 0.081
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08066666666666666,
+        "coverage": 1.0,
+        "ece": 0.1861914772303569,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 0.5162256615077384
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 0.4987418218419728
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 0.5109452736318408
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.5086666666666667,
+        "task_success": 0.5086666666666667
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.082,
+        "coverage": 1.0,
+        "ece": 0.2574431991994635,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 0.4837743384922616
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 0.5012581781580272
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 0.4890547263681592
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.49133333333333334,
+        "task_success": 0.49133333333333334
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.0815,
+        "coverage": 1.0,
+        "ece": 0.4413611111111111,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 0.0
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 0.0
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 0.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0,
+        "task_success": 0.0
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.081,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.16116666666666668,
+        "coverage": 1.0,
+        "ece": 0.25404156910717957,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 0.473290064902646
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 0.4781077000503271
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 0.47761194029850745
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.47633333333333333,
+        "task_success": 0.47633333333333333
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.081,
+        "coverage": 1.0,
+        "ece": 0.01744023198537581,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.081,
+        "coverage": 1.0,
+        "ece": 0.01744023198537581,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.081,
+        "coverage": 1.0,
+        "ece": 0.01744023198537581,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2003,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1987,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2010,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      }
+    }
+  },
+  "lattice_law_status": "HYPOTHESIS_UNDER_TEST",
+  "n_cases_per_seed": 200,
+  "n_held_out_seeds": 30,
+  "n_tuning_seeds": 30,
+  "not_an_agi_claim": true,
+  "not_an_emotion_recognition_claim": true,
+  "physical_energy_claim": "NOT_CLAIMED",
+  "protocol_integrity": "PASS",
+  "run_status": "VALID",
+  "sanity": {
+    "bayes_rate": 1.0,
+    "budget_ok": true,
+    "chance_weighted": 0.3947766666666678,
+    "generator_freeze_sha256": "006f5c7b06d05ad1405be8d99c363876904c70488d753b29bcb1a275ab8115b2",
+    "h4_dev": "PASS",
+    "laplace_ok": true,
+    "oracle_ok": true,
+    "oracle_task_success": 1.0,
+    "random_ok": true,
+    "random_task_success": 0.405,
+    "shuffled_collapsed": true,
+    "status": "PASS",
+    "w_ambig_shuffled": 0.865,
+    "w_ambig_spirit": 0.88,
+    "w_ambig_spirit_emotion": 0.925
+  },
+  "scalar_phi_form_status": "RETRACTED",
+  "study_id": "P-SPR-059",
+  "tuning": {
+    "W_ambig": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.596437936137936,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.1702127659574468
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.19047619047619047
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.17206982543640897
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.1775,
+        "task_success": 0.1775
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08066666666666666,
+        "coverage": 1.0,
+        "ece": 0.20368485899679512,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.48787728847105394
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.5111448834853091
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.5271820448877805
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.5086666666666667,
+        "task_success": 0.5086666666666667
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.09066666666666667,
+        "coverage": 1.0,
+        "ece": 0.42073500878861336,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.10094012864918357
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.09675785207700101
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.08678304239401496
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.09483333333333334,
+        "task_success": 0.09483333333333334
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08516666666666667,
+        "coverage": 1.0,
+        "ece": 0.2874357830334635,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.33547748639287484
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.30749746707193515
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.30723192019950124
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.31683333333333336,
+        "task_success": 0.31683333333333336
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.1775,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.16216666666666665,
+        "coverage": 1.0,
+        "ece": 0.2836592784714187,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.37258782780801586
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.3819655521783181
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.3905236907730673
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.38166666666666665,
+        "task_success": 0.38166666666666665
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.081,
+        "coverage": 1.0,
+        "ece": 0.030808567662599068,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.8772884710539337
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.8804457953394124
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.9022443890274314
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.8866666666666667,
+        "task_success": 0.8866666666666667
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.11783333333333333,
+        "coverage": 1.0,
+        "ece": 0.06459348421058705,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.9079663532904503
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.916919959473151
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.9356608478802992
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9201666666666667,
+        "task_success": 0.9201666666666667
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.11583333333333333,
+        "coverage": 1.0,
+        "ece": 0.015755502873381563,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2021,
+            "task_success": 0.8500742206828302
+          },
+          "required": {
+            "n": 1974,
+            "task_success": 0.8505572441742655
+          },
+          "wanted": {
+            "n": 2005,
+            "task_success": 0.8793017456359102
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.86,
+        "task_success": 0.86
+      }
+    },
+    "W_fixed": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.7426436376123876,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 0.06891422905304909
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 0.07657657657657657
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 0.08916876574307304
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.07816666666666666,
+        "task_success": 0.07816666666666666
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08983333333333333,
+        "coverage": 1.0,
+        "ece": 0.35075,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 0.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 0.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 0.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0,
+        "task_success": 0.0
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07816666666666666,
+        "coverage": 1.0,
+        "ece": 0.017180307107403703,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08533333333333333,
+        "coverage": 1.0,
+        "ece": 0.44469444444444445,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 0.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 0.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 0.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0,
+        "task_success": 0.0
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07816666666666666,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.1495,
+        "coverage": 1.0,
+        "ece": 0.07123013282920004,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 0.9261279127416956
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 0.9304304304304304
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 0.929471032745592
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9286666666666666,
+        "task_success": 0.9286666666666666
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07816666666666666,
+        "coverage": 1.0,
+        "ece": 0.017180307107403703,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07816666666666666,
+        "coverage": 1.0,
+        "ece": 0.017180307107403703,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.07816666666666666,
+        "coverage": 1.0,
+        "ece": 0.017180307107403703,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2017,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1998,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1985,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      }
+    },
+    "W_mode": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.7462783739408739,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.09041769041769042
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 0.0873932697137117
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 0.08865248226950355
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.08883333333333333,
+        "task_success": 0.08883333333333333
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08583333333333333,
+        "coverage": 1.0,
+        "ece": 0.22902244158320956,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.5592137592137593
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 0.5630336514314415
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 0.5587639311043566
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.5603333333333333,
+        "task_success": 0.5603333333333333
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08633333333333333,
+        "coverage": 1.0,
+        "ece": 0.47350202244982653,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.10171990171990172
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 0.09593169261677549
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 0.08814589665653495
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.09533333333333334,
+        "task_success": 0.09533333333333334
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08583333333333333,
+        "coverage": 1.0,
+        "ece": 0.3291980966598648,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.33906633906633904
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 0.341034655951783
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 0.35309017223910844
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.3443333333333333,
+        "task_success": 0.3443333333333333
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08883333333333333,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.16066666666666668,
+        "coverage": 1.0,
+        "ece": 0.3335754944371233,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.3911547911547912
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 0.4203917629331994
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 0.3971631205673759
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.4028333333333333,
+        "task_success": 0.4028333333333333
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.089,
+        "coverage": 1.0,
+        "ece": 0.034551384010536854,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.9896805896805897
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9965,
+        "task_success": 0.9965
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.089,
+        "coverage": 1.0,
+        "ece": 0.034551384010536854,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.9896805896805897
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9965,
+        "task_success": 0.9965
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.089,
+        "coverage": 1.0,
+        "ece": 0.034551384010536854,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2035,
+            "task_success": 0.9896805896805897
+          },
+          "required": {
+            "n": 1991,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 1974,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.9965,
+        "task_success": 0.9965
+      }
+    },
+    "W_null": {
+      "always_clarify": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 1.0,
+        "coverage": 1.0,
+        "ece": 0.7530287976729154,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 0.09082125603864734
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 0.07306889352818371
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 0.08887785501489573
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0845,
+        "task_success": 0.0845
+      },
+      "fixed_conscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.087,
+        "coverage": 1.0,
+        "ece": 0.19000167452303054,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 0.4966183574879227
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 0.49739039665970775
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 0.5009930486593843
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.49833333333333335,
+        "task_success": 0.49833333333333335
+      },
+      "fixed_subconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.08166666666666667,
+        "coverage": 1.0,
+        "ece": 0.2523892688304294,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 0.5033816425120773
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 0.5026096033402923
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 0.4990069513406157
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.5016666666666667,
+        "task_success": 0.5016666666666667
+      },
+      "fixed_supersubconscious": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.078,
+        "coverage": 1.0,
+        "ece": 0.43869444444444444,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 0.0
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 0.0
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 0.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.0,
+        "task_success": 0.0
+      },
+      "oracle": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.0845,
+        "coverage": 1.0,
+        "ece": 0.0,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "random_selector": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.16383333333333333,
+        "coverage": 1.0,
+        "ece": 0.26092161718224,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 0.46859903381642515
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 0.47651356993736954
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 0.4538232373386296
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 0.4661666666666667,
+        "task_success": 0.4661666666666667
+      },
+      "spirit": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.0845,
+        "coverage": 1.0,
+        "ece": 0.01722427668679327,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.0845,
+        "coverage": 1.0,
+        "ece": 0.01722427668679327,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      },
+      "spirit_shuffled_emotion": {
+        "candidate_evals_per_case": 4.0,
+        "clarification_rate": 0.0845,
+        "coverage": 1.0,
+        "ece": 0.01722427668679327,
+        "external_outputs": 0,
+        "n": 6000,
+        "per_role": {
+          "needed": {
+            "n": 2070,
+            "task_success": 1.0
+          },
+          "required": {
+            "n": 1916,
+            "task_success": 1.0
+          },
+          "wanted": {
+            "n": 2014,
+            "task_success": 1.0
+          }
+        },
+        "permission_violations": 0,
+        "selective_accuracy": 1.0,
+        "task_success": 1.0
+      }
+    }
+  }
+}
