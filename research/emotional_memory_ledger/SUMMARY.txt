@@ -1,0 +1,24 @@
+study_id: P-EMO-058
+benchmark: synthetic_emotional_memory_ledger
+run_status: VALID
+h1_outcome: SUPPORTED
+h1_mean_delta: 0.0508037774
+h1_ci_low: 0.0340430886
+h1_ci_high: 0.0674800552
+h1_confirmations_only_post_drift_brier: 0.4422064931
+h1_laplace_post_drift_brier: 0.3914027157
+h2_outcome: SUPPORTED
+h2_leakage: False
+h2_gaps: {"confirmations_only": -0.1442112492, "laplace": -0.0056397334, "shuffled_states": -0.0055604734}
+h3_check: PASS
+h3_n_diffs: 0
+h4_check: PASS
+h4_n_failures: 0
+lattice_law: HYPOTHESIS_UNDER_TEST
+scalar_phi_formula: RETRACTED
+general_intelligence: NOT_ESTABLISHED
+consciousness: NOT_ESTABLISHED
+emotion_recognition: NOT_CLAIMED
+measurement_only: true
+network_calls: false
+Not an AGI claim. Not an emotion-recognition claim.
