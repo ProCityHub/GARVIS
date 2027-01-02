@@ -1,0 +1,615 @@
+{
+  "aggregate": {
+    "claim_counts": {
+      "BASELINE_MATCHES_OR_BEATS": 3,
+      "NOT_RUN": 6,
+      "NO_PREREG_BASELINE": 3,
+      "TREATMENT_WINS": 3
+    },
+    "h1_label": "SUPPORTED",
+    "h1_software": "PASS",
+    "h2_label": "INCONCLUSIVE",
+    "h2_software": "FAIL",
+    "h3_label": "INCONCLUSIVE",
+    "h3_threshold": 0.25,
+    "hash_counts": {
+      "FAIL": 0,
+      "HASH_ABSENT": 1,
+      "PASS": 14
+    },
+    "hash_fail_studies": [],
+    "n_baseline_matches_or_beats": 3,
+    "n_scored_for_r": 6,
+    "n_studies": 15,
+    "r": 0.5,
+    "r_wilson_high": 0.8123836935173494,
+    "r_wilson_low": 0.18761630648265054,
+    "reproduce_counts": {
+      "ERROR": 0,
+      "FAIL": 0,
+      "NOT_APPLICABLE": 8,
+      "PASS": 6,
+      "UNMAPPED": 1
+    },
+    "reproduce_fail_studies": []
+  },
+  "canonical_score_unchanged": "C = O \u00b7 A^(1/\u03c6) \u00b7 B^(1/\u03c6\u00b2)",
+  "consciousness": "NOT_ESTABLISHED",
+  "controls": {
+    "all_controls_pass": true,
+    "details": {
+      "negative": {
+        "mismatches": [],
+        "status": "PASS"
+      },
+      "null": {
+        "mismatches": [],
+        "status": "PASS"
+      },
+      "positive": {
+        "mismatches": [],
+        "status": "PASS"
+      },
+      "tamper": {
+        "mismatches": [],
+        "status": "PASS"
+      }
+    },
+    "fixture_studies": [
+      "negative",
+      "null",
+      "positive",
+      "tamper"
+    ]
+  },
+  "default_tolerance": 1e-09,
+  "forbidden_marker_hits": [],
+  "frozen_on": "2026-12-30",
+  "general_intelligence": "NOT_ESTABLISHED",
+  "lattice_law": "HYPOTHESIS_UNDER_TEST",
+  "network_calls": false,
+  "protocol_integrity": "PASS",
+  "read_only_other_studies": true,
+  "rerun_enabled": true,
+  "runtime_import": false,
+  "scalar_phi_formula": "RETRACTED",
+  "scan_kind": "real_studies",
+  "studies": [
+    {
+      "claim_details": {
+        "baseline_metric": 0.1388888888888889,
+        "baseline_name": "fixed_round_robin",
+        "claim_status": "TREATMENT_WINS",
+        "contrast_ci_high": 0.020659722222222215,
+        "contrast_ci_low": 0.013975694444444445,
+        "higher_is_better": true,
+        "primary_metric_name": "verified_yield_efficiency",
+        "treatment_metric": 0.15638020833333333,
+        "treatment_name": "adaptive_verified_yield"
+      },
+      "claim_status": "TREATMENT_WINS",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 7,
+            "mismatches": [],
+            "path": "research/autonomous_objectives/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/autonomous_objectives",
+      "reproduce_details": {
+        "abs_delta": 0.0,
+        "committed_metric": 0.15638020833333333,
+        "metric_name": "arms.adaptive_verified_yield.verified_yield_efficiency",
+        "reason": "within tolerance",
+        "reproduce_status": "PASS",
+        "rerun_metric": 0.15638020833333333,
+        "tolerance": 1e-09
+      },
+      "reproduce_status": "PASS",
+      "study": "autonomous_objectives"
+    },
+    {
+      "claim_details": {
+        "baseline_metric": 1.0,
+        "baseline_name": "naive_precompute_all",
+        "claim_status": "BASELINE_MATCHES_OR_BEATS",
+        "higher_is_better": true,
+        "primary_metric_name": "determinate_accuracy",
+        "treatment_metric": 1.0,
+        "treatment_name": "cost_aware_incremental"
+      },
+      "claim_status": "BASELINE_MATCHES_OR_BEATS",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 6,
+            "mismatches": [],
+            "path": "research/cost_aware_routing/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/cost_aware_routing",
+      "reproduce_details": {
+        "abs_delta": 0.0,
+        "committed_metric": 1.0,
+        "metric_name": "cost_aware_incremental.determinate_accuracy",
+        "reason": "within tolerance",
+        "reproduce_status": "PASS",
+        "rerun_metric": 1.0,
+        "tolerance": 1e-09
+      },
+      "reproduce_status": "PASS",
+      "study": "cost_aware_routing"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NOT_RUN",
+        "reason": "no committed results.json"
+      },
+      "claim_status": "NOT_RUN",
+      "has_preregistration": true,
+      "has_results_json": false,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 7,
+            "mismatches": [],
+            "path": "research/cross_domain_transfer/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/cross_domain_transfer",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "cross_domain_transfer"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NOT_RUN",
+        "reason": "no committed results.json"
+      },
+      "claim_status": "NOT_RUN",
+      "has_preregistration": true,
+      "has_results_json": false,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 8,
+            "mismatches": [],
+            "path": "research/dimensional_symbolic/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/dimensional_symbolic",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "dimensional_symbolic"
+    },
+    {
+      "claim_details": {
+        "baseline_metric": 0.9323076923076923,
+        "baseline_name": "A0",
+        "claim_status": "BASELINE_MATCHES_OR_BEATS",
+        "higher_is_better": true,
+        "primary_metric_name": "determinate_accuracy",
+        "treatment_metric": 0.3515384615384615,
+        "treatment_name": "A3"
+      },
+      "claim_status": "BASELINE_MATCHES_OR_BEATS",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 6,
+            "mismatches": [],
+            "path": "research/escalation_ablation/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/escalation_ablation",
+      "reproduce_details": {
+        "abs_delta": 0.0,
+        "committed_metric": 0.3515384615384615,
+        "metric_name": "A3.matched_cap.determinate_accuracy",
+        "reason": "within tolerance",
+        "reproduce_status": "PASS",
+        "rerun_metric": 0.3515384615384615,
+        "tolerance": 1e-09
+      },
+      "reproduce_status": "PASS",
+      "study": "escalation_ablation"
+    },
+    {
+      "claim_details": {
+        "baseline_metric": 0.75,
+        "baseline_name": "fixed_hybrid",
+        "claim_status": "TREATMENT_WINS",
+        "higher_is_better": true,
+        "primary_metric_name": "determinate_accuracy",
+        "treatment_metric": 0.96875,
+        "treatment_name": "adaptive_prescoring"
+      },
+      "claim_status": "TREATMENT_WINS",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 7,
+            "mismatches": [],
+            "path": "research/frequency_mode_selection/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/frequency_mode_selection",
+      "reproduce_details": {
+        "abs_delta": 0.0,
+        "committed_metric": 0.96875,
+        "metric_name": "arms.adaptive_prescoring.determinate_accuracy",
+        "reason": "within tolerance",
+        "reproduce_status": "PASS",
+        "rerun_metric": 0.96875,
+        "tolerance": 1e-09
+      },
+      "reproduce_status": "PASS",
+      "study": "frequency_mode_selection"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NOT_RUN",
+        "reason": "no committed results.json"
+      },
+      "claim_status": "NOT_RUN",
+      "has_preregistration": true,
+      "has_results_json": false,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 5,
+            "mismatches": [],
+            "path": "research/golden_weighting/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/golden_weighting",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "golden_weighting"
+    },
+    {
+      "claim_details": {
+        "baseline_metric": 0.75,
+        "baseline_name": "log_linear_ridge_abstain",
+        "claim_status": "TREATMENT_WINS",
+        "higher_is_better": true,
+        "primary_metric_name": "selective_accuracy_representable",
+        "treatment_metric": 1.0,
+        "treatment_name": "dim_symbolic_abstain"
+      },
+      "claim_status": "TREATMENT_WINS",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 6,
+            "mismatches": [],
+            "path": "research/independent_generalization/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/independent_generalization",
+      "reproduce_details": {
+        "abs_delta": 0.0,
+        "committed_metric": 1.0,
+        "metric_name": "h1.selective_dim",
+        "reason": "within tolerance",
+        "reproduce_status": "PASS",
+        "rerun_metric": 1.0,
+        "tolerance": 1e-09
+      },
+      "reproduce_status": "PASS",
+      "study": "independent_generalization"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NOT_RUN",
+        "reason": "no committed results.json"
+      },
+      "claim_status": "NOT_RUN",
+      "has_preregistration": true,
+      "has_results_json": false,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 6,
+            "mismatches": [],
+            "path": "research/prediction_error_curve/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/prediction_error_curve",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "prediction_error_curve"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NO_PREREG_BASELINE",
+        "reason": "no frozen adapter for this study directory"
+      },
+      "claim_status": "NO_PREREG_BASELINE",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 6,
+            "mismatches": [],
+            "path": "research/push_pull_emotion/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/push_pull_emotion",
+      "reproduce_details": {
+        "reason": "ledger lacks a primary-metric mapping for this study",
+        "reproduce_status": "UNMAPPED"
+      },
+      "reproduce_status": "UNMAPPED",
+      "study": "push_pull_emotion"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NO_PREREG_BASELINE",
+        "reason": "study has no preregistered simple baseline for this ledger"
+      },
+      "claim_status": "NO_PREREG_BASELINE",
+      "has_preregistration": false,
+      "has_results_json": false,
+      "has_runner": false,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 5,
+            "mismatches": [],
+            "path": "research/quantum/prime_oab/genesis_x_bridge/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "prime_oab/genesis_x_bridge/SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/quantum",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "quantum"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NOT_RUN",
+        "reason": "no committed results.json"
+      },
+      "claim_status": "NOT_RUN",
+      "has_preregistration": true,
+      "has_results_json": false,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 8,
+            "mismatches": [],
+            "path": "research/recursive_invention/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/recursive_invention",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "recursive_invention"
+    },
+    {
+      "claim_details": {
+        "baseline_metric": 0.95,
+        "baseline_name": "fixed_nominal_gated",
+        "claim_status": "BASELINE_MATCHES_OR_BEATS",
+        "contrast_ci_high": 0.0,
+        "contrast_ci_low": 0.0,
+        "higher_is_better": true,
+        "primary_metric_name": "navigable_goal_rate",
+        "treatment_metric": 0.95,
+        "treatment_name": "learned_opav_gated"
+      },
+      "claim_status": "BASELINE_MATCHES_OR_BEATS",
+      "has_preregistration": true,
+      "has_results_json": true,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 9,
+            "mismatches": [],
+            "path": "research/robotics_opav/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/robotics_opav",
+      "reproduce_details": {
+        "abs_delta": 0.0,
+        "committed_metric": 0.95,
+        "metric_name": "arms.learned_opav_gated.navigable_goal_rate",
+        "reason": "within tolerance",
+        "reproduce_status": "PASS",
+        "rerun_metric": 0.95,
+        "tolerance": 1e-09
+      },
+      "reproduce_status": "PASS",
+      "study": "robotics_opav"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NO_PREREG_BASELINE",
+        "reason": "study has no preregistered simple baseline for this ledger"
+      },
+      "claim_status": "NO_PREREG_BASELINE",
+      "has_preregistration": false,
+      "has_results_json": false,
+      "has_runner": false,
+      "hash_details": {
+        "details": [],
+        "hash_status": "HASH_ABSENT",
+        "sums_files": []
+      },
+      "hash_status": "HASH_ABSENT",
+      "path": "research/seed_001",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "seed_001"
+    },
+    {
+      "claim_details": {
+        "claim_status": "NOT_RUN",
+        "reason": "no committed results.json"
+      },
+      "claim_status": "NOT_RUN",
+      "has_preregistration": true,
+      "has_results_json": false,
+      "has_runner": true,
+      "hash_details": {
+        "details": [
+          {
+            "checked": 5,
+            "mismatches": [],
+            "path": "research/strategy_reliability/SHA256SUMS",
+            "status": "PASS"
+          }
+        ],
+        "hash_status": "PASS",
+        "sums_files": [
+          "SHA256SUMS"
+        ]
+      },
+      "hash_status": "PASS",
+      "path": "research/strategy_reliability",
+      "reproduce_details": {
+        "reason": "study lacks committed results.json or a deterministic runner",
+        "reproduce_status": "NOT_APPLICABLE"
+      },
+      "reproduce_status": "NOT_APPLICABLE",
+      "study": "strategy_reliability"
+    }
+  ],
+  "study_id": "P-LIM-052"
+}
