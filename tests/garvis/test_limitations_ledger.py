@@ -13,8 +13,10 @@ from research.limitations_ledger.ledger import (
     build_ledger,
     canonical_json,
     discover_real_studies,
+    find_runner,
     hash_tree,
     render_summary,
+    rerun_study,
     scan_forbidden_markers,
     wilson_interval,
 )
@@ -206,6 +208,23 @@ def test_cli_refuses_to_write_into_another_study() -> None:
     else:
         raise AssertionError("expected SystemExit")
     assert (target / "SUMMARY.txt").read_bytes() == before
+
+
+def test_push_pull_emotion_run_py_is_a_deterministic_runner() -> None:
+    study_dir = _RESEARCH / "push_pull_emotion"
+    runner = find_runner(study_dir)
+    assert runner is not None
+    assert runner.name == "run.py"
+    assert (study_dir / "results.json").is_file()
+    report = build_ledger(_REPO, rerun=False, fixtures_only=False)
+    row = next(item for item in report["studies"] if item["study"] == "push_pull_emotion")
+    assert row["has_results_json"] is True
+    assert row["has_runner"] is True
+    reason = str(row["reproduce_details"]["reason"])
+    assert "lacks committed results.json or a deterministic runner" not in reason
+    unmapped = rerun_study(_REPO, "push_pull_emotion", study_dir)
+    assert unmapped["reproduce_status"] == "UNMAPPED"
+    assert "primary-metric mapping" in str(unmapped["reason"])
 
 
 def test_cli_fixtures_only_write(tmp_path: Path) -> None:
