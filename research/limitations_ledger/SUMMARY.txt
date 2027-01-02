@@ -1,0 +1,111 @@
+study_id: P-LIM-052
+benchmark: chapter_52_limitations_claims_ledger
+protocol_integrity: PASS
+lattice_law: HYPOTHESIS_UNDER_TEST
+canonical_score_unchanged: C = O · A^(1/φ) · B^(1/φ²)
+scalar_phi_formula: RETRACTED
+general_intelligence: NOT_ESTABLISHED
+consciousness: NOT_ESTABLISHED
+measurement_only: true
+network_calls: false
+runtime_import: false
+read_only_other_studies: true
+h1_software: PASS
+h1_label: SUPPORTED
+h2_software: FAIL
+h2_label: INCONCLUSIVE
+h3_label: INCONCLUSIVE
+n_studies: 15
+n_scored_for_r: 6
+n_baseline_matches_or_beats: 3
+r: 0.5
+r_wilson_low: 0.18761630648265054
+r_wilson_high: 0.8123836935173494
+claim_TREATMENT_WINS: 3
+claim_BASELINE_MATCHES_OR_BEATS: 3
+claim_NOT_RUN: 6
+claim_NO_PREREG_BASELINE: 3
+hash_PASS: 14
+hash_FAIL: 0
+hash_HASH_ABSENT: 1
+reproduce_PASS: 6
+reproduce_FAIL: 0
+reproduce_ERROR: 0
+reproduce_UNMAPPED: 1
+reproduce_NOT_APPLICABLE: 8
+hash_fail_studies_verbatim: none
+reproduce_fail_studies_verbatim: none
+study_autonomous_objectives_hash_status: PASS
+study_autonomous_objectives_reproduce_status: PASS
+study_autonomous_objectives_claim_status: TREATMENT_WINS
+study_autonomous_objectives_treatment_metric: 0.15638020833333333
+study_autonomous_objectives_baseline_name: fixed_round_robin
+study_autonomous_objectives_baseline_metric: 0.1388888888888889
+study_cost_aware_routing_hash_status: PASS
+study_cost_aware_routing_reproduce_status: PASS
+study_cost_aware_routing_claim_status: BASELINE_MATCHES_OR_BEATS
+study_cost_aware_routing_treatment_metric: 1.0
+study_cost_aware_routing_baseline_name: naive_precompute_all
+study_cost_aware_routing_baseline_metric: 1.0
+study_cross_domain_transfer_hash_status: PASS
+study_cross_domain_transfer_reproduce_status: NOT_APPLICABLE
+study_cross_domain_transfer_claim_status: NOT_RUN
+study_cross_domain_transfer_claim_reason_verbatim: no committed results.json
+study_dimensional_symbolic_hash_status: PASS
+study_dimensional_symbolic_reproduce_status: NOT_APPLICABLE
+study_dimensional_symbolic_claim_status: NOT_RUN
+study_dimensional_symbolic_claim_reason_verbatim: no committed results.json
+study_escalation_ablation_hash_status: PASS
+study_escalation_ablation_reproduce_status: PASS
+study_escalation_ablation_claim_status: BASELINE_MATCHES_OR_BEATS
+study_escalation_ablation_treatment_metric: 0.3515384615384615
+study_escalation_ablation_baseline_name: A0
+study_escalation_ablation_baseline_metric: 0.9323076923076923
+study_frequency_mode_selection_hash_status: PASS
+study_frequency_mode_selection_reproduce_status: PASS
+study_frequency_mode_selection_claim_status: TREATMENT_WINS
+study_frequency_mode_selection_treatment_metric: 0.96875
+study_frequency_mode_selection_baseline_name: fixed_hybrid
+study_frequency_mode_selection_baseline_metric: 0.75
+study_golden_weighting_hash_status: PASS
+study_golden_weighting_reproduce_status: NOT_APPLICABLE
+study_golden_weighting_claim_status: NOT_RUN
+study_golden_weighting_claim_reason_verbatim: no committed results.json
+study_independent_generalization_hash_status: PASS
+study_independent_generalization_reproduce_status: PASS
+study_independent_generalization_claim_status: TREATMENT_WINS
+study_independent_generalization_treatment_metric: 1.0
+study_independent_generalization_baseline_name: log_linear_ridge_abstain
+study_independent_generalization_baseline_metric: 0.75
+study_prediction_error_curve_hash_status: PASS
+study_prediction_error_curve_reproduce_status: NOT_APPLICABLE
+study_prediction_error_curve_claim_status: NOT_RUN
+study_prediction_error_curve_claim_reason_verbatim: no committed results.json
+study_push_pull_emotion_hash_status: PASS
+study_push_pull_emotion_reproduce_status: UNMAPPED
+study_push_pull_emotion_claim_status: NO_PREREG_BASELINE
+study_push_pull_emotion_claim_reason_verbatim: no frozen adapter for this study directory
+study_quantum_hash_status: PASS
+study_quantum_reproduce_status: NOT_APPLICABLE
+study_quantum_claim_status: NO_PREREG_BASELINE
+study_quantum_claim_reason_verbatim: study has no preregistered simple baseline for this ledger
+study_recursive_invention_hash_status: PASS
+study_recursive_invention_reproduce_status: NOT_APPLICABLE
+study_recursive_invention_claim_status: NOT_RUN
+study_recursive_invention_claim_reason_verbatim: no committed results.json
+study_robotics_opav_hash_status: PASS
+study_robotics_opav_reproduce_status: PASS
+study_robotics_opav_claim_status: BASELINE_MATCHES_OR_BEATS
+study_robotics_opav_treatment_metric: 0.95
+study_robotics_opav_baseline_name: fixed_nominal_gated
+study_robotics_opav_baseline_metric: 0.95
+study_seed_001_hash_status: HASH_ABSENT
+study_seed_001_reproduce_status: NOT_APPLICABLE
+study_seed_001_claim_status: NO_PREREG_BASELINE
+study_seed_001_claim_reason_verbatim: study has no preregistered simple baseline for this ledger
+study_strategy_reliability_hash_status: PASS
+study_strategy_reliability_reproduce_status: NOT_APPLICABLE
+study_strategy_reliability_claim_status: NOT_RUN
+study_strategy_reliability_claim_reason_verbatim: no committed results.json
+controls_all_pass: PASS
+This file is a read-only claims ledger over research studies. It does not establish general intelligence or consciousness.
